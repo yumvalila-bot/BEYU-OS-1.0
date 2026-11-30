@@ -49,7 +49,7 @@ function NavigationSections({
           Search modules
         </label>
         <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.045] px-3 focus-within:border-[#d4af37]/60 focus-within:ring-1 focus-within:ring-[#d4af37]/30">
-          <Icon name="search" className="h-4 w-4 shrink-0 text-white/40" />
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4 shrink-0 text-white/40"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.5 4.5" /></svg>
           <input
             id={`beyu-module-search-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
             type="search"
@@ -66,7 +66,7 @@ function NavigationSections({
               aria-label="Clear module search"
               className="rounded p-1 text-white/45 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-[#d4af37]"
             >
-              <Icon name="x" className="h-3.5 w-3.5" />
+              <span aria-hidden="true" className="text-sm leading-none">×</span>
             </button>
           )}
         </div>
@@ -78,7 +78,7 @@ function NavigationSections({
       ) : (
         filteredGroups.map((section) => {
           const containsCurrentPage = section.items.some((item) => {
-            const route = /^https?:\\/\\//i.test(item.href) ? new URL(item.href).pathname : item.href;
+            const route = item.href.startsWith("http") ? new URL(item.href).pathname : item.href;
             return route === "/os" ? pathname === "/os" : pathname.startsWith(route);
           });
           return (
