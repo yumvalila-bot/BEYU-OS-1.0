@@ -29,38 +29,94 @@ function NavigationSections({
   groups: OsNavigationGroup[];
   label: string;
 }) {
+  const pathname = usePathname();
+  const [query, setQuery] = useState("");
+
+  const normalizedQuery = query.trim().toLocaleLowerCase();
+  const filteredGroups = groups
+    .map((section) => ({
+      ...section,
+      items: section.items.filter((item) =>
+        !normalizedQuery || item.label.toLocaleLowerCase().includes(normalizedQuery),
+      ),
+    }))
+    .filter((section) => section.items.length > 0);
+
   return (
-    <nav aria-label={label} className="beyu-scroll flex-1 overflow-y-auto px-3 py-4">
-      {groups.map((section) => (
-        <details key={section.group} open className="group/nav mb-3">
-          <summary className="flex cursor-pointer list-none items-center justify-between rounded-md px-3 py-2 text-white/50 outline-none transition hover:bg-white/5 hover:text-white focus-visible:ring-2 focus-visible:ring-[#d4af37] [&::-webkit-details-marker]:hidden">
-            <span className="beyu-kicker">{section.group}</span>
-            <span className="flex items-center gap-1.5">
-              <span className="text-[9.5px] tabular-nums text-white/30">{section.items.length}</span>
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 20 20"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                className="h-3 w-3 motion-safe:transition-transform group-open/nav:rotate-180"
-              >
-                <path d="m5 7.5 5 5 5-5" />
-              </svg>
-            </span>
-          </summary>
-          <div className="mt-0.5 space-y-0.5">
-            {section.items.map((item) => (
-              <NavLink
-                key={`${section.group}:${item.href}:${item.label}`}
-                href={item.href}
-                label={item.label}
-                icon={item.icon}
-              />
-            ))}
-          </div>
-        </details>
-      ))}
+    <nav aria-label={label} className="beyu-scroll flex-1 overflow-y-auto px-3 py-3">
+      <div className="sticky top-0 z-10 -mx-1 mb-3 bg-[#0b1d3a] px-1 pb-2 pt-1">
+        <label htmlFor={`beyu-module-search-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} className="sr-only">
+          Search modules
+        </label>
+        <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.045] px-3 focus-within:border-[#d4af37]/60 focus-within:ring-1 focus-within:ring-[#d4af37]/30">
+          <Icon name="search" className="h-4 w-4 shrink-0 text-white/40" />
+          <input
+            id={`beyu-module-search-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Find a module..."
+            autoComplete="off"
+            className="h-10 min-w-0 flex-1 bg-transparent text-[12px] text-white outline-none placeholder:text-white/35"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              aria-label="Clear module search"
+              className="rounded p-1 text-white/45 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-[#d4af37]"
+            >
+              <Icon name="x" className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
+      </div>
+      {filteredGroups.length === 0 ? (
+        <p className="px-3 py-5 text-[11.5px] text-white/45" role="status">
+          No modules match “{query}”.
+        </p>
+      ) : (
+        filteredGroups.map((section) => {
+          const containsCurrentPage = section.items.some((item) => {
+            const route = /^https?:\\/\\//i.test(item.href) ? new URL(item.href).pathname : item.href;
+            return route === "/os" ? pathname === "/os" : pathname.startsWith(route);
+          });
+          return (
+            <details
+              key={section.group}
+              open={Boolean(normalizedQuery) || containsCurrentPage || section.group === "Executive"}
+              className="group/nav mb-2"
+            >
+              <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between rounded-md px-3 py-2 text-white/50 outline-none transition hover:bg-white/5 hover:text-white focus-visible:ring-2 focus-visible:ring-[#d4af37] [&::-webkit-details-marker]:hidden">
+                <span className="beyu-kicker">{section.group}</span>
+                <span className="flex items-center gap-1.5">
+                  <span className="text-[9.5px] tabular-nums text-white/30">{section.items.length}</span>
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    className="h-3 w-3 motion-safe:transition-transform group-open/nav:rotate-180"
+                  >
+                    <path d="m5 7.5 5 5 5-5" />
+                  </svg>
+                </span>
+              </summary>
+              <div className="mt-0.5 space-y-0.5">
+                {section.items.map((item) => (
+                  <NavLink
+                    key={`${section.group}:${item.href}:${item.label}`}
+                    href={item.href}
+                    label={item.label}
+                    icon={item.icon}
+                  />
+                ))}
+              </div>
+            </details>
+          );
+        })
+      )}
     </nav>
   );
 }
