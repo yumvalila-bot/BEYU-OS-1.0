@@ -62,4 +62,15 @@ describe("BEYU public homepage reference upgrade and constitutional fidelity", (
     expect(loginSurface).toContain('href="/terms"');
     expect(loginSurface).toContain('href="/security"');
   });
+
+
+  it("keeps mobile navigation and core homepage controls touch-friendly", () => {
+    const styles = readFileSync(new URL("../../src/app/globals.css", import.meta.url), "utf8");
+    expect(styles).toContain(".beyu-home-shell .beyu-mobile-nav summary { min-height: 44px; }");
+    expect(styles).toContain(".beyu-home-shell .beyu-mobile-nav > nav a { min-height: 44px; }");
+    expect(styles).toContain(".beyu-home-shell .beyu-system-cta { min-height: 44px; }");
+    expect(styles).toContain("@media (prefers-reduced-motion: reduce)");
+    expect(styles).toContain("@media (max-width: 480px)");
+  });
+
 });
