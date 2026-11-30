@@ -2047,3 +2047,38 @@ a.beyu-dest-directory-card:hover {
 }
 
 .beyu-dest-headline { font-weight: 750; color: #0b1f4d !important; }
+
+
+/* Homepage responsive/touch polish — presentation-only, canonical artwork untouched. */
+.beyu-home-shell .beyu-system-cta,
+.beyu-home-shell .beyu-quick-access a,
+.beyu-home-shell .beyu-gateway-card,
+.beyu-home-shell .beyu-footer-col a {
+  touch-action: manipulation;
+}
+.beyu-home-shell .beyu-system-cta { min-height: 44px; }
+.beyu-home-shell .beyu-mobile-nav summary { min-height: 44px; }
+.beyu-home-shell .beyu-mobile-nav > nav a { min-height: 44px; }
+.beyu-home-shell .beyu-main-nav a { min-height: 44px; }
+.beyu-home-shell .beyu-utility-search-btn { width: 32px; height: 32px; }
+.beyu-home-shell .beyu-utility-search-input { min-height: 32px; }
+.beyu-home-shell .beyu-hero-globe-svg { max-width: 100%; }
+.beyu-home-shell .beyu-noelia-image { max-width: 100%; }
+@media (max-width: 900px) {
+  .beyu-home-shell .beyu-hero-inner { gap: 20px; }
+  .beyu-home-shell .beyu-hero-visual { width: 100%; }
+}
+@media (max-width: 480px) {
+  .beyu-home-shell .beyu-hero-inner { padding-block: 34px; }
+  .beyu-home-shell .beyu-hero-copy h1 { font-size: clamp(32px, 9vw, 42px); }
+  .beyu-home-shell .beyu-hero-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .beyu-home-shell .beyu-hero-actions a { width: 100%; }
+  .beyu-home-shell .beyu-utility-contact { gap: 6px 8px; }
+  .beyu-home-shell .beyu-utility-search-input { width: min(34vw, 120px); }
+}
+@media (hover: none) {
+  .beyu-home-shell .beyu-system-card:hover,
+  .beyu-home-shell .beyu-capability-link:hover,
+  .beyu-home-shell .beyu-gateway-card:hover,
+  .beyu-home-shell .beyu-signin-btn:hover { transform: none; }
+}
