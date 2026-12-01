@@ -1,12 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { OsBrand } from "./os-brand";
 import { Icon, type IconName } from "@/components/icons";
 import { NavLink } from "./nav-link";
 import { SignOutButton } from "./sign-out-button";
+
+const subscribeToLocation = () => () => undefined;
+const getBrowserOrigin = () => window.location.origin;
+const getServerOrigin = () => null;
 
 export type OsNavigationGroup = {
   group: string;
@@ -31,11 +35,11 @@ function NavigationSections({
 }) {
   const pathname = usePathname();
   const [query, setQuery] = useState("");
-  const [currentOrigin, setCurrentOrigin] = useState<string | null>(null);
-
-  useEffect(() => {
-    setCurrentOrigin(window.location.origin);
-  }, []);
+  const currentOrigin = useSyncExternalStore(
+    subscribeToLocation,
+    getBrowserOrigin,
+    getServerOrigin,
+  );
 
   const normalizedQuery = query.trim().toLocaleLowerCase();
   const filteredGroups = groups
