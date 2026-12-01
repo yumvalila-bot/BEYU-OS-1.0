@@ -31,6 +31,11 @@ function NavigationSections({
 }) {
   const pathname = usePathname();
   const [query, setQuery] = useState("");
+  const [currentOrigin, setCurrentOrigin] = useState<string | null>(null);
+
+  useEffect(() => {
+    setCurrentOrigin(window.location.origin);
+  }, []);
 
   const normalizedQuery = query.trim().toLocaleLowerCase();
   const filteredGroups = groups
@@ -78,7 +83,9 @@ function NavigationSections({
       ) : (
         filteredGroups.map((section) => {
           const containsCurrentPage = section.items.some((item) => {
-            const route = item.href.startsWith("http") ? new URL(item.href).pathname : item.href;
+            const absolute = item.href.startsWith("http") ? new URL(item.href) : null;
+            if (absolute && (!currentOrigin || absolute.origin !== currentOrigin)) return false;
+            const route = absolute?.pathname ?? item.href;
             return route === "/os" ? pathname === "/os" : pathname.startsWith(route);
           });
           return (
