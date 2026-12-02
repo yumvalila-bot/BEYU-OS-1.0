@@ -37,9 +37,9 @@ test("Back and Next traverse actual application history with keyboard activation
   await expect(page).toHaveURL(/\/os\/settings$/);
 });
 
-for (const width of [375, 768, 1024, 1440]) {
-  test(`shared shell fits ${width}px with intact artwork and usable history controls`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
+for (const [width, height] of [[360, 800], [390, 844], [768, 900], [1024, 900], [1280, 800], [1440, 900]]) {
+  test(`shared shell fits ${width}×${height} with intact artwork and usable history controls`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
     await page.goto("/os/ujenzi");
     const history = page.getByRole("navigation", { name: "Page history" });
     await expect(history).toBeVisible();
@@ -112,4 +112,42 @@ test("dark mode preserves the canonical artwork and contrast", async ({ page }) 
   await expect(brand.locator("img")).toHaveAttribute("src", "/brand/beyu-os-logo.png");
   expect(await brand.locator("img").evaluate(el => getComputedStyle(el).filter)).toBe("none");
   await page.screenshot({ path: "tmp/browser-results/shell-dark.png" });
+});
+
+
+test("responsive module navigation supports mobile drawer, category expansion, search and keyboard close", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/os");
+
+  const desktopSidebar = page.getByRole("complementary", { name: "BEYU OS module navigation" });
+  await expect(desktopSidebar).toBeHidden();
+
+  const trigger = page.getByRole("button", { name: "Open BEYU OS navigation" });
+  await expect(trigger).toBeVisible();
+  await trigger.click();
+
+  const drawer = page.getByRole("dialog", { name: "Responsive BEYU OS navigation" });
+  await expect(drawer).toBeVisible();
+  await expect(drawer.getByText("Home", { exact: true })).toBeVisible();
+  await expect(drawer.getByText("Enterprise", { exact: true })).toBeVisible();
+  await expect(drawer.getByText("Governance & Trust", { exact: true })).toBeVisible();
+  await expect(drawer.getByText("Sector Operating Systems", { exact: true })).toBeVisible();
+
+  const enterprise = drawer.locator("summary").filter({ hasText: "Enterprise" });
+  await enterprise.click();
+  await expect(drawer.getByRole("link", { name: "Family Office", exact: true })).toBeVisible();
+  await expect(drawer.getByRole("link", { name: "Family Capital & Wealth", exact: true })).toBeVisible();
+  await expect(drawer.getByRole("link", { name: "Family Protection & Insurance", exact: true })).toBeVisible();
+
+  const search = drawer.getByRole("searchbox", { name: "Search modules" });
+  await search.fill("Family Capital & Wealth");
+  await expect(drawer.getByRole("link", { name: "Family Capital & Wealth", exact: true })).toBeVisible();
+  await expect(drawer.getByRole("link", { name: "Finance OS", exact: true })).toHaveCount(0);
+
+  await drawer.getByRole("button", { name: "Clear module search" }).click();
+  await expect(search).toHaveValue("");
+
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden();
+  await expect(trigger).toBeFocused();
 });
