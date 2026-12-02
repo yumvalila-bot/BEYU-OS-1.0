@@ -67,7 +67,9 @@ async function visibleNav(principal: Principal): Promise<OsNavigationGroup[]> {
             ? "Foundation OS"
             : item.href === "/os/noelia"
               ? "Noelia AI / HIVE"
-              : item.label,
+              : item.href === "/os/settings"
+                ? "System Settings"
+                : item.label,
         icon: item.icon,
       })),
   })).filter((category) => category.items.length > 0);
