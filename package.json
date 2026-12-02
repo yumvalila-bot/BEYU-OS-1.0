@@ -21,6 +21,7 @@
     "seed": "tsx src/db/seed.ts",
     "prepare:constitutional-foundation": "tsx scripts/prepare-constitutional-foundation.ts",
     "prepare:admin-bootstrap": "tsx scripts/prepare-admin-bootstrap.ts",
+    "prepare:namespace-base": "tsx scripts/prepare-namespace-base.ts",
     "certify": "tsx scripts/certify-production.mts",
     "evidence:gate1": "tsx scripts/evidence/kernel-gate1.ts",
     "pg16:start": "node scripts/infra/pg16-server.mjs start",
