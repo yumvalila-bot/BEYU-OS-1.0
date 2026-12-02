@@ -66,14 +66,14 @@ function NavigationSections({
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Find a module..."
             autoComplete="off"
-            className="h-10 min-w-0 flex-1 bg-transparent text-[12px] text-white outline-none placeholder:text-white/35"
+            className="h-11 min-w-0 flex-1 bg-transparent text-[12px] text-white outline-none placeholder:text-white/35"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery("")}
               aria-label="Clear module search"
-              className="rounded p-1 text-white/45 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-[#d4af37]"
+              className="rounded p-2 text-white/45 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-[#d4af37]"
             >
               <span aria-hidden="true" className="text-sm leading-none">×</span>
             </button>
@@ -98,7 +98,7 @@ function NavigationSections({
               open={Boolean(normalizedQuery) || containsCurrentPage || section.group === "Home"}
               className="group/nav mb-2"
             >
-              <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between rounded-md px-3 py-2 text-white/50 outline-none transition hover:bg-white/5 hover:text-white focus-visible:ring-2 focus-visible:ring-[#d4af37] [&::-webkit-details-marker]:hidden">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between rounded-md px-3 py-2 text-white/50 outline-none transition hover:bg-white/5 hover:text-white focus-visible:ring-2 focus-visible:ring-[#d4af37] [&::-webkit-details-marker]:hidden">
                 <span className="beyu-kicker">{section.group}</span>
                 <span className="flex items-center gap-1.5">
                   <span className="text-[9.5px] tabular-nums text-white/30">{section.items.length}</span>
@@ -277,7 +277,7 @@ export function ResponsiveNavigation({
         aria-controls="beyu-responsive-navigation"
         aria-expanded={open}
         onClick={() => setOpen(true)}
-        className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3 text-[12px] font-semibold text-white transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4af37] xl:hidden"
+        className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3 text-[12px] font-semibold text-white transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4af37] xl:hidden"
       >
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5">
           <path d="M4 6h16M4 12h16M4 18h16" />
@@ -317,7 +317,7 @@ export function ResponsiveNavigation({
                 setOpen(false);
                 triggerRef.current?.focus();
               }}
-              className="mt-4 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/15 text-white/70 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4af37]"
+              className="mt-4 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-white/15 text-white/70 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4af37]"
             >
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5">
                 <path d="m6 6 12 12M18 6 6 18" />
