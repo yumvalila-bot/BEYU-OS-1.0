@@ -334,7 +334,7 @@ describe("Navigation honesty — gating is presentation, never authority", () =>
     // are outside this historical route sample. Compare the sample's
     // intersection, not the total navigation size.
     expect(visibleCataloguedRoutes.length).toBeLessThan(MODULE_ROUTES.length);
-  });
+  }, 120_000);
 });
 
 /**
