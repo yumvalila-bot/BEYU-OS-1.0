@@ -235,6 +235,11 @@ export const RUNTIME_TABLE_ALLOWLIST = [
   "federation_transitions",
   "federation_verifications",
   "financial_periods",
+  // standards_catalogue (migration 0087) is a GLOBAL reference table of
+  // official ISO/NABH/WHO metadata. It is read-only for the runtime by
+  // convention (like noelia_golden_cases): edits belong to governed
+  // migrations after Legal/Quality review, never to the app runtime.
+  "standards_catalogue",
   "formation_cases",
   "foundation_assets",
   "foundation_beneficiaries",
@@ -608,6 +613,16 @@ export const RUNTIME_NO_DELETE_TABLES = [
   "intercompany_reconciliation_runs",
   "ownership_validations",
   "consolidation_runs",
+  // Standards framework evidence (migration 0087). These rows carry the
+  // fact that a standard was assessed, mapped or verified; deleting them
+  // would erase accreditation/certification history:
+  //   compliance_standards_records — standards-specific obligation
+  //     records incl. verification evidence and change history;
+  //   standards_crosswalk — the legal/ISO/NABH/WHO crosswalk mappings;
+  //   standards_change_monitor — source-change detections and decisions.
+  "compliance_standards_records",
+  "standards_crosswalk",
+  "standards_change_monitor",
   // MCM evidence and record tables (0077 restrictive RLS hardening). These carry
   // the fact that something was verified, filed, agreed, decided or attributed —
   // so they are amended by state transition, never withdrawn by deletion:

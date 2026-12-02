@@ -82,6 +82,7 @@ import { VIPSchemeScreen } from "./views/VIPScheme";
 import { ComplianceScreen } from "./views/Compliance";
 import { TaxOrchestrationScreen } from "./views/TaxOrchestration";
 import { NABHScreen } from "./views/NABH";
+import { QualityStandardsScreen } from "./views/QualityStandards";
 
 import { ROLES, TENANTS } from "./data/mock";
 
@@ -147,7 +148,8 @@ function navMain(): NavItem[] {
     { id: "audit", label: "Audit & SIEM", icon: "shield", group: "System" },
     { id: "security", label: "Security Ops Center", icon: "lock", group: "System", badge: "🛡" },
     { id: "compliance", label: "Compliance Pack (TZ)", icon: "shield", group: "System", badge: "A–T" },
-    { id: "nabh", label: "NABH Compliance", icon: "star", group: "System", badge: "★" },
+    { id: "nabh", label: "NABH Accreditation", icon: "star", group: "System", badge: "★" },
+    { id: "quality", label: "Quality, Standards & Accreditation", icon: "check", group: "System", badge: "QS" },
     { id: "dept-test", label: "Department Coverage Test", icon: "check", group: "System", badge: "▶" },
     { id: "biz-test", label: "Standalone Business Test", icon: "building", group: "System", badge: "▶" },
     { id: "his-mtuha", label: "HIS / MTUHA", icon: "reports", group: "System" },
@@ -186,7 +188,8 @@ function navTrustee(): NavItem[] {
     { id: "audit", label: "Immutable Audit", icon: "shield", group: "Oversight" },
     { id: "security", label: "Security Operations", icon: "lock", group: "Oversight", badge: "🛡" },
     { id: "compliance", label: "Compliance Pack", icon: "shield", group: "Oversight", badge: "A–T" },
-    { id: "nabh", label: "NABH Compliance", icon: "star", group: "Oversight", badge: "★" },
+    { id: "nabh", label: "NABH Accreditation", icon: "star", group: "Oversight", badge: "★" },
+    { id: "quality", label: "Quality, Standards & Accreditation", icon: "check", group: "Oversight", badge: "QS" },
     { id: "dao", label: "DAO Governance", icon: "scale", group: "Oversight" },
     { id: "opcos", label: "Operating Companies", icon: "building", group: "Oversight", badge: "11" },
     { id: "vip-scheme", label: "VIP Scheme", icon: "star", group: "Oversight", badge: "★" },
@@ -211,7 +214,8 @@ function navBoard(): NavItem[] {
     { id: "audit", label: "Audit & SIEM", icon: "shield", group: "Governance" },
     { id: "security", label: "Security Operations", icon: "lock", group: "Governance", badge: "🛡" },
     { id: "compliance", label: "Compliance Pack", icon: "shield", group: "Governance", badge: "A–T" },
-    { id: "nabh", label: "NABH Compliance", icon: "star", group: "Governance", badge: "★" },
+    { id: "nabh", label: "NABH Accreditation", icon: "star", group: "Governance", badge: "★" },
+    { id: "quality", label: "Quality, Standards & Accreditation", icon: "check", group: "Governance", badge: "QS" },
     { id: "hierarchy", label: "Enterprise Hierarchy", icon: "building", group: "Governance" },
     { id: "settings", label: "Settings", icon: "settings", group: "Governance" },
   ];
@@ -334,6 +338,7 @@ export default function App() {
       case "security": return <SecurityOpsScreen currentRole={role} />;
       case "compliance": return <ComplianceScreen />;
       case "nabh": return <NABHScreen />;
+      case "quality": return <QualityStandardsScreen />;
       case "dept-test": return <DepartmentCoverageTest />;
       case "biz-test": return <StandaloneBusinessTest />;
       case "opcos": return <OpCosScreen />;
