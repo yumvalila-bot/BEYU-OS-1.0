@@ -80,6 +80,7 @@ const MODULE_ROUTES: { href: string; label: string }[] = [
 let ceo = "";
 let hcm = "";
 let auditor = "";
+let platformAdmin = "";
 
 /**
  * Extract the href of every NAVIGATION link from a rendered /os shell.
@@ -113,6 +114,7 @@ beforeAll(async () => {
   ceo = await login("ceo@beyu.os");
   hcm = await login("hcm@beyu.os");
   auditor = await login("auditor@beyu.os");
+  platformAdmin = await login("admin@beyu.os");
 }, 240_000);
 
 // `/sign-in` is the governed sign-in on every host (on the configured apex, `/`
@@ -238,7 +240,7 @@ describe("OS shell accessibility (authenticated)", () => {
   });
 
   it.skipIf(!available)("keeps Gear-labelled Settings reachable and sectioned for every authenticated role", async () => {
-    for (const cookie of [ceo, hcm, auditor]) {
+    for (const cookie of [ceo, hcm, auditor, platformAdmin]) {
       const shell = await apiGet("/os", cookie);
       expect(navHrefs(shell.html)).toContain("/os/settings");
 
@@ -263,6 +265,7 @@ describe("Navigation honesty — gating is presentation, never authority", () =>
         ["ceo", ceo],
         ["hcm", hcm],
         ["auditor", auditor],
+        ["platform-admin", platformAdmin],
       ] as const) {
         const denied = await deniedRoutes(cookie);
         const shell = await apiGet("/os", cookie);
