@@ -47,8 +47,15 @@ for (const [width, height] of [[360, 800], [390, 844], [768, 900], [1024, 900], 
     await page.setViewportSize({ width, height });
     await page.goto("/os/ujenzi");
     const desktopNavigation = page.getByRole("complementary", { name: "BEYU OS module navigation" });
-    if (width >= 1280) await expect(desktopNavigation).toBeVisible();
-    else await expect(desktopNavigation).toBeHidden();
+    if (width >= 1280) {
+      await expect(desktopNavigation).toBeVisible();
+      const sidebarBox = await desktopNavigation.boundingBox();
+      expect(sidebarBox?.width).toBe(284);
+      const primaryNavigation = desktopNavigation.locator('nav[aria-label="Primary"]');
+      expect(await primaryNavigation.evaluate((element) => getComputedStyle(element).overflowY)).toBe("auto");
+    } else {
+      await expect(desktopNavigation).toBeHidden();
+    }
     const history = page.getByRole("navigation", { name: "Page history" });
     await expect(history).toBeVisible();
     await expect(history).toHaveCount(1);
@@ -223,4 +230,19 @@ test("responsive module navigation supports mobile drawer, category expansion, s
   await page.keyboard.press("Escape");
   await expect(drawer).toBeHidden();
   await expect(trigger).toBeFocused();
+});
+
+
+test("mobile drawer fits the narrow 360×800 viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/os");
+  const trigger = page.getByRole("button", { name: "Open BEYU OS navigation" });
+  await trigger.click();
+  const drawer = page.getByRole("dialog", { name: "Responsive BEYU OS navigation" });
+  await expect(drawer).toBeVisible();
+  const drawerBox = await drawer.boundingBox();
+  expect(drawerBox!.width).toBeLessThanOrEqual(324);
+  expect(drawerBox!.height).toBe(800);
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden();
 });
