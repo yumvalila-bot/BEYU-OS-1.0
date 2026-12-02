@@ -239,7 +239,7 @@ describe("OS shell accessibility (authenticated)", () => {
     expect(html).toContain("One control plane — capabilities once, sector OSs below it");
   });
 
-  it.skipIf(!available)("keeps Gear-labelled Settings reachable and sectioned for every authenticated role", async () => {
+  it.skipIf(!available)("keeps Gear-labelled System Settings reachable and sectioned for every authenticated role", async () => {
     for (const cookie of [ceo, hcm, auditor, platformAdmin]) {
       const shell = await apiGet("/os", cookie);
       expect(navHrefs(shell.html)).toContain("/os/settings");
