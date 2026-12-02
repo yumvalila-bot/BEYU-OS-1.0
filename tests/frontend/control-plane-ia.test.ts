@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { CAPABILITY_IA, visible } from "@/app/os/capabilities";
+import { CAPABILITY_IA, NAVIGATION_CATEGORIES, navigationCategoryFor, visible } from "@/app/os/capabilities";
 import type { Principal } from "@/lib/authz";
 import type { PermissionCode } from "@/lib/constants";
 import {
@@ -499,5 +499,80 @@ describe("deep-link and data-boundary regression pins", () => {
     expect(navigation).toContain('event.key === "Escape"');
     expect(navigation).toContain("Bridging Care. Building Trust.");
     expect(navigation).not.toMatch(/onMouseEnter|onMouseOver/);
+  });
+});
+
+
+describe("eight-category workspace navigation", () => {
+  it("defines the eight approved categories in the approved order", () => {
+    expect(NAVIGATION_CATEGORIES.map(({ title }) => title)).toEqual([
+      "Home",
+      "Enterprise",
+      "Governance & Trust",
+      "People",
+      "Information",
+      "Operations",
+      "Sector Operating Systems",
+      "Administration",
+    ]);
+  });
+
+  it("assigns every canonical capability exactly once without inventing destinations", () => {
+    const items = CAPABILITY_IA.flatMap((group) => group.items);
+    const assignments = items.map((item) => [item.href, navigationCategoryFor(item)]);
+    expect(new Set(assignments.map(([href]) => href)).size).toBe(items.length);
+    expect(assignments).toHaveLength(items.length);
+    expect(assignments.every(([, category]) =>
+      NAVIGATION_CATEGORIES.some((candidate) => candidate.id === category),
+    )).toBe(true);
+  });
+
+  it("keeps Family Office and every existing Family Office domain in Enterprise", () => {
+    for (const href of [
+      "/os/family",
+      "/os/family/trustee-command",
+      "/os/family/capital",
+      "/os/family/protection",
+    ]) {
+      expect(navigationCategoryFor({ href })).toBe("enterprise");
+    }
+    expect(NAVIGATION_CATEGORIES.some(({ title }) => /Family Office OS/i.test(title))).toBe(false);
+  });
+
+  it("presents Foundation alongside the four sector platform entry points without reclassifying its canonical registry identity", () => {
+    const expectedPlatforms = [
+      "/os/foundation",
+      "/os/finance",
+      "/os/health",
+      "/os/agriculture",
+      "/os/ujenzi",
+    ];
+    for (const href of expectedPlatforms) {
+      expect(navigationCategoryFor({ href })).toBe("sector-operating-systems");
+    }
+    const foundation = CAPABILITY_IA.find((group) => group.id === "sister-organization")
+      ?.items.find((item) => item.href === "/os/foundation");
+    expect(foundation?.label).toBe("BEYU Foundation");
+    expect(CAPABILITY_IA.find((group) => group.id === "sector")?.items).toHaveLength(4);
+  });
+
+  it("keeps administration and governance destinations in their intended categories", () => {
+    expect(navigationCategoryFor({ href: "/os/administration/audit" })).toBe("administration");
+    expect(navigationCategoryFor({ href: "/os/settings" })).toBe("administration");
+    expect(navigationCategoryFor({ href: "/os/administration/roles" })).toBe("governance-trust");
+    expect(navigationCategoryFor({ href: "/os/administration/delegations" })).toBe("governance-trust");
+    expect(navigationCategoryFor({ href: "/os/administration" })).toBe("people");
+  });
+
+  it("builds visible navigation from the canonical catalogue and keeps server authorization and canonical host resolution", () => {
+    const layout = source("src", "app", "os", "layout.tsx");
+    expect(layout).toContain("NAVIGATION_CATEGORIES.map");
+    expect(layout).toContain("navigationCategoryFor(item)");
+    expect(layout).toContain("visible(principal, item)");
+    expect(layout).toContain("authorizedGovernedDestinations(principal)");
+    expect(layout).toContain("destinationHrefForRequest()");
+    expect(layout).toContain('label:');
+    expect(layout).toContain('"Foundation OS"');
+    expect(layout).toContain('"Noelia AI / HIVE"');
   });
 });
