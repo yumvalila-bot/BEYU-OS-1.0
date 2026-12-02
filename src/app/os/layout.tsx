@@ -36,8 +36,10 @@ export const dynamic = "force-dynamic";
  * scope cannot drift between navigation and deep-link authority. This remains presentation only — every
  * destination repeats its server-side guard.
  */
-async function visibleNav(principal: Principal): Promise<OsNavigationGroup[]> {
-  const destinations = await authorizedGovernedDestinations(principal);
+async function visibleNav(
+  principal: Principal,
+  destinations: Awaited<ReturnType<typeof authorizedGovernedDestinations>>,
+): Promise<OsNavigationGroup[]> {
   const governedDestinationHrefs = new Set(destinations.map((destination) => destination.href));
   // Sector OS entries and the Foundation platform use their canonical
   // destination resolver. Category membership is presentation only and does
@@ -129,7 +131,8 @@ export default async function OsLayout({ children }: { children: ReactNode }) {
       )
       .orderBy(desc(notifications.createdAt))
       .limit(5);
-    const nav = await visibleNav(principal);
+    const destinations = await authorizedGovernedDestinations(principal);
+    const nav = await visibleNav(principal, destinations);
 
     /*
      * Noelia shell facts — computed ONCE here, server-side, and passed to the
