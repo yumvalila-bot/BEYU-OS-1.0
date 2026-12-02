@@ -59,7 +59,7 @@ const MODULE_ROUTES: { href: string; label: string }[] = [
   { href: "/os/noelia", label: "Noelia / HIVE" },
   { href: "/os/finance", label: "Finance OS" },
   { href: "/os/agriculture", label: "Agriculture OS" },
-  { href: "/os/foundation", label: "Foundation organization" },
+  { href: "/os/foundation", label: "Foundation OS" },
   { href: "/os/settings", label: "Settings" },
   // Existing focused workspaces remain protected and discoverable beneath
   // their canonical capabilities.
@@ -218,10 +218,14 @@ describe("OS shell accessibility (authenticated)", () => {
   it.skipIf(!available)("renders the constitutional hierarchy, sector OSs and brand motto without hover", async () => {
     const { html } = await apiGet("/os", ceo);
     for (const label of [
-      "Executive",
-      "Shared capabilities",
-      "Sector operating systems",
-      "System",
+      "Home",
+      "Enterprise",
+      "Governance & Trust",
+      "People",
+      "Information",
+      "Operations",
+      "Sector Operating Systems",
+      "Administration",
       "Settings",
       "Finance OS",
       "Agriculture OS",
