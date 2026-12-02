@@ -41,6 +41,9 @@ for (const [width, height] of [[360, 800], [390, 844], [768, 900], [1024, 900], 
   test(`shared shell fits ${width}×${height} with intact artwork and usable history controls`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto("/os/ujenzi");
+    const desktopNavigation = page.getByRole("complementary", { name: "BEYU OS module navigation" });
+    if (width >= 1280) await expect(desktopNavigation).toBeVisible();
+    else await expect(desktopNavigation).toBeHidden();
     const history = page.getByRole("navigation", { name: "Page history" });
     await expect(history).toBeVisible();
     await expect(history).toHaveCount(1);
@@ -124,10 +127,17 @@ test("responsive module navigation supports mobile drawer, category expansion, s
 
   const trigger = page.getByRole("button", { name: "Open BEYU OS navigation" });
   await expect(trigger).toBeVisible();
+  const triggerBox = await trigger.boundingBox();
+  expect(triggerBox!.width).toBeGreaterThanOrEqual(44);
+  expect(triggerBox!.height).toBeGreaterThanOrEqual(44);
   await trigger.click();
 
   const drawer = page.getByRole("dialog", { name: "Responsive BEYU OS navigation" });
   await expect(drawer).toBeVisible();
+  const close = drawer.getByRole("button", { name: "Close BEYU OS navigation" });
+  const closeBox = await close.boundingBox();
+  expect(closeBox!.width).toBeGreaterThanOrEqual(44);
+  expect(closeBox!.height).toBeGreaterThanOrEqual(44);
   await expect(drawer.getByText("Home", { exact: true })).toBeVisible();
   await expect(drawer.getByText("Enterprise", { exact: true })).toBeVisible();
   await expect(drawer.getByText("Governance & Trust", { exact: true })).toBeVisible();
@@ -140,6 +150,8 @@ test("responsive module navigation supports mobile drawer, category expansion, s
   await expect(drawer.getByRole("link", { name: "Family Protection & Insurance", exact: true })).toBeVisible();
 
   const search = drawer.getByRole("searchbox", { name: "Search modules" });
+  const searchBox = await search.boundingBox();
+  expect(searchBox!.height).toBeGreaterThanOrEqual(44);
   await search.fill("Family Capital & Wealth");
   await expect(drawer.getByRole("link", { name: "Family Capital & Wealth", exact: true })).toBeVisible();
   await expect(drawer.getByRole("link", { name: "Finance OS", exact: true })).toHaveCount(0);
