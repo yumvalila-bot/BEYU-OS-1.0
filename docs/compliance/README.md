@@ -1,5 +1,15 @@
 # BEYU OS — Compliance, privacy & data governance
 
+## Healthcare standards, NABH & WHO normative frameworks
+
+See `STANDARDS_ACCREDITATION_FRAMEWORK.md` (PART XVII) and
+`STANDARDS_ACCREDITATION_IMPLEMENTATION_REPORT.md` (sections 12–15). Covers the
+healthcare assurance layer: Tanzanian law vs ISO vs NABH vs WHO, the 28-row
+standards catalogue, the NABH 6th Edition accreditation lifecycle, WHO adoption
+gateways, and the seven PART 57 quality metrics that are never combined into a
+single score.
+
+
 ## Compliance engine
 
 `assurance.compliance_obligations` + `assurance.compliance_assessments` model regulatory

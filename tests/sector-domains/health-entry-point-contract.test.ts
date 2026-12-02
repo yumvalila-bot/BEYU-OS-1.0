@@ -313,11 +313,16 @@ describe("C. authentication — the Health destination survives sign-in, the gat
 
   it("authorizes ONLY an ACTIVE federation link (absent, revoked and expired all deny)", () => {
     expect(authorization).toContain('ACTIVE_LINK_STATUS = "active"');
-    expect(authorization).toContain("eq(beyuIdentityLinks.status, ACTIVE_LINK_STATUS)");
-    expect(authorization).toContain('reason: "NOT_LINKED"');
-    expect(authorization).toContain('reason: "AUTHORIZATION_SERVICE_UNAVAILABLE"');
+    expect(authorization).toContain("reason: \"NOT_LINKED\"");
+    expect(authorization).toContain("reason: \"AUTHORIZATION_SERVICE_UNAVAILABLE\"");
     // A database that cannot answer fails CLOSED, and never becomes a grant.
     expect(authorization).toMatch(/catch[\s\S]{0,400}authorized: false, reason: "AUTHORIZATION_SERVICE_UNAVAILABLE"/);
+    // The lifecycle predicate is in the SQL actually sent to the Health
+    // database (read through the dedicated federation reader).
+    const federation = code(source("src", "lib", "health-federation.ts"));
+    expect(federation).toContain("status = 'active'");
+    expect(federation).toMatch(/WHERE beyu_user_id = \$1/);
+    expect(federation).toContain("BEYU_HEALTH_DATABASE_URL");
   });
 
   it("supports query parameters on the alias? No — the mount reads no URL at all", () => {
@@ -439,7 +444,6 @@ describe("D. frontend — the EXISTING sector SPA is mounted, not rebuilt", () =
 
 describe("E. API and backend — fail-closed, no false success", () => {
   const nextConfig = code(source("next.config.ts"));
-  const authorization = source("src", "lib", "health-os-authorization.ts");
 
   it("declares no rewrite to the sector backend (the identity bridge is not implemented)", () => {
     expect(nextConfig).not.toContain("async rewrites");
@@ -449,14 +453,29 @@ describe("E. API and backend — fail-closed, no false success", () => {
     expect(source("next.config.ts")).toContain("governed identity bridge");
   });
 
-  it("reads the federation link and nothing else from the sector schema", () => {
+  it("reads the federation link and nothing else from the sector database", () => {
     // The BEYU runtime must never hold a sector credential surface, a sector
-    // password hash, or a sector user record. It reads ONE bridge table, with an
-    // explicit column projection.
-    const tables = [...authorization.matchAll(/pgSchema\("([^"]+)"\)/g)].map((m) => m[1]);
-    expect(tables).toEqual(["beyu_identity"]);
-    expect(authorization).not.toMatch(/password_hash|passwordHash|secret|token/i);
-    expect(authorization).toContain("beyuIdentityLinks");
+    // password hash, or a sector patient record. The federation reader runs one
+    // parameterized SELECT against ONE bridge table (beyu_identity.beyu_identity_links),
+    // with an explicit column projection and an active-only status predicate.
+    const federation = source("src", "lib", "health-federation.ts");
+    // Match only single-line column lists of bare identifiers (actual SQL),
+    // never prose in comments.
+    const statements = [...federation.matchAll(/SELECT\s+([a-z_][a-z_,\s]*?)\s+FROM/gi)].map((m) => m[1]);
+    expect(statements.length).toBeGreaterThan(0);
+    for (const projection of statements) {
+      const cols = projection.split(",").map((c) => c.trim()).filter(Boolean);
+      for (const col of cols) {
+        expect(["global_user_id", "status", "linked_at"]).toContain(col);
+      }
+    }
+    expect(federation).toContain("beyu_identity.beyu_identity_links");
+    expect(federation).toContain("status = 'active'");
+    expect(federation).toMatch(/beyu_user_id = \$1/);
+    // No clinical/PHI surface, no credential material, no writes.
+    expect(federation).not.toMatch(/password_hash|passwordHash|secret|token/i);
+    expect(federation).not.toMatch(/health\.(patients|encounters|observations|appointments|diagnoses)/i);
+    expect(federation).not.toMatch(/\b(INSERT|UPDATE|DELETE|TRUNCATE|ALTER|DROP|CREATE)\b/i);
   });
 
   it("leaves the BEYU liveness probes alone (a different contract entirely)", () => {

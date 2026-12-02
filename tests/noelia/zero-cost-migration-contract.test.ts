@@ -24,8 +24,9 @@ describe("0086 file discipline", () => {
     };
     const entry = journal.entries.find((e) => e.idx === 86);
     expect(entry?.tag).toBe("0086_zero_cost_model_policy_and_local_embeddings");
-    // The head must be 0086 — a later migration has to update this deliberately.
-    expect(journal.entries.at(-1)?.idx).toBe(86);
+    // The head must be 0087 — a later migration has to update this deliberately.
+    expect(journal.entries.at(-1)?.idx).toBe(87);
+    expect(journal.entries.at(-1)?.tag).toBe("0087_standards_accreditation_framework");
   });
 
   it("never hides the breakpoint token inside a comment", () => {

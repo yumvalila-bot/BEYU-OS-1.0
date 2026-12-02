@@ -116,3 +116,16 @@ source, not merely deleted.
 3. No request-path module reads `BEYU_ADMIN_DATABASE_URL` — verified by grep across `src/`.
 4. Test credentials never enter production; production credentials never enter tests.
 5. As of F-NEW-2, database tooling emits only a failure **class** — never a hostname, port, user, database name or DSN.
+
+---
+
+## Addendum — 2026-12-02 (option (a) federation reader; not a regeneration of the matrix above)
+
+| Variable | Vercel Prod | GitHub | Local | Test | Consumer |
+|---|---|---|---|---|---|
+| `BEYU_HEALTH_DATABASE_URL` | **OPT — fails closed when unset** | NO | OPT | OPT | `src/lib/health-federation.ts` — the `/os/health` federation gate; the **only** root-app connection to the Health database. Server-only; must target the Health project (`beyu_health_federation_reader` login role granted `beyu_health_federation_read`, migration 032); SELECT-only on `beyu_identity.users` / `beyu_identity_links` / `tenants`, subject to RLS; no clinical schema; never in `NEXT_PUBLIC_*`; never printed (DSN failures are reported as failure **classes** only) |
+
+The matrix above was generated 2026-09-08 from then-current consumers and has been
+superseded in part by this addendum; the invariant "the sole database path is
+`DATABASE_URL` → `src/db/index.ts`" now has exactly one documented exception —
+this federation reader — used solely for the health-link authorization check.

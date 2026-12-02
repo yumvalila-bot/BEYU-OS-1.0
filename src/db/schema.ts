@@ -170,3 +170,18 @@ export * from "./schema/public-content";
  * noelia_workflows) — they do not replace or duplicate it.
  */
 export * from "./schema/noelia-cognitive";
+
+/*
+ * STANDARDS & ACCREDITATION FRAMEWORK (ISO / NABH / WHO) — additive, migration 0087.
+ *
+ * FOUR DISTINCT layers in ONE integrated auditable register: domestic &
+ * international legal obligations, ISO management-system standards, NABH
+ * healthcare accreditation (India's NABH under the Quality Council of India —
+ * NOT Tanzanian law), and WHO guidance (not Tanzanian legislation). The legal
+ * layer remains in compliance_obligations / compliance_assessments; this module
+ * adds the version-aware global catalogue, the standards-specific record model,
+ * the crosswalk and the change-monitoring ledger. Individual layers are never
+ * blended into one score; certification/accreditation requires independently
+ * verified evidence enforced at the database boundary.
+ */
+export * from "./schema/standards";

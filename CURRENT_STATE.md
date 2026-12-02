@@ -270,3 +270,121 @@ tsc+eslint clean everywhere; DR drill PASSED. Local beyu_os fingerprint
 **Final report:** `docs/remediation/PHASE28_FINAL_REPORT.md` — outcome
 **ENGINEERING_READY_WITH_EXTERNAL_BLOCKERS**; gates A–V; X-7 NEW (GitHub
 token invalid — 6 program commits local-only until reconnected).
+
+## 10. Live Health database — full migration chain applied (2026-12-02)
+
+**What happened:** the committed Health migration source (`sectors/health/backend/database/migrations/001..047`)
+was applied to the live Health Supabase project `ztulvqnvtxmiejnvdcit` (BEYU HEALTH OS, org
+`ryegyclrvbaelzhtovro`, eu-central-1, PG 17.6.1.155, ACTIVE_HEALTHY) via Supabase MCP
+`create_migration`, in file order, as comment/blank-line-stripped DDL (content-identical
+otherwise; `BEGIN`/`COMMIT` dropped; each migration tracked as a named Supabase migration).
+
+**Verified after apply:**
+
+- `public.beyu_migrations` created with the runner's governance columns (`checksum`, `owner`,
+  `sector`, `mode`, `provenance`); 47/47 rows `APPLIED`, `owner='health'`, `sector='HEALTH_OS'`,
+  provenance `manual_mcp_apply_2026-12-02`. Ledger rows were inserted manually (the Health
+  governed runner was NOT executed against the live DB); `beyu_migrations` ids are the full
+  `NNN_name` ids and checksums are sha256 of the committed up-files — matching the runner's
+  scheme.
+- Ledger↔source fingerprint verified byte-exact inside the DB:
+  `encode(sha256(convert_to(string_agg(checksum, E'\n' ORDER BY id), 'UTF8')), 'hex')`
+  = `f25d6834d1b3f1cfac47a9313867d45e6b7276ea009e3919064dbf680acdc6ec`, equal to the
+  fingerprint computed locally from the committed files (`sha256` of newline-joined checksums,
+  in file order).
+- Structural counts: 119 `health`-schema base tables; 123 RLS-enabled tables across
+  `health` + `beyu_identity`; `beyu_identity.roles` = 24, `permissions` = 111,
+  `role_permissions` = 375 (23/42/155 at 001 + 045's operational seeds); `health.noelia_tools`
+  seeded 13 rows. 042–047 tables exist; all data tables are empty (no facility, patient or
+  assessment data exists in the live DB).
+- Root project `siyzygezdmlxbvwttrdz`: unchanged this session; previously recorded as
+  0076–0087 applied, app ledger 88/88 APPLIED, standards tests 29/29 PASS. Root 0076–0087
+  remain unedited. Health 047 is ENABLE-only RLS (not FORCE) — known and intentional.
+- Root 0076–0087 ledger cross-check: all 12 versions present, mode `APPLIED`, and every
+  recorded checksum prefix matches the local up-files byte-exactly (0076 `0f833209a2a3` …
+  0087 `59bb782568c6`).
+
+**Root 0077–0083 effect verification (read-only, 2026-12-02):**
+
+- `0077`: all 10 restrictive policies present in `pg_policies` (8 `no_delete` on
+  legal_entity_profiles / entity_relationships / mcm_statutory_filings / intercompany_agreements /
+  consolidation_entities / consolidation_adjustments / mcm_capital_allocations /
+  mcm_module_links, plus `legal_entity_profiles_verified_immutable` RESTRICTIVE UPDATE and
+  `ownership_validations_no_update` RESTRICTIVE UPDATE). Matches the 0077 file and the
+  "10 restrictive policies" register entry.
+- `0078`+`0079`: constraint `mcm_module_links_uidx` = `UNIQUE (legal_entity_id, source_table,
+  source_id, link_role)` — the 0079-corrected order; 0078's transposition not present.
+- `0080`: all 16 additive `knowledge_sources` columns present; all 4 CHECK constraints
+  (`knowledge_sources_tax_source_auth_status_ck`, `_original_sha256_ck`,
+  `_effective_window_ck`, `_authoritative_evidence_ck`) and `knowledge_sources_tax_effective_idx`
+  present.
+- `0081`: `tax_return_drafts` exists with ENABLE + FORCE ROW LEVEL SECURITY, policy
+  `tax_return_drafts_scope` (ALL), trigger `tax_return_drafts_receipt_scope_trg`, function
+  `beyu_validate_tax_return_receipt_document()` present.
+- `0082`: `tenant_domains` carries `familyoffice.beyu.co.tz` (TDM_FAMILY_OFFICE_CAPABILITY_BASE,
+  ACTIVE) — the UPDATE executed; zero `beyuos.co.tz` rows remain. **`TDM_HEALTH_OS_BASE`
+  (health.beyu.co.tz OS_BASE) does NOT exist in the live root registry, and no `BEYU-HEALTH`
+  tenant row exists** — 0082's gated INSERT could not bootstrap it (its guard requires a
+  `tenants.code = 'BEYU-HEALTH'` row), so the health namespace base is absent by guard, not
+  by deletion. This is recorded as an open item requiring a governed human decision (create
+  the BEYU-HEALTH tenant + base row under normal change control, or explicitly accept the
+  absence); it was NOT changed here — this session performed verification only.
+- `0083`: `public_content` exists with ENABLE + FORCE RLS, policies
+  `public_content_tenant_manage` (ALL) and `public_content_anonymous_published_read` (SELECT).
+- `mcm_forced_rls`: **20 of 20** MCM tables created by 0076 show `relrowsecurity = true`
+  AND `relforcerowsecurity = true`.
+- `tenants` count in root = 1 (confirms the 0082 finding above).
+
+**Not verified / not claimed:**
+
+- Row-level behaviour of 002–047 was not individually re-tested in the live DB (001 seed counts
+  verified exactly; 045 verified only via aggregate role/permission counts).
+- No live clinical/operational data exists; nothing here implies any facility is assessed,
+  certified, accredited or live-operational. All standards rows remain NOT_ASSESSED.
+- The live apply used MCP `create_migration`, not the governed runner; runner parity is via
+  the checksum/fingerprint match above, not via an actual runner execution.
+- `FINAL_REPORT.md` untouched. The Health project was NOT paused/decommissioned.
+- Root 0077–0083 effects and `mcm_forced_rls` were verified read-only on 2026-12-02 (see above).
+  Root cause of the 0082 no-op was then proven (production carries only the minimal
+  constitutional foundation: `TEN_BEYU_GROUP` + `ROL_PLATFORM_ADMIN` + owner accounts; no
+  `BEYU-TZ`/`BEYU-HEALTH` tenants, `countries` populated incl. TZ). Running the full app seed
+  in production was rejected (it would insert thirteen fictional users with a shared password
+  and reset their credentials on every run). Instead the owner chose governed namespace-base
+  alignment (option B): `scripts/prepare-namespace-base.ts` was authored to create exactly
+  `TEN_BEYU_TZ` + `TEN_BEYU_HEALTH` + `TDM_HEALTH_OS_BASE` (deterministic ids, fail-closed,
+  audited, idempotent). It passed root `tsc --noEmit` and an end-to-end scratch-PostgreSQL-16
+  rehearsal (fresh 0000–0087 install, foundation → create run → no-op re-run → fail-closed
+  aborts on tampered domain row and tampered tenant row; zero stray audit events). It has NOT
+  been run against production; the procedure, preflight, verification SQL, rollback and honest
+  limits are in `docs/runbooks/CONSTITUTIONAL_NAMESPACE_BASE_ALIGNMENT_2026-12-02.md`. Platform
+  layer verified 2026-12-02: DNS/TLS/Vercel mapping for `health.beyu.co.tz` is DONE (all eight
+  destination hosts serve over HTTPS; `beyu-os-1-0.vercel.app/api/health` reports database UP;
+  TLS is Vercel-managed). The operative blocker for authenticated `/os/health` is NOT DNS — it
+  is (a) the missing registry row above, and (b) the root app's federation-link gate reading
+  `beyu_identity.beyu_identity_links` in the ROOT database, which carries no `beyu_identity`
+  schema at all (verified read-only), so the gate fails closed for every account; the Health
+  database's link table exists but is EMPTY (0 rows). Option (a) from runbook §9 — the
+  federation-reader path — is now IMPLEMENTED IN CODE (not production-executed): the gate no
+  longer reads the root database at all; it connects to the Health database via the new
+  server-only `BEYU_HEALTH_DATABASE_URL` secret (login role `beyu_health_federation_reader`,
+  granted Health migration 032's `beyu_health_federation_read` group role) and runs one
+  parameterized `SELECT global_user_id, status, linked_at FROM beyu_identity.beyu_identity_links
+  WHERE beyu_user_id = $1 AND status = 'active' LIMIT 1` (new `src/lib/health-federation.ts`;
+  bounded pool, 5 s connect/statement timeouts, verify-full TLS via `buildPgConnectionConfig`).
+  Absent config, wrong credentials, or any query error ⇒ `AUTHORIZATION_SERVICE_UNAVAILABLE`
+  (fail closed); absent active link ⇒ `NOT_LINKED`; never a grant on error. The reader can
+  SELECT the three identity tables only (users/links/tenants, subject to RLS), cannot write
+  (verified `42501` on scratch) and cannot reach any clinical schema (no grants exist).
+  Verified end-to-end against a scratch PostgreSQL 16 (never production): apply 001/002/003/
+  031/032 → create reader login role with 032's group → live gate probe: scratch user with an
+  active link AUTHORIZED, unknown user `NOT_LINKED`, wrong password / unset DSN ⇒
+  `AUTHORIZATION_SERVICE_UNAVAILABLE`. `npx tsc --noEmit` clean (needs ~6 GB heap); targeted
+  vitest suites green; the viz/authorization DB-backed suites fail with the same environmental
+  `DATABASE_URL is required` signature as the pristine base (46 failing assertions both before
+  and after — zero regressions). STILL NOT DONE (owner actions, in order): (1) create the
+  production login role (governed health-side migration or manual role SQL) and set
+  `BEYU_HEALTH_DATABASE_URL` in the Vercel production environment — WITHOUT it the gate keeps
+  failing closed; (2) run the namespace-base runbook to create `TDM_HEALTH_OS_BASE`;
+  (3) populate the Health link table via the health-side BeyuIdentityBridge governed flow;
+  (4) deploy the Health sector runtime (SPA auth remains 404 until then). See runbook §9/§10.
+  No production write was made.

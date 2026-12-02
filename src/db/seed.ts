@@ -9,6 +9,7 @@ import "dotenv/config";
 import { eq, sql } from "drizzle-orm";
 import { adminDb, adminPool } from "./admin";
 import * as s from "./schema";
+import { STANDARDS_CATALOGUE } from "@/lib/standards";
 import { fixedId, ID_PREFIX } from "@/lib/ids";
 import { hashPassword, sha256 } from "@/lib/crypto";
 import { encryptSecret, generateRecoveryCodes, generateTotpSecret, hashRecoveryCode } from "@/lib/mfa";
@@ -48,6 +49,33 @@ const BOOTSTRAP_PASSWORD_VALUE = BOOTSTRAP_PASSWORD;
 
 async function main() {
   /* ---------------- reference data ---------------- */
+  // Healthcare standards, ISO, NABH and WHO normative catalogue.
+  // Mirrors drizzle/0087_standards_accreditation_framework.sql seeds; the
+  // database migration is authoritative — this re-seeds the same 28 rows for
+  // environments bootstrapped from an empty schema, idempotently.
+  await adminDb
+    .insert(s.standardsCatalogue)
+    .values(
+      STANDARDS_CATALOGUE.map((s_) => ({
+        code: s_.code,
+        sourceClass: s_.sourceClass,
+        issuingOrganisation: s_.issuingOrganisation,
+        officialTitle: s_.officialTitle,
+        currentEdition: s_.currentEdition,
+        amendmentReference: s_.amendmentReference,
+        publicationDate: s_.publicationDate,
+        transitionDeadline: s_.transitionDeadline,
+        catalogueStatus: s_.catalogueStatus,
+        certifiable: s_.certifiable,
+        applicability: s_.applicability,
+        verificationStatus: s_.verificationStatus,
+        verifiedAt: s_.verifiedAt,
+        verificationNotes: s_.verificationNotes,
+        sourceUrl: s_.sourceUrl,
+        sourceAccessDate: s_.sourceAccessDate,
+      })),
+    )
+    .onConflictDoNothing();
   await adminDb
     .insert(s.countries)
     .values([

@@ -395,6 +395,17 @@ export const KNOWN_METADATA_DEBT = {
     // ledger checksum are both present and verified, which is what the gate
     // actually certifies.
     "0086",
+    // 0087 is the healthcare standards, NABH accreditation and WHO normative
+    // framework (standards_catalogue, compliance_standards_records,
+    // standards_crosswalk, standards_change_monitor + RLS + seeded reference
+    // data). Hand-authored SQL + journal entry, same documented policy as
+    // 0063–0086: no snapshot is fabricated, and the allowlist classification in
+    // scripts/runtime-privilege-allowlist.ts records the runtime privilege
+    // posture (standards_catalogue is read-only global reference; the other
+    // three are NO_DELETE accreditation evidence ledgers). What verifies the
+    // file itself is tests/compliance/standards-framework.test.ts plus the
+    // runtime privilege allowlist gate; no table-level snapshot is generated.
+    "0087",
   ] as string[],
   /** Journal inventory reconciled through 0048 on 2026-09-20.
    * Historical snapshots remain absent; no fabricated backdated snapshots. */
