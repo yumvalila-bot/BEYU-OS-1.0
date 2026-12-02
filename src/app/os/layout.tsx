@@ -160,8 +160,8 @@ export default async function OsLayout({ children }: { children: ReactNode }) {
       roles: principal.roles,
       tenantCode: principal.tenantCode,
       clearance: principal.clearance,
-      canSwitchOperatingSystem: nav.some(
-        (group) => group.group === "Sector Operating Systems" && group.items.length > 0,
+      canSwitchOperatingSystem: destinations.some(
+        (destination) => destination.level === "SECTOR_OS",
       ),
     };
 
