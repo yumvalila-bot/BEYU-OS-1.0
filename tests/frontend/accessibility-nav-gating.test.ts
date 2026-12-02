@@ -228,7 +228,7 @@ describe("OS shell accessibility (authenticated)", () => {
       "Operations",
       "Sector Operating Systems",
       "Administration",
-      "Settings",
+      "System Settings",
       "Finance OS",
       "Agriculture OS",
       "Foundation organization",
