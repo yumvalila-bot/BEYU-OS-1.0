@@ -571,6 +571,8 @@ describe("eight-category workspace navigation", () => {
     expect(layout).toContain("visible(principal, item)");
     expect(layout).toContain("authorizedGovernedDestinations(principal)");
     expect(layout).toContain("destinationHrefForRequest()");
+    expect(layout).toContain('destination.level === "SECTOR_OS"');
+    expect(layout).not.toContain('group.group === "Sector Operating Systems"');
     expect(layout).toContain('label:');
     expect(layout).toContain('"Foundation OS"');
     expect(layout).toContain('"Noelia AI / HIVE"');
