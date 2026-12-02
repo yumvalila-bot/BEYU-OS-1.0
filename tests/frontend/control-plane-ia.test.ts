@@ -576,5 +576,6 @@ describe("eight-category workspace navigation", () => {
     expect(layout).toContain('label:');
     expect(layout).toContain('"Foundation OS"');
     expect(layout).toContain('"Noelia AI / HIVE"');
+    expect(layout).toContain('"System Settings"');
   });
 });
