@@ -24,6 +24,8 @@ test("Back and Next traverse actual application history with keyboard activation
   // Hydrated Next navigation, not a synthetic page sequence in the component.
   await primary.getByRole("link", { name: "System Settings", exact: true }).click();
   await expect(page).toHaveURL(/\/os\/settings$/);
+  const administration = primary.locator("details").filter({ hasText: "Administration" });
+  expect(await administration.evaluate((element) => (element as HTMLDetailsElement).open)).toBe(true);
   const history = page.getByRole("navigation", { name: "Page history" });
   await expect(history).toHaveCount(1);
   const back = history.getByRole("button", { name: "Back", exact: true });
