@@ -19,7 +19,7 @@ test.beforeEach(async ({ context, baseURL }) => {
 test("Back and Next traverse actual application history with keyboard activation", async ({ page }) => {
   await page.goto("/os");
   // Hydrated Next navigation, not a synthetic page sequence in the component.
-  await page.locator('nav[aria-label="Primary"]').getByRole("link", { name: "Settings", exact: true }).click();
+  await page.locator('nav[aria-label="Primary"]').getByRole("link", { name: "System Settings", exact: true }).click();
   await expect(page).toHaveURL(/\/os\/settings$/);
   const history = page.getByRole("navigation", { name: "Page history" });
   await expect(history).toHaveCount(1);
