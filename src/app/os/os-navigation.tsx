@@ -95,7 +95,7 @@ function NavigationSections({
           return (
             <details
               key={section.group}
-              open={Boolean(normalizedQuery) || containsCurrentPage || section.group === "Executive"}
+              open={Boolean(normalizedQuery) || containsCurrentPage || section.group === "Home"}
               className="group/nav mb-2"
             >
               <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between rounded-md px-3 py-2 text-white/50 outline-none transition hover:bg-white/5 hover:text-white focus-visible:ring-2 focus-visible:ring-[#d4af37] [&::-webkit-details-marker]:hidden">
