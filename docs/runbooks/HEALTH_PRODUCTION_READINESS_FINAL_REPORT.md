@@ -242,8 +242,9 @@ practical consequence: the **non-superuser `beyu_runtime` role reads 28 rows fro
 `tenant_id`, RLS alone would not isolate it; the missing control is a restricted `SELECT` grant (or
 the documented absence recorded in the pinned register). This fails
 `tests/security/family-office-uncovered-table-isolation.test.ts` (RLS and DELETE registers are
-pinned) and, on the full run, `tests/specialist/compliance.test.ts`. These are **correct tests
-detecting a real, pre-existing security gap** — reported here, not fixed inside this PR.
+pinned, 2 failing tests) and `tests/specialist/compliance.test.ts` (**1 failing test**, verified:
+"defines no tables of its own" — 92 of its 93 tests pass). These are **correct tests detecting a
+real, pre-existing security gap** — reported here, not fixed inside this PR.
 
 **(b) `0087` is not statement-split.** The canonical migrator requires every migration from `0085`
 onward to be split on `--> statement-breakpoint` with at most one statement per fragment. A direct
@@ -275,11 +276,16 @@ contamination, not a product regression** — it is recorded here rather than qu
 None of these are Health production-readiness regressions, and none was skipped, weakened or
 deleted. The one label this branch *did* correct (`0000-0086` → `0000-0087`, and Health
 `001-046` → `001-049`) was required for the migration-label gate to agree with the canonical
-source; the root label was already stale in the base commit. That label test
-(`tests/architecture/p1-migration-labels.test.ts`) **passes locally (7/7)** on this branch and failed
-in the base-commit CI run only because that run's checkout did not include the Health migration
-folder at range — the same file is byte-identical on `main` and here, and this branch narrows the
-Health label to the true source range `001-049`.
+source; the root label was already stale in the base commit.
+
+That staleness is measurable, and it explains the label test exactly. At the base commit the
+derived ranges were **`0000-0087`** (`drizzle/`) and **`001-047`** (Health `database/migrations/`),
+while `ci.yml` claimed **`0000-0086`** and **`001-046`** — both off by one, in the base commit, with
+no change on this branch. `tests/architecture/p1-migration-labels.test.ts` is therefore a
+**pre-existing failure that this branch fixes**: the file is byte-identical to the base commit, it
+failed in the base-commit CI run, and it now **passes locally (7/7)** because `ci.yml` carries the
+true ranges (`0000-0087`, `001-049`). It is the one item in this section that was failing and no
+longer fails.
 
 ## 12. What this branch does **not** claim
 
@@ -288,7 +294,12 @@ Health label to the true source range `001-049`.
   `TDM_HEALTH_OS_BASE`, a production identity link, or a deployed Health backend.
 * It does **not** claim DNS/TLS/Vercel ownership of `health.beyu.co.tz`; that remains
   `verification_state=DOCUMENTED`, human-controlled platform evidence.
-* It does **not** claim the modified GitHub Actions workflow has executed.
+* It no longer needs to disclaim that "the modified GitHub Actions workflow has not executed": it
+  **has** executed, four times on this branch. On head `0a2c53b` every job is green except the Root
+  gate, and that gate was measured against the base commit rather than assumed (see §11). The
+  health job's own new steps — 048/049 apply, PGlite layer preserved, real-PostgreSQL security
+  suite, reader provision + independent verify + re-provision, 42/42 readiness cases, revoke drill —
+  all pass on the runner.
 * It does **not** claim the full Health backend Jest suite passed (it was killed by the sandbox
   memory ceiling).
 * Nothing here is a certification, an approval or an authorization to deploy.
