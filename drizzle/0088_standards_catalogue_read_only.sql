@@ -101,11 +101,31 @@ END
 $$;
 --> statement-breakpoint
 
--- 3. Keep the table readable: the catalogue is load-bearing for compliance
---    reads, so SELECT must remain available to the runtime role. The
---    authoritative grant is still the allowlist; this only prevents a
---    reconciliation from leaving the table entirely unreadable.
-GRANT SELECT ON TABLE public."standards_catalogue" TO beyu_runtime;
+-- 3. Keep the table readable once the runtime role exists — but never assume it
+--    does at migration time.
+--
+--    A bare `GRANT ... TO beyu_runtime` here fails a from-scratch migration on a
+--    clean database with `role "beyu_runtime" does not exist` (SQLSTATE 42704),
+--    because the role is provisioned by a LATER workflow step
+--    (`scripts/setup-db-role.ts`), not by the migrations. This file shipped that
+--    bare GRANT first and the CI "Apply canonical root migrations" step failed
+--    exactly there; the local cluster already had the role, which is why the
+--    failure could not reproduce locally until it was traced. 0081 guards this
+--    the same way, and 0085 documents why a migration must not be the source of
+--    runtime privilege at all: `setup-db-role.ts` REVOKEs everything on every
+--    public table and re-grants only what the allowlist permits, so a grant
+--    written here is reverted at the next reconciliation regardless.
+--
+--    Guarded, this is harmless and keeps a standalone migration run readable;
+--    the authoritative grant remains `scripts/runtime-privilege-allowlist.ts`
+--    (RUNTIME_TABLE_ALLOWLIST + RUNTIME_READ_ONLY_TABLES = SELECT only).
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'beyu_runtime') THEN
+    GRANT SELECT ON TABLE public."standards_catalogue" TO beyu_runtime;
+  END IF;
+END
+$$;
 --> statement-breakpoint
 
 -- 4. Prove the RLS guarantee is real rather than decorative.
