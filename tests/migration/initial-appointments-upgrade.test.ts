@@ -17,7 +17,15 @@ it.skipIf(!adminUrl)("0055 preserves actual ordinary appointment history with sa
  // current seed's drizzle inserts reference the mirrored search_tsv column, so
  // 0066 belongs in the predecessor baseline. The migration under test (0055)
  // remains the ONLY upgrade step applied after the predecessor state.
- for (const f of readdirSync(join(root, "drizzle")).filter((f) => /^\d+.*\.sql$/.test(f) && (Number(f.slice(0,4)) <= 54 || f === "0066_shared_search_fulltext.sql" || f === "0071_federation_trust.sql" || f === "0073_canonical_family_registry.sql" || f === "0080_tax_legal_authority_metadata.sql"))) copyFileSync(join(root,"drizzle",f),join(dir,"drizzle",f));
+  // 0087 (standards & accreditation) is additive-only: four new tables, their
+  // RLS policies, and reference-data seeds. Nothing in 0053-0059 depends on it,
+  // but `src/db/seed.ts` now seeds `standards_catalogue`, so the predecessor
+  // baseline must contain the schema the current seed writes to — otherwise the
+  // harness seeds today's data into a pre-0087 schema and fails with
+  // 'relation "standards_catalogue" does not exist'. This is the same reason
+  // 0066/0071/0073/0080 are already here.
+
+ for (const f of readdirSync(join(root, "drizzle")).filter((f) => /^\d+.*\.sql$/.test(f) && (Number(f.slice(0,4)) <= 54 || f === "0066_shared_search_fulltext.sql" || f === "0071_federation_trust.sql" || f === "0073_canonical_family_registry.sql" || f === "0080_tax_legal_authority_metadata.sql" || f === "0087_standards_accreditation_framework.sql"))) copyFileSync(join(root,"drizzle",f),join(dir,"drizzle",f));
  const run = (script: string, cwd: string, label: string) => {
   const r = spawnSync(process.execPath, [join(root,"node_modules/tsx/dist/cli.mjs"),join(root,script)], { cwd, env, encoding:"utf8", timeout: 60000 });
   writeFileSync(join(dir,`${label}.log`),(r.stdout ?? "") + (r.stderr ?? ""));
@@ -49,8 +57,8 @@ it.skipIf(!adminUrl)("0055 preserves actual ordinary appointment history with sa
   expect(after.map(({ authority_body_id, initial_charter_id, ...preserved }) => {
    expect(authority_body_id).toBeNull(); expect(initial_charter_id).toBeNull(); return preserved;
   })).toEqual(before);
-  // 60 = 0000-0054 (55) + 0066 shared-search baseline (1) + 0071 federation-trust baseline (1) + 0073 canonical-family-registry baseline (1, additive on people/family tables — same independent-baseline pattern as 0066/0071; the current seed targets the current drizzle schema) + 0080 tax-legal-authority metadata baseline (1, additive on knowledge_sources only — the current seed writes the tax/legal knowledge columns; same independent-baseline pattern as 0066/0071/0073) + 0055 under test (1).
-  expect(Number((await client.query("select count(*) as n from beyu_migrations where mode='APPLIED'")).rows[0].n)).toBe(60);
+  // 61 = 0000-0054 (55) + 0066 shared-search baseline (1) + 0071 federation-trust baseline (1) + 0073 canonical-family-registry baseline (1, additive on people/family tables — same independent-baseline pattern as 0066/0071; the current seed targets the current drizzle schema) + 0080 tax-legal-authority metadata baseline (1, additive on knowledge_sources only — the current seed writes the tax/legal knowledge columns; same independent-baseline pattern as 0066/0071/0073) + 0055 under test (1). + 0087 standards-accreditation baseline (1, additive: four tables + RLS + reference seeds — the current seed writes standards_catalogue; same independent-baseline pattern as 0066/0071/0073/0080)
+  expect(Number((await client.query("select count(*) as n from beyu_migrations where mode='APPLIED'")).rows[0].n)).toBe(61);
   async function runtimeScope(who: string, fn: () => Promise<void>) {
    await client.query("begin");
    try {
