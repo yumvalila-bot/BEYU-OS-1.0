@@ -220,18 +220,30 @@ disposable-DSN contract.
 
 ## 11. Honest residual failures (pre-existing, from the base commit's migration `0087`)
 
-The full root suite reports **24 failing tests in 24 files**. Every failing file is **byte-identical
-to the base commit** (`git diff <base> -- <path>` is empty for all of them). All of them trace to a
-single artefact merged in the base commit — `drizzle/0087_standards_accreditation_framework.sql`
-(with its `src/db/seed.ts` rows) — and to one database state I mutated during exploration.
+**CI-verified against the base commit, not just locally.** The base commit's own `main` run
+(`46949953912`, head `7d70b89`) fails the same job — *Root BEYU OS — PostgreSQL security gate* — and
+its failing files are a subset of this branch's. The two branch runs differ in exactly two
+annotations, and both are the same `standards_catalogue` table described in (a). This branch
+therefore adds **no new root-suite failure**; it merely surfaces one more symptom of the same
+pre-existing gap because a different table set gets pinned.
 
-**(a) `0087` adds two tables without RLS and without register entries** — `standards_catalogue` and
-`compliance_standards_records`. Verified directly: both tables are created in `0087`, and the live
-`arrivedUnprotected` diff is exactly `["standards_catalogue"]`. This fails:
-`tests/specialist/compliance.test.ts` (standards must not be "a second truth") and
-`tests/security/family-office-uncovered-table-isolation.test.ts` (the RLS/DELETE registers are
-pinned). These are **correct tests detecting a real, pre-existing security gap** — the tables have
-no RLS and no least-privilege review.
+A caveat on counting: GitHub returns at most **10 annotations per check run** (no `Link` header;
+verified), so neither job's annotation count is the true failure count. The local run of the same
+nine files on the same schema gives **9 files / 10 tests failing**, all of them in files that are
+**byte-identical to the base commit** (`git diff 7d70b89..HEAD -- <path>` is empty for all nine).
+
+**(a) `0087` adds `standards_catalogue` without RLS and without a register entry.**
+Verified directly on the disposable database: `0087` enables and forces RLS with a tenant policy for
+`compliance_standards_records`, `standards_crosswalk` and `standards_change_monitor`, but **never
+for `standards_catalogue`** — which its own header documents as "global… read-only for the runtime
+role". The live `arrivedUnprotected` diff is exactly `["standards_catalogue"]`. I also confirmed the
+practical consequence: the **non-superuser `beyu_runtime` role reads 28 rows from
+`standards_catalogue`** with `rolsuper=false`, `rolbypassrls=false`. Because the table has no
+`tenant_id`, RLS alone would not isolate it; the missing control is a restricted `SELECT` grant (or
+the documented absence recorded in the pinned register). This fails
+`tests/security/family-office-uncovered-table-isolation.test.ts` (RLS and DELETE registers are
+pinned) and, on the full run, `tests/specialist/compliance.test.ts`. These are **correct tests
+detecting a real, pre-existing security gap** — reported here, not fixed inside this PR.
 
 **(b) `0087` is not statement-split.** The canonical migrator requires every migration from `0085`
 onward to be split on `--> statement-breakpoint` with at most one statement per fragment. A direct
@@ -263,7 +275,11 @@ contamination, not a product regression** — it is recorded here rather than qu
 None of these are Health production-readiness regressions, and none was skipped, weakened or
 deleted. The one label this branch *did* correct (`0000-0086` → `0000-0087`, and Health
 `001-046` → `001-049`) was required for the migration-label gate to agree with the canonical
-source; the root label was already stale in the base commit.
+source; the root label was already stale in the base commit. That label test
+(`tests/architecture/p1-migration-labels.test.ts`) **passes locally (7/7)** on this branch and failed
+in the base-commit CI run only because that run's checkout did not include the Health migration
+folder at range — the same file is byte-identical on `main` and here, and this branch narrows the
+Health label to the true source range `001-049`.
 
 ## 12. What this branch does **not** claim
 
