@@ -20,7 +20,7 @@
 
 | Claim | Evidence | Verdict |
 |---|---|---|
-| Work started from, and is reviewed against, the stated base commit | Base `7d70b89` (`Merge pull request #138…`); branch `arena/2706e8a7-beyu-os-1-0`. Head is `8a9cba1` + report commits — the branch is **not** at the base commit, by construction. | PASS |
+| Work started from, and is reviewed against, the stated base commit | Base `7d70b89` (`Merge pull request #138…`); branch `arena/2706e8a7-beyu-os-1-0`. The branch **is not** at the base commit, by construction; this report describes the branch tip (the PR shows the exact SHA). | PASS |
 | The four blockers were gaps in existing controls, not missing subsystems | Existing at the base commit and (except where noted) unmodified: `src/lib/health-os-authorization.ts`, `src/lib/health-federation.ts` *(modified: the gate now also requires an ACTIVE Health account — §4)*, `src/app/os/health/mount.ts`, Health migrations `002/006/031/032`, `scripts/prepare-namespace-base.ts` *(modified: now imports the shared contract — §3)*, `scripts/setup-governance-db-role.ts`, `scripts/audit-runtime-privileges.ts`, `scripts/migrate.ts`, `sectors/health/backend/src/database/migration-runner.ts` | PASS |
 | Both Health URL planes already had a consumer contract | `src/lib/health-federation.ts` (DSN) and `next.config.ts` (`HEALTH_API_URL` proxy target); `.env.example` documents both as server-only | PASS |
 | Migration `0082` and the legacy alias exist and are exercised | `drizzle/0082_*`; `tests/tenant-domain/canonical-namespace-alignment.test.ts`; probe of `/health/os` in the runtime verifier | PASS |
