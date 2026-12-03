@@ -24,9 +24,11 @@ describe("0086 file discipline", () => {
     };
     const entry = journal.entries.find((e) => e.idx === 86);
     expect(entry?.tag).toBe("0086_zero_cost_model_policy_and_local_embeddings");
-    // The head must be 0087 — a later migration has to update this deliberately.
-    expect(journal.entries.at(-1)?.idx).toBe(87);
-    expect(journal.entries.at(-1)?.tag).toBe("0087_standards_accreditation_framework");
+    // The head must be 0088 — a later migration has to update this deliberately.
+    // 0088 is the read-only enforcement half of 0087 and adds no table, column
+    // or constraint, so the zero-cost contract asserted on 0086 is unaffected.
+    expect(journal.entries.at(-1)?.idx).toBe(88);
+    expect(journal.entries.at(-1)?.tag).toBe("0088_standards_catalogue_read_only");
   });
 
   it("never hides the breakpoint token inside a comment", () => {

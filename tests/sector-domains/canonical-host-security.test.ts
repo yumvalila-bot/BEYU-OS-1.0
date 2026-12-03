@@ -345,7 +345,7 @@ describe("7. one application, one registry, one Noelia, no duplicate identities"
     // and the directory check below still proves no such migration exists. The
     // head is named explicitly so any new migration must update this test
     // deliberately — which is what this line records.
-    expect(journal.entries.at(-1)?.tag).toBe("0087_standards_accreditation_framework");
+    expect(journal.entries.at(-1)?.tag).toBe("0088_standards_catalogue_read_only");
     expect(readdirSync(path.join(ROOT, "drizzle")).some((f) => /domain|subdomain|host/i.test(f) && f > "0074")).toBe(false);
   });
 
