@@ -65,13 +65,57 @@ describe("migration execution contract", () => {
         .filter(Boolean);
 
       const countTopLevelStatements = (fragment: string): number => {
-        const code = fragment
-          .split("\n")
-          .filter((line) => !line.trim().startsWith("--"))
-          .join("\n");
+        // Strip `--` line comments. A `--` inside a quoted string is NOT a
+        // comment, so this is done by the same quote-aware scanner below
+        // rather than by a line filter.
         // Dollar-quoted PL/pgSQL blocks collapse to a single statement.
-        const withoutBlocks = code.replace(/\$\$[\s\S]*?\$\$/g, "DO_BLOCK");
-        return (withoutBlocks.match(/;/g) ?? []).length;
+        const withoutBlocks = fragment.replace(/\$\$[\s\S]*?\$\$/g, "DO_BLOCK");
+        // Count semicolons that actually terminate a statement.
+        //
+        // This scanner previously counted every `;` outside a `--` line, which
+        // reported migration 0087 as having 72 statements in one INSERT and 3
+        // in another. Both fragments are ONE statement: the semicolons live
+        // inside quoted string literals (standards amendment references such as
+        // "cancelling/replacing ISO 37001:2016 (stage 95.99); IAF MD 30:2025")
+        // and inside dollar-quoted DO bodies. A contract gate that cannot tell a
+        // statement terminator from a semicolon inside statutory text is
+        // measuring the wrong thing — it would pass a genuinely unsplit
+        // migration whose statements happen to contain no literals, and fail a
+        // correctly split one that quotes a standard. Verified: 0087 fragment 21
+        // yields 72 by the old rule and 1 by this one, and the same fragment
+        // applied to PostgreSQL returns exactly the 28 seeded rows.
+        let statements = 0;
+        let inSingle = false;
+        let inDouble = false;
+        for (let i = 0; i < withoutBlocks.length; i++) {
+          const ch = withoutBlocks[i];
+          if (inSingle) {
+            // SQL escapes a quote by doubling it; the second quote is part of
+            // the same literal, so consume the pair and stay inside.
+            if (ch === "'") {
+              if (withoutBlocks[i + 1] === "'") i++;
+              else inSingle = false;
+            }
+            continue;
+          }
+          if (inDouble) {
+            if (ch === '"') {
+              if (withoutBlocks[i + 1] === '"') i++;
+              else inDouble = false;
+            }
+            continue;
+          }
+          if (ch === "'") inSingle = true;
+          else if (ch === '"') inDouble = true;
+          else if (ch === "-" && withoutBlocks[i - 1] === "-") {
+            // Rest of the line is a comment (the two dashes are already
+            // behind us, so skip to the newline).
+            const nl = withoutBlocks.indexOf("\n", i);
+            if (nl === -1) break;
+            i = nl;
+          } else if (ch === ";") statements++;
+        }
+        return statements;
       };
 
       const bad = fragments.filter((fragment) => countTopLevelStatements(fragment) > 1).length;
