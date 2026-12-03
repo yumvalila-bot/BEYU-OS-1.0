@@ -406,6 +406,33 @@ export const KNOWN_METADATA_DEBT = {
     // file itself is tests/compliance/standards-framework.test.ts plus the
     // runtime privilege allowlist gate; no table-level snapshot is generated.
     "0087",
+    // 0088 is the read-only enforcement half of 0087: it enables + forces RLS
+    // on `standards_catalogue`, adds the single SELECT-only policy
+    // `standards_catalogue_read_only`, asserts that no non-SELECT policy exists
+    // on the table, and grants the runtime role SELECT only.
+    //
+    // It is registered here for exactly the reason 0085 was, and the parallel is
+    // deliberate: 0088 is a POLICY-ONLY corrective migration. It creates no
+    // table, adds no column, and defines no constraint, so the resulting
+    // table-level state is IDENTICAL to 0087 — which is why no separate
+    // snapshot is fabricated for it and why `scripts/migration/snapshot.ts`
+    // would correctly refuse to write a non-existent diff. That is the same
+    // "recreates properties rather than shape" argument this register already
+    // accepts for 0077–0079 and 0085.
+    //
+    // Why the policy-only migration exists at all: 0087's own comment in
+    // scripts/runtime-privilege-allowlist.ts declared `standards_catalogue`
+    // read-only, but the table was also listed in RUNTIME_TABLE_ALLOWLIST, and
+    // scripts/setup-db-role.ts:221 unconditionally runs
+    // `grant insert, update, delete` for every allowlisted table. The declared
+    // posture and the granted posture disagreed, and the granted one won: the
+    // runtime role held DELETE on a global reference registry. 0087 cannot be
+    // edited (its checksum is already ledgered), so the correction is forward.
+    // What verifies 0088 is not metadata but the live database: RLS is forced,
+    // exactly one policy exists and its cmd is SELECT, and a probe as the real
+    // `beyu_runtime` role (rolsuper=false, rolbypassrls=false) reads the
+    // catalogue and is refused 42501 on INSERT/UPDATE/DELETE.
+    "0088",
   ] as string[],
   /** Journal inventory reconciled through 0048 on 2026-09-20.
    * Historical snapshots remain absent; no fabricated backdated snapshots. */

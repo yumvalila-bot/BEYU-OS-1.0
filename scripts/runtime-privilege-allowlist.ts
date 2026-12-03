@@ -236,9 +236,14 @@ export const RUNTIME_TABLE_ALLOWLIST = [
   "federation_verifications",
   "financial_periods",
   // standards_catalogue (migration 0087) is a GLOBAL reference table of
-  // official ISO/NABH/WHO metadata. It is read-only for the runtime by
-  // convention (like noelia_golden_cases): edits belong to governed
-  // migrations after Legal/Quality review, never to the app runtime.
+  // official ISO/NABH/WHO metadata, readable by the runtime.
+  //
+  // It belongs in this list AND in RUNTIME_READ_ONLY_TABLES: a table absent
+  // from this list receives NO privilege at all (setup-db-role.ts skips it
+  // entirely, SELECT included), while the READ_ONLY list is what withholds
+  // INSERT/UPDATE/DELETE. Removing it from here — the obvious reading of an
+  // earlier comment — silently made the catalogue unreadable to the runtime,
+  // which a live probe caught before this reached CI. Do not remove it again.
   "standards_catalogue",
   "formation_cases",
   "foundation_assets",
@@ -592,6 +597,15 @@ export const RUNTIME_READ_ONLY_TABLES = [
   // Benchmark definitions and adversarial probes. Read-only to the runtime role
   // so the system under test cannot edit its own tests.
   "noelia_golden_cases",
+  // Official ISO/NABH/WHO metadata added by migration 0087. Its own header in
+  // `drizzle/0087_standards_accreditation_framework.sql` says it is "read-only
+  // for the runtime role", and the allowlist comment above has said the same
+  // since it was classified — but it was placed in RUNTIME_TABLE_ALLOWLIST,
+  // whose category grants INSERT, UPDATE and DELETE. The prose and the code
+  // disagreed, so `beyu_runtime` could rewrite or destroy statutory standards
+  // metadata. Classified READ-ONLY here, which is the category the comment
+  // always described. See migration 0088 for the accompanying RLS guarantee.
+  "standards_catalogue",
 ] as const;
 
 /**
