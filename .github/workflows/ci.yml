@@ -1002,6 +1002,21 @@ jobs:
             || { echo "::error::no Health real-PostgreSQL tests actually executed"; exit 1; }
           echo "Health real-PostgreSQL security suite executed."
 
+      - name: Install root dependencies for the federation scripts
+        # The two federation steps below run from the repository root because
+        # the shared contract (src/lib/health/production-contract.ts) lives
+        # there, and every other step in this job installs only
+        # sectors/health/backend. Without this, `npm run db:...` cannot resolve
+        # tsx and `npx vitest` cannot resolve vitest (exit 127), which is what
+        # the first run of this job reported.
+        #
+        # Installed only here, never before the backend gates, so those gates
+        # keep proving the backend's own dependency set. The root package
+        # declares no postinstall/preinstall hook, so npm ci has no side
+        # effects beyond node_modules.
+        working-directory: .
+        run: npm ci --no-audit --no-fund
+
       - name: Provision and independently verify the Health federation reader
         # Proves the DB-role/secret contract end to end on a disposable
         # PostgreSQL 16 instance, exactly as RB-01 describes it for an operator:
@@ -1033,6 +1048,9 @@ jobs:
 
           # BEFORE: the login exists (048) but holds no password, so the reader
           # DSN must fail. If it ever succeeds, the migration leaked a credential.
+          # psql comes from the service container image and this job's earlier
+          # steps already use it successfully; it is NOT what failed in the first
+          # run (that was a missing tsx, exit 127, fixed by the npm ci above).
           if PGPASSWORD=ci_federation_reader_password_not_a_secret \
                psql -h 127.0.0.1 -U beyu_health_federation_reader -d beyu_health -Atqc 'select 1' >/dev/null 2>&1; then
             echo "::error::reader authenticated before the governed provisioning step"
