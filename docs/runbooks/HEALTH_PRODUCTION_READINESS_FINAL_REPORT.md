@@ -141,6 +141,21 @@ every real credential assignment, and the phase-12 matrix still fails on any
 were **false positives on a branch that only added hardening**, and that is
 recorded here rather than silently reverted.
 
+A **third** CI failure was a genuine defect in this branch's own CI wiring, not a
+false positive. Once the two gates above were fixed, the Health backend job got
+past *PGlite layer preserved* and *real-PostgreSQL security suite* and failed at
+the new step *Provision and independently verify the Health federation reader*
+with **exit 127**. That job installs only `sectors/health/backend`; the two new
+federation steps run from the repository root (where the shared contract lives),
+so `tsx` and `vitest` were not resolvable. The fix installs the root lockfile
+immediately **before** those two steps and **after** every backend gate, so the
+backend gates still prove the backend's own dependency set (the root package has
+no `postinstall`/`preinstall` hook). The whole chain was then re-executed locally
+against the disposable PostgreSQL 16 database — plan → provision → independent
+verify → idempotent re-provision → **42/42 readiness cases with zero skips** →
+revoke drill → verify fails with `LOGIN_REQUIRED`/`READER_CONNECTION_OR_QUERY_FAILED`
+→ role retained `NOLOGIN` with `CONNECTION LIMIT 0`.
+
 The PR branch was rebased into one commit so the corrected text is the text in
 history; the force-push replaced only this branch's own two unmerged commits, and
 `main` was not rewritten.
