@@ -191,9 +191,15 @@ describe("Federation Read-Only Role — Privilege Boundary", () => {
     const files = fs
       .readdirSync(MIGRATIONS_DIR)
       .filter((f) => f.endsWith(".up.sql"));
-    expect(files.some((f) => f.includes("032_federation_read_grants"))).toBe(true);
-    expect(files.some((f) => f.includes("048_health_federation_production_reader"))).toBe(true);
-    expect(files.some((f) => f.includes("049_federation_read_column_minimization"))).toBe(true);
+    expect(files.some((f) => f.includes("032_federation_read_grants"))).toBe(
+      true,
+    );
+    expect(
+      files.some((f) => f.includes("048_health_federation_production_reader")),
+    ).toBe(true);
+    expect(
+      files.some((f) => f.includes("049_federation_read_column_minimization")),
+    ).toBe(true);
   });
 
   it("048 creates a constrained LOGIN that inherits only the read group", async () => {
@@ -223,7 +229,10 @@ describe("Federation Read-Only Role — Privilege Boundary", () => {
       rolconnlimit: 5,
     });
 
-    const memberships = await conn.query<{ role: string; admin_option: boolean }>(
+    const memberships = await conn.query<{
+      role: string;
+      admin_option: boolean;
+    }>(
       `SELECT granted.rolname AS role, m.admin_option
          FROM pg_auth_members m
          JOIN pg_roles member ON member.oid = m.member
