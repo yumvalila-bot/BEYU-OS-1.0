@@ -8,19 +8,20 @@ database (`siyzygezdmlxbvwttrdz`) with the admin/migration DSN, after reading th
 
 ## 1. What this is
 
-One governed, audited, idempotent, one-time data operation that creates exactly three rows
+One governed, audited, idempotent, one-time data operation that creates exactly four rows
 in the live root database:
 
 | Row | Id | Purpose |
 |---|---|---|
 | BEYU-TZ country tenant | `TEN_BEYU_TZ` | Parent of the Health sector tenant (same ids/values as the application seed) |
 | BEYU Health OS sector tenant | `TEN_BEYU_HEALTH` | Namespace owner required by migration 0082's gated INSERT and the Health mount namespace gate |
+| Canonical Health OS registry authority | `OSR_HEALTH_OS` | `HEALTH_OS` SECTOR_OS authority, `ACTIVE` — the single registry source of truth the namespace references |
 | Health OS base domain | `TDM_HEALTH_OS_BASE` | `health.beyu.co.tz` OS_BASE, ACTIVE, `DOCUMENTED` / `PLATFORM_DEPLOYMENT_CONFIG` — the registry row that lets the root application RECOGNISE the Health namespace |
 
-It creates **no** user, credential, MFA material, role assignment, legal entity, or
-demo/reference data. It writes one audit event (`bootstrap.namespace_base.prepared`) if and
-only if it creates something. It never patches an existing row: any divergence fails closed
-before writes.
+It creates **no** user, credential, MFA material, role assignment, legal entity, tenant
+binding, or demo/reference data. It writes one audit event
+(`bootstrap.namespace_base.prepared`) if and only if it creates something. It never patches
+an existing row: any divergence fails closed before writes.
 
 ## 2. Why not `npm run seed` (the full constitutional seed)
 
@@ -69,14 +70,20 @@ and must not be edited.
 ## 5. Procedure
 
 ```bash
-# (1) Read-only preflight — expect: foundation matches; 0/1/3 rows awaiting creation.
-npx tsx scripts/prepare-namespace-base.ts   # see §7 for expected output
+# (1) Read-only preflight — expect: foundation matches; report what would be created.
+BEYU_ADMIN_DATABASE_URL='<pooler DSN>' npm run ops:prepare-namespace-base -- --dry-run
 
-# (2) Execute (same command; it is idempotent — running it "twice" is safe,
-#     the second run is a no-op that reports what already existed).
-BEYU_ADMIN_DATABASE_URL='<pooler DSN>' npx tsx scripts/prepare-namespace-base.ts
+# (2) Execute (idempotent — running it "twice" is safe, the second run is a
+#     no-op that reports what already existed). The acknowledgement is a
+#     deliberate operator gate; do not set it in shared CI.
+BEYU_ADMIN_DATABASE_URL='<pooler DSN>' \
+BEYU_NAMESPACE_BOOTSTRAP_ACK=PREPARE_HEALTH_OS_NAMESPACE \
+  npm run ops:prepare-namespace-base
 
-# (3) Immediate verification (read-only SQL, §6).
+# (3) Immediate independent read-back (read-only).
+BEYU_ADMIN_DATABASE_URL='<pooler DSN>' \
+BEYU_EXPECT_NAMESPACE_BOOTSTRAP_AUDIT=1 \
+  npm run verify:health-namespace-base -- --surface https://health.beyu.co.tz
 ```
 
 ## 6. Post-run verification (read-only)
@@ -117,33 +124,23 @@ First (creating) run:
 Health OS namespace base verified.
   - BEYU-TZ country tenant: created.
   - BEYU-HEALTH sector tenant: created.
+  - Canonical os_registry HEALTH_OS: created.
   - TDM_HEALTH_OS_BASE (health.beyu.co.tz, ACTIVE, DOCUMENTED): created.
 ```
 
-Re-run: all three report `already present`. Any other output shape — in particular any
+Re-run: all four report `already present`/`already present and exact`. Any other output shape — in particular any
 "conflicts … Refusing to patch" / "already assigned" / "diverges" error — means the run
 aborted **without writing anything**; reconcile the registry by hand under change control.
 Never edit the script to force convergence, and never edit applied migration 0082.
 
 ## 8. Rollback
 
-Only if nothing depends on the new rows (no `<tenant>.health.beyu.co.tz` binding rows, no
-runtime traffic):
-
-```sql
-BEGIN;
-DELETE FROM tenant_domains WHERE id = 'TDM_HEALTH_OS_BASE';
--- Only if TEN_BEYU_HEALTH / TEN_BEYU_TZ were created by this run and have no children:
-DELETE FROM tenants WHERE id = 'TEN_BEYU_HEALTH';
-DELETE FROM tenants WHERE id = 'TEN_BEYU_TZ';
-COMMIT;
-```
-
-Check first: `SELECT count(*) FROM tenant_domains WHERE tenant_id IN ('TEN_BEYU_HEALTH','TEN_BEYU_TZ');`
-must be 1 (the base row, deleted above) and no `role_assignments`/`users` reference the
-sector tenant. If anything depends on them, do NOT delete — suspend instead
-(`UPDATE tenant_domains SET status='SUSPENDED'`) under change control, or restore from the
-pre-run backup. The audit event remains regardless; that is intentional.
+Do not perform an ad-hoc `DELETE` of the registry rows. If the bootstrap must be reversed,
+the TDM owner uses the approved registry lifecycle/change process to retire or suspend the
+entry, records a rollback audit event, and re-runs `verify:health-namespace-base`. If a
+pre-change backup must be restored, the database owner executes that recovery under a
+separate approved plan. The original bootstrap audit event remains regardless; that is
+intentional.
 
 ## 9. Platform layer reality check (2026-12-02, verified by public HTTPS fetch + read-only DB inspection)
 

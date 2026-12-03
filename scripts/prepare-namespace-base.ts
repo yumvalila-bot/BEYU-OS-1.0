@@ -50,8 +50,12 @@
  *   - Transactional with an advisory lock; audited (single audit event) when —
  *     and only when — this run actually creates something.
  *
- * USAGE (owner-run, against production)
- *   BEYU_ADMIN_DATABASE_URL=... npx tsx scripts/prepare-namespace-base.ts
+ * USAGE (owner-run, against production; never a shared CI step)
+ *   BEYU_NAMESPACE_BOOTSTRAP_ACK=PREPARE_HEALTH_OS_NAMESPACE \
+ *   BEYU_ADMIN_DATABASE_URL=... npm run ops:prepare-namespace-base
+ *
+ * Read-only plan (rolls the transaction back, including the audit event):
+ *   BEYU_ADMIN_DATABASE_URL=... npm run ops:prepare-namespace-base -- --dry-run
  */
 import "dotenv/config";
 import { fileURLToPath } from "node:url";
@@ -63,7 +67,7 @@ import {
   CANONICAL_BOOTSTRAP_TENANT,
 } from "../src/lib/bootstrap/foundation";
 import { recordAuditTx, type Tx } from "../src/lib/audit";
-import { fixedId, ID_PREFIX, newId } from "../src/lib/ids";
+import { ID_PREFIX, newId } from "../src/lib/ids";
 
 type CanonicalTenant = {
   readonly id: string;
@@ -74,37 +78,19 @@ type CanonicalTenant = {
   readonly countryCode: string;
 };
 
-export const CANONICAL_TZ_TENANT: CanonicalTenant = {
-  id: fixedId(ID_PREFIX.tenant, "BEYU_TZ"),
-  code: "BEYU-TZ",
-  name: "BEYU Tanzania Country Tenant",
-  type: "COUNTRY" as const,
-  parentTenantId: CANONICAL_BOOTSTRAP_TENANT.id,
-  countryCode: "TZ",
-};
-
-export const CANONICAL_HEALTH_TENANT: CanonicalTenant = {
-  id: fixedId(ID_PREFIX.tenant, "BEYU_HEALTH"),
-  code: "BEYU-HEALTH",
-  name: "BEYU Health OS Tenant",
-  type: "SECTOR" as const,
-  parentTenantId: CANONICAL_TZ_TENANT.id,
-  countryCode: "TZ",
-};
-
-export const HEALTH_OS_BASE_DOMAIN = {
-  id: fixedId(ID_PREFIX.tenantDomain, "HEALTH_OS_BASE"),
-  tenantId: CANONICAL_HEALTH_TENANT.id,
-  os: "HEALTH_OS",
-  hostname: "health.beyu.co.tz",
-  domainType: "OS_BASE" as const,
-  status: "ACTIVE" as const,
-  verificationState: "DOCUMENTED" as const,
-  verificationMethod: "PLATFORM_DEPLOYMENT_CONFIG",
-  verificationEvidence:
-    "deployment-platform:DNS + Vercel domain configuration (human-controlled; docs/architecture/TENANT_DOMAIN_ARCHITECTURE.md)",
-  registeredBy: "SEED/CONSTITUTIONAL_BOOTSTRAP",
-  classification: "INTERNAL" as const,
+// Re-exported from the shared production contract so the writer and the
+// independent verifier assert the same canonical records.
+import {
+  CANONICAL_HEALTH_TENANT,
+  CANONICAL_TZ_TENANT,
+  HEALTH_OS_BASE_DOMAIN,
+  HEALTH_OS_REGISTRY,
+} from "../src/lib/health/production-contract";
+export {
+  CANONICAL_HEALTH_TENANT,
+  CANONICAL_TZ_TENANT,
+  HEALTH_OS_BASE_DOMAIN,
+  HEALTH_OS_REGISTRY,
 };
 
 type Db = typeof adminDb;
@@ -157,9 +143,87 @@ async function ensureTenant(
   return true;
 }
 
+/**
+ * The OS registry remains the single source of truth for what HEALTH_OS is.
+ * The minimal production foundation intentionally does not seed the registry,
+ * so this bootstrap creates exactly the canonical HEALTH_OS row when absent.
+ * An existing row must match the application contract field-for-field; a
+ * divergent registry is reconciled through change control, never patched here.
+ */
+async function ensureHealthOsRegistry(
+  db: Pick<Db, "select" | "insert">,
+): Promise<boolean> {
+  const expected = HEALTH_OS_REGISTRY;
+  const byId = await db.select().from(s.osRegistry).where(eq(s.osRegistry.id, expected.id)).limit(1);
+  const byCode = await db.select().from(s.osRegistry).where(eq(s.osRegistry.code, expected.code)).limit(1);
+  if (byCode[0] && byCode[0].id !== expected.id) {
+    throw new Error(
+      `OS registry code ${expected.code} is already assigned to a different row (${byCode[0].id}). Refusing to proceed.`,
+    );
+  }
+  const existing = byId[0];
+  if (existing) {
+    const json = (value: unknown) => JSON.stringify(value);
+    const matches =
+      existing.code === expected.code &&
+      existing.name === expected.name &&
+      existing.kind === expected.kind &&
+      existing.purpose === expected.purpose &&
+      existing.ownerRole === expected.ownerRole &&
+      existing.authorityScope === expected.authorityScope &&
+      json(existing.dataAuthority) === json(expected.dataAuthority) &&
+      json(existing.dependencies) === json(expected.dependencies) &&
+      json(existing.apis) === json(expected.apis) &&
+      json(existing.events) === json(expected.events) &&
+      json(existing.complianceFrameworks) === json(expected.complianceFrameworks) &&
+      existing.classification === expected.classification &&
+      existing.lifecycle === expected.lifecycle;
+    if (!matches) {
+      throw new Error(
+        `OS registry row ${expected.id} exists but diverges from the canonical HEALTH_OS contract. ` +
+          `Refusing to patch an existing registry row. Reconcile it under change control.`,
+      );
+    }
+    return false;
+  }
+  await db.insert(s.osRegistry).values({
+    id: expected.id,
+    code: expected.code,
+    name: expected.name,
+    kind: expected.kind,
+    purpose: expected.purpose,
+    ownerRole: expected.ownerRole,
+    authorityScope: expected.authorityScope,
+    dataAuthority: [...expected.dataAuthority],
+    dependencies: [...expected.dependencies],
+    apis: [...expected.apis],
+    events: [...expected.events],
+    complianceFrameworks: [...expected.complianceFrameworks],
+    classification: expected.classification,
+    lifecycle: expected.lifecycle,
+  });
+  return true;
+}
+
+export const NAMESPACE_BOOTSTRAP_ACK = "PREPARE_HEALTH_OS_NAMESPACE";
+
+export type NamespaceBaseResult = {
+  tzCreated: boolean;
+  healthCreated: boolean;
+  registryCreated: boolean;
+  domainCreated: boolean;
+};
+
+class NamespaceBaseDryRun extends Error {
+  constructor(readonly result: NamespaceBaseResult) {
+    super("NAMESPACE_BASE_DRY_RUN_ROLLBACK");
+  }
+}
+
 export async function prepareNamespaceBase(
   database: Db = adminDb,
-): Promise<{ tzCreated: boolean; healthCreated: boolean; domainCreated: boolean }> {
+  options: { dryRun?: boolean } = {},
+): Promise<NamespaceBaseResult> {
   // Precondition: the canonical enterprise foundation must already be present
   // and exact. This script never creates or repairs it.
   await assertCanonicalConstitutionalFoundation(database);
@@ -171,6 +235,7 @@ export async function prepareNamespaceBase(
 
     const tzCreated = await ensureTenant(surface, CANONICAL_TZ_TENANT, "Tanzania country");
     const healthCreated = await ensureTenant(surface, CANONICAL_HEALTH_TENANT, "Health OS sector");
+    const registryCreated = await ensureHealthOsRegistry(surface);
 
     // Namespace base row. Fail closed on ANY divergence — never patch a live
     // registry row from a bootstrap script.
@@ -209,7 +274,7 @@ export async function prepareNamespaceBase(
       domainCreated = true;
     }
 
-    if (tzCreated || healthCreated || domainCreated) {
+    if (tzCreated || healthCreated || registryCreated || domainCreated) {
       await recordAuditTx(tx, {
         actorType: "SERVICE",
         action: "bootstrap.namespace_base.prepared",
@@ -219,29 +284,63 @@ export async function prepareNamespaceBase(
         reason:
           "Minimal constitutional namespace prerequisites established for the Health OS namespace gate (migration 0082 follow-through)",
         authority: "OWNER_NAMESPACE_BASE_BOOTSTRAP",
-        newValue: { tzCreated, healthCreated, domainCreated },
+        newValue: { tzCreated, healthCreated, registryCreated, domainCreated },
         traceId: newId(ID_PREFIX.event),
       });
     }
 
-    return { tzCreated, healthCreated, domainCreated };
+    const result = { tzCreated, healthCreated, registryCreated, domainCreated };
+    if (options.dryRun) throw new NamespaceBaseDryRun(result);
+    return result;
+  }).catch((error: unknown) => {
+    // A dry run deliberately aborts its own transaction so neither registry
+    // rows nor the audit event survive; the would-be result is returned for
+    // the operator's read-only plan.
+    if (error instanceof NamespaceBaseDryRun) return error.result;
+    throw error;
   });
 }
 
 async function main(): Promise<void> {
-  const result = await prepareNamespaceBase();
+  const dryRun = process.argv.includes("--dry-run");
+  if (!dryRun && process.env.BEYU_NAMESPACE_BOOTSTRAP_ACK !== NAMESPACE_BOOTSTRAP_ACK) {
+    throw new Error(
+      `Set BEYU_NAMESPACE_BOOTSTRAP_ACK=${NAMESPACE_BOOTSTRAP_ACK} after reading the namespace runbook.`,
+    );
+  }
+  const result = await prepareNamespaceBase(adminDb, { dryRun });
+  if (dryRun) {
+    console.log(
+      JSON.stringify(
+        {
+          ok: true,
+          dryRun: true,
+          wouldCreate: {
+            tz: result.tzCreated,
+            healthTenant: result.healthCreated,
+            healthOsRegistry: result.registryCreated,
+            tdmHealthOsBase: result.domainCreated,
+          },
+          note: "Transaction and audit event were rolled back; no registry state changed.",
+        },
+        null,
+        2,
+      ),
+    );
+    return;
+  }
   console.log(
     [
       "Health OS namespace base verified.",
       `  - BEYU-TZ country tenant: ${result.tzCreated ? "created" : "already present"}.`,
       `  - BEYU-HEALTH sector tenant: ${result.healthCreated ? "created" : "already present"}.`,
+      `  - Canonical os_registry HEALTH_OS: ${result.registryCreated ? "created" : "already present and exact"}.`,
       `  - TDM_HEALTH_OS_BASE (health.beyu.co.tz, ACTIVE, DOCUMENTED): ${result.domainCreated ? "created" : "already present"}.`,
-      "  - No user, credential, MFA material, role assignment or demo data was created.",
-      "NEXT (human-controlled, out of scope here): DNS record, wildcard certificate and the",
-      "Vercel domain mapping for health.beyu.co.tz. The registry row only lets the application",
-      "RECOGNISE the namespace; until the platform steps exist the hostname does not resolve.",
-      "verification_state=DOCUMENTED / method=PLATFORM_DEPLOYMENT_CONFIG records honestly that a",
-      "human operator configured the deployment platform — it is NOT a runtime-verified DNS fact.",
+      "  - No user, credential, MFA material, role assignment, tenant binding or demo data was created.",
+      "NEXT: run `npm run verify:health-namespace-base` for independent read-back and",
+      "`npm run verify:health-runtime -- --surface-only` for TLS/endpoint/session-gate proof.",
+      "DNS/TLS/Vercel mappings remain human-controlled platform facts. The row records",
+      "verification_state=DOCUMENTED, never a runtime-verified DNS claim.",
     ].join("\n"),
   );
 }

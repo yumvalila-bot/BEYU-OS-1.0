@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npm run brand:check && node scripts/build-identity.mjs && node scripts/build-health-spa.mjs && next build",
+    "build": "npm run brand:check && node scripts/build-identity.mjs && node scripts/build-health-spa.mjs && tsx scripts/check-health-runtime-config.ts && next build",
     "build:identity": "node scripts/build-identity.mjs",
     "build:health-spa": "node scripts/build-health-spa.mjs",
     "start": "next start",
@@ -32,7 +32,15 @@
     "deploy": "bash scripts/deploy.sh",
     "brand:sync": "node scripts/sync-brand-assets.mjs",
     "brand:check": "node scripts/sync-brand-assets.mjs --check",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "ops:prepare-namespace-base": "tsx scripts/prepare-namespace-base.ts",
+    "db:plan-health-federation-reader": "tsx scripts/federation/provision-health-federation-reader.ts --plan",
+    "db:provision-health-federation-reader": "tsx scripts/federation/provision-health-federation-reader.ts",
+    "db:verify-health-federation-reader": "tsx scripts/federation/verify-health-federation-reader.ts",
+    "db:revoke-health-federation-reader": "tsx scripts/federation/provision-health-federation-reader.ts --revoke",
+    "verify:health-namespace-base": "tsx scripts/federation/verify-health-namespace-base.ts",
+    "verify:health-runtime": "tsx scripts/federation/verify-health-runtime.ts",
+    "identity:health-link": "tsx scripts/federation/activate-health-identity-link.ts"
   },
   "dependencies": {
     "dotenv": "17.3.1",

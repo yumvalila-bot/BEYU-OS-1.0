@@ -28,6 +28,11 @@
  *     (Health migration 031: active | revoked | expired).
  *   - The query is single-row, parameterized and bounded (`LIMIT 1`,
  *     `statement_timeout`), suitable for a request-path authorization check.
+ *   - The linked Health account must itself be `account_status='active`.
+ *     A revoked link OR a disabled/suspended sector account denies; a link
+ *     row alone is not authority. The canonical BEYU account is independently
+ *     required to be ACTIVE by the caller's session resolution, and the
+ *     Health backend re-checks canonical status on login/refresh/request.
  *   - No PHI is reachable: no clinical table is queried, selected, joined or
  *     logged. Identifiers are never logged.
  */
@@ -79,6 +84,12 @@ export async function findActiveFederationLink(
        FROM beyu_identity.beyu_identity_links
       WHERE beyu_user_id = $1
         AND status = 'active'
+        AND EXISTS (
+          SELECT 1
+            FROM beyu_identity.users u
+           WHERE u.global_user_id = beyu_identity_links.global_user_id
+             AND u.account_status = 'active'
+        )
       LIMIT 1`,
     [beyuUserId],
   );

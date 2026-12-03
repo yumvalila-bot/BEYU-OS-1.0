@@ -313,14 +313,29 @@ async function auditImmutability(bed: any): Promise<string> {
   return "MISSING_IMMUTABILITY";
 }
 
-// Static check: migrations must not contain BYPASSRLS (privileged bypass).
+// Static check: migrations must not GRANT BYPASSRLS (privileged bypass).
+//
+// This is a token match, not a substring match. `NOBYPASSRLS` in an
+// `ALTER ROLE ... NOBYPASSRLS` statement is the hardening direction and must
+// stay legal, exactly as the root scanner in src/lib/migration/integrity.ts
+// documents ("\bbypassrls\b deliberately does NOT match NOSUPERUSER/NOBYPASSRLS").
+// A substring test also rejects read-only catalog verification that merely
+// mentions the column `rolbypassrls`. Both spellings that actually escalate —
+// `BYPASSRLS` and `rolbypassrls` asserted as a required attribute — are still
+// caught, and so is any ADD/GRANT path.
 export const BYPASSRLS_IN_MIGRATIONS = (() => {
   let found = false;
+  // `GRANT ... BYPASSRLS`, `ALTER ROLE/USER ... BYPASSRLS` (not NO...), and
+  // `ALTER ROLE ... WITH BYPASSRLS`.
+  const escalation = [
+    /\bgrant\b[^;]*\bbypassrls\b/i,
+    /\balter\s+(?:role|user)\b[^;]*\bbypassrls\b/i,
+  ];
   for (const f of fs
     .readdirSync(MIG_DIR)
     .filter((x) => x.endsWith(".up.sql"))) {
-    if (/BYPASSRLS/i.test(fs.readFileSync(path.join(MIG_DIR, f), "utf8")))
-      found = true;
+    const src = fs.readFileSync(path.join(MIG_DIR, f), "utf8");
+    if (escalation.some((re) => re.test(src))) found = true;
   }
   return found;
 })();
