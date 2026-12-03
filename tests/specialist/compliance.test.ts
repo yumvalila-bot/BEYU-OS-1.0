@@ -1133,6 +1133,16 @@ describe("compliance module — creates no second truth", () => {
       "agriculture_export_compliance_requirements",
       "compliance_assessments",
       "compliance_obligations",
+      // 0087: standards-accreditation framework. `compliance_standards_records`
+      // is the tenant-scoped obligation record for statutory/ISO/NABH/WHO
+      // standards. Its name contains "compliance", so the like '%compliance%'
+      // scan above matches it, but it is not a table this specialist module
+      // defines: 0087 creates it, it is RLS-forced with a tenant policy
+      // (compliance_standards_records_tenant_isolation), and its global
+      // companion `standards_catalogue` is held read-only by migration 0088.
+      // Attributed by exact name so this guard still fails if the compliance
+      // module itself ever defines a table of its own.
+      "compliance_standards_records",
       "contract_obligation_events",
       "contract_obligations",
       "family_obligation_covenants",
