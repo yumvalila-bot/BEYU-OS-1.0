@@ -18,7 +18,7 @@ import { GlobalSearch } from "@/components/global-search";
 import { HistoryNavigation } from "@/components/history-navigation";
 import { NoeliaShellForOS } from "./noelia-shell-for-os";
 import { OsBrand } from "./os-brand";
-import { CAPABILITY_IA, visible, type CapabilityItem } from "./capabilities";
+import { CAPABILITY_IA, NAVIGATION_CATEGORIES, navigationCategoryFor, visible, type CapabilityItem } from "./capabilities";
 import {
   DesktopNavigation,
   ResponsiveNavigation,
@@ -36,34 +36,45 @@ export const dynamic = "force-dynamic";
  * scope cannot drift between navigation and deep-link authority. This remains presentation only — every
  * destination repeats its server-side guard.
  */
-async function visibleNav(principal: Principal): Promise<OsNavigationGroup[]> {
-  const destinations = await authorizedGovernedDestinations(principal);
+async function visibleNav(
+  principal: Principal,
+  destinations: Awaited<ReturnType<typeof authorizedGovernedDestinations>>,
+): Promise<OsNavigationGroup[]> {
   const governedDestinationHrefs = new Set(destinations.map((destination) => destination.href));
-  // Sector OS entries render their canonical subdomain URL when the deployment
-  // is configured for it (see src/lib/canonical-hosts.ts); visibility above is
-  // still decided by the canonical route and the authorization resolver.
+  // Sector OS entries and the Foundation platform use their canonical
+  // destination resolver. Category membership is presentation only and does
+  // not change the registry's distinction between Sector OS and Foundation.
   const hrefFor = await destinationHrefForRequest();
   const renderedHref = new Map(destinations.map((destination) => [destination.href, hrefFor(destination)]));
-  return CAPABILITY_IA.map((section) => ({
-    group: section.title,
-    items: section.items
-      .filter((item) =>
-        section.id === "sector" || section.id === "sister-organization"
+  const catalogueItems = CAPABILITY_IA.flatMap((section) =>
+    section.items.map((item) => ({ sectionId: section.id, item })),
+  );
+
+  return NAVIGATION_CATEGORIES.map((category) => ({
+    group: category.title,
+    items: catalogueItems
+      .filter(({ item }) => navigationCategoryFor(item) === category.id)
+      .filter(({ sectionId, item }) =>
+        sectionId === "sector" || sectionId === "sister-organization"
           ? governedDestinationHrefs.has(item.href)
           : visible(principal, item),
       )
-      .map((item: CapabilityItem) => ({
+      .map(({ sectionId, item }: { sectionId: string; item: CapabilityItem }) => ({
         href:
-          section.id === "sector" || section.id === "sister-organization"
+          sectionId === "sector" || sectionId === "sister-organization"
             ? (renderedHref.get(item.href) ?? item.href)
             : item.href,
-        // The canonical organization name remains "BEYU Foundation" in the
-        // catalogue; the shell names its architectural kind explicitly so it
-        // cannot be mistaken for a fifth Sector OS.
-        label: section.id === "sister-organization" ? "Foundation organization" : item.label,
+        label:
+          item.href === "/os/foundation"
+            ? "Foundation OS"
+            : item.href === "/os/noelia"
+              ? "Noelia AI / HIVE"
+              : item.href === "/os/settings"
+                ? "System Settings"
+                : item.label,
         icon: item.icon,
       })),
-  })).filter((section) => section.items.length > 0);
+  })).filter((category) => category.items.length > 0);
 }
 
 export default async function OsLayout({ children }: { children: ReactNode }) {
@@ -120,7 +131,8 @@ export default async function OsLayout({ children }: { children: ReactNode }) {
       )
       .orderBy(desc(notifications.createdAt))
       .limit(5);
-    const nav = await visibleNav(principal);
+    const destinations = await authorizedGovernedDestinations(principal);
+    const nav = await visibleNav(principal, destinations);
 
     /*
      * Noelia shell facts — computed ONCE here, server-side, and passed to the
@@ -153,8 +165,8 @@ export default async function OsLayout({ children }: { children: ReactNode }) {
       roles: principal.roles,
       tenantCode: principal.tenantCode,
       clearance: principal.clearance,
-      canSwitchOperatingSystem: nav.some(
-        (group) => group.group === "Sector operating systems" && group.items.length > 0,
+      canSwitchOperatingSystem: destinations.some(
+        (destination) => destination.level === "SECTOR_OS",
       ),
     };
 

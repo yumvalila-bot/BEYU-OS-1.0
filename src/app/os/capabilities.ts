@@ -599,3 +599,101 @@ export function visible(principal: Principal, item: CapabilityItem): boolean {
       return false;
   }
 }
+
+
+/**
+ * The eight approved workspace navigation categories.
+ *
+ * This is presentation taxonomy only. CAPABILITY_IA remains the canonical
+ * destination/visibility catalogue; this map never grants access and never
+ * changes operating-system registry identity.
+ */
+export const NAVIGATION_CATEGORIES = [
+  { id: "home", title: "Home" },
+  { id: "enterprise", title: "Enterprise" },
+  { id: "governance-trust", title: "Governance & Trust" },
+  { id: "people", title: "People" },
+  { id: "information", title: "Information" },
+  { id: "operations", title: "Operations" },
+  { id: "sector-operating-systems", title: "Sector Operating Systems" },
+  { id: "administration", title: "Administration" },
+] as const;
+
+export type NavigationCategoryId = (typeof NAVIGATION_CATEGORIES)[number]["id"];
+
+const NAVIGATION_CATEGORY_BY_HREF: Record<string, NavigationCategoryId> = {
+  "/os": "home",
+
+  "/os/organization-ownership": "enterprise",
+  "/os/mcm": "enterprise",
+  "/os/organization": "enterprise",
+  "/os/ownership": "enterprise",
+  "/os/family": "enterprise",
+  "/os/family/trustee-command": "enterprise",
+  "/os/family/capital": "enterprise",
+  "/os/family/protection": "enterprise",
+  "/os/administration/tenants": "enterprise",
+  "/os/administration/memberships": "enterprise",
+
+  "/os/identity": "governance-trust",
+  "/os/governance": "governance-trust",
+  "/os/assurance": "governance-trust",
+  "/os/risk": "governance-trust",
+  "/os/compliance": "governance-trust",
+  "/os/audit-events": "governance-trust",
+  "/os/security": "governance-trust",
+  "/os/constitution": "governance-trust",
+  "/os/noelia/governance": "governance-trust",
+  "/os/legal": "governance-trust",
+  "/os/contracts": "governance-trust",
+  "/os/government-integrations": "governance-trust",
+  "/os/federation": "governance-trust",
+  "/os/blockchain": "governance-trust",
+  "/os/administration/roles": "governance-trust",
+  "/os/administration/delegations": "governance-trust",
+
+  "/os/hcm": "people",
+  "/os/administration": "people",
+
+  "/os/registry": "information",
+  "/os/documents": "information",
+  "/os/registries": "information",
+  "/os/audit": "information",
+  "/os/events": "information",
+  "/os/registration": "information",
+
+  "/os/viz": "operations",
+  "/os/communications": "operations",
+  "/os/noelia": "operations",
+  "/os/workflow": "operations",
+  "/os/notifications": "operations",
+
+  // Foundation is a first-class platform in the approved navigation, while
+  // its nonprofit legal/organizational identity remains distinct in the
+  // canonical operating-system registry. It is not reclassified as a
+  // Sector OS by this presentation-only category map.
+  "/os/foundation": "sector-operating-systems",
+  "/os/finance": "sector-operating-systems",
+  "/os/health": "sector-operating-systems",
+  "/os/agriculture": "sector-operating-systems",
+  "/os/ujenzi": "sector-operating-systems",
+  "/os/agriculture/capabilities": "sector-operating-systems",
+  "/os/capital": "sector-operating-systems",
+  "/os/waterfall": "sector-operating-systems",
+  "/os/tax": "sector-operating-systems",
+  "/os/finance/payments": "sector-operating-systems",
+
+  "/os/administration/audit": "administration",
+  "/os/settings": "administration",
+};
+
+/** Return the presentation category for a canonical catalogue item. */
+export function navigationCategoryFor(
+  item: Pick<CapabilityItem, "href">,
+): NavigationCategoryId {
+  const category = NAVIGATION_CATEGORY_BY_HREF[item.href];
+  if (!category) {
+    throw new Error(`Capability has no navigation category: ${item.href}`);
+  }
+  return category;
+}

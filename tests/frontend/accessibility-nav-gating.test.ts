@@ -55,31 +55,51 @@ const MODULE_ROUTES: { href: string; label: string }[] = [
   { href: "/os/documents", label: "Documents & Knowledge" },
   { href: "/os/audit-events", label: "Audit & Events" },
   { href: "/os/registries", label: "Registries" },
+  { href: "/os/viz", label: "Holograph — Spatial Visualization & Twins" },
   { href: "/os/family", label: "Family Office" },
-  { href: "/os/noelia", label: "Noelia / HIVE" },
+  { href: "/os/communications", label: "Communications" },
+  { href: "/os/noelia", label: "Noelia AI / HIVE" },
+  { href: "/os/foundation", label: "Foundation OS" },
   { href: "/os/finance", label: "Finance OS" },
+  { href: "/os/health", label: "Health OS" },
   { href: "/os/agriculture", label: "Agriculture OS" },
-  { href: "/os/foundation", label: "Foundation organization" },
-  { href: "/os/settings", label: "Settings" },
-  // Existing focused workspaces remain protected and discoverable beneath
-  // their canonical capabilities.
+  { href: "/os/ujenzi", label: "Ujenzi OS" },
+  { href: "/os/administration", label: "Users & Identities" },
+  { href: "/os/administration/tenants", label: "Tenants" },
+  { href: "/os/administration/memberships", label: "Memberships" },
+  { href: "/os/administration/roles", label: "Roles & Capabilities" },
+  { href: "/os/administration/delegations", label: "Authority Delegations" },
+  { href: "/os/administration/audit", label: "Administrative Audit" },
+  { href: "/os/registration", label: "BEYU Registry" },
+  { href: "/os/settings", label: "System Settings" },
   { href: "/os/constitution", label: "Constitution & Policy" },
-  { href: "/os/security", label: "Security" },
+  { href: "/os/risk", label: "Risk Register" },
+  { href: "/os/compliance", label: "Compliance Obligations" },
+  { href: "/os/audit", label: "Audit Ledger" },
+  { href: "/os/events", label: "Event Stream" },
+  { href: "/os/workflow", label: "Workflows & Approvals" },
   { href: "/os/notifications", label: "Notifications" },
-  { href: "/os/events", label: "Events" },
-  { href: "/os/workflow", label: "Workflow" },
-  { href: "/os/risk", label: "Risk" },
-  { href: "/os/compliance", label: "Compliance" },
+  { href: "/os/security", label: "Security Posture" },
+  { href: "/os/noelia/governance", label: "AI Governance & Assurance" },
   { href: "/os/legal", label: "Legal & Liability" },
-  { href: "/os/audit", label: "Audit trail" },
+  { href: "/os/contracts", label: "Contract Lifecycle" },
+  { href: "/os/government-integrations", label: "Government Integrations" },
+  { href: "/os/federation", label: "Federation & Trust" },
+  { href: "/os/blockchain", label: "Blockchain Registry & Evidence" },
+  { href: "/os/agriculture/capabilities", label: "Agriculture Capability Surface" },
   { href: "/os/capital", label: "Capital & Treasury" },
   { href: "/os/waterfall", label: "Waterfall Engine" },
-  { href: "/os/tax", label: "Tax Strategy Intelligence" },
+  { href: "/os/tax", label: "Tax Governance" },
+  { href: "/os/finance/payments", label: "Payments & Settlements" },
+  { href: "/os/family/trustee-command", label: "Trustee Command" },
+  { href: "/os/family/capital", label: "Family Capital & Wealth" },
+  { href: "/os/family/protection", label: "Family Protection & Insurance" },
 ];
 
 let ceo = "";
 let hcm = "";
 let auditor = "";
+let platformAdmin = "";
 
 /**
  * Extract the href of every NAVIGATION link from a rendered /os shell.
@@ -113,6 +133,7 @@ beforeAll(async () => {
   ceo = await login("ceo@beyu.os");
   hcm = await login("hcm@beyu.os");
   auditor = await login("auditor@beyu.os");
+  platformAdmin = await login("admin@beyu.os");
 }, 240_000);
 
 // `/sign-in` is the governed sign-in on every host (on the configured apex, `/`
@@ -218,14 +239,18 @@ describe("OS shell accessibility (authenticated)", () => {
   it.skipIf(!available)("renders the constitutional hierarchy, sector OSs and brand motto without hover", async () => {
     const { html } = await apiGet("/os", ceo);
     for (const label of [
-      "Executive",
-      "Shared capabilities",
-      "Sector operating systems",
-      "System",
-      "Settings",
+      "Home",
+      "Enterprise",
+      "Governance & Trust",
+      "People",
+      "Information",
+      "Operations",
+      "Sector Operating Systems",
+      "Administration",
+      "System Settings",
       "Finance OS",
       "Agriculture OS",
-      "Foundation organization",
+      "Foundation OS",
       "Bridging Care. Building Trust.",
     ]) {
       expect(html).toContain(label);
@@ -233,8 +258,8 @@ describe("OS shell accessibility (authenticated)", () => {
     expect(html).toContain("One control plane — capabilities once, sector OSs below it");
   });
 
-  it.skipIf(!available)("keeps Gear-labelled Settings reachable and sectioned for every authenticated role", async () => {
-    for (const cookie of [ceo, hcm, auditor]) {
+  it.skipIf(!available)("keeps Gear-labelled System Settings reachable and sectioned for every authenticated role", async () => {
+    for (const cookie of [ceo, hcm, auditor, platformAdmin]) {
       const shell = await apiGet("/os", cookie);
       expect(navHrefs(shell.html)).toContain("/os/settings");
 
@@ -259,6 +284,7 @@ describe("Navigation honesty — gating is presentation, never authority", () =>
         ["ceo", ceo],
         ["hcm", hcm],
         ["auditor", auditor],
+        ["platform-admin", platformAdmin],
       ] as const) {
         const denied = await deniedRoutes(cookie);
         const shell = await apiGet("/os", cookie);
@@ -308,7 +334,7 @@ describe("Navigation honesty — gating is presentation, never authority", () =>
     // are outside this historical route sample. Compare the sample's
     // intersection, not the total navigation size.
     expect(visibleCataloguedRoutes.length).toBeLessThan(MODULE_ROUTES.length);
-  });
+  }, 120_000);
 });
 
 /**

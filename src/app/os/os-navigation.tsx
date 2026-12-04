@@ -1,12 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { OsBrand } from "./os-brand";
 import { Icon, type IconName } from "@/components/icons";
 import { NavLink } from "./nav-link";
 import { SignOutButton } from "./sign-out-button";
+
+const subscribeToLocation = () => () => undefined;
+const getBrowserOrigin = () => window.location.origin;
+const getServerOrigin = () => null;
 
 export type OsNavigationGroup = {
   group: string;
@@ -29,38 +33,101 @@ function NavigationSections({
   groups: OsNavigationGroup[];
   label: string;
 }) {
+  const pathname = usePathname();
+  const [query, setQuery] = useState("");
+  const currentOrigin = useSyncExternalStore(
+    subscribeToLocation,
+    getBrowserOrigin,
+    getServerOrigin,
+  );
+
+  const normalizedQuery = query.trim().toLocaleLowerCase();
+  const filteredGroups = groups
+    .map((section) => ({
+      ...section,
+      items: section.items.filter((item) =>
+        !normalizedQuery || item.label.toLocaleLowerCase().includes(normalizedQuery),
+      ),
+    }))
+    .filter((section) => section.items.length > 0);
+
   return (
-    <nav aria-label={label} className="beyu-scroll flex-1 overflow-y-auto px-3 py-4">
-      {groups.map((section) => (
-        <details key={section.group} open className="group/nav mb-3">
-          <summary className="flex cursor-pointer list-none items-center justify-between rounded-md px-3 py-2 text-white/50 outline-none transition hover:bg-white/5 hover:text-white focus-visible:ring-2 focus-visible:ring-[#d4af37] [&::-webkit-details-marker]:hidden">
-            <span className="beyu-kicker">{section.group}</span>
-            <span className="flex items-center gap-1.5">
-              <span className="text-[9.5px] tabular-nums text-white/30">{section.items.length}</span>
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 20 20"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                className="h-3 w-3 motion-safe:transition-transform group-open/nav:rotate-180"
-              >
-                <path d="m5 7.5 5 5 5-5" />
-              </svg>
-            </span>
-          </summary>
-          <div className="mt-0.5 space-y-0.5">
-            {section.items.map((item) => (
-              <NavLink
-                key={`${section.group}:${item.href}:${item.label}`}
-                href={item.href}
-                label={item.label}
-                icon={item.icon}
-              />
-            ))}
-          </div>
-        </details>
-      ))}
+    <nav aria-label={label} className="beyu-scroll flex-1 overflow-y-auto px-3 py-3">
+      <div className="sticky top-0 z-10 -mx-1 mb-3 bg-[#0b1d3a] px-1 pb-2 pt-1">
+        <label htmlFor={`beyu-module-search-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} className="sr-only">
+          Search modules
+        </label>
+        <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.045] px-3 focus-within:border-[#d4af37]/60 focus-within:ring-1 focus-within:ring-[#d4af37]/30">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4 shrink-0 text-white/40"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.5 4.5" /></svg>
+          <input
+            id={`beyu-module-search-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Find a module..."
+            autoComplete="off"
+            className="h-11 min-w-0 flex-1 bg-transparent text-[12px] text-white outline-none placeholder:text-white/35"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              aria-label="Clear module search"
+              className="rounded p-2 text-white/45 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-[#d4af37]"
+            >
+              <span aria-hidden="true" className="text-sm leading-none">×</span>
+            </button>
+          )}
+        </div>
+      </div>
+      {filteredGroups.length === 0 ? (
+        <p className="px-3 py-5 text-[11.5px] text-white/45" role="status">
+          No modules match “{query}”.
+        </p>
+      ) : (
+        filteredGroups.map((section) => {
+          const containsCurrentPage = section.items.some((item) => {
+            const absolute = item.href.startsWith("http") ? new URL(item.href) : null;
+            if (absolute && (!currentOrigin || absolute.origin !== currentOrigin)) return false;
+            const route = absolute?.pathname ?? item.href;
+            return route === "/os" ? pathname === "/os" : pathname.startsWith(route);
+          });
+          return (
+            <details
+              key={section.group}
+              open={Boolean(normalizedQuery) || containsCurrentPage || section.group === "Home"}
+              className="group/nav mb-2"
+            >
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between rounded-md px-3 py-2 text-white/50 outline-none transition hover:bg-white/5 hover:text-white focus-visible:ring-2 focus-visible:ring-[#d4af37] [&::-webkit-details-marker]:hidden">
+                <span className="beyu-kicker">{section.group}</span>
+                <span className="flex items-center gap-1.5">
+                  <span className="text-[9.5px] tabular-nums text-white/30">{section.items.length}</span>
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    className="h-3 w-3 motion-safe:transition-transform group-open/nav:rotate-180"
+                  >
+                    <path d="m5 7.5 5 5 5-5" />
+                  </svg>
+                </span>
+              </summary>
+              <div className="mt-0.5 space-y-0.5">
+                {section.items.map((item) => (
+                  <NavLink
+                    key={`${section.group}:${item.href}:${item.label}`}
+                    href={item.href}
+                    label={item.label}
+                    icon={item.icon}
+                  />
+                ))}
+              </div>
+            </details>
+          );
+        })
+      )}
     </nav>
   );
 }
@@ -210,7 +277,7 @@ export function ResponsiveNavigation({
         aria-controls="beyu-responsive-navigation"
         aria-expanded={open}
         onClick={() => setOpen(true)}
-        className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3 text-[12px] font-semibold text-white transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4af37] xl:hidden"
+        className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3 text-[12px] font-semibold text-white transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4af37] xl:hidden"
       >
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5">
           <path d="M4 6h16M4 12h16M4 18h16" />
@@ -250,7 +317,7 @@ export function ResponsiveNavigation({
                 setOpen(false);
                 triggerRef.current?.focus();
               }}
-              className="mt-4 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/15 text-white/70 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4af37]"
+              className="mt-4 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-white/15 text-white/70 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4af37]"
             >
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5">
                 <path d="m6 6 12 12M18 6 6 18" />
