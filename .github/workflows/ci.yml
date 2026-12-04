@@ -239,13 +239,24 @@ jobs:
   root-beyu-os:
     name: Root BEYU OS — PostgreSQL security gate
     runs-on: ubuntu-24.04
-    # 45 was chronically too tight: the job executes typecheck, lint, all
-    # All canonical root migrations + gates, seed, TWO production builds, the full vitest
-    # regression against a live server AND the Playwright suite. Runs (on main
-    # too) were being CANCELLED at the wall clock mid-browser-step while every
-    # executed step had passed. 60 changes no test, no step and no assertion —
-    # it only lets the browser suite finish on shared-runner speed variance.
-    timeout-minutes: 60
+    # 45 was chronically too tight, and 60 still is. The job executes
+    # typecheck, lint, all canonical root migrations + gates, seed, TWO
+    # production builds, the full vitest regression against a live server AND
+    # the Playwright suite.
+    #
+    # Measured, not guessed. The green run on 3276b18 took 53m56s end to end:
+    # step 28 (root regression) 21.3m, step 30 (Playwright) 22.0m. On b5f2710
+    # the same job was CANCELLED at 60m21s with ZERO failing steps — step 28
+    # had passed in 23.0m and step 30 was cut off at 19.5m, 12 seconds after
+    # step 31's line. That is the wall clock, not a test failure, and it is the
+    # same symptom the 45 -> 60 bump was meant to cure.
+    #
+    # 90 gives ~35m of headroom over the observed 54m peak, which covers
+    # shared-runner variance on a job that runs two full production builds plus
+    # two long suites. It changes no test, no step and no assertion; it only
+    # lets the work finish. If this ever binds again, the correct response is
+    # to split the suite, not to raise it a third time.
+    timeout-minutes: 90
 
     services:
       postgres:
