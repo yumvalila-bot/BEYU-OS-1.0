@@ -4,9 +4,20 @@ import { test, expect } from "@playwright/test";
 import { login } from "../helpers/http";
 
 let cookie = "";
+/**
+ * The Family Office principal, used only by the drawer test below.
+ *
+ * The Family Office capabilities are held by `family@beyu.os`; GROUP_CEO is
+ * deliberately not a holder. The drawer test asserts on those destinations, so
+ * it must run as a principal that is actually granted them — otherwise it
+ * demands navigation the backend denies, which is the dishonesty the
+ * navigation-honesty invariant exists to prevent.
+ */
+let familyCookie = "";
 test.beforeAll(async () => {
   test.setTimeout(120_000);
   cookie = await login("ceo@beyu.os");
+  familyCookie = await login("family@beyu.os");
 });
 
 test.beforeEach(async ({ context, baseURL }) => {
@@ -186,7 +197,15 @@ test("dark mode preserves the canonical artwork and contrast", async ({ page }) 
 });
 
 
-test("responsive module navigation supports mobile drawer, category expansion, search and keyboard close", async ({ page }) => {
+test("responsive module navigation supports mobile drawer, category expansion, search and keyboard close", async ({ page, context, baseURL }) => {
+  // Run as the Family Office principal: this test asserts on the Family Office
+  // destinations, which the CEO is not granted. Uses the default session for
+  // everything else, so only this test re-authenticates.
+  await context.clearCookies();
+  await context.addCookies(familyCookie.split("; ").map(part => {
+    const index = part.indexOf("=");
+    return { name: part.slice(0, index), value: part.slice(index + 1), url: baseURL! };
+  }));
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/os");
 
