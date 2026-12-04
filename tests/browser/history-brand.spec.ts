@@ -18,9 +18,14 @@ test.beforeEach(async ({ context, baseURL }) => {
 
 test("Back and Next traverse actual application history with keyboard activation", async ({ page }) => {
   await page.goto("/os");
+  // Administration is intentionally collapsed until opened or active.
+  const primary = page.locator('nav[aria-label="Primary"]');
+  await primary.locator("summary").filter({ hasText: "Administration" }).click();
   // Hydrated Next navigation, not a synthetic page sequence in the component.
-  await page.locator('nav[aria-label="Primary"]').getByRole("link", { name: "Settings", exact: true }).click();
+  await primary.getByRole("link", { name: "System Settings", exact: true }).click();
   await expect(page).toHaveURL(/\/os\/settings$/);
+  const administration = primary.locator("details").filter({ hasText: "Administration" });
+  expect(await administration.evaluate((element) => (element as HTMLDetailsElement).open)).toBe(true);
   const history = page.getByRole("navigation", { name: "Page history" });
   await expect(history).toHaveCount(1);
   const back = history.getByRole("button", { name: "Back", exact: true });
@@ -37,10 +42,20 @@ test("Back and Next traverse actual application history with keyboard activation
   await expect(page).toHaveURL(/\/os\/settings$/);
 });
 
-for (const width of [375, 768, 1024, 1440]) {
-  test(`shared shell fits ${width}px with intact artwork and usable history controls`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
+for (const [width, height] of [[360, 800], [390, 844], [768, 900], [1024, 900], [1280, 800], [1440, 900]]) {
+  test(`shared shell fits ${width}×${height} with intact artwork and usable history controls`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
     await page.goto("/os/ujenzi");
+    const desktopNavigation = page.getByRole("complementary", { name: "BEYU OS module navigation" });
+    if (width >= 1280) {
+      await expect(desktopNavigation).toBeVisible();
+      const sidebarBox = await desktopNavigation.boundingBox();
+      expect(sidebarBox?.width).toBe(284);
+      const primaryNavigation = desktopNavigation.locator('nav[aria-label="Primary"]');
+      expect(await primaryNavigation.evaluate((element) => getComputedStyle(element).overflowY)).toBe("auto");
+    } else {
+      await expect(desktopNavigation).toBeHidden();
+    }
     const history = page.getByRole("navigation", { name: "Page history" });
     await expect(history).toBeVisible();
     await expect(history).toHaveCount(1);
@@ -93,7 +108,63 @@ test("unauthenticated deep links still redirect, including Ujenzi and Health", a
   // The canonical Sector OS routes (including `/os/health`, which serves the
   // same governed Health OS mount as `/health/os`) must fail closed to the
   // sign-in surface on a direct unauthenticated request.
-  for (const path of ["/os", "/os/finance", "/os/health", "/os/agriculture", "/os/foundation", "/os/ujenzi", "/os/family", "/os/family/protection", "/health/os"]) {
+  const protectedRoutes = [
+    "/os",
+    "/os/registry",
+    "/os/organization-ownership",
+    "/os/mcm",
+    "/os/identity",
+    "/os/organization",
+    "/os/ownership",
+    "/os/governance",
+    "/os/assurance",
+    "/os/hcm",
+    "/os/documents",
+    "/os/audit-events",
+    "/os/registries",
+    "/os/viz",
+    "/os/family",
+    "/os/communications",
+    "/os/noelia",
+    "/os/foundation",
+    "/os/finance",
+    "/os/health",
+    "/os/agriculture",
+    "/os/ujenzi",
+    "/os/administration",
+    "/os/administration/tenants",
+    "/os/administration/memberships",
+    "/os/administration/roles",
+    "/os/administration/delegations",
+    "/os/administration/audit",
+    "/os/registration",
+    "/os/settings",
+    "/os/constitution",
+    "/os/risk",
+    "/os/compliance",
+    "/os/audit",
+    "/os/events",
+    "/os/workflow",
+    "/os/notifications",
+    "/os/security",
+    "/os/noelia/governance",
+    "/os/legal",
+    "/os/contracts",
+    "/os/government-integrations",
+    "/os/federation",
+    "/os/blockchain",
+    "/os/agriculture/capabilities",
+    "/os/capital",
+    "/os/waterfall",
+    "/os/tax",
+    "/os/finance/payments",
+    "/os/family/trustee-command",
+    "/os/family/capital",
+    "/os/family/protection",
+    "/health/os",
+  ];
+  expect(protectedRoutes).toHaveLength(53);
+  for (const path of protectedRoutes) {
     const response = await page.request.get(path, { maxRedirects: 0 });
     expect(response.status()).toBe(307);
     expect(response.headers().location).toBe("/");
@@ -112,4 +183,66 @@ test("dark mode preserves the canonical artwork and contrast", async ({ page }) 
   await expect(brand.locator("img")).toHaveAttribute("src", "/brand/beyu-os-logo.png");
   expect(await brand.locator("img").evaluate(el => getComputedStyle(el).filter)).toBe("none");
   await page.screenshot({ path: "tmp/browser-results/shell-dark.png" });
+});
+
+
+test("responsive module navigation supports mobile drawer, category expansion, search and keyboard close", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/os");
+
+  const desktopSidebar = page.getByRole("complementary", { name: "BEYU OS module navigation" });
+  await expect(desktopSidebar).toBeHidden();
+
+  const trigger = page.getByRole("button", { name: "Open BEYU OS navigation" });
+  await expect(trigger).toBeVisible();
+  const triggerBox = await trigger.boundingBox();
+  expect(triggerBox!.width).toBeGreaterThanOrEqual(44);
+  expect(triggerBox!.height).toBeGreaterThanOrEqual(44);
+  await trigger.click();
+
+  const drawer = page.getByRole("dialog", { name: "Responsive BEYU OS navigation" });
+  await expect(drawer).toBeVisible();
+  const close = drawer.getByRole("button", { name: "Close BEYU OS navigation" });
+  const closeBox = await close.boundingBox();
+  expect(closeBox!.width).toBeGreaterThanOrEqual(44);
+  expect(closeBox!.height).toBeGreaterThanOrEqual(44);
+  await expect(drawer.getByText("Home", { exact: true })).toBeVisible();
+  await expect(drawer.getByText("Enterprise", { exact: true })).toBeVisible();
+  await expect(drawer.getByText("Governance & Trust", { exact: true })).toBeVisible();
+  await expect(drawer.getByText("Sector Operating Systems", { exact: true })).toBeVisible();
+
+  const enterprise = drawer.locator("summary").filter({ hasText: "Enterprise" });
+  await enterprise.click();
+  await expect(drawer.getByRole("link", { name: "Family Office", exact: true })).toBeVisible();
+  await expect(drawer.getByRole("link", { name: "Family Capital & Wealth", exact: true })).toBeVisible();
+  await expect(drawer.getByRole("link", { name: "Family Protection & Insurance", exact: true })).toBeVisible();
+
+  const search = drawer.getByRole("searchbox", { name: "Search modules" });
+  const searchBox = await search.boundingBox();
+  expect(searchBox!.height).toBeGreaterThanOrEqual(44);
+  await search.fill("Family Capital & Wealth");
+  await expect(drawer.getByRole("link", { name: "Family Capital & Wealth", exact: true })).toBeVisible();
+  await expect(drawer.getByRole("link", { name: "Finance OS", exact: true })).toHaveCount(0);
+
+  await drawer.getByRole("button", { name: "Clear module search" }).click();
+  await expect(search).toHaveValue("");
+
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
+
+
+test("mobile drawer fits the narrow 360×800 viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/os");
+  const trigger = page.getByRole("button", { name: "Open BEYU OS navigation" });
+  await trigger.click();
+  const drawer = page.getByRole("dialog", { name: "Responsive BEYU OS navigation" });
+  await expect(drawer).toBeVisible();
+  const drawerBox = await drawer.boundingBox();
+  expect(drawerBox!.width).toBeLessThanOrEqual(324);
+  expect(drawerBox!.height).toBe(800);
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden();
 });

@@ -15,7 +15,7 @@
  */
 
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { SYSTEM_VERSION } from "@/lib/constants";
 import type { ReleaseIdentity, RuntimeIdentityResponse } from "./types";
@@ -42,26 +42,36 @@ interface GeneratedIdentity {
   schemaFingerprint?: string | null;
 }
 
-function tryReadGeneratedIdentity(): GeneratedIdentity | null {
-  // Try multiple locations: .next/RELEASE_IDENTITY.json, src/lib/release/generated-identity.json
-  const candidates = [
-    join(process.cwd(), ".next", "RELEASE_IDENTITY.json"),
-    join(process.cwd(), "src", "lib", "release", "generated-identity.json"),
-    join(process.cwd(), "public", "release-identity.json"),
-  ];
-
-  for (const path of candidates) {
-    try {
-      if (existsSync(path)) {
-        const raw = readFileSync(path, "utf8");
-        const parsed = JSON.parse(raw) as GeneratedIdentity;
-        if (parsed && typeof parsed === "object") return parsed;
-      }
-    } catch {
-      // Ignore and try next
-    }
+function parseGeneratedIdentity(raw: string): GeneratedIdentity | null {
+  try {
+    const parsed = JSON.parse(raw) as GeneratedIdentity;
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch {
+    return null;
   }
-  return null;
+}
+
+function tryReadGeneratedIdentity(): GeneratedIdentity | null {
+  // These fixed paths are emitted by scripts/build-identity.mjs. Keep each
+  // filesystem access statically scoped so Turbopack can trace only the
+  // generated release-identity artifacts, never the whole repository.
+  try {
+    const raw = readFileSync(
+      join(process.cwd(), "src", "lib", "release", "generated-identity.json"),
+      "utf8",
+    );
+    const parsed = parseGeneratedIdentity(raw);
+    if (parsed) return parsed;
+  } catch {
+    // Try the canonical .next build artifact.
+  }
+
+  try {
+    const raw = readFileSync(join(process.cwd(), ".next", "RELEASE_IDENTITY.json"), "utf8");
+    return parseGeneratedIdentity(raw);
+  } catch {
+    return null;
+  }
 }
 
 function getEnv(name: string): string | null {
@@ -104,11 +114,8 @@ function getBuildId(): string {
 
   // Try .next/BUILD_ID file (Next.js generates this)
   try {
-    const buildIdPath = join(process.cwd(), ".next", "BUILD_ID");
-    if (existsSync(buildIdPath)) {
-      const id = readFileSync(buildIdPath, "utf8").trim();
-      if (id) return id;
-    }
+    const id = readFileSync(join(process.cwd(), ".next", "BUILD_ID"), "utf8").trim();
+    if (id) return id;
   } catch {
     // ignore
   }

@@ -53,7 +53,7 @@ export function NavLink({
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-[12.5px] transition ${
+      className={`flex min-h-11 items-center gap-2.5 rounded-lg px-3 py-2 text-[12.5px] transition ${
         active
           ? "bg-[#d4af37]/15 font-semibold text-[#efd98f] shadow-[inset_2px_0_0_0_#d4af37]"
           : "text-white/65 hover:bg-white/5 hover:text-white"

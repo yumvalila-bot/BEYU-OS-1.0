@@ -39,6 +39,15 @@ describe("P3 — canonical release governance exists", () => {
     expect(id).toContain("server-derived");
   });
 
+  it("release identity reads only statically scoped build artifacts", () => {
+    const id = read("src/lib/release/identity.ts");
+    expect(id).toContain('join(process.cwd(), "src", "lib", "release", "generated-identity.json")');
+    expect(id).toContain('join(process.cwd(), ".next", "RELEASE_IDENTITY.json")');
+    expect(id).not.toContain("existsSync(path)");
+    const posture = read("src/lib/command/posture.ts");
+    expect(posture).not.toContain("join(root, a)");
+  });
+
   it("PVG exists with 10 checks", () => {
     const pvg = read("src/lib/release/pvg.ts");
     expect(pvg).toContain("runtime_health");

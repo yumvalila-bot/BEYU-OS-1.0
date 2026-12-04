@@ -221,15 +221,20 @@ async function tlsGovernanceComponent(): Promise<PostureComponent> {
   // preflight/trust-matrix tooling must exist in the deployed tree. This is a
   // static posture signal; the authoritative live TLS verification remains
   // scripts/tls-preflight.mts and the CI tls-* workflows (which FAIL CLOSED).
-  const root = process.cwd();
+  // Keep each path statically scoped for Turbopack's output-file tracing.
+  const present = [
+    existsSync(join(process.cwd(), "config", "tls", "supabase")) ? "config/tls/supabase" : null,
+    existsSync(join(process.cwd(), "scripts", "tls-preflight.mts")) ? "scripts/tls-preflight.mts" : null,
+    existsSync(join(process.cwd(), "scripts", "tls-trust-matrix.mjs")) ? "scripts/tls-trust-matrix.mjs" : null,
+    existsSync(join(process.cwd(), "src", "db", "tls.ts")) ? "src/db/tls.ts" : null,
+  ].filter((artifact): artifact is string => artifact !== null);
   const artifacts = [
     "config/tls/supabase",
     "scripts/tls-preflight.mts",
     "scripts/tls-trust-matrix.mjs",
     "src/db/tls.ts",
   ];
-  const present = artifacts.filter((a) => existsSync(join(root, a)));
-  const missing = artifacts.filter((a) => !present.includes(a));
+  const missing = artifacts.filter((artifact) => !present.includes(artifact));
   const score = clampScore((present.length / artifacts.length) * 100);
   return {
     key: "TLS_GOVERNANCE",
