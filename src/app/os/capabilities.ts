@@ -1,4 +1,4 @@
-import type { PermissionCode } from "@/lib/constants";
+import type { Classification, PermissionCode } from "@/lib/constants";
 import type { IconName } from "@/components/icons";
 import { can, type Principal } from "@/lib/authz";
 import {
@@ -41,6 +41,22 @@ export type CapabilityItem = {
   description: string;
   icon: IconName;
   visibility: CapabilityVisibility;
+  /**
+   * The data classification the destination page enforces through `can()` in
+   * addition to its permission.
+   *
+   * NAVIGATION HONESTY. A page may deny for an ABAC reason after its
+   * permission is granted — `/os/family/capital` is the canonical example: it
+   * requires `familyoffice:capital.read` *and* HIGHLY_RESTRICTED clearance,
+   * because its aggregates include rows with no legal-entity key. Testing only
+   * the permission made the sidebar advertise a destination the page then
+   * refused, which is exactly the dishonesty this catalogue exists to prevent.
+   *
+   * Declaring the ceiling here lets `visible()` reproduce the page's decision.
+   * This is still PRESENTATION ONLY: it grants nothing, and the page repeats
+   * its own `requireAccess`/`can` check regardless.
+   */
+  classification?: Classification;
 };
 
 export type CapabilityGroup = {
@@ -568,6 +584,10 @@ export const CAPABILITY_IA: CapabilityGroup[] = [
           kind: "permission",
           permission: "familyoffice:capital.read",
         },
+        // The page additionally refuses unless `can()` passes at
+        // HIGHLY_RESTRICTED: its aggregates include rows with no legal-entity
+        // key, so it is withheld from a merely RESTRICTED clearance.
+        classification: "HIGHLY_RESTRICTED",
       },
       {
         href: "/os/family/protection",
@@ -578,6 +598,7 @@ export const CAPABILITY_IA: CapabilityGroup[] = [
           kind: "permission",
           permission: "familyoffice:protection.read",
         },
+        classification: "HIGHLY_RESTRICTED",
       },
     ],
   },
@@ -592,9 +613,14 @@ export function visible(principal: Principal, item: CapabilityItem): boolean {
     case "open":
       return true;
     case "permission":
-      return can(principal, item.visibility.permission).allowed;
+      return can(principal, item.visibility.permission, {
+        classification: item.classification,
+      }).allowed;
     case "any":
-      return item.visibility.permissions.some((permission) => can(principal, permission).allowed);
+      return item.visibility.permissions.some(
+        (permission) =>
+          can(principal, permission, { classification: item.classification }).allowed,
+      );
     case "health-federation":
       return false;
   }

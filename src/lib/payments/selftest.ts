@@ -15,8 +15,7 @@
  * `CAP_POSTING` is LOCKED the honest result is BLOCKED, not a green tick.
  */
 import { sql } from "drizzle-orm";
-import { db, hasDatabaseTransactionContext } from "@/db";
-import { withDatabaseRlsContext } from "@/lib/tenant-scope";
+import { db, hasDatabaseTransactionContext, withIndependentDatabase } from "@/db";
 import { checkCapabilityActivation } from "@/lib/decision-authority";
 import { allStatuses, assertNoLiveIntegrationClaim, PROVIDER_REGISTRY_VERSION } from "./providers";
 import { adapterFor } from "./providers";
@@ -63,7 +62,7 @@ const ALL_TABLES = [
 ] as const;
 
 async function rows<T = Record<string, unknown>>(query: ReturnType<typeof sql>): Promise<T[]> {
-  const result = (await scoped(() => db.execute(query))) as unknown as { rows?: T[] };
+  const result = (await scoped((database) => database.execute(query))) as unknown as { rows?: T[] };
   return result.rows ?? (result as unknown as T[]);
 }
 
@@ -102,9 +101,38 @@ function describeDbError(e: unknown): { code: string | null; text: string } {
   };
 }
 
-async function scoped<T>(operation: () => Promise<T>): Promise<T> {
-  if (hasDatabaseTransactionContext()) return operation();
-  return withDatabaseRlsContext([], true, operation);
+/**
+ * Run one probe on a connection that is NOT the caller's transaction.
+ *
+ * The measurements here include NEGATIVE assertions: they attempt a write the
+ * runtime role must not be able to make and treat SQLSTATE 42501 as PASS. That
+ * refusal aborts the enclosing transaction, after which every later statement in
+ * it fails with 25P02 and measures nothing. When this module is called from a
+ * request path, `guarded()` has already opened a transaction and `src/db`
+ * resolves `db` to that transaction, so a probe sharing it poisons the request
+ * and the endpoint answers 500 instead of reporting.
+ *
+ * `withIndependentDatabase` hands back the canonical pool (not the ambient
+ * transaction) and carries no request context, which is exactly the isolation
+ * this needs. Each statement therefore succeeds or fails on its own merits.
+ */
+async function scoped<T>(
+  operation: (database: Pick<typeof db, "execute">) => Promise<T>,
+): Promise<T> {
+  return withIndependentDatabase(async (database) => {
+    if (hasDatabaseTransactionContext()) {
+      // A request already carries the caller's scope; only the CONNECTION must
+      // change so a refused probe cannot abort the request transaction.
+      return operation(database);
+    }
+    // A script has no context at all and RLS would report an empty database: a
+    // measurement artefact, not a finding. Open the short-lived read scope.
+    return database.transaction(async (tx) => {
+      await tx.execute(sql`select set_config('beyu.current_tenant_ids', '', true)`);
+      await tx.execute(sql`select set_config('beyu.global_scope', 'on', true)`);
+      return operation(tx);
+    });
+  });
 }
 
 type SelfTestReport = {
@@ -203,8 +231,8 @@ async function measureSelfTest(scope: "CALLER" | "PLATFORM"): Promise<SelfTestRe
     try {
       // Identifier-safe composition (no string SQL): the table and column names come from a
       // closed constant list and the catalog respectively, both quoted with `sql.identifier`.
-      const result = await scoped(() =>
-        db.execute(sql`update ${sql.identifier("public")}.${sql.identifier(table)} set ${sql.identifier(probeColumn)} = ${sql.identifier(probeColumn)}`),
+      const result = await scoped((database) =>
+        database.execute(sql`update ${sql.identifier("public")}.${sql.identifier(table)} set ${sql.identifier(probeColumn)} = ${sql.identifier(probeColumn)}`),
       );
       const affected = (result as unknown as { rowCount?: number }).rowCount ?? 0;
       outcome =
@@ -242,7 +270,7 @@ async function measureSelfTest(scope: "CALLER" | "PLATFORM"): Promise<SelfTestRe
     const candidate = await rows<{ id: string }>(sql`select id from payment_transaction_states limit 1`);
     if (candidate[0]) {
       try {
-        await scoped(() => db.execute(sql`delete from public.payment_transaction_states where id = ${candidate[0].id}` as never));
+        await scoped((database) => database.execute(sql`delete from public.payment_transaction_states where id = ${candidate[0].id}` as never));
         appendMeasured = "DELETE on payment_transaction_states SUCCEEDED — the trail is not append-only";
       } catch (e) {
         appendOnly = "PASS";

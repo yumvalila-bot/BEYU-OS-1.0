@@ -300,7 +300,11 @@ describe("crosswalk — structural, unverified, never proof of compliance", () =
 
 describe("migration 0087 — discipline and boundary enforcement", () => {
   it("is registered in the journal as the head migration", () => {
-    expect(journal.entries.at(-1)?.tag).toBe("0087_standards_accreditation_framework");
+    // 0088 is the read-only enforcement half of 0087 (forced RLS + a single
+    // SELECT-only policy on standards_catalogue). The head moves because a
+    // migration was added; the discipline assertions below still target 0087,
+    // which 0088 does not modify.
+    expect(journal.entries.at(-1)?.tag).toBe("0088_standards_catalogue_read_only");
   });
 
   it("every statement ends with exactly one statement-breakpoint and no comment carries one", () => {

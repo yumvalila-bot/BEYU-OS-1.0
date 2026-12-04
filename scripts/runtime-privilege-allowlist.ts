@@ -236,10 +236,25 @@ export const RUNTIME_TABLE_ALLOWLIST = [
   "federation_verifications",
   "financial_periods",
   // standards_catalogue (migration 0087) is a GLOBAL reference table of
-  // official ISO/NABH/WHO metadata. It is read-only for the runtime by
-  // convention (like noelia_golden_cases): edits belong to governed
-  // migrations after Legal/Quality review, never to the app runtime.
+  // official ISO/NABH/WHO metadata, readable by the runtime.
+  //
+  // It belongs in this list AND in RUNTIME_READ_ONLY_TABLES: a table absent
+  // from this list receives NO privilege at all (setup-db-role.ts skips it
+  // entirely, SELECT included), while the READ_ONLY list is what withholds
+  // INSERT/UPDATE/DELETE. Removing it from here — the obvious reading of an
+  // earlier comment — silently made the catalogue unreadable to the runtime,
+  // which a live probe caught before this reached CI. Do not remove it again.
   "standards_catalogue",
+  // The three tenant-scoped standards ledgers 0087 creates. They were
+  // classified NO_DELETE but never added here, and `setup-db-role.ts` skips
+  // any table absent from THIS list entirely — so `beyu_runtime` held no
+  // privilege at all on them, not even SELECT, and a compliance read would
+  // have failed 42501. Same trap as `standards_catalogue` (migration 0088):
+  // NO_DELETE withholds DELETE, it does not grant the rest. Membership here
+  // is what makes the table reachable; the category lists then narrow it.
+  "compliance_standards_records",
+  "standards_crosswalk",
+  "standards_change_monitor",
   "formation_cases",
   "foundation_assets",
   "foundation_beneficiaries",
@@ -592,6 +607,15 @@ export const RUNTIME_READ_ONLY_TABLES = [
   // Benchmark definitions and adversarial probes. Read-only to the runtime role
   // so the system under test cannot edit its own tests.
   "noelia_golden_cases",
+  // Official ISO/NABH/WHO metadata added by migration 0087. Its own header in
+  // `drizzle/0087_standards_accreditation_framework.sql` says it is "read-only
+  // for the runtime role", and the allowlist comment above has said the same
+  // since it was classified — but it was placed in RUNTIME_TABLE_ALLOWLIST,
+  // whose category grants INSERT, UPDATE and DELETE. The prose and the code
+  // disagreed, so `beyu_runtime` could rewrite or destroy statutory standards
+  // metadata. Classified READ-ONLY here, which is the category the comment
+  // always described. See migration 0088 for the accompanying RLS guarantee.
+  "standards_catalogue",
 ] as const;
 
 /**
@@ -649,6 +673,82 @@ export const RUNTIME_NO_DELETE_TABLES = [
   "approvals",
   "audit_log",
   "delegations",
+  // ------------------------------------------------------------------------
+  // Kernel-era identity, people, evidence and release records (0089).
+  //
+  // These 36 tables had NO RLS and the runtime held DELETE on every one, so an
+  // erasure was bounded by nothing but application code. The application never
+  // deletes a row from any of them: every `.delete(` in src/ and scripts/ was
+  // enumerated, and the only table in this group that is ever deleted from is
+  // `idempotency_records` (expired-record pruning), which is deliberately NOT
+  // in this list.
+  //
+  //   APPEND-ONLY EVIDENCE — deletion destroys the proof, not a draft:
+  //     audit_chain_heads          the hash-chain head IS the integrity anchor.
+  //                                 INSERT/UPDATE are kept because appends
+  //                                 advance the head; DELETE would let the
+  //                                 runtime reset the chain's own record of
+  //                                 where it had reached.
+  //     compliance_assessments, regulatory_changes, noelia_regulatory_changes,
+  //     noelia_risk_register, noelia_risk_treatments, anomaly_signals,
+  //     data_assets, continuity_plans — assessed/observed/registered facts.
+  //     employment_events, entity_appointments, consents, beneficiaries,
+  //     family_members, family_vault_items, parties, org_units, positions,
+  //     sector_metrics, strategic_objectives — identity, relationship and
+  //     mandate history. Employment ends by an end-date, not by a row vanishing.
+  //     legal_matters, integrations, tax_strategies, tax_strategy_assessments —
+  //     withdrawn by status, never by erasure.
+  //   RELEASE GOVERNANCE — the release record is the audit of the release:
+  //     pvg_runs, blue_green_deployments, canary_deployments.
+  //   PRINCIPALS — `users` and `tenants` are deactivated, never deleted;
+  //     `admin_enrollment_sessions` is consumed by state, not by removal.
+  //   DRAFT REGISTERS — waterfall_runs/tiers/lines, workflow_instances,
+  //     workflows, workforce_requests. A draft is published or abandoned by
+  //     status transition; once published the rows are the distribution record.
+  //   NOTIFICATIONS — delivered history; read state is a column, not a delete.
+  //
+  // This does NOT close the RLS gap on these tables; that remains
+  // BEYU-FO-AUD-01 and is a migration, not an allowlist edit. It does mean the
+  // runtime can no longer DELETE from a table whose only remaining control is
+  // application code.
+  // ------------------------------------------------------------------------
+  "admin_enrollment_sessions",
+  "anomaly_signals",
+  "audit_chain_heads",
+  "beneficiaries",
+  "blue_green_deployments",
+  "canary_deployments",
+  "compliance_assessments",
+  "consents",
+  "continuity_plans",
+  "data_assets",
+  "employment_events",
+  "entity_appointments",
+  "family_members",
+  "family_vault_items",
+  "integrations",
+  "legal_matters",
+  "noelia_regulatory_changes",
+  "noelia_risk_register",
+  "noelia_risk_treatments",
+  "notifications",
+  "org_units",
+  "parties",
+  "positions",
+  "pvg_runs",
+  "regulatory_changes",
+  "sector_metrics",
+  "strategic_objectives",
+  "tax_strategies",
+  "tax_strategy_assessments",
+  "tenants",
+  "users",
+  "waterfall_run_lines",
+  "waterfall_runs",
+  "waterfall_tiers",
+  "workflow_instances",
+  "workflows",
+  "workforce_requests",
   "emergency_access_grants",
   "enterprise_events",
   "federation_access_requests",
@@ -685,7 +785,6 @@ export const RUNTIME_NO_DELETE_TABLES = [
   "rollback_requests",
   "sessions",
   "tax_return_drafts",
-  "workflow_instances",
   // NOELIA institutional records are superseded, never deleted. DELETE is
   // withheld for the same reason it is withheld on noelia_workflows and
   // noelia_evidence: destroying a decision record destroys the institution's

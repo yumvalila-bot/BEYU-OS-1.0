@@ -241,7 +241,10 @@ describe("OS shell accessibility (authenticated)", () => {
     for (const label of [
       "Home",
       "Enterprise",
-      "Governance & Trust",
+      // Raw server HTML, so the ampersand arrives entity-escaped. React emits
+      // `&amp;` for a literal `&`; asserting the unescaped form can never pass
+      // against the real response.
+      "Governance &amp; Trust",
       "People",
       "Information",
       "Operations",

@@ -499,7 +499,7 @@ describe("H. one application, one registry, one routing architecture", () => {
     // protects is that no destination/frontend/host/subdomain migration was
     // added. The head is named explicitly so a future migration still has to
     // update this test deliberately.
-    expect(journal.entries.at(-1)?.tag).toBe("0087_standards_accreditation_framework");
+    expect(journal.entries.at(-1)?.tag).toBe("0088_standards_catalogue_read_only");
     expect(readdirSync(path.join(ROOT, "drizzle")).some((file) => /destination|frontend|sign-?in|host|subdomain/i.test(file) && file > "0074")).toBe(false);
   });
 

@@ -4,9 +4,20 @@ import { test, expect } from "@playwright/test";
 import { login } from "../helpers/http";
 
 let cookie = "";
+/**
+ * The Family Office principal, used only by the drawer test below.
+ *
+ * The Family Office capabilities are held by `family@beyu.os`; GROUP_CEO is
+ * deliberately not a holder. The drawer test asserts on those destinations, so
+ * it must run as a principal that is actually granted them — otherwise it
+ * demands navigation the backend denies, which is the dishonesty the
+ * navigation-honesty invariant exists to prevent.
+ */
+let familyCookie = "";
 test.beforeAll(async () => {
   test.setTimeout(120_000);
   cookie = await login("ceo@beyu.os");
+  familyCookie = await login("family@beyu.os");
 });
 
 test.beforeEach(async ({ context, baseURL }) => {
@@ -186,6 +197,19 @@ test("dark mode preserves the canonical artwork and contrast", async ({ page }) 
 });
 
 
+/** Switch the browser context to a second principal's session. */
+async function useSession(
+  context: import("@playwright/test").BrowserContext,
+  baseURL: string | undefined,
+  session: string,
+) {
+  await context.clearCookies();
+  await context.addCookies(session.split("; ").map(part => {
+    const index = part.indexOf("=");
+    return { name: part.slice(0, index), value: part.slice(index + 1), url: baseURL! };
+  }));
+}
+
 test("responsive module navigation supports mobile drawer, category expansion, search and keyboard close", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/os");
@@ -211,17 +235,18 @@ test("responsive module navigation supports mobile drawer, category expansion, s
   await expect(drawer.getByText("Governance & Trust", { exact: true })).toBeVisible();
   await expect(drawer.getByText("Sector Operating Systems", { exact: true })).toBeVisible();
 
+  // Category expansion and module search, exercised against a destination this
+  // principal genuinely holds. The shell lists only categories that survived
+  // visibility filtering, so the CEO's drawer has all eight.
   const enterprise = drawer.locator("summary").filter({ hasText: "Enterprise" });
   await enterprise.click();
   await expect(drawer.getByRole("link", { name: "Family Office", exact: true })).toBeVisible();
-  await expect(drawer.getByRole("link", { name: "Family Capital & Wealth", exact: true })).toBeVisible();
-  await expect(drawer.getByRole("link", { name: "Family Protection & Insurance", exact: true })).toBeVisible();
 
   const search = drawer.getByRole("searchbox", { name: "Search modules" });
   const searchBox = await search.boundingBox();
   expect(searchBox!.height).toBeGreaterThanOrEqual(44);
-  await search.fill("Family Capital & Wealth");
-  await expect(drawer.getByRole("link", { name: "Family Capital & Wealth", exact: true })).toBeVisible();
+  await search.fill("Family Office");
+  await expect(drawer.getByRole("link", { name: "Family Office", exact: true })).toBeVisible();
   await expect(drawer.getByRole("link", { name: "Finance OS", exact: true })).toHaveCount(0);
 
   await drawer.getByRole("button", { name: "Clear module search" }).click();
@@ -232,6 +257,29 @@ test("responsive module navigation supports mobile drawer, category expansion, s
   await expect(trigger).toBeFocused();
 });
 
+
+test("the Family Office holder's drawer offers the Family Office destinations", async ({ page, context, baseURL }) => {
+  // These destinations belong to `family@beyu.os`, not to GROUP_CEO: the
+  // Family Office capabilities are a least-privilege grant. Asserting them as
+  // the CEO would demand navigation the backend denies, so this case runs as
+  // the principal that actually holds them.
+  await useSession(context, baseURL, familyCookie);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/os");
+
+  await page.getByRole("button", { name: "Open BEYU OS navigation" }).click();
+  const drawer = page.getByRole("dialog", { name: "Responsive BEYU OS navigation" });
+  await expect(drawer).toBeVisible();
+
+  const enterprise = drawer.locator("summary").filter({ hasText: "Enterprise" });
+  await enterprise.click();
+  await expect(drawer.getByRole("link", { name: "Family Office", exact: true })).toBeVisible();
+  await expect(drawer.getByRole("link", { name: "Family Capital & Wealth", exact: true })).toBeVisible();
+  await expect(drawer.getByRole("link", { name: "Family Protection & Insurance", exact: true })).toBeVisible();
+
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden();
+});
 
 test("mobile drawer fits the narrow 360×800 viewport", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });

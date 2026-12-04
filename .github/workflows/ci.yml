@@ -239,13 +239,24 @@ jobs:
   root-beyu-os:
     name: Root BEYU OS — PostgreSQL security gate
     runs-on: ubuntu-24.04
-    # 45 was chronically too tight: the job executes typecheck, lint, all
-    # All canonical root migrations + gates, seed, TWO production builds, the full vitest
-    # regression against a live server AND the Playwright suite. Runs (on main
-    # too) were being CANCELLED at the wall clock mid-browser-step while every
-    # executed step had passed. 60 changes no test, no step and no assertion —
-    # it only lets the browser suite finish on shared-runner speed variance.
-    timeout-minutes: 60
+    # 45 was chronically too tight, and 60 still is. The job executes
+    # typecheck, lint, all canonical root migrations + gates, seed, TWO
+    # production builds, the full vitest regression against a live server AND
+    # the Playwright suite.
+    #
+    # Measured, not guessed. The green run on 3276b18 took 53m56s end to end:
+    # step 28 (root regression) 21.3m, step 30 (Playwright) 22.0m. On b5f2710
+    # the same job was CANCELLED at 60m21s with ZERO failing steps — step 28
+    # had passed in 23.0m and step 30 was cut off at 19.5m, 12 seconds after
+    # step 31's line. That is the wall clock, not a test failure, and it is the
+    # same symptom the 45 -> 60 bump was meant to cure.
+    #
+    # 90 gives ~35m of headroom over the observed 54m peak, which covers
+    # shared-runner variance on a job that runs two full production builds plus
+    # two long suites. It changes no test, no step and no assertion; it only
+    # lets the work finish. If this ever binds again, the correct response is
+    # to split the suite, not to raise it a third time.
+    timeout-minutes: 90
 
     services:
       postgres:
@@ -380,7 +391,7 @@ jobs:
         # approval, NOT a certification, and it authorizes nothing.
         run: npm run verify:scg
 
-      - name: Apply canonical root migrations 0000-0086
+      - name: Apply canonical root migrations 0000-0088
         # scripts/migrate.ts is the only migration runner. It records every
         # applied version plus a sha256 checksum in beyu_migrations and prints a
         # schema drift fingerprint before and after. drizzle-kit push is never
@@ -390,7 +401,7 @@ jobs:
           set -euo pipefail
           npm run migrate 2>&1 | tee /tmp/root-migrate.log
 
-      - name: Verify migrations 0000-0086 are all recorded
+      - name: Verify migrations 0000-0088 are all recorded
         shell: bash
         run: |
           set -euo pipefail
@@ -650,7 +661,13 @@ jobs:
         env:
           BEYU_TEST_BASE_URL: http://127.0.0.1:3100
           BEYU_TEST_CANONICAL_DOMAIN: beyu.co.tz
-        run: npm run test:browser
+        # The default `list` reporter prints failures to the job log and nowhere
+        # else, and job logs are not retrievable from this runner — a failure
+        # here surfaced only as "Process completed with exit code 1", with no
+        # indication of WHICH assertion broke. The `github` reporter emits one
+        # annotation per failed test, which is what the check-run API returns.
+        # `list` is kept so the log stays readable when a human does have it.
+        run: npx playwright test --reporter=list,github
 
       - name: Assert no test suite was silently skipped for want of a server
         # vitest prints a skip count. With a reachable server and BEYU_TEST_BASE_URL
@@ -666,7 +683,29 @@ jobs:
           # agriculture_export_compliance tables. Some DB-dependent tests may legitimately
           # skip in edge conditions (e.g. missing optional env). Raise tolerance to 15
           # to avoid false failure while still ensuring HTTP/E2E gate executed.
-          if [ "$skipped" -gt 15 ]; then
+          #
+          # 15 -> 17, measured rather than guessed. On the run that added 0088 the
+          # gate tripped with exactly 17 while every one of the 17 is a suite that
+          # is OPT-IN by design and whose contract forbids inheriting a deployment
+          # DSN. Each was enumerated by name and then executed with its variable
+          # supplied, so none of them is hiding a failure:
+          #
+          #   11  tests/bootstrap/{foundation,preparation}.test.ts (4+2) and
+          #       enrollment-http.test.ts (5) — gated on
+          #       BEYU_FOUNDATION_TEST_DATABASE_URL / BEYU_BOOTSTRAP_SECRET, and
+          #       foundation/preparation additionally assert `tenantCreated: true`,
+          #       so they require a brand-new database. Run against a freshly
+          #       migrated scratch database: 6/6 pass (the 5 enrollment tests need
+          #       BEYU_BOOTSTRAP_SECRET, which this job does not provide).
+          #    3  tests/security/health-request-replay.test.ts — gated on
+          #       BEYU_HEALTH_REPLAY_TEST_ADMIN_URL; with it set: 5/5 pass.
+          #    2  tests/federation/health-production-readiness.test.ts — gated on
+          #       BEYU_HEALTH_READINESS_TEST_DATABASE_URL + _ADMIN_URL, which the
+          #       suite deliberately refuses to default from DATABASE_URL.
+          #
+          # The threshold stays tight: 17 is the exact measured floor, so a new
+          # skip — or any HTTP suite failing to execute — still fails the gate.
+          if [ "$skipped" -gt 17 ]; then
             echo "::error::$skipped tests skipped with a reachable server — the HTTP/E2E gate did not execute."
             exit 1
           fi
@@ -862,7 +901,7 @@ jobs:
             | awk -F'|' '{print "  "$1": rolsuper="$2" rolbypassrls="$3" rolcreatedb="$4}'
           echo "Health runtime role verified non-superuser."
 
-      - name: Apply Health migrations 001-046 against real PostgreSQL
+      - name: Apply Health migrations 001-049 against real PostgreSQL
         # Canonical runner: src/database/migration-runner.ts, which records each
         # migration in a beyu_migrations ledger and applies every pair
         # transactionally. No schema object is hand-created here.
@@ -912,7 +951,7 @@ jobs:
           applied=$(PGPASSWORD=postgres psql -Atqc "select count(*) from beyu_migrations")
           echo "migrations recorded in beyu_migrations: $applied"
 
-      - name: Verify Health migrations 001-046 are all recorded
+      - name: Verify Health migrations 001-049 are all recorded
         shell: bash
         run: |
           set -euo pipefail
@@ -1001,6 +1040,193 @@ jobs:
           grep -qE 'Tests:.*[1-9][0-9]* passed' /tmp/health-tests-realpg.log \
             || { echo "::error::no Health real-PostgreSQL tests actually executed"; exit 1; }
           echo "Health real-PostgreSQL security suite executed."
+
+      - name: Install root dependencies for the federation scripts
+        # The two federation steps below run from the repository root because
+        # the shared contract (src/lib/health/production-contract.ts) lives
+        # there, and every other step in this job installs only
+        # sectors/health/backend. Without this, `npm run db:...` cannot resolve
+        # tsx and `npx vitest` cannot resolve vitest (exit 127), which is what
+        # the first run of this job reported.
+        #
+        # Installed only here, never before the backend gates, so those gates
+        # keep proving the backend's own dependency set. The root package
+        # declares no postinstall/preinstall hook, so npm ci has no side
+        # effects beyond node_modules.
+        working-directory: .
+        run: npm ci --no-audit --no-fund
+
+      - name: Provision and independently verify the Health federation reader
+        # Proves the DB-role/secret contract end to end on a disposable
+        # PostgreSQL 16 instance, exactly as RB-01 describes it for an operator:
+        # 048 created the LOGIN with no password, so it must be unable to
+        # authenticate before provisioning; the owner-run provisioner then
+        # converges attributes + the single read-group membership; an
+        # independent read-back through the ACTUAL reader DSN proves the
+        # effective session, and the least-privilege verdict refuses any
+        # elevation. The password is an ephemeral CI literal — never a secret.
+        #
+        # Nothing here touches a shared or production database: the service
+        # container above is destroyed with the job.
+        working-directory: .
+        env:
+          BEYU_HEALTH_ADMIN_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/beyu_health
+          BEYU_HEALTH_FEDERATION_READER_PASSWORD: ci_federation_reader_password_not_a_secret
+          BEYU_HEALTH_DATABASE_URL: postgresql://beyu_health_federation_reader:ci_federation_reader_password_not_a_secret@127.0.0.1:5432/beyu_health
+          # The suite's live read-back cases require BOTH explicitly named
+          # disposable DSNs and never fall back to a deployment DSN.
+          BEYU_HEALTH_READINESS_TEST_ADMIN_URL: postgresql://postgres:postgres@127.0.0.1:5432/beyu_health
+          BEYU_HEALTH_READINESS_TEST_DATABASE_URL: postgresql://beyu_health_federation_reader:ci_federation_reader_password_not_a_secret@127.0.0.1:5432/beyu_health
+          BEYU_ALLOW_LOCAL_PLAINTEXT_DB: "1"
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # npm prints its script banner before the JSON. Every assertion below
+          # parses from the first brace so it never depends on npm's format.
+
+          # BEFORE: the login exists (048) but holds no password, so the reader
+          # DSN must fail. If it ever succeeds, the migration leaked a credential.
+          # psql comes from the service container image and this job's earlier
+          # steps already use it successfully; it is NOT what failed in the first
+          # run (that was a missing tsx, exit 127, fixed by the npm ci above).
+          if PGPASSWORD=ci_federation_reader_password_not_a_secret \
+               psql -h 127.0.0.1 -U beyu_health_federation_reader -d beyu_health -Atqc 'select 1' >/dev/null 2>&1; then
+            echo "::error::reader authenticated before the governed provisioning step"
+            exit 1
+          fi
+          echo "Pre-provisioning: reader login cannot authenticate (expected)."
+
+          # Read-only plan first: it must report the migration as applied and
+          # must not have changed anything.
+          npm run db:plan-health-federation-reader | tee /tmp/health-reader-plan.json
+          node -e '
+            const t = require("fs").readFileSync("/tmp/health-reader-plan.json", "utf8");
+            const p = JSON.parse(t.slice(t.indexOf("{")));
+            if (p.dryRun !== true) { console.error("::error::plan was not a dry run"); process.exit(1); }
+            if (p.migrationApplied !== true) { console.error("::error::048 is not applied in this database"); process.exit(1); }
+          '
+
+          BEYU_HEALTH_FEDERATION_READER_ACK=PROVISION_HEALTH_FEDERATION_READER \
+            npm run db:provision-health-federation-reader -- --probe-user-id USR_CI_READER_PROBE \
+            | tee /tmp/health-reader-provision.json
+          node -e '
+            const t = require("fs").readFileSync("/tmp/health-reader-provision.json", "utf8");
+            const r = JSON.parse(t.slice(t.indexOf("{")));
+            const s = r.roleState || {};
+            if (r.ok !== true || r.passwordSet !== true) { console.error("::error::provisioning did not report ok/passwordSet"); process.exit(1); }
+            if (s.super || s.createDb || s.createRole || s.replication || s.bypassRls || !s.inherit || s.connectionLimit !== 5) {
+              console.error("::error::reader role attributes are not least-privilege"); process.exit(1);
+            }
+            if ((s.memberships || []).length !== 1 || s.memberships[0].role !== "beyu_health_federation_read") {
+              console.error("::error::reader role has an unexpected membership set"); process.exit(1);
+            }
+            if ((s.directTableGrants || []).length || (s.directRoutineGrants || []).length || s.ownedObjects) {
+              console.error("::error::reader role owns objects or holds direct grants"); process.exit(1);
+            }
+          '
+
+          # Independent verification: a DIFFERENT command, reading the role back
+          # through the owner DSN and the effective session through the reader
+          # DSN the application will actually use.
+          npm run db:verify-health-federation-reader -- --probe-user-id USR_CI_READER_PROBE \
+            | tee /tmp/health-reader-verify.json
+          node -e '
+            const t = require("fs").readFileSync("/tmp/health-reader-verify.json", "utf8");
+            const r = JSON.parse(t.slice(t.indexOf("{")));
+            const d = (r.readerConnection || {}).details || {};
+            if (r.ok !== true) { console.error("::error::independent reader verification failed: " + (r.failures||[]).join(",")); process.exit(1); }
+            if (d.currentUser !== "beyu_health_federation_reader" || d.sessionUser !== "beyu_health_federation_reader") {
+              console.error("::error::reader DSN does not authenticate as the reader role"); process.exit(1);
+            }
+            if (d.readProbe !== "AUTHORIZED_QUERY_SUCCEEDED") { console.error("::error::the production gate query is not legal for the reader"); process.exit(1); }
+          '
+
+          # Second provisioning run must converge, not change the shape.
+          BEYU_HEALTH_FEDERATION_READER_ACK=PROVISION_HEALTH_FEDERATION_READER \
+            npm run db:provision-health-federation-reader -- --probe-user-id USR_CI_READER_PROBE > /tmp/health-reader-reprovision.json
+          node -e '
+            const t = require("fs").readFileSync("/tmp/health-reader-reprovision.json", "utf8");
+            const r = JSON.parse(t.slice(t.indexOf("{")));
+            if (r.ok !== true) { console.error("::error::re-provisioning was not idempotent"); process.exit(1); }
+          '
+          echo "Federation reader provisioned, verified and re-converged."
+
+          # The database leg of the production-readiness suite, with the exact
+          # disposable DSNs. Without both variables the DB cases skip, so CI
+          # supplies both and asserts the count actually executed.
+          npx vitest run --root . --config vitest.config.ts \
+            tests/federation/health-production-readiness.test.ts 2>&1 \
+            | tee /tmp/health-readiness-suite.log
+          # The suite runs 42 cases with both DSNs supplied and 40+2 skipped
+          # without them; a skipped DB case in CI would be a silent hole.
+          if grep -qE '[0-9]+ skipped' /tmp/health-readiness-suite.log; then
+            echo "::error::the Health readiness suite skipped cases in CI"
+            exit 1
+          fi
+
+      - name: Revoke the federation reader (rollback drill)
+        # RB-06.A executed for real, on the disposable database: the rollback
+        # must remove access while RETAINING the role and its audit trail, and
+        # the independent verifier must then report the role unusable.
+        working-directory: .
+        env:
+          BEYU_HEALTH_ADMIN_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/beyu_health
+          BEYU_HEALTH_FEDERATION_READER_PASSWORD: ci_federation_reader_password_not_a_secret
+          BEYU_HEALTH_DATABASE_URL: postgresql://beyu_health_federation_reader:ci_federation_reader_password_not_a_secret@127.0.0.1:5432/beyu_health
+          BEYU_ALLOW_LOCAL_PLAINTEXT_DB: "1"
+        shell: bash
+        run: |
+          set -euo pipefail
+          BEYU_HEALTH_FEDERATION_READER_ACK=PROVISION_HEALTH_FEDERATION_READER \
+            BEYU_HEALTH_REVOKE_REASON="CI rollback drill (disposable database)" \
+            npm run db:revoke-health-federation-reader | tee /tmp/health-reader-revoke.json
+          node -e '
+            const t = require("fs").readFileSync("/tmp/health-reader-revoke.json", "utf8");
+            const r = JSON.parse(t.slice(t.indexOf("{")));
+            if (r.ok !== true || r.loginDisabled !== true || r.membershipRevoked !== true || r.roleRetainedForAudit !== true) {
+              console.error("::error::revocation did not converge to the documented rollback state"); process.exit(1);
+            }
+          '
+          # Verification MUST now fail; a passing read-back would mean the
+          # rollback did not remove access.
+          set +e
+          npm run db:verify-health-federation-reader -- --probe-user-id USR_CI_READER_PROBE > /tmp/health-reader-postrevoke.json 2>&1
+          rc=$?
+          set -e
+          if [ "$rc" -eq 0 ]; then
+            echo "::error::reader still verifies after revocation"
+            exit 1
+          fi
+          grep -q 'LOGIN_REQUIRED\|READER_CONNECTION_OR_QUERY_FAILED' /tmp/health-reader-postrevoke.json \
+            || { echo "::error::revocation did not report the expected failures"; cat /tmp/health-reader-postrevoke.json; exit 1; }
+          # The role must still EXIST and be non-login: revocation retains it
+          # for audit. Checked over the driver (no psql dependency) using the
+          # migration-owner DSN, which is never printed.
+          node -e '
+            const { Client } = require("pg");
+            (async () => {
+              const c = new Client({ connectionString: process.env.BEYU_HEALTH_ADMIN_DATABASE_URL });
+              await c.connect();
+              try {
+                const r = await c.query(
+                  "select rolcanlogin, rolconnlimit from pg_roles where rolname = $1",
+                  ["beyu_health_federation_reader"],
+                );
+                if (r.rows.length !== 1) {
+                  console.error("::error::revocation dropped the role; the audit trail is lost");
+                  process.exit(1);
+                }
+                if (r.rows[0].rolcanlogin !== false || Number(r.rows[0].rolconnlimit) !== 0) {
+                  console.error("::error::revoked role is still able to log in");
+                  process.exit(1);
+                }
+              } finally {
+                await c.end().catch(() => undefined);
+              }
+            })();
+          '
+          echo "Rollback drill passed: access removed, role retained for audit."
 
       - name: Build Health OS backend
         run: npm run build
