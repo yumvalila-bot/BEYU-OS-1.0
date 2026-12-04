@@ -105,4 +105,67 @@ describe("C-02 runtime role privilege & SECURITY DEFINER audit", () => {
       await rt.end().catch(() => undefined);
     }
   });
+  /**
+   * Two defects this suite must not let return.
+   *
+   * 1. A table classified in RUNTIME_NO_DELETE_TABLES but absent from
+   *    RUNTIME_TABLE_ALLOWLIST receives NO privilege at all — `setup-db-role.ts`
+   *    skips it outright, SELECT included. That is how `compliance_standards_records`,
+   *    `standards_crosswalk` and `standards_change_monitor` ended up unreadable to
+   *    the runtime: the category withheld DELETE and the allowlist silently
+   *    withheld everything else. The same trap produced 0088 for
+   *    `standards_catalogue`.
+   * 2. Conversely, a table in the allowlist but in no narrowing category gets
+   *    INSERT/UPDATE/DELETE by default. For a table with no RLS that makes
+   *    erasure unbounded by anything but application code.
+   */
+  it("every NO_DELETE table is actually reachable — classification alone grants nothing", async () => {
+    const { RUNTIME_NO_DELETE_TABLES, RUNTIME_TABLE_ALLOWLIST } = await import(
+      "../../scripts/runtime-privilege-allowlist"
+    );
+    const allow = new Set<string>(RUNTIME_TABLE_ALLOWLIST);
+    const unreachable = RUNTIME_NO_DELETE_TABLES.filter((t) => !allow.has(t));
+    // Before 0089 this reported the three standards ledgers. An empty result is
+    // the invariant; the assertion names the offenders rather than just a count.
+    expect(unreachable).toEqual([]);
+  });
+
+  it("the runtime holds DELETE only on tables that legitimately prune", async () => {
+    const r = await admin.query(
+      `select c.relname as t
+         from pg_class c join pg_namespace n on n.oid = c.relnamespace
+        where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity
+          and exists (select 1 from information_schema.role_table_grants g
+                       where g.table_schema = 'public' and g.table_name = c.relname
+                         and g.grantee = $1 and g.privilege_type = 'DELETE')
+        order by c.relname`,
+      [RUNTIME_ROLE],
+    );
+    // On an uncovered table, DELETE is bounded by nothing but application code,
+    // so the list is deliberately one entry long. `idempotency_records` is
+    // pruned on expiry by lib/idempotency.ts; everything else here would be an
+    // unbounded erasure path over evidence, identity or release history.
+    expect(r.rows.map((x: { t: string }) => x.t)).toEqual(["idempotency_records"]);
+  });
+
+  it("the standards ledgers are readable and NOT deletable by the runtime", async () => {
+    const rt = new Client({ connectionString: RUNTIME_URL });
+    await rt.connect();
+    try {
+      for (const table of [
+        "compliance_standards_records",
+        "standards_crosswalk",
+        "standards_change_monitor",
+      ]) {
+        // Reachable: a compliance read must not fail 42501.
+        await expect(rt.query(`select count(*)::int n from ${table}`)).resolves.toBeDefined();
+        // But history is never erasable.
+        await rt.query("begin");
+        await expect(rt.query(`delete from ${table}`)).rejects.toMatchObject({ code: "42501" });
+        await rt.query("rollback");
+      }
+    } finally {
+      await rt.end().catch(() => undefined);
+    }
+  });
 });

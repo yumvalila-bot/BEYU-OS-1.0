@@ -1,12 +1,19 @@
 /**
  * Family Office — uncovered-table isolation register and cross-tenant probes.
  *
- * WHY THIS SUITE EXISTS. 387 of 464 public tables carry Row Level Security. The
- * 77 that do not are the kernel-era identity, people and family tables — the
- * oldest migrations, written before the RLS convention. For those tables the
- * DATABASE is not a tenant boundary at all: isolation depends entirely on
- * application-layer filtering. That is a defence-in-depth gap, and this suite
- * makes it measurable, pinned and reviewable rather than assumed.
+ * WHY THIS SUITE EXISTS. 421 of 498 public tables carry Row Level Security (the
+ * counts are asserted below, not repeated as prose — see the catalogue probes).
+ * The 77 that do not are the kernel-era identity, people and family tables —
+ * the oldest migrations, written before the RLS convention. Every one of the
+ * 34 tables added since this comment was first written arrived WITH RLS, so
+ * the uncovered set has not grown at all; it is pinned exactly. For those 77
+ * tables the DATABASE is not a tenant boundary at all: isolation depends
+ * entirely on application-layer filtering. That is a defence-in-depth gap, and
+ * this suite makes it measurable, pinned and reviewable rather than assumed.
+ *
+ * Since 0089 the runtime no longer holds DELETE on 36 of those tables (see
+ * RUNTIME_NO_DELETE_TABLES) — measured by the DELETE-holder probe below — so
+ * on them the remaining exposure is read/update isolation, not erasure.
  *
  * WHAT IT PROVES, EMPIRICALLY, USING THE REAL RUNTIME ROLE.
  *   - `beyu_runtime` is genuinely RLS-subject (NOBYPASSRLS, non-superuser), so
@@ -90,16 +97,17 @@ const REGISTERED_TENANT_SCOPED_UNCOVERED = [
 ] as const;
 
 const REGISTERED_DELETE_HOLDERS = [
-  "admin_enrollment_sessions", "anomaly_signals", "audit_chain_heads", "beneficiaries",
-  "blue_green_deployments", "canary_deployments", "compliance_assessments", "consents",
-  "continuity_plans", "data_assets", "employment_events", "entity_appointments",
-  "family_members", "family_vault_items", "idempotency_records", "integrations",
-  "legal_matters", "noelia_regulatory_changes", "noelia_risk_register", "noelia_risk_treatments",
-  "notifications", "org_units", "parties", "positions",
-  "pvg_runs", "regulatory_changes", "sector_metrics", "strategic_objectives",
-  "tax_strategies", "tax_strategy_assessments", "tenants", "users",
-  "waterfall_run_lines", "waterfall_runs", "waterfall_tiers", "workflows",
-  "workforce_requests",
+  // 37 -> 1. Migration 0089 / the allowlist change reclassified 36 of these as
+  // RUNTIME_NO_DELETE_TABLES: the application never deletes from any of them
+  // (every `.delete(` in src/ and scripts/ was enumerated), and each holds
+  // evidence, identity or release history where erasure destroys the proof
+  // rather than removing a draft. `idempotency_records` keeps DELETE on
+  // purpose — lib/idempotency.ts prunes COMPLETED rows past their expiry, and
+  // keeping an expired idempotency key forever is its own hazard.
+  //
+  // Because these tables still have no RLS, this subtraction is the ONLY thing
+  // bounding erasure on them, so it must stay pinned: a re-grant fails here.
+  "idempotency_records",
 ] as const;
 
 function runtimeConnection(): Client {
