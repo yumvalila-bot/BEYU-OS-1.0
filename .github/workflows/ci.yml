@@ -661,7 +661,13 @@ jobs:
         env:
           BEYU_TEST_BASE_URL: http://127.0.0.1:3100
           BEYU_TEST_CANONICAL_DOMAIN: beyu.co.tz
-        run: npm run test:browser
+        # The default `list` reporter prints failures to the job log and nowhere
+        # else, and job logs are not retrievable from this runner — a failure
+        # here surfaced only as "Process completed with exit code 1", with no
+        # indication of WHICH assertion broke. The `github` reporter emits one
+        # annotation per failed test, which is what the check-run API returns.
+        # `list` is kept so the log stays readable when a human does have it.
+        run: npx playwright test --reporter=list,github
 
       - name: Assert no test suite was silently skipped for want of a server
         # vitest prints a skip count. With a reachable server and BEYU_TEST_BASE_URL
