@@ -21,6 +21,7 @@ import { db } from "@/db";
 import { communicationWebhookEvents, communicationProviders } from "@/db/schema";
 import { newId, ID_PREFIX } from "@/lib/ids";
 import { recordAudit, publishEvent } from "@/lib/audit";
+import { withDatabaseRlsContext } from "@/lib/tenant-scope";
 import { createMessage } from "./message-service";
 import { createConversation, listConversations } from "./conversation-service";
 import { findContactByMethod, createContact } from "./contact-service";
@@ -196,35 +197,51 @@ async function refuseEvent(args: {
     sourceIp: args.sourceIp,
   });
 
-  await recordAudit({
-    tenantId: args.provider?.tenantId ?? null,
-    actorType: "SERVICE",
-    action: "communications.webhook.ingest",
-    objectType: "WEBHOOK_EVENT",
-    objectId: webhookEventId,
-    outcome: "DENIED",
-    reason: args.reason,
-    traceId: args.traceId,
-  });
-
-  if (args.raiseSecurityEvent && args.provider) {
-    const { recordSecurityEvent } = await import("./security-service");
-    await recordSecurityEvent({
-      tenantId: args.provider.tenantId,
-      eventType: "FAILED_WEBHOOK_SIGNATURE",
-      severity: "HIGH",
-      channel: args.provider.channelCode,
-      providerId: args.provider.id,
-      webhookEventId,
-      details: {
-        providerCode: args.providerCode,
-        reason: args.reason,
-        sourceIp: args.sourceIp,
-        headers: Object.keys(args.headers),
-      },
-      ipAddress: args.sourceIp ?? undefined,
+  /*
+   * A refusal is audited even when no tenant can be named — an unknown or
+   * unauthenticated provider is exactly the case an operator most needs to see.
+   * `audit_log` is RLS-protected and the webhook runs with NO request scope
+   * (there is no session), so the append must carry its own short-lived
+   * platform scope. Without it the INSERT itself violates the policy, the
+   * refusal path throws, and the caller receives 503 "try again" instead of the
+   * 401 that says the signature was refused — the failure is then logged as a
+   * processing outage rather than as the authentication denial it is.
+   *
+   * This is the same boundary the sign-in route uses for its tenant-less
+   * denials: transaction-local, never retained on the pool, and only for the
+   * audit append.
+   */
+  await withDatabaseRlsContext([], true, async () => {
+    await recordAudit({
+      tenantId: args.provider?.tenantId ?? null,
+      actorType: "SERVICE",
+      action: "communications.webhook.ingest",
+      objectType: "WEBHOOK_EVENT",
+      objectId: webhookEventId,
+      outcome: "DENIED",
+      reason: args.reason,
+      traceId: args.traceId,
     });
-  }
+
+    if (args.raiseSecurityEvent && args.provider) {
+      const { recordSecurityEvent } = await import("./security-service");
+      await recordSecurityEvent({
+        tenantId: args.provider.tenantId,
+        eventType: "FAILED_WEBHOOK_SIGNATURE",
+        severity: "HIGH",
+        channel: args.provider.channelCode,
+        providerId: args.provider.id,
+        webhookEventId,
+        details: {
+          providerCode: args.providerCode,
+          reason: args.reason,
+          sourceIp: args.sourceIp,
+          headers: Object.keys(args.headers),
+        },
+        ipAddress: args.sourceIp ?? undefined,
+      });
+    }
+  });
 
   return {
     outcome: "REJECTED",

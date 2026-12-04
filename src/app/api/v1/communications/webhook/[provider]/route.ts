@@ -86,7 +86,23 @@ export async function POST(request: Request, context: { params: Promise<{ provid
       receipt.status,
       receipt.correlationId ?? traceId,
     );
-  } catch {
+  } catch (error) {
+    /*
+     * The caller still gets an uninformative 503 — this endpoint is public and
+     * must not describe its internals. An OPERATOR, however, needs to tell a
+     * genuine ingestion outage from a defect in the refusal path (which is how
+     * a forged webhook once answered 503 instead of 401). The trace id is the
+     * join key to the request; nothing tenant- or secret-bearing is logged.
+     */
+    console.error(
+      JSON.stringify({
+        level: "error",
+        traceId,
+        action: "communications.webhook.ingest",
+        message: "Webhook ingestion failed before a receipt could be issued.",
+        error: error instanceof Error ? error.message : String(error),
+      }),
+    );
     return apiError("INGEST_UNAVAILABLE", "The event could not be processed and may be retried.", 503, traceId);
   }
 }
