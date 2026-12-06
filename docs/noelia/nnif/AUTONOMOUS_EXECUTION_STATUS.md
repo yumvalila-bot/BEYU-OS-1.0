@@ -4,7 +4,7 @@
 **Current working branch:** `arena/cc5aa3a8-beyu-os-1-0`
 **Current PR:** [#141](https://github.com/yumvalila-bot/BEYU-OS-1.0/pull/141)
 **Latest canonical main at inspection:** `daeaaaf6d37bf4e026c9e30a63ae72c2711180de`
-**Current implementation commit:** `370a23a` (`feat(noelia): integrate NNIF ranking into governed model routing`), following the initial evidence-framework commit `f8ba007c119cd00b6414aeaf283c0343666a50c9`.
+**Current implementation commit:** `e22a08fa40b1b0b0de511db88ad4df538e571d00`, containing the initial framework (`f8ba007`), gateway integration (`370a23a`) and execution-status record.
 
 ## Branch and PR continuity
 
@@ -45,7 +45,7 @@ PR #141 remains **OPEN**, GitHub reports mergeable, and no review decision is re
 - Secret scan: clean (initial implementation, 3,095 tracked files).
 - Full local `tests/noelia`: blocked by absent `DATABASE_URL` and `BEYU_ADMIN_DATABASE_URL`; it reported 485 passed, 95 skipped, 71 failed. Do not treat as a passing full suite.
 - Disposable embedded PostgreSQL attempt: `initdb` did not start because compatible `libpq.so.5` and `libicuuc.so.60` shared libraries are unavailable. Found a bundled `libpq.so.5.16`, but the host's required SONAME/ICU dependencies were not satisfied even when adding its directory to `LD_LIBRARY_PATH`. No external or production database was accessed.
-- Initial PR CI: run `47592737238` still in progress at last check; run `47592737273` migration validation succeeded and production-only stages were skipped. New commit CI must be inspected independently.
+- Initial PR CI for `f8ba007`: run `47592737238` remains in progress at last check; run `47592737273` migration validation succeeded and production-only stages were skipped. CI was queued for current head `e22a08f`: security run `47597262160` and database workflow `47597262153`; Vercel was pending and Supabase preview skipped at the latest check. These current-head checks must finish before gateway integration is marked verified.
 
 ## Decisions and outstanding defects
 
@@ -59,4 +59,4 @@ PR #141 remains **OPEN**, GitHub reports mergeable, and no review decision is re
 
 ## Next automatic action
 
-Push the additive Phase 1 integration on this Arena-pinned branch, update PR #141's description to reflect gateway integration, inspect the new GitHub CI and address any implementation failure without weakening controls. Then continue with independently feasible evaluation/lifecycle improvements; leave modalities and model runtimes explicitly blocked unless an approved model, hardware and data contract is available.
+Monitor current-head CI and the Vercel preview, run the PostgreSQL-backed route regression through GitHub CI, and address any implementation failure without weakening controls. PR #141's description now reflects gateway integration. Then continue with independently feasible evaluation/lifecycle improvements; leave modalities and model runtimes explicitly blocked unless an approved model, hardware and data contract is available.
