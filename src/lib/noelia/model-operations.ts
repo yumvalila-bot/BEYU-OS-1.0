@@ -33,6 +33,26 @@ function requireModelWrite(principal: Principal): void {
   if (!decision.allowed) throw new Error(`Model operations write denied: ${decision.reason}`);
 }
 
+export type ModelProvenanceEvidence = {
+  verificationStatus: string;
+  origin: string | null | undefined;
+  publisher: string | null | undefined;
+  verifier: string | null | undefined;
+};
+
+/**
+ * A provenance row is a verified attestation only when it has the explicit
+ * terminal status and accountable source/verifier identities. Pending, failed,
+ * or arbitrary non-empty status strings must never be treated as verified.
+ */
+export function isVerifiedModelProvenance(evidence: ModelProvenanceEvidence): boolean {
+  const hasText = (value: string | null | undefined): boolean => typeof value === "string" && value.trim().length > 0;
+  return evidence.verificationStatus === "VERIFIED" &&
+    hasText(evidence.origin) &&
+    hasText(evidence.publisher) &&
+    hasText(evidence.verifier);
+}
+
 export type SupplyChainVerification = {
   modelId: string;
   modelVersion: string;
@@ -90,7 +110,7 @@ export class BeyuNoeliaModelOperations {
 
     const reasons: string[] = [];
     const provenanceRow = provenance[0];
-    const provenanceVerified = Boolean(provenanceRow && provenanceRow.verificationStatus !== "NOT_VERIFIED" && provenanceRow.origin && provenanceRow.publisher);
+    const provenanceVerified = Boolean(provenanceRow && isVerifiedModelProvenance(provenanceRow));
     const licensePresent = Boolean(model.license);
     const sourcePresent = Boolean(model.source);
     const artifactCount = artifacts.length;
