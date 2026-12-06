@@ -43,21 +43,56 @@ export async function appointmentBallot(id: string, chair: Principal, decide = t
  if (decide) await asAppointmentActor(chair, () => decideResolutionClosure(chair, { resolutionId }, { traceId: "APPOINTMENT_FIXTURE" }));
  return resolutionId;
 }
+/**
+ * Current-schema body references for the disposable appointment fixture.
+ *
+ * Keep this manifest exact: governance tables do not share a universal
+ * `parent_body_id` / `authority_body_id` shape. Probing imaginary columns made
+ * cleanup emit PostgreSQL errors that were silently caught, obscuring genuine
+ * cleanup failures and flooding the root regression's database evidence.
+ */
+export const GOVERNANCE_FIXTURE_BODY_REFERENCES = {
+  governance_evaluations: ["body_id"],
+  governance_legal_holds: ["body_id"],
+  governance_escalations: ["body_id"],
+  governance_calendar_events: ["body_id"],
+  governance_meetings: ["body_id"],
+  governance_membership_changes: ["body_id", "authority_body_id"],
+  governance_body_changes: ["body_id", "authority_body_id"],
+  governance_body_activations: ["body_id", "authority_body_id"],
+  governance_body_establishments: ["body_id", "parent_body_id"],
+} as const;
+
 export async function cleanupAppointments(prefix: string) {
  const bodyId = `GOV_${prefix}`, uid = `USR_${prefix}`;
- // Delete leaves first, then work up the foreign-key graph. `safe` swallows only
- // "table/column does not exist" and missing-FK errors, so an older schema shape
- // cannot make cleanup abort halfway and strand the rest of the rows.
+ // Delete leaves first, then work up the foreign-key graph. The remaining
+ // `safe` calls are compatibility cleanup for predecessor-schema fixtures;
+ // known current-schema body references below are intentionally not swallowed.
  const safe = async (fn: () => Promise<unknown>) => { try { await fn(); } catch { /* absent object or FK */ } };
- const raw = (q: string) => safe(() => db.execute(sql.raw(q)));
+ const raw = (q: string) => db.execute(sql.raw(q));
  const bodies = `('${bodyId}')`;
  // Children of the fixture's body that are not covered by drizzle deletes.
- for (const t of ["governance_evaluations", "governance_legal_holds", "governance_escalations", "governance_calendar_events", "governance_meetings", "governance_membership_changes", "governance_body_changes", "governance_body_activations", "governance_body_establishments"]) {
-  for (const col of ["body_id", "authority_body_id", "parent_body_id"]) await raw(`delete from ${t} where ${col} in ${bodies}`);
+ for (const [table, columns] of Object.entries(GOVERNANCE_FIXTURE_BODY_REFERENCES)) {
+  for (const column of columns) await raw(`delete from ${table} where ${column} in ${bodies}`);
  }
  await raw(`delete from governance_charter_terms where id in (select id from governance_charters where body_id in ${bodies})`);
  await safe(() => db.delete(governanceAppointments).where(eq(governanceAppointments.bodyId, bodyId)));
- await raw(`delete from governance_charters where body_id in ${bodies} or authority_body_id in ${bodies}`);
+ // A charter decision belongs to its authority body, not necessarily the
+ // disposable child body. Remove that linked decision atomically with the
+ // charter so it cannot leak into later HTTP fixture assertions.
+ await raw(`
+  with removed_charters as (
+    delete from governance_charters
+    where body_id in ${bodies} or authority_body_id in ${bodies}
+    returning resolution_id
+  ),
+  removed_votes as (
+    delete from resolution_votes
+    where resolution_id in (select resolution_id from removed_charters where resolution_id is not null)
+  )
+  delete from resolutions
+  where id in (select resolution_id from removed_charters where resolution_id is not null)
+ `);
  await raw(`delete from resolution_votes where resolution_id in (select id from resolutions where body_id in ${bodies})`);
  await raw(`delete from resolutions where body_id in ${bodies}`);
  await safe(() => db.delete(governanceMembers).where(eq(governanceMembers.bodyId, bodyId)));

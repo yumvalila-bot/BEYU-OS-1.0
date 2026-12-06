@@ -29,10 +29,10 @@ import { redirect } from "next/navigation";
 import { resolvePrincipal } from "@/lib/session";
 import { BeyuOsLogo } from "@/components/beyu-os-logo";
 import { NOELIA_CANONICAL_APPEARANCE } from "@/components/brand-assets";
+import { JsonLd } from "@/components/seo/json-ld";
 import {
   AboutHeadquartersIllustration,
   CapabilityIcon,
-  FooterWaveAccent,
   HeroEcosystemGlobe,
   JourneyHandshakeBadge,
   NewsMegaphoneIcon,
@@ -42,17 +42,30 @@ import {
   VisionSavannaArtwork,
 } from "@/components/homepage-artwork";
 import { PublicNewsEvents } from "@/components/public-news-events";
-import { OFFICIAL_BEYU_CONTACT } from "@/components/public-contact";
+import {
+  buildEcosystemDestinations,
+  PublicEcosystemBar,
+  PublicInstitutionalFooter,
+  PublicUtilityBar,
+} from "@/components/public-navigation";
 import type { BootstrapIdentity } from "./sign-in-form";
 import { DestinationDenied, GovernedSignIn } from "./governed-sign-in";
 import { DestinationHomepage } from "./destination-homepage";
 import { authorizedGovernedDestinations } from "@/lib/operating-systems";
 import { apexHrefForRequest, canonicalHostForRequest, destinationHrefForRequest, entryHrefForRequest } from "@/lib/canonical-host";
-import { CONTROL_PLANE_DESTINATION, destinationForResolution } from "@/lib/canonical-hosts";
+import {
+  canonicalHostOptionsFromEnvironment,
+  CONTROL_PLANE_DESTINATION,
+  destinationForResolution,
+} from "@/lib/canonical-hosts";
+import { publicMetadataForResolution } from "@/lib/seo/metadata";
+import { destinationJsonLd } from "@/lib/seo/structured-data";
 import {
   CANONICAL_SURFACES,
+  DESTINATION_TYPE_LABEL,
   FOUNDATION_ORGANIZATION,
   SECTOR_OPERATING_SYSTEMS,
+  type CanonicalHostedDestination,
 } from "@/lib/operating-system-catalog";
 import { sessionCookiePresent } from "@/lib/session-state";
 import { can } from "@/lib/authz";
@@ -61,15 +74,9 @@ export const dynamic = "force-dynamic";
 
 /** Host-selected public metadata is presentation only, never an access grant. */
 export async function generateMetadata(): Promise<Metadata> {
-  const host = await canonicalHostForRequest();
-  if (host.kind !== "SECTOR_OS" && host.kind !== "SURFACE") return {};
-  const context = destinationForResolution(host)?.context;
-  if (!context) return {};
-  return {
-    title: context.name,
-    description: context.description,
-    openGraph: { title: context.name, description: context.description },
-  };
+  return publicMetadataForResolution(await canonicalHostForRequest(), canonicalHostOptionsFromEnvironment(), {
+    pathname: "/",
+  });
 }
 
 
@@ -113,11 +120,6 @@ const GATEWAY_DESTINATIONS = [
 
 const FAMILY_OFFICE_SURFACE = CANONICAL_SURFACES.find((surface) => surface.code === "FAMILY_OFFICE")!;
 const NOELIA_SURFACE = CANONICAL_SURFACES.find((surface) => surface.code === "NOELIA_AI")!;
-const HEALTH_DESTINATION = SECTOR_OPERATING_SYSTEMS.find((os) => os.code === "HEALTH")!;
-const FINANCE_DESTINATION = SECTOR_OPERATING_SYSTEMS.find((os) => os.code === "FINANCE")!;
-const AGRICULTURE_DESTINATION = SECTOR_OPERATING_SYSTEMS.find((os) => os.code === "AGRICULTURE")!;
-const UJENZI_DESTINATION = SECTOR_OPERATING_SYSTEMS.find((os) => os.code === "UJENZI")!;
-const FOUNDATION_DESTINATION = FOUNDATION_ORGANIZATION;
 const CAPABILITY_LABEL_FAMILY_OFFICE = "Family Office";
 
 /** Presentation accents, one per Sector OS card position (catalogue order). */
@@ -133,10 +135,10 @@ const SHARED_CAPABILITIES = [
 ] as const;
 
 const SECTOR_BANNER_MAP = {
-  HEALTH: "HEALTH_OS",
-  FINANCE: "FINANCE_OS",
-  AGRICULTURE: "AGRICULTURE_OS",
-  UJENZI: "UJENZI_OS",
+  HEALTH: "HEALTH",
+  FINANCE: "FINANCE",
+  AGRICULTURE: "AGRICULTURE",
+  UJENZI: "UJENZI",
 } as const;
 
 /**
@@ -154,7 +156,15 @@ const SECTOR_BANNER_MAP = {
  * is read per request on the server. It is presentation only: an entry URL is
  * where a visitor is OFFERED a sign-in, never an authorization outcome.
  */
-export function MarketingPage({ entryHref }: { entryHref: (destination: (typeof GATEWAY_DESTINATIONS)[number]) => string }) {
+export function MarketingPage({
+  entryHref,
+  apexHref = "/",
+}: {
+  entryHref: (destination: CanonicalHostedDestination) => string;
+  apexHref?: string;
+}) {
+  const ecosystemDestinations = buildEcosystemDestinations(entryHref, apexHref);
+
   return (
     <div className="beyu-home-shell" id="top">
       <a href="#main-content" className="beyu-skip-link">
@@ -162,46 +172,9 @@ export function MarketingPage({ entryHref }: { entryHref: (destination: (typeof 
       </a>
 
       {/* Top institutional utility bar */}
-      <div className="beyu-utility-bar">
-        <div className="beyu-home-inner beyu-utility-inner">
-          <div className="beyu-utility-contact">
-            <a href={OFFICIAL_BEYU_CONTACT.phoneHref}>{OFFICIAL_BEYU_CONTACT.phoneDisplay}</a>
-            <span className="beyu-utility-sep" aria-hidden="true">|</span>
-            <a href={OFFICIAL_BEYU_CONTACT.emailHref}>{OFFICIAL_BEYU_CONTACT.email}</a>
-            <span className="beyu-utility-sep" aria-hidden="true">|</span>
-            <span>{OFFICIAL_BEYU_CONTACT.country}</span>
-          </div>
+      <PublicUtilityBar showSearch />
 
-          <div className="beyu-utility-right">
-            <span className="beyu-utility-lang" aria-label="Language availability">
-              <strong>English</strong>
-              <span className="beyu-utility-sep" aria-hidden="true">|</span>
-              <span title="Swahili localization is planned for a future release">Kiswahili</span>
-            </span>
-            <form action="/news" method="get" className="beyu-utility-search" role="search" aria-label="Search published BEYU announcements">
-              <label htmlFor="beyu-header-search" className="sr-only">
-                Search published BEYU announcements
-              </label>
-              <input
-                id="beyu-header-search"
-                type="search"
-                name="q"
-                maxLength={100}
-                placeholder="Search BEYU..."
-                className="beyu-utility-search-input"
-              />
-              <button type="submit" className="beyu-utility-search-btn" aria-label="Submit search">
-                <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                  <circle cx="9" cy="9" r="6" />
-                  <path d="M13.5 13.5 L18 18" strokeLinecap="round" />
-                </svg>
-              </button>
-            </form>
-          </div>
-        </div>
-      </div>
-
-      {/* Main white navigation header */}
+      {/* Main white navigation header + universal 8-destination switcher */}
       <header className="beyu-topbar">
         <div className="beyu-home-inner beyu-topbar-inner">
           <a href="#top" className="beyu-brand" aria-label="BEYU home">
@@ -233,8 +206,18 @@ export function MarketingPage({ entryHref }: { entryHref: (destination: (typeof 
               <a href="#capabilities">Capabilities</a>
               <Link href="/news">News &amp; Events</Link>
               <a href="#gateway">Digital Gateway</a>
-              <a href="#noelia">NOELIA AI</a>
+              <a href="#noelia">Noelia AI</a>
               <a href="#contact">Contact</a>
+              <span className="beyu-mobile-group-label">Ecosystem Destinations</span>
+              {ecosystemDestinations.map((item) => (
+                <a
+                  key={item.code}
+                  href={item.href}
+                  aria-current={item.code === "BEYU" ? "page" : undefined}
+                >
+                  {item.shortLabel}
+                </a>
+              ))}
               <a href="/sign-in">Sign In</a>
             </nav>
           </details>
@@ -248,6 +231,8 @@ export function MarketingPage({ entryHref }: { entryHref: (destination: (typeof 
             <span className="beyu-theme-mark" aria-hidden="true">☾</span>
           </div>
         </div>
+
+        <PublicEcosystemBar currentCode="BEYU" entryHref={entryHref} apexHref={apexHref} />
       </header>
 
       <main id="main-content">
@@ -310,10 +295,10 @@ export function MarketingPage({ entryHref }: { entryHref: (destination: (typeof 
               {SECTOR_OPERATING_SYSTEMS.map((os, index) => (
                 <article key={os.code} className={`beyu-system-card beyu-${SYSTEM_TONES[index % SYSTEM_TONES.length]}`}>
                   <div className="beyu-system-banner">
-                    <SectorBannerArtwork sector={SECTOR_BANNER_MAP[os.code as keyof typeof SECTOR_BANNER_MAP] ?? "HEALTH_OS"} />
+                    <SectorBannerArtwork sector={SECTOR_BANNER_MAP[os.code as keyof typeof SECTOR_BANNER_MAP] ?? "HEALTH"} />
                   </div>
                   <div className="beyu-system-card-body">
-                    <h3 className="beyu-system-label">{os.registryCode}</h3>
+                    <h3 className="beyu-system-label">{os.name}</h3>
                     <p>{os.highlights[0]}</p>
                     <a href={entryHref(os)} className="beyu-system-cta">
                       Explore <span aria-hidden="true">›</span>
@@ -517,8 +502,10 @@ export function MarketingPage({ entryHref }: { entryHref: (destination: (typeof 
             <div className="beyu-gateway-grid">
               {GATEWAY_DESTINATIONS.map((destination, index) => (
                 <a key={destination.code} className="beyu-gateway-card" href={entryHref(destination)}>
-                  <span className="beyu-gateway-index">{String(index + 1).padStart(2, "0")}</span>
-                  <strong>{destination.registryCode}</strong>
+                  <span className="beyu-gateway-index">
+                    {String(index + 1).padStart(2, "0")} · {DESTINATION_TYPE_LABEL[destination.destinationType]}
+                  </span>
+                  <strong>{destination.name}</strong>
                   <small>{destination.headline}</small>
                   <b>Enter destination ›</b>
                 </a>
@@ -529,80 +516,28 @@ export function MarketingPage({ entryHref }: { entryHref: (destination: (typeof 
       </main>
 
       {/* Deep-navy institutional footer with signature gold & blue horizon wave */}
-      <footer className="beyu-footer" id="contact">
-        <div className="beyu-home-inner beyu-footer-grid">
-          <div className="beyu-footer-brand-col">
-            <div className="beyu-footer-brand">
-              <div className="beyu-brand-mark small">
-                <BeyuOsLogo size={32} ariaLabel="BEYU" />
-              </div>
-              <div className="beyu-brand-text">
-                <div className="beyu-brand-name">BEYU</div>
-                <div className="beyu-brand-tag">Bridging Care. Building Trust.</div>
-              </div>
-            </div>
-            <p className="beyu-footer-mission">
-              Constitutional Enterprise Operating Ecosystem uniting healthcare, finance, agriculture, infrastructure,
-              and institutional stewardship.
-            </p>
-            <div className="beyu-footer-contact-list">
-              <a href={OFFICIAL_BEYU_CONTACT.phoneHref}>{OFFICIAL_BEYU_CONTACT.phoneSpaced}</a>
-              <a href={OFFICIAL_BEYU_CONTACT.emailHref}>{OFFICIAL_BEYU_CONTACT.email}</a>
-              <span>{OFFICIAL_BEYU_CONTACT.cityCountry}</span>
-              <a href={OFFICIAL_BEYU_CONTACT.whatsappHref} rel="noopener noreferrer">WhatsApp BEYU ›</a>
-            </div>
-          </div>
-
-          <div className="beyu-footer-col">
-            <h3>About BEYU</h3>
-            <ul>
-              <li><a href="#about">Institutional Overview</a></li>
-              <li><a href="#architecture">Governance &amp; Architecture</a></li>
-              <li><a href="#capabilities">Enterprise Capabilities</a></li>
-              <li><a href="#vision">Our Vision</a></li>
-            </ul>
-          </div>
-
-          <div className="beyu-footer-col">
-            <h3>Our Ecosystem</h3>
-            <ul>
-              <li><a href={entryHref(HEALTH_DESTINATION)}>{HEALTH_DESTINATION.name}</a></li>
-              <li><a href={entryHref(FINANCE_DESTINATION)}>{FINANCE_DESTINATION.name}</a></li>
-              <li><a href={entryHref(AGRICULTURE_DESTINATION)}>{AGRICULTURE_DESTINATION.name}</a></li>
-              <li><a href={entryHref(UJENZI_DESTINATION)}>{UJENZI_DESTINATION.name}</a></li>
-              <li><a href={entryHref(FOUNDATION_DESTINATION)}>{FOUNDATION_DESTINATION.name}</a></li>
-            </ul>
-          </div>
-
-          <div className="beyu-footer-col">
-            <h3>Resources &amp; Access</h3>
-            <ul>
-              <li><Link href="/news">News &amp; Events</Link></li>
-              <li><Link href="/news?kind=EVENT">Events Calendar</Link></li>
-              <li><a href={entryHref(NOELIA_SURFACE)}>{NOELIA_SURFACE.name}</a></li>
-              <li><a href={entryHref(FAMILY_OFFICE_SURFACE)}>{FAMILY_OFFICE_SURFACE.name}</a></li>
-              <li><a href="/sign-in">Governed Sign In</a></li>
-            </ul>
-          </div>
-
-          <div className="beyu-footer-col">
-            <h3>Legal &amp; Trust</h3>
-            <ul>
+      <div id="contact">
+        <PublicInstitutionalFooter
+          currentCode="BEYU"
+          entryHref={entryHref}
+          apexHref={apexHref}
+          overviewTitle="About BEYU"
+          overviewLinks={[
+            { href: "#about", label: "Institutional Overview" },
+            { href: "#architecture", label: "Governance & Architecture" },
+            { href: "#capabilities", label: "Enterprise Capabilities" },
+            { href: "#vision", label: "Our Vision" },
+          ]}
+          legalContent={
+            <>
               <li><Link href="/privacy">Privacy Policy</Link></li>
               <li><Link href="/terms">Terms of Use</Link></li>
               <li><Link href="/security">Security &amp; Disclosure</Link></li>
               <li><a href="#gateway">Digital Gateway</a></li>
-            </ul>
-          </div>
-        </div>
-
-        <div className="beyu-home-inner beyu-footer-bottom">
-          <p>© {new Date().getFullYear()} BEYU. All Rights Reserved.</p>
-          <p>Bridging Care. Building Trust.</p>
-        </div>
-
-        <FooterWaveAccent />
-      </footer>
+            </>
+          }
+        />
+      </div>
     </div>
   );
 }
@@ -622,6 +557,7 @@ export async function CanonicalEntryPage({
   const principal = await resolvePrincipal();
 
   const canonicalHost = await canonicalHostForRequest();
+  const canonicalHostOptions = canonicalHostOptionsFromEnvironment();
   // The destination this host SELECTED: the control plane for the apex/`www`, the
   // OS or surface for a `<label>.<apex>` host, and nothing for a NEUTRAL host.
   const selectedDestination = destinationForResolution(canonicalHost);
@@ -669,11 +605,22 @@ export async function CanonicalEntryPage({
 
   // Public presentation is limited to anonymous users on canonical hosts.
   if (!principal && variant === "homepage") {
+    const jsonLd = destinationJsonLd(canonicalHost, canonicalHostOptions);
     if (canonicalHost.kind === "CONTROL_PLANE") {
-      return <MarketingPage entryHref={await entryHrefForRequest()} />;
+      return (
+        <>
+          {jsonLd ? <JsonLd data={jsonLd} /> : null}
+          <MarketingPage entryHref={await entryHrefForRequest()} apexHref={await apexHrefForRequest()} />
+        </>
+      );
     }
     if (selectedDestination) {
-      return <DestinationHomepage destination={selectedDestination} entryHref={await entryHrefForRequest()} apexHref={await apexHrefForRequest()} />;
+      return (
+        <>
+          {jsonLd ? <JsonLd data={jsonLd} /> : null}
+          <DestinationHomepage destination={selectedDestination} entryHref={await entryHrefForRequest()} apexHref={await apexHrefForRequest()} />
+        </>
+      );
     }
   }
 

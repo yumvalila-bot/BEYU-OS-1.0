@@ -5,7 +5,13 @@
  * Agriculture and Ujenzi are exactly the four Sector OSs beneath it. BEYU
  * Foundation is presented separately as a nonprofit sister organization.
  */
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Destination Launcher",
+  robots: { index: false, follow: false },
+};
 import { redirect } from "next/navigation";
 import { BeyuOsLogo } from "@/components/beyu-os-logo";
 import { Icon } from "@/components/icons";

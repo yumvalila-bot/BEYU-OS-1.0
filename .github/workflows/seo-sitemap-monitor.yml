@@ -1,0 +1,36 @@
+name: BEYU SEO sitemap monitor (read-only)
+
+on:
+  schedule:
+    - cron: "23 3 * * *"
+  deployment_status:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: beyu-seo-sitemap-monitor
+  cancel-in-progress: true
+
+jobs:
+  monitor:
+    if: github.event_name != 'deployment_status' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'production')
+    name: Production sitemap and robots monitor
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout default branch policy
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+
+      - name: Use Node.js 24
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Probe canonical sitemaps and robots without credentials
+        run: npm run seo:validate -- --scope=sitemap

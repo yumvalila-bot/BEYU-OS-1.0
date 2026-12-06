@@ -598,7 +598,8 @@ describe("G. the running server — the real production build", () => {
       const healthRoot = await getWithHost("/", "health.beyu.co.tz");
       expect(healthRoot.status).toBe(200);
       expect(healthRoot.body).toContain("Health OS — federated care operations");
-      expect(healthRoot.body).toContain("HEALTH_OS");
+      expect(healthRoot.body).toContain("Health OS");
+      expect(healthRoot.body).not.toContain("HEALTH_OS");
       expect(healthRoot.body).toContain('href="/sign-in"');
       expect(healthRoot.body).not.toContain('id="beyu-signin-email"');
       expect(healthRoot.body).not.toContain('id="beyu-signin-password"');

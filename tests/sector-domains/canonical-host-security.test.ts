@@ -137,7 +137,12 @@ describe("3. the proxy is an adapter: no session, no database, no authority", ()
 
   it("reads no cookie and touches no session, database or authorization module", () => {
     const c = code(proxy);
-    expect(c).not.toMatch(/cookies|beyu_os_session|SESSION_COOKIE|resolvePrincipal|from "@\/db|drizzle|authz|guard|policy/);
+    // The proxy may add a discovery-only `X-Robots-Tag` boundary for protected
+    // paths. That response metadata is not an authority decision: imports of
+    // the actual authorization modules remain forbidden.
+    expect(c).not.toMatch(/cookies|beyu_os_session|SESSION_COOKIE|resolvePrincipal|from "@\/db|drizzle|from "@\/lib\/(?:authz|guard|policy)"/);
+    expect(c).toContain("isPrivateSeoPath(");
+    expect(c).toContain("X-Robots-Tag");
     // Redirect targets come from the decision (catalogue + configuration); only
     // the query string of the incoming URL is carried over.
     expect(c).not.toMatch(/x-forwarded-host|searchParams\.get\(/);
@@ -271,16 +276,20 @@ describe("5. reaching a canonical host authorizes nothing", () => {
   });
 
   it("no layout, page or route reads a canonical host for anything but presentation/refusal", () => {
-    // A hostname may only ever be read through the ONE server helper, and the
-    // helper's consumers are enumerated here: the sign-in page, the launcher
-    // hrefs, the OS layouts and the Health mount. A new consumer must be a
-    // deliberate, reviewed addition.
+    // A hostname may only ever be read through the ONE server helper. Its
+    // consumers are enumerated here: existing sign-in/launcher/OS gates plus
+    // the reviewed public-document shell and metadata producers. The latter
+    // derive canonical links, host-scoped titles and Article JSON-LD only;
+    // they do not make access decisions. A new consumer remains a deliberate,
+    // reviewed addition rather than an implicit authority channel.
     const consumers = walk(path.join(ROOT, "src"))
       .filter((file) => /from "@\/lib\/canonical-host"/.test(readFileSync(file, "utf8")))
       .map((file) => path.relative(ROOT, file).split(path.sep).join("/"))
       .sort();
     expect(consumers).toEqual([
       "src/app/launcher/page.tsx",
+      "src/app/news/[slug]/page.tsx",
+      "src/app/news/page.tsx",
       "src/app/os/agriculture/layout.tsx",
       "src/app/os/capability-map.tsx",
       "src/app/os/finance/layout.tsx",
@@ -289,7 +298,43 @@ describe("5. reaching a canonical host authorizes nothing", () => {
       "src/app/os/layout.tsx",
       "src/app/os/ujenzi/layout.tsx",
       "src/app/page.tsx",
+      "src/app/privacy/page.tsx",
+      "src/app/security/page.tsx",
+      "src/app/terms/page.tsx",
+      "src/components/public-info-shell.tsx",
     ]);
+  });
+
+  it("keeps every reviewed public hostname consumer presentation-only", () => {
+    for (const file of [
+      "src/app/news/page.tsx",
+      "src/app/privacy/page.tsx",
+      "src/app/security/page.tsx",
+      "src/app/terms/page.tsx",
+    ]) {
+      const c = code(source(...file.split("/")));
+      expect(c, file).toContain("publicMetadataForResolution(");
+      expect(c, file).not.toMatch(/resolvePrincipal|\bcan\(|from "@\/lib\/authz/);
+    }
+
+    const article = code(source("src", "app", "news", "[slug]", "page.tsx"));
+    expect(article).toContain("publicMetadataForResolution(");
+    expect(article).toContain("publicArticleJsonLd(");
+    expect(article).not.toMatch(/resolvePrincipal|\bcan\(|from "@\/lib\/authz/);
+
+    const publicShell = code(source("src", "components", "public-info-shell.tsx"));
+    expect(publicShell).toContain("PublicEcosystemBar");
+    expect(publicShell).toContain("PublicInstitutionalFooter");
+    expect(publicShell).not.toMatch(/resolvePrincipal|\bcan\(|from "@\/lib\/authz/);
+  });
+
+  it("keeps discovery hardening distinct from the authorization boundary", () => {
+    const c = code(proxy);
+    const discovery = code(source("src", "lib", "seo", "public-route-policy.ts"));
+    expect(c).toContain('from "@/lib/seo/public-route-policy"');
+    expect(c).toContain("isPrivateSeoPath(");
+    expect(discovery).not.toMatch(/from "@\/db|drizzle|resolvePrincipal|\bcan\(|from "\.\.\/authz"/);
+    expect(discovery).toContain("PRIVATE_ROUTE_PREFIXES");
   });
 });
 

@@ -529,5 +529,45 @@ export function canonicalApexHref(
     const port = development.port ? `:${development.port}` : "";
     return `${development.protocol}//localhost${port}/`;
   }
-  return `https://${canonicalDomain}/`;
+  return `https://www.${canonicalDomain}/`;
+}
+
+/**
+ * The canonical HTTPS origin for a resolved host when `BEYU_CANONICAL_DOMAIN`
+ * is configured, used for canonical URLs, OpenGraph URLs, robots, and sitemaps.
+ * Returns `null` when no production domain is configured or for NEUTRAL hosts.
+ */
+export function canonicalDestinationOrigin(
+  resolution: CanonicalHostResolution,
+  options: CanonicalHostOptions,
+): string | null {
+  const { canonicalDomain } = options;
+  if (!canonicalDomain || canonicalDomain === "localhost") return null;
+  switch (resolution.kind) {
+    case "CONTROL_PLANE":
+      return `https://www.${canonicalDomain}`;
+    case "SECTOR_OS":
+      return canonicalOrigin(resolution.os, canonicalDomain);
+    case "SURFACE":
+      return canonicalOrigin(resolution.surface, canonicalDomain);
+    default:
+      return null;
+  }
+}
+
+/**
+ * Resolve the public metadata base from the explicitly configured canonical
+ * domain only. Preview and deployment hostnames are intentionally never used:
+ * an unconfigured environment emits relative asset metadata rather than leaking
+ * a preview URL into a search-engine canonical graph.
+ */
+export function canonicalPublicMetadataBase(
+  options: CanonicalHostOptions,
+  _env: Record<string, string | undefined> = process.env,
+): URL | undefined {
+  void _env;
+  if (options.canonicalDomain && options.canonicalDomain !== "localhost") {
+    return new URL(`https://www.${options.canonicalDomain}`);
+  }
+  return undefined;
 }

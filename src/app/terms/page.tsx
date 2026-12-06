@@ -1,10 +1,17 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { PublicInfoShell } from "@/components/public-info-shell";
+import { canonicalHostForRequest } from "@/lib/canonical-host";
+import { canonicalHostOptionsFromEnvironment } from "@/lib/canonical-hosts";
+import { publicMetadataForResolution } from "@/lib/seo/metadata";
 
-export const metadata = {
-  title: "Terms of Use · BEYU",
-  description: "Terms governing public access and authorized use of the BEYU Enterprise Operating Ecosystem.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return publicMetadataForResolution(await canonicalHostForRequest(), canonicalHostOptionsFromEnvironment(), {
+    pathname: "/terms",
+    title: "Terms of Use",
+    description: "Terms governing public access and authorized use of the BEYU constitutional enterprise operating ecosystem.",
+  });
+}
 
 export default function TermsOfUsePage() {
   return (
@@ -18,7 +25,7 @@ export default function TermsOfUsePage() {
           <h2>1. Scope &amp; Institutional Authority</h2>
           <p>
             These Terms of Use govern access to the public BEYU website and entry gateways connecting to BEYU&apos;s four
-            Sector Operating Systems (HEALTH_OS, FINANCE_OS, AGRICULTURE_OS, and UJENZI_OS), shared enterprise
+            Sector Operating Systems (Health OS, Finance OS, Agriculture OS, and Ujenzi OS), shared enterprise
             capabilities, and sister organization BEYU Foundation workspaces.
           </p>
         </section>

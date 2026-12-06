@@ -1,16 +1,23 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { and, desc, eq, ilike, isNotNull, lte, or } from "drizzle-orm";
 import { db } from "@/db";
 import { publicContent } from "@/db/schema";
 import { PublicInfoShell } from "@/components/public-info-shell";
 import { toPublicFeedItem, type PublicFeedItem } from "@/lib/public-content";
+import { canonicalHostForRequest } from "@/lib/canonical-host";
+import { canonicalHostOptionsFromEnvironment } from "@/lib/canonical-hosts";
+import { publicMetadataForResolution } from "@/lib/seo/metadata";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "News & Events · BEYU",
-  description: "Governed institutional announcements, communiqués, and public events published by BEYU.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return publicMetadataForResolution(await canonicalHostForRequest(), canonicalHostOptionsFromEnvironment(), {
+    pathname: "/news",
+    title: "News & Events",
+    description: "Governed institutional announcements, communiqués, and public events approved for public release by BEYU.",
+  });
+}
 
 function formatDisplayDate(iso: string | null): string {
   if (!iso) return "";

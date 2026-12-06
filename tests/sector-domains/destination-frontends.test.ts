@@ -398,7 +398,13 @@ describe("F. hostname is not authentication and not authorization", () => {
   it("keeps the destination frontend a presentation decision the proxy still never makes alone", () => {
     const proxy = code(source("src", "proxy.ts"));
     expect(proxy).toContain("decideProxyAction(");
-    expect(proxy).not.toMatch(/cookies|SESSION_COOKIE|resolvePrincipal|from "@\/db|drizzle|authz|guard|policy/);
+    // Discovery metadata is allowed as a response hardening layer; it cannot
+    // resolve a principal, read a session, or enforce authorization. Keep the
+    // actual authority-module ban precise so a filename containing "policy"
+    // cannot mask the distinction.
+    expect(proxy).not.toMatch(/cookies|SESSION_COOKIE|resolvePrincipal|from "@\/db|drizzle|from "@\/lib\/(?:authz|guard|policy)"/);
+    expect(proxy).toContain("isPrivateSeoPath(");
+    expect(proxy).toContain("X-Robots-Tag");
   });
 
   it("answers destination access only through the PRE-EXISTING server-side resolvers", () => {

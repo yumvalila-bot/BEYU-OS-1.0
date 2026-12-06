@@ -1,10 +1,17 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { PublicInfoShell } from "@/components/public-info-shell";
+import { canonicalHostForRequest } from "@/lib/canonical-host";
+import { canonicalHostOptionsFromEnvironment } from "@/lib/canonical-hosts";
+import { publicMetadataForResolution } from "@/lib/seo/metadata";
 
-export const metadata = {
-  title: "Privacy Policy · BEYU",
-  description: "BEYU institutional privacy, personal data protection, consent, and confidentiality standards.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return publicMetadataForResolution(await canonicalHostForRequest(), canonicalHostOptionsFromEnvironment(), {
+    pathname: "/privacy",
+    title: "Privacy Policy",
+    description: "BEYU institutional privacy, personal data protection, consent, and confidentiality standards.",
+  });
+}
 
 export default function PrivacyPolicyPage() {
   return (

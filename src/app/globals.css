@@ -341,13 +341,117 @@ table.beyu-table tr:last-child td { border-bottom: none; }
   top: calc(100% + 10px);
   right: 0;
   display: grid;
-  min-width: 230px;
+  min-width: 240px;
+  max-height: calc(100vh - 110px);
+  overflow-y: auto;
   gap: 2px;
   border: 1px solid rgba(212, 160, 23, 0.7);
   border-radius: 12px;
   background: var(--home-navy-deep);
   padding: 8px;
   box-shadow: 0 16px 32px rgba(7, 21, 53, 0.34);
+}
+.beyu-mobile-group-label {
+  margin-top: 6px;
+  padding: 6px 12px 2px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f4c84a;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.beyu-mobile-nav > nav a[aria-current="page"] {
+  background: rgba(244, 200, 74, 0.18);
+  color: #f4c84a;
+  font-weight: 750;
+}
+.beyu-utility-news-link {
+  color: #eef4fc;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.beyu-utility-news-link:hover {
+  color: var(--home-gold-bright);
+  text-decoration: underline;
+}
+.beyu-ecosystem-bar {
+  background: #071535;
+  border-top: 1px solid rgba(212, 160, 23, 0.25);
+  max-width: 100%;
+}
+.beyu-ecosystem-inner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.beyu-ecosystem-inner::-webkit-scrollbar {
+  display: none;
+}
+.beyu-ecosystem-kicker {
+  flex: 0 0 auto;
+  color: #f4c84a;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.beyu-ecosystem-list {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 6px 0;
+  list-style: none;
+}
+.beyu-ecosystem-list li {
+  flex: 0 0 auto;
+}
+/*
+ * The switcher sits on the dedicated deep-navy surface below. These selectors
+ * deliberately include the public-shell anchor context: `.beyu-home-shell a`
+ * otherwise has greater specificity than a bare utility class and would turn
+ * the inactive labels institutional navy on this navy surface.
+ *
+ * The pale ink retains the familiar navy-and-gold hierarchy while measuring
+ * 16.26:1 against #071535. The 40% cool-white outline composites to #636e85
+ * on that surface (3.51:1), so the inactive pill boundary is also distinct
+ * without replacing the institutional gold or navy palette.
+ */
+.beyu-home-shell a.beyu-ecosystem-link {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  border: 1px solid rgba(238, 244, 252, 0.4);
+  border-radius: 999px;
+  padding: 0 11px;
+  color: #eef4fc;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+.beyu-home-shell a.beyu-ecosystem-link:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(244, 200, 74, 0.7);
+  color: #ffffff;
+}
+.beyu-home-shell a.beyu-ecosystem-link:focus-visible {
+  outline: 2px solid #f4c84a;
+  outline-offset: 2px;
+}
+.beyu-home-shell a.beyu-ecosystem-link.beyu-eco-active {
+  background: #f4c84a;
+  border-color: #f4c84a;
+  color: #071535;
+  font-weight: 800;
 }
 .beyu-mobile-nav > nav a {
   display: flex;
