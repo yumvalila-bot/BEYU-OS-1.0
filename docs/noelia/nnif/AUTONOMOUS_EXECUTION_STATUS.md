@@ -4,18 +4,18 @@
 **Current working branch:** `arena/cc5aa3a8-beyu-os-1-0`
 **Current PR:** [#141](https://github.com/yumvalila-bot/BEYU-OS-1.0/pull/141)
 **Latest canonical main at inspection:** `daeaaaf6d37bf4e026c9e30a63ae72c2711180de`
-**Implementation checkpoint:** `e36355cf1284410d87d41f952c37281f29985eee` (the immediately following commit updates this execution record).
+**Implementation checkpoint:** `47bcda0407f55b8e5a299645980401f31875d30d` (the immediately following commit records a governed-test fixture correction).
 
 ## Branch and PR continuity
 
-PR #141 remains **OPEN**; no review decision is recorded. On the immediately preceding `bb775b6` head, GitHub reported Vercel pending and Supabase Preview skipped. CI for that head was underway: PostgreSQL-backed security run `47597321141` had root and Health real-PostgreSQL gates running; Health frontend and its dependency audit passed; secret scan, root dependency audit and other checks were still underway. Database release/migration run `47597321133` was pending. Earlier root CI run `47592737238` was cancelled; migration validation run `47592737273` succeeded with production-only stages skipped. These results do not cover the newer `e36355c` implementation checkpoint. Current-head checks must be queried after their workflows start. No merge, production deployment, production DB operation or configuration change is authorized or performed.
+PR #141 remains **OPEN**, mergeable, with no review decision recorded. On head `47bcda0`, Vercel succeeded, committed-secret scan succeeded, and migration validation on scratch PostgreSQL 16 succeeded. Production preflight, drift report, deploy, runtime verification and PVG were skipped. Root PostgreSQL security gate failed only in the full regression step (CI run `47597488295`); all migrations, schema/security gates, root typecheck/lint, production builds, app readiness and governance checks passed. Four DB-backed route/runtime assertions failed because two Ollama test model fixtures omitted the new explicit `governed-analysis` model capability. Added the capability to the test fixtures (not to production behavior) so they represent valid registered candidates. Health backend real-PostgreSQL gate also passed. The route/runtime integration tests could not be run locally because no `DATABASE_URL` or local PostgreSQL server exists. The next push must rerun CI and confirm the full root gate passes. No merge, production deployment, production DB operation or configuration change is authorized or performed.
 
 ## Phases
 
 | Phase | State | Evidence / note |
 |---|---|---|
 | 0 — Baseline and CI | COMPLETE (current-head CI pending) | PR/main/open/merged PR and source-backed audit completed. Current-head PostgreSQL gate and preview have not completed. |
-| 1 — NNIF gateway integration | IMPLEMENTED; DATABASE REGRESSION PENDING | `BeyuNoeliaAiPlatformService.route()` calls NNIF ranking only after canonical registry, kill-switch, approval, classification, residency and provider-registry filters. It enforces model capability metadata; existing `governed-analysis` remains the explicitly generic capability. Route regression assertion added. Pure unit tests and typecheck/lint pass; PostgreSQL integration test needs CI. |
+| 1 — NNIF gateway integration | IMPLEMENTED; REGRESSION FIX AWAITING CI | `BeyuNoeliaAiPlatformService.route()` calls NNIF ranking only after canonical registry, kill-switch, approval, classification, residency and provider-registry filters. It enforces model capability metadata; existing `governed-analysis` remains the explicitly generic capability. Latest PostgreSQL CI exposed test fixtures without that explicit capability; fixtures now declare it. Re-run DB CI before marking regression verified. |
 | 2 — Registry and lifecycle | PARTIAL / mostly existing | Existing model registry, provenance fields and lifecycle services are reused. No duplicate tables, model card store or promotion lifecycle added. |
 | 3 — Adaptive inference | PARTIAL | Ranking is integrated with capability/known residency/classification filters and local preference/latency metadata. Quality and cost measurements remain unknown; if policy configures a cost ceiling and candidate cost is unknown, candidate is excluded. Provider `active` is persisted registry state, not live health; no cloud runtime or automatic fallback was added. |
 | 4 — Cognitive Core | EXISTING / no new model integration | Existing Cognitive Core is preserved. No unverified model-derived reasoning path connected. |
@@ -27,7 +27,7 @@ PR #141 remains **OPEN**; no review decision is recorded. On the immediately pre
 | 10 — Security and governance | PARTIAL | Existing policy boundaries preserved; helper tests cover eligibility, generic capability semantics, classification, residency, local-only, resource limits and fail-closed unknown cost ceilings. PostgreSQL route coverage remains pending CI. |
 | 11 — Evaluation and optimization | PARTIAL / reuse | Existing evaluation engine remains authoritative. No architecture-specific benchmark dataset or live model measurements exist. |
 | 12 — Command Centre | DEFERRED | Existing NOELIA UI retained; no verified NNIF fleet or health telemetry exists to display. |
-| 13 — Enterprise verification | IN PROGRESS / external CI | Local typecheck, targeted lint, focused tests and optimized production build passed for prior integration state. Current-head PostgreSQL CI is pending. Local PostgreSQL provisioning blocked by incompatible native libraries (`libpq.so.5`/`libicuuc.so.60`). |
+| 13 — Enterprise verification | IN PROGRESS / external CI | Local typecheck, targeted lint, 55 focused tests and optimized production build (173 routes) pass at current source state. CI scratch PostgreSQL migration validation passed; root DB-backed suite has four fixture-related regression failures now corrected in tests. Local PostgreSQL unavailable because no DSN/server is provided; embedded PG previously failed on missing `libicuuc.so.60`. |
 | 14 — PR delivery | IN PROGRESS | PR #141 open, no merge. Continue on this pinned branch and inspect checks for the actual pushed head. |
 
 ## Implementation commits
@@ -36,7 +36,8 @@ PR #141 remains **OPEN**; no review decision is recorded. On the immediately pre
 - `370a23a` — integrate constrained ranking into canonical model selection and add route regression coverage.
 - `e22a08f` — execution status record.
 - `bb775b6` — CI checkpoint and secret-scan record.
-- Current changes add explicit fail-closed coverage for missing cost measurements under a configured cost ceiling, and correct the CI/status record.
+- `47bcda0` — test and status updates for fail-closed unknown-cost behavior.
+- Current follow-up corrects two DB-backed Ollama fixture registrations to explicitly declare `governed-analysis`, the model capability required for the governed-generation route; production filters remain unchanged.
 
 ## Verified tests and checks
 
@@ -49,7 +50,7 @@ PR #141 remains **OPEN**; no review decision is recorded. On the immediately pre
 - Secret scan clean at checkpoint `bb775b6`: 3,103 tracked files scanned.
 - Full local `tests/noelia` is **not** a pass: missing `DATABASE_URL` and `BEYU_ADMIN_DATABASE_URL` led to 485 passed, 95 skipped and 71 DB configuration/connection failures.
 - Embedded PostgreSQL `initdb` could not start because compatible `libpq.so.5` and `libicuuc.so.60` shared libraries are unavailable. No external or production database was accessed.
-- Current-head CI is not yet green/complete. Runs `47597262160` and `47597262153` cover `e22a08f`, not the subsequent documentation commit or current test addition. Run `47597262160` was in progress on secret scan/dependency audit/frontend jobs; several DB regression jobs were cancelled as part of workflow scheduling. Run `47597262153` was in progress initializing scratch PostgreSQL. Query latest checks before reporting conclusions.
+- CI for `47bcda0`: root PostgreSQL-backed CI `47597488295` failed only at full root regression with four failures in `provenance-disclosure.test.ts` and `ollama-gateway.test.ts` due to incomplete model capability metadata in the two test fixtures; all preceding migrations, security, typecheck/lint, build and readiness steps passed. This is not a clean CI pass. Scratch PostgreSQL migration validation `47597488268` succeeded; production-only operations were skipped. Vercel preview succeeded, Supabase Preview was skipped. Test fixtures now declare `governed-analysis`; rerun latest-head CI after push.
 
 ## Decisions and outstanding defects
 
@@ -63,4 +64,4 @@ PR #141 remains **OPEN**; no review decision is recorded. On the immediately pre
 
 ## Next automatic action
 
-Push the current test/status update, inspect CI and Vercel for the actual pushed head, and fix implementation failures without weakening controls. Then continue independently feasible evaluation/lifecycle improvements; keep modalities and model runtimes explicitly blocked without approved models, hardware and data contracts. Keep PR #141 open for review.
+Commit and push the fixture correction and refreshed evidence; inspect CI and Vercel for the new head and fix any remaining regression without weakening capability checks. Continue feasible evaluation/lifecycle work only after the route regression is green; keep modalities and model runtimes blocked absent approved models, hardware and data contracts. Keep PR #141 open for review.
