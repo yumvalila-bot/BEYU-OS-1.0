@@ -40,9 +40,9 @@ PR #141 remains **OPEN**; no review decision is recorded. On the immediately pre
 
 ## Verified tests and checks
 
-- Focused NNIF/workforce/capability/Council suite: **54 passed across 4 files** after gateway integration.
-- Follow-up `npx vitest run tests/noelia/nnif.test.ts`: **8 passed** after explicit unknown-cost-ceiling case; targeted ESLint passed.
-- TypeScript typecheck passed after gateway integration changes.
+- Focused NNIF/workforce/capability/Council suite: **55 passed across 4 files** on the current integration plus unknown-cost-ceiling regression.
+- Follow-up `npx vitest run tests/noelia/nnif.test.ts`: **8 passed**; targeted ESLint passed.
+- TypeScript typecheck passed after the current test/documentation updates.
 - Targeted ESLint and `git diff --check` passed after gateway integration changes; current edits are checked before commit.
 - Optimized production build passed with 173 generated routes before the final generic-capability compatibility condition; typecheck and focused tests passed after that condition. Generated tracked Health SPA output was restored before commit.
 - Initial full lint passed with one existing `<img>` warning in `src/components/noelia-cross-os-visual.tsx`.
