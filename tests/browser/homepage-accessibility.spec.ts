@@ -190,10 +190,77 @@ test.describe("public homepage automated accessibility", () => {
         `subpage ${pathname}`,
       ).toEqual([]);
 
-      for (const width of [320, 390, 768, 1440]) {
+      for (const width of [320, 390, 768, 1024, 1366, 1440]) {
         await page.setViewportSize({ width, height: 844 });
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
         expect(overflow, `${pathname} overflow at ${width}px`).toBe(false);
+      }
+    }
+  });
+
+  test("regression: primary CTA contrast, header/drawer containment (320–1440px), and SVG text bounds", async ({ page }) => {
+    test.setTimeout(120_000);
+    const host = hostFor("");
+
+    // 1. Button contrast regression (Sign In, Learn More, Visit BEYU Foundation) across light & dark color-scheme
+    for (const theme of themes) {
+      await page.emulateMedia({ colorScheme: theme });
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(`${base.protocol}//${host}/`, { waitUntil: "networkidle" });
+
+      for (const selector of [
+        ".beyu-topbar a.beyu-signin-btn",
+        ".beyu-learn-btn",
+        "#vision a.beyu-learn-btn",
+      ]) {
+        const el = page.locator(selector).first();
+        await expect(el).toBeVisible();
+        const colors = await el.evaluate((node) => {
+          const style = getComputedStyle(node);
+          return { color: style.color, bg: style.backgroundColor };
+        });
+        expect(contrast(rgba(colors.color), rgba(colors.bg)), `${theme} ${selector} contrast`).toBeGreaterThanOrEqual(4.5);
+      }
+
+      // SVG text elements with sibling background rects must fit cleanly inside their bounding boxes
+      const svgOverflows = await page.evaluate(() => {
+        const issues: string[] = [];
+        for (const svg of document.querySelectorAll("svg")) {
+          if (svg.getBoundingClientRect().width === 0) continue;
+          for (const t of svg.querySelectorAll("text")) {
+            const tr = t.getBoundingClientRect();
+            if (tr.width === 0) continue;
+            const rect = t.parentElement?.querySelector("rect");
+            if (rect) {
+              const rr = rect.getBoundingClientRect();
+              if (rr.width > 20 && (tr.right > rr.right + 4 || tr.left < rr.left - 4)) {
+                issues.push(t.textContent?.trim() ?? "svg-text");
+              }
+            }
+          }
+        }
+        return issues;
+      });
+      expect(svgOverflows, `${theme} SVG text overflows`).toEqual([]);
+    }
+
+    // 2. Header Sign In CTA containment at 1366, 1440, 1024, and 320px + mobile drawer containment at 320px
+    for (const [width, height] of [[1440, 900], [1366, 900], [1024, 768], [320, 720]] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto(`${base.protocol}//${host}/`, { waitUntil: "networkidle" });
+      const signInBox = await page.locator(".beyu-topbar a.beyu-signin-btn").boundingBox();
+      expect(signInBox, `Sign In visible at ${width}px`).not.toBeNull();
+      expect(signInBox!.x).toBeGreaterThanOrEqual(0);
+      expect(signInBox!.x + signInBox!.width, `Sign In right edge at ${width}px`).toBeLessThanOrEqual(width);
+
+      if (width <= 1180) {
+        const menuSummary = page.locator(".beyu-mobile-nav summary");
+        await expect(menuSummary).toBeVisible();
+        await menuSummary.click();
+        const drawerBox = await page.locator(".beyu-mobile-nav nav").boundingBox();
+        expect(drawerBox, `Mobile drawer open at ${width}px`).not.toBeNull();
+        expect(drawerBox!.x, `Mobile drawer left edge at ${width}px`).toBeGreaterThanOrEqual(0);
+        expect(drawerBox!.x + drawerBox!.width, `Mobile drawer right edge at ${width}px`).toBeLessThanOrEqual(width);
       }
     }
   });

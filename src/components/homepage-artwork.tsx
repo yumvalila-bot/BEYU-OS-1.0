@@ -103,14 +103,14 @@ export function HeroEcosystemGlobe() {
         </g>
 
         {/* Agriculture OS — Top Right */}
-        <g transform="translate(384, 74)">
-          <rect x="0" y="0" width="150" height="64" rx="14" fill="#0b2152" fillOpacity="0.94" stroke="#d4a017" strokeOpacity="0.7" strokeWidth="1.4" />
+        <g transform="translate(378, 74)">
+          <rect x="0" y="0" width="156" height="64" rx="14" fill="#0b2152" fillOpacity="0.94" stroke="#d4a017" strokeOpacity="0.7" strokeWidth="1.4" />
           <circle cx="30" cy="32" r="17" fill="#133478" stroke="#f5d061" strokeWidth="1.4" />
           <path d="M30 42 V24 M30 34 C23 32 22 25 27 22 C31 24 31 30 30 34 Z M30 31 C37 29 39 23 34 20 C30 22 29 27 30 31 Z" fill="none" stroke="#f5d061" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-          <text x="54" y="29" fill="#ffffff" fontSize="11.5" fontWeight="800" letterSpacing="0.2">
+          <text x="53" y="29" fill="#ffffff" fontSize="11" fontWeight="800" letterSpacing="0.1">
             Agriculture OS
           </text>
-          <text x="54" y="45" fill="#bfd3f7" fontSize="9.5">
+          <text x="53" y="45" fill="#bfd3f7" fontSize="9.5">
             Agribusiness
           </text>
         </g>

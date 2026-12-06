@@ -139,10 +139,16 @@ describe("BEYU enterprise SEO registry and visibility policy", () => {
       index: true,
       follow: true,
     });
+    expect(publicMetadataForResolution(centralHost, options, { pathname: "/about" }).alternates?.canonical).toBe(
+      "https://www.beyu.co.tz/about",
+    );
     expect(publicMetadataForResolution(healthHost, options, { pathname: "/about" }).robots).toMatchObject({
       index: false,
       follow: false,
     });
+    expect(publicMetadataForResolution(healthHost, options, { pathname: "/about" }).alternates?.canonical).toBe(
+      "https://www.beyu.co.tz/about",
+    );
 
     for (const prefix of PRIVATE_ROUTE_PREFIXES) {
       expect(isPrivateSeoPath(prefix), prefix).toBe(true);

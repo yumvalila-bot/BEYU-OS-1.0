@@ -30,9 +30,11 @@ export function publicMetadataForResolution(
 ): Metadata {
   const path = pathWithoutQuery(override.pathname ?? "/");
   const profile = seoProfileForResolution(resolution);
-  const canonical = canonicalSeoUrl(resolution, options, path);
   const policy = publicRoutePolicy(path);
   const centralScoped = Boolean(policy?.centralOnly && resolution.kind !== "CONTROL_PLANE");
+  const canonical = centralScoped && options.canonicalDomain
+    ? `https://www.${options.canonicalDomain}${path === "/" ? "/" : `/${path.replace(/^\/+|\/+$/g, "")}`}`
+    : canonicalSeoUrl(resolution, options, path);
   const approvedForIndexing = classifySeoVisibility(path) === "PUBLIC_INDEXABLE" && !centralScoped;
   const indexable = Boolean(profile && canonical && approvedForIndexing && override.indexable !== false);
 

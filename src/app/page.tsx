@@ -576,7 +576,7 @@ export function MarketingPage({
                   <Link href="/foundation" className="beyu-primary-btn">
                     Foundation &amp; Impact <span aria-hidden="true">›</span>
                   </Link>
-                  <a href={entryHref(FOUNDATION_ORGANIZATION)} className="beyu-secondary-btn">
+                  <a href={entryHref(FOUNDATION_ORGANIZATION)} className="beyu-learn-btn">
                     Visit BEYU Foundation <span aria-hidden="true">›</span>
                   </a>
                 </div>

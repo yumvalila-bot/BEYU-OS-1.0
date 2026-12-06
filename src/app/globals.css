@@ -483,6 +483,9 @@ table.beyu-table tr:last-child td { border-bottom: none; }
   align-items: center;
   gap: 10px;
 }
+.beyu-home-shell a.beyu-signin-btn,
+.beyu-public-page a.beyu-signin-btn,
+.beyu-dest-shell a.beyu-signin-btn,
 .beyu-signin-btn {
   display: inline-flex;
   min-height: 42px;
@@ -496,6 +499,7 @@ table.beyu-table tr:last-child td { border-bottom: none; }
   color: #ffffff;
   font-size: 13.5px;
   font-weight: 700;
+  white-space: nowrap;
   transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
 }
 .beyu-signin-btn:hover {
@@ -525,6 +529,9 @@ table.beyu-table tr:last-child td { border-bottom: none; }
   filter: brightness(1.05);
   transform: translateY(-1px);
 }
+.beyu-home-shell a.beyu-secondary-btn,
+.beyu-public-page a.beyu-secondary-btn,
+.beyu-dest-shell a.beyu-secondary-btn,
 .beyu-secondary-btn {
   display: inline-flex;
   min-height: 44px;
@@ -544,6 +551,8 @@ table.beyu-table tr:last-child td { border-bottom: none; }
   background: rgba(255, 255, 255, 0.16);
   border-color: var(--home-gold-bright);
 }
+.beyu-home-shell a.beyu-learn-btn,
+.beyu-public-page a.beyu-learn-btn,
 .beyu-learn-btn {
   display: inline-flex;
   min-height: 42px;
@@ -2188,6 +2197,35 @@ a.beyu-dest-directory-card:hover {
   .beyu-home-shell .beyu-utility-contact { gap: 6px 8px; }
   .beyu-home-shell .beyu-utility-search-input { width: min(34vw, 120px); }
 }
+@media (max-width: 400px) {
+  .beyu-brand-tag {
+    display: none;
+  }
+  .beyu-topbar-inner {
+    gap: 6px;
+  }
+  .beyu-brand-mark {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+  }
+  .beyu-brand-name {
+    font-size: 17.5px;
+  }
+  .beyu-mobile-nav summary {
+    padding: 0 9px;
+    font-size: 11.5px;
+    gap: 5px;
+  }
+  .beyu-home-shell a.beyu-signin-btn,
+  .beyu-public-page a.beyu-signin-btn,
+  .beyu-dest-shell a.beyu-signin-btn,
+  .beyu-signin-btn {
+    padding-inline: 10px;
+    font-size: 11.5px;
+    gap: 4px;
+  }
+}
 @media (hover: none) {
   .beyu-home-shell .beyu-system-card:hover,
   .beyu-home-shell .beyu-capability-link:hover,
@@ -2963,6 +3001,129 @@ a.beyu-dest-directory-card:hover {
 }
 
 /* Responsive Design System Grids */
+.beyu-dest-shell .beyu-topbar-inner {
+  gap: 10px;
+}
+.beyu-dest-shell .beyu-brand-tag {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.beyu-dest-shell .beyu-main-nav {
+  gap: 3px;
+  min-width: 0;
+}
+.beyu-dest-shell .beyu-main-nav a {
+  padding: 0 7px;
+  font-size: 12px;
+  max-width: 145px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 1320px) {
+  .beyu-dest-shell .beyu-main-nav {
+    display: none;
+  }
+  .beyu-dest-shell .beyu-topbar-inner {
+    position: relative;
+  }
+  .beyu-dest-shell .beyu-mobile-nav {
+    display: block;
+    position: static;
+    margin-left: auto;
+  }
+  .beyu-dest-shell .beyu-mobile-nav > nav {
+    top: calc(100% + 6px);
+    right: 0;
+    left: auto;
+    width: min(300px, calc(100vw - 32px));
+    min-width: 0;
+  }
+}
+@media (max-width: 1520px) {
+  .beyu-topbar-inner:has(.beyu-inst-nav) {
+    gap: 10px;
+  }
+  .beyu-topbar-inner:has(.beyu-inst-nav) .beyu-brand-tag {
+    max-width: 170px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .beyu-inst-nav {
+    gap: 2px;
+  }
+  .beyu-inst-nav > a,
+  .beyu-nav-trigger {
+    padding: 0 7px;
+    font-size: 12.2px;
+    gap: 3px;
+  }
+}
+@media (max-width: 1180px) {
+  .beyu-inst-nav {
+    display: none;
+  }
+  .beyu-topbar-inner:has(.beyu-inst-nav) {
+    position: relative;
+  }
+  .beyu-topbar-inner:has(.beyu-inst-nav) .beyu-mobile-nav {
+    display: block;
+    position: static;
+    margin-left: auto;
+  }
+  .beyu-topbar-inner:has(.beyu-inst-nav) .beyu-mobile-nav > nav {
+    top: calc(100% + 6px);
+    right: 0;
+    left: auto;
+    width: min(300px, calc(100vw - 32px));
+    min-width: 0;
+  }
+}
+@media (max-width: 900px) {
+  .beyu-topbar-inner {
+    position: relative;
+  }
+  .beyu-mobile-nav {
+    position: static;
+  }
+  .beyu-mobile-nav > nav {
+    top: calc(100% + 6px);
+    right: 0;
+    left: auto;
+    width: min(290px, calc(100vw - 32px));
+    min-width: 0;
+  }
+}
+@media (max-width: 520px) {
+  .beyu-brand-tag,
+  .beyu-topbar-inner:has(.beyu-inst-nav) .beyu-brand-tag {
+    display: none;
+  }
+  .beyu-topbar-inner {
+    gap: 6px;
+  }
+  .beyu-brand-mark {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+  }
+  .beyu-brand-name {
+    font-size: 17.5px;
+  }
+  .beyu-mobile-nav summary {
+    padding: 0 10px;
+    font-size: 12px;
+    gap: 5px;
+  }
+  .beyu-home-shell a.beyu-signin-btn,
+  .beyu-public-page a.beyu-signin-btn,
+  .beyu-dest-shell a.beyu-signin-btn,
+  .beyu-signin-btn {
+    padding-inline: 11px;
+    font-size: 12px;
+    gap: 4px;
+  }
+}
 @media (max-width: 1100px) {
   .beyu-ds-grid-5 {
     grid-template-columns: repeat(3, minmax(0, 1fr));

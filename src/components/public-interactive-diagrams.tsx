@@ -150,7 +150,7 @@ export function ConstitutionalArchitectureExplorer() {
             <circle cx="56" cy="49" r="12" fill="#D4A017" fillOpacity="0.22" stroke="#F4C84A" strokeWidth="1.4" />
             <text x="56" y="53" textAnchor="middle" fill="#F4C84A" fontSize="10" fontWeight="800">01</text>
             <text x="80" y="45" fill="#FFFFFF" fontSize="13" fontWeight="800">Constitutional Control Plane</text>
-            <text x="80" y="62" fill="#CBD8F0" fontSize="10.5">Charters • Policy Gates • Segregation of Duties • MCM • Family Office • Foundation</text>
+            <text x="80" y="62" fill="#CBD8F0" fontSize="9.5">Charters • Policy Gates • Segregation of Duties • MCM • Family Office • Foundation</text>
           </g>
 
           {/* Vertical Governance Spine */}
@@ -173,7 +173,7 @@ export function ConstitutionalArchitectureExplorer() {
             <circle cx="56" cy="126" r="12" fill="#536D46" fillOpacity="0.38" stroke="#9ED384" strokeWidth="1.4" />
             <text x="56" y="130" textAnchor="middle" fill="#E6F5DE" fontSize="10" fontWeight="800">02</text>
             <text x="80" y="121" fill="#FFFFFF" fontSize="13" fontWeight="800">Enterprise Operating Kernel</text>
-            <text x="80" y="138" fill="#CBD8F0" fontSize="10.5">GlobalUserID • RBAC/ABAC • Forced RLS • Health OS • Finance OS • Agriculture OS • Ujenzi OS</text>
+            <text x="80" y="138" fill="#CBD8F0" fontSize="9.3">GlobalUserID • RBAC/ABAC • Forced RLS • Health OS • Finance OS • Agriculture OS • Ujenzi OS</text>
           </g>
 
           {/* Vertical Governance Spine */}
@@ -196,7 +196,7 @@ export function ConstitutionalArchitectureExplorer() {
             <circle cx="56" cy="202" r="12" fill="#D4A017" fillOpacity="0.22" stroke="#F4C84A" strokeWidth="1.4" />
             <text x="56" y="206" textAnchor="middle" fill="#F4C84A" fontSize="10" fontWeight="800">03</text>
             <text x="80" y="198" fill="#FFFFFF" fontSize="13" fontWeight="800">Governed Intelligence Layer (NOELIA • HIVE)</text>
-            <text x="80" y="214" fill="#CBD8F0" fontSize="10.5">Permission-Scoped Advisory Intelligence • Audit Provenance • Human Accountability</text>
+            <text x="80" y="214" fill="#CBD8F0" fontSize="9.5">Permission-Scoped Advisory Intelligence • Audit Provenance • Human Accountability</text>
           </g>
         </svg>
       </div>
@@ -300,31 +300,31 @@ export function HiveGovernanceSchematic() {
         </text>
 
         {/* Gate 1: Top-left */}
-        <rect x="24" y="54" width="144" height="62" rx="11" fill="#0D2354" stroke="#60A5FA" strokeOpacity="0.65" strokeWidth="1.2" />
-        <text x="40" y="77" fill="#F4C84A" fontSize="10" fontWeight="800" letterSpacing="0.8">01 · IDENTITY</text>
-        <text x="40" y="94" fill="#FFFFFF" fontSize="11.5" fontWeight="700">RBAC + ABAC Scope</text>
-        <text x="40" y="108" fill="#BFD3F7" fontSize="9.5">Caller permissions only</text>
+        <rect x="20" y="54" width="158" height="62" rx="11" fill="#0D2354" stroke="#60A5FA" strokeOpacity="0.65" strokeWidth="1.2" />
+        <text x="34" y="77" fill="#F4C84A" fontSize="9.5" fontWeight="800" letterSpacing="0.7">01 · IDENTITY</text>
+        <text x="34" y="94" fill="#FFFFFF" fontSize="11" fontWeight="700">RBAC + ABAC Scope</text>
+        <text x="34" y="108" fill="#BFD3F7" fontSize="9">Caller permissions only</text>
 
         {/* Gate 2: Top-right */}
-        <rect x="432" y="54" width="144" height="62" rx="11" fill="#0D2354" stroke="#60A5FA" strokeOpacity="0.65" strokeWidth="1.2" />
-        <text x="448" y="77" fill="#F4C84A" fontSize="10" fontWeight="800" letterSpacing="0.8">02 · DATA TIER</text>
-        <text x="448" y="94" fill="#FFFFFF" fontSize="11.5" fontWeight="700">Tenant &amp; RLS Guard</text>
-        <text x="448" y="108" fill="#BFD3F7" fontSize="9.5">Classification enforced</text>
+        <rect x="422" y="54" width="158" height="62" rx="11" fill="#0D2354" stroke="#60A5FA" strokeOpacity="0.65" strokeWidth="1.2" />
+        <text x="436" y="77" fill="#F4C84A" fontSize="9.5" fontWeight="800" letterSpacing="0.7">02 · DATA TIER</text>
+        <text x="436" y="94" fill="#FFFFFF" fontSize="11" fontWeight="700">Tenant &amp; RLS Guard</text>
+        <text x="436" y="108" fill="#BFD3F7" fontSize="9">Classification enforced</text>
 
         {/* Gate 3: Bottom-left */}
-        <rect x="24" y="204" width="144" height="62" rx="11" fill="#0D2354" stroke="#9ED384" strokeOpacity="0.7" strokeWidth="1.2" />
-        <text x="40" y="227" fill="#9ED384" fontSize="10" fontWeight="800" letterSpacing="0.8">03 · PROVENANCE</text>
-        <text x="40" y="244" fill="#FFFFFF" fontSize="11.5" fontWeight="700">Hash-Chained Audit</text>
-        <text x="40" y="258" fill="#BFD3F7" fontSize="9.5">Every prompt &amp; tool logged</text>
+        <rect x="20" y="204" width="158" height="62" rx="11" fill="#0D2354" stroke="#9ED384" strokeOpacity="0.7" strokeWidth="1.2" />
+        <text x="34" y="227" fill="#9ED384" fontSize="9.5" fontWeight="800" letterSpacing="0.7">03 · PROVENANCE</text>
+        <text x="34" y="244" fill="#FFFFFF" fontSize="11" fontWeight="700">Hash-Chained Audit</text>
+        <text x="34" y="258" fill="#BFD3F7" fontSize="9">Every prompt &amp; tool logged</text>
 
         {/* Gate 4: Bottom-right */}
-        <rect x="432" y="204" width="144" height="62" rx="11" fill="#0D2354" stroke="#F4C84A" strokeOpacity="0.8" strokeWidth="1.2" />
-        <text x="448" y="227" fill="#F4C84A" fontSize="10" fontWeight="800" letterSpacing="0.8">04 · AUTHORITY</text>
-        <text x="448" y="244" fill="#FFFFFF" fontSize="11.5" fontWeight="700">Human Approval</text>
-        <text x="448" y="258" fill="#BFD3F7" fontSize="9.5">Advisory; never autonomous</text>
+        <rect x="422" y="204" width="158" height="62" rx="11" fill="#0D2354" stroke="#F4C84A" strokeOpacity="0.8" strokeWidth="1.2" />
+        <text x="436" y="227" fill="#F4C84A" fontSize="9.5" fontWeight="800" letterSpacing="0.7">04 · AUTHORITY</text>
+        <text x="436" y="244" fill="#FFFFFF" fontSize="11" fontWeight="700">Human Approval</text>
+        <text x="436" y="258" fill="#BFD3F7" fontSize="9">Advisory; never autonomous</text>
 
         {/* Bottom constitutional caption bar */}
-        <text x="300" y="296" textAnchor="middle" fill="#CBD8F0" fontSize="10.5" fontWeight="600">
+        <text x="300" y="296" textAnchor="middle" fill="#CBD8F0" fontSize="8.3" fontWeight="600">
           Intelligence • Governance • Care — One NOELIA across Health, Finance, Agriculture, Ujenzi, Foundation &amp; Family Office
         </text>
       </svg>
@@ -394,39 +394,39 @@ export function EcosystemTopologySchematic() {
         {/* Non-OS Destinations — Explicitly Typed */}
         <g transform="translate(24, 246)">
           <rect width="222" height="64" rx="12" fill="#FFFFFF" stroke="#536D46" strokeWidth="1.6" />
-          <text x="16" y="22" fill="#3D5632" fontSize="9" fontWeight="800" letterSpacing="1">
+          <text x="14" y="22" fill="#3D5632" fontSize="8.4" fontWeight="800" letterSpacing="0.6">
             SISTER NONPROFIT ORGANIZATION
           </text>
-          <text x="16" y="41" fill="#0B1F4D" fontSize="13" fontWeight="800">
+          <text x="14" y="41" fill="#0B1F4D" fontSize="13" fontWeight="800">
             BEYU Foundation
           </text>
-          <text x="16" y="55" fill="#4B5D7A" fontSize="10">
+          <text x="14" y="55" fill="#4B5D7A" fontSize="9.3">
             Independent governance • Not a Sector OS
           </text>
         </g>
 
         <g transform="translate(269, 246)">
           <rect width="222" height="64" rx="12" fill="#FFFFFF" stroke="#D4A017" strokeWidth="1.6" />
-          <text x="16" y="22" fill="#8A6A12" fontSize="9" fontWeight="800" letterSpacing="1">
+          <text x="14" y="22" fill="#8A6A12" fontSize="8.4" fontWeight="800" letterSpacing="0.6">
             SHARED CAPABILITY (6 CATEGORIES)
           </text>
-          <text x="16" y="41" fill="#0B1F4D" fontSize="13" fontWeight="800">
+          <text x="14" y="41" fill="#0B1F4D" fontSize="13" fontWeight="800">
             Family Office
           </text>
-          <text x="16" y="55" fill="#4B5D7A" fontSize="10">
+          <text x="14" y="55" fill="#4B5D7A" fontSize="9.3">
             Stewardship &amp; trust • Inside BEYU OS
           </text>
         </g>
 
         <g transform="translate(514, 246)">
           <rect width="222" height="64" rx="12" fill="#FFFFFF" stroke="#0B1F4D" strokeWidth="1.6" />
-          <text x="16" y="22" fill="#0B1F4D" fontSize="9" fontWeight="800" letterSpacing="1">
+          <text x="14" y="22" fill="#0B1F4D" fontSize="8.4" fontWeight="800" letterSpacing="0.6">
             GOVERNED AI INTERFACE (HIVE)
           </text>
-          <text x="16" y="41" fill="#0B1F4D" fontSize="13" fontWeight="800">
+          <text x="14" y="41" fill="#0B1F4D" fontSize="13" fontWeight="800">
             Noelia AI
           </text>
-          <text x="16" y="55" fill="#4B5D7A" fontSize="10">
+          <text x="14" y="55" fill="#4B5D7A" fontSize="9.3">
             One identity • Advisory • Human-governed
           </text>
         </g>
