@@ -58,6 +58,13 @@ describe("NOELIA NNIF additive registry and constrained ranking", () => {
     expect(result).toMatchObject({ decision: "SELECTED", modelId: "MOD_OK" });
   });
 
+  it("fails closed when a configured cost ceiling has no measured candidate cost", () => {
+    expect(rankApprovedCandidates([candidate({ estimatedCostMicroUsd: null })], {
+      ...policy,
+      maxCostMicroUsd: 10,
+    })).toMatchObject({ decision: "NO_ELIGIBLE_MODEL" });
+  });
+
   it("uses evidence-based, deterministic ranking and exposes why", () => {
     const result = rankApprovedCandidates([
       candidate({ modelId: "MOD_CLOUD", local: false, qualityScore: 0.9 }),
