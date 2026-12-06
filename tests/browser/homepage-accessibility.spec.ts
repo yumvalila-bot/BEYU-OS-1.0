@@ -16,6 +16,7 @@ const ecosystemLabels = [
   "Noelia AI",
 ];
 const themes = ["light", "dark"] as const;
+const axeWcagAaTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"];
 const viewports = [
   { label: "mobile", width: 390, height: 844 },
   { label: "desktop", width: 1440, height: 900 },
@@ -164,7 +165,7 @@ test.describe("public homepage automated accessibility", () => {
             await expect(page.locator("html")).not.toHaveClass(/dark/);
           }
 
-          const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+          const results = await new AxeBuilder({ page }).withTags(axeWcagAaTags).analyze();
           expect(
             results.violations.map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.map((node) => node.target) })),
             `${label || "central"} ${theme} ${viewport.label}`,
