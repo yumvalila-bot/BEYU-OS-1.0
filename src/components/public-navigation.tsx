@@ -193,6 +193,7 @@ export function PublicInstitutionalFooter({
     { href: "/privacy", label: "Privacy Policy" },
     { href: "/terms", label: "Terms of Use" },
     { href: "/security", label: "Security & Disclosure" },
+    { href: "/contact", label: "Institutional Contact" },
     { href: "/news", label: "News & Events" },
   ];
 

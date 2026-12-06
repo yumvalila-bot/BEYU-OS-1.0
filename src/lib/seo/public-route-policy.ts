@@ -18,6 +18,8 @@ export type PublicRoutePolicy = {
   readonly pathname: string;
   readonly visibility: SeoVisibility;
   readonly sitemap: boolean;
+  /** True when the static route is limited to the BEYU Central sitemap (`www.beyu.co.tz`) rather than all 8 destination sitemaps. */
+  readonly centralOnly?: boolean;
   readonly documentation: boolean;
   readonly owner: "Institutional Communications" | "Legal & Trust" | "Public Platform";
   readonly approval: "ROUTE_APPROVED" | "PUBLISHED_CONTENT_REQUIRED";
@@ -34,6 +36,95 @@ export const PUBLIC_ROUTE_POLICIES: readonly PublicRoutePolicy[] = [
     sitemap: true,
     documentation: false,
     owner: "Public Platform",
+    approval: "ROUTE_APPROVED",
+  },
+  {
+    pathname: "/about",
+    visibility: "PUBLIC_INDEXABLE",
+    sitemap: true,
+    centralOnly: true,
+    documentation: true,
+    owner: "Institutional Communications",
+    approval: "ROUTE_APPROVED",
+  },
+  {
+    pathname: "/our-story",
+    visibility: "PUBLIC_INDEXABLE",
+    sitemap: true,
+    centralOnly: true,
+    documentation: true,
+    owner: "Institutional Communications",
+    approval: "ROUTE_APPROVED",
+  },
+  {
+    pathname: "/governance",
+    visibility: "PUBLIC_INDEXABLE",
+    sitemap: true,
+    centralOnly: true,
+    documentation: true,
+    owner: "Institutional Communications",
+    approval: "ROUTE_APPROVED",
+  },
+  {
+    pathname: "/ecosystem",
+    visibility: "PUBLIC_INDEXABLE",
+    sitemap: true,
+    centralOnly: true,
+    documentation: true,
+    owner: "Institutional Communications",
+    approval: "ROUTE_APPROVED",
+  },
+  {
+    pathname: "/sectors",
+    visibility: "PUBLIC_INDEXABLE",
+    sitemap: true,
+    centralOnly: true,
+    documentation: true,
+    owner: "Public Platform",
+    approval: "ROUTE_APPROVED",
+  },
+  {
+    pathname: "/innovation",
+    visibility: "PUBLIC_INDEXABLE",
+    sitemap: true,
+    centralOnly: true,
+    documentation: true,
+    owner: "Public Platform",
+    approval: "ROUTE_APPROVED",
+  },
+  {
+    pathname: "/noelia",
+    visibility: "PUBLIC_INDEXABLE",
+    sitemap: true,
+    centralOnly: true,
+    documentation: true,
+    owner: "Public Platform",
+    approval: "ROUTE_APPROVED",
+  },
+  {
+    pathname: "/foundation",
+    visibility: "PUBLIC_INDEXABLE",
+    sitemap: true,
+    centralOnly: true,
+    documentation: true,
+    owner: "Institutional Communications",
+    approval: "ROUTE_APPROVED",
+  },
+  {
+    pathname: "/family-office",
+    visibility: "PUBLIC_INDEXABLE",
+    sitemap: true,
+    centralOnly: true,
+    documentation: true,
+    owner: "Institutional Communications",
+    approval: "ROUTE_APPROVED",
+  },
+  {
+    pathname: "/contact",
+    visibility: "PUBLIC_INDEXABLE",
+    sitemap: true,
+    documentation: true,
+    owner: "Institutional Communications",
     approval: "ROUTE_APPROVED",
   },
   {
@@ -74,6 +165,10 @@ export const PUBLIC_ROUTE_POLICIES: readonly PublicRoutePolicy[] = [
  * Namespace-level SEO exclusions. These are defense-in-depth discovery
  * controls; authentication, authorization, RLS and route handlers remain the
  * actual access boundaries.
+ *
+ * Note: `/governance` is a reviewed public institutional overview page; actual
+ * governance workspace & API routes live under `/os/governance` and `/api/v1/governance`,
+ * which remain strictly excluded via `/os` and `/api`.
  */
 export const PRIVATE_ROUTE_PREFIXES = [
   "/os",
@@ -84,7 +179,6 @@ export const PRIVATE_ROUTE_PREFIXES = [
   "/api",
   "/admin",
   "/internal",
-  "/governance",
   "/hive",
   "/dashboard",
   "/settings",
@@ -136,11 +230,15 @@ export function publicRoutePolicy(pathname: string): PublicRoutePolicy | undefin
   return PUBLIC_ROUTE_POLICIES.find((policy) => policy.pathname === path);
 }
 
-/** Static pages allowed in every canonical host's sitemap. */
-export function sitemapStaticPaths(): readonly string[] {
-  return PUBLIC_ROUTE_POLICIES.filter((policy) => policy.sitemap && policy.visibility === "PUBLIC_INDEXABLE").map(
-    (policy) => policy.pathname,
-  );
+/** Static pages allowed in a canonical host's sitemap (`centralOnly` routes appear only on BEYU Central). */
+export function sitemapStaticPaths(options?: { includeCentralOnly?: boolean }): readonly string[] {
+  const includeCentral = options?.includeCentralOnly ?? true;
+  return PUBLIC_ROUTE_POLICIES.filter(
+    (policy) =>
+      policy.sitemap &&
+      policy.visibility === "PUBLIC_INDEXABLE" &&
+      (includeCentral || !policy.centralOnly),
+  ).map((policy) => policy.pathname);
 }
 
 /** Public documents that appear in the public documentation registry. */

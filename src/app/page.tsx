@@ -16,7 +16,7 @@
  * SECURITY — unchanged by the presentation choice above
  *   • The `variant` is a compile-time route constant, never a query string or
  *     client input, and it changes no authorization decision.
- *   • Authorization is decided server-side here and re-evaluated by the
+ *   • Authorization is decided server--side here and re-evaluated by the
  *     destination route on arrival.
  *   • Every post-authentication landing is a server-computed same-origin path
  *     derived from the canonical contract, so no route here is an open redirector.
@@ -41,6 +41,18 @@ import {
   SignInLockIcon,
   VisionSavannaArtwork,
 } from "@/components/homepage-artwork";
+import {
+  SectionHeader,
+  ValuePillarCard,
+} from "@/components/public-design-system";
+import {
+  ConstitutionalArchitectureExplorer,
+  EcosystemTopologySchematic,
+  HiveGovernanceSchematic,
+  ValueEmblemIcon,
+} from "@/components/public-interactive-diagrams";
+import { ScrollReveal } from "@/components/public-motion";
+import { PublicDesktopPrimaryNav } from "@/components/public-nav-menu";
 import { PublicNewsEvents } from "@/components/public-news-events";
 import {
   buildEcosystemDestinations,
@@ -79,7 +91,6 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-
 function isProductionDeployment(): boolean {
   return process.env["NODE_ENV"] === "production";
 }
@@ -97,21 +108,6 @@ const BOOTSTRAP_IDENTITIES: BootstrapIdentity[] = [
 /* The public destination gateway — catalogue-driven, never a host literal     */
 /* -------------------------------------------------------------------------- */
 
-/**
- * The destinations the PUBLIC gateway offers, in canonical order: the four Sector
- * OSs (the catalogue is constitutionally closed at four), then the Foundation
- * nonprofit sister organization, then the two shared surfaces.
- *
- * WHY THIS EXISTS
- *   The gateway used to spell the seven production DESTINATION hostnames into its
- *   own markup. That is a SECOND host table beside the ONE canonical contract, and
- *   it rendered links to hosts that are not attached in an environment where
- *   `BEYU_CANONICAL_DOMAIN` is not configured (a preview deployment carries no
- *   canonical hosts at all). The destination list and every label now come from
- *   the catalogue, and the entry URL comes from the contract (canonical host when
- *   the apex is configured, internal route otherwise). No file outside
- *   `src/lib/canonical-hosts.ts` composes a canonical hostname.
- */
 const GATEWAY_DESTINATIONS = [
   ...SECTOR_OPERATING_SYSTEMS,
   FOUNDATION_ORGANIZATION,
@@ -126,12 +122,50 @@ const CAPABILITY_LABEL_FAMILY_OFFICE = "Family Office";
 const SYSTEM_TONES = ["gold", "blue", "green", "light"] as const;
 
 const SHARED_CAPABILITIES = [
-  { label: "Constitutional Governance", icon: "governance" as const },
-  { label: "Human Capital Management", icon: "hcm" as const },
-  { label: CAPABILITY_LABEL_FAMILY_OFFICE, icon: "family-office" as const },
-  { label: "Risk & Assurance", icon: "risk" as const },
-  { label: "Knowledge Management", icon: "knowledge" as const },
-  { label: "Audit & Accountability", icon: "audit" as const },
+  { label: "Constitutional Governance", icon: "governance" as const, href: "/governance" },
+  { label: "Human Capital Management", icon: "hcm" as const, href: "/ecosystem" },
+  { label: CAPABILITY_LABEL_FAMILY_OFFICE, icon: "family-office" as const, href: null },
+  { label: "Risk & Assurance", icon: "risk" as const, href: "/governance" },
+  { label: "Knowledge Management", icon: "knowledge" as const, href: "/innovation" },
+  { label: "Audit & Accountability", icon: "audit" as const, href: "/security" },
+] as const;
+
+const INSTITUTIONAL_VALUES = [
+  {
+    key: "trust" as const,
+    title: "Trust",
+    statement: "The foundation of everything we do.",
+    detail:
+      "Every decision, workspace, and approval path is structured so obligations are verifiable, roles are explicit, and records remain tamper-evident.",
+  },
+  {
+    key: "care" as const,
+    title: "Care",
+    statement: "Compassion across communities.",
+    detail:
+      "From clinical safeguarding in Health OS to beneficiary duty-of-care in BEYU Foundation, human dignity governs how technology serves people.",
+  },
+  {
+    key: "integrity" as const,
+    title: "Integrity",
+    statement: "Honesty and transparency in all actions.",
+    detail:
+      "Segregation of Duties, database-enforced Row Level Security, and immutable audit provenance prevent silent alteration of institutional truth.",
+  },
+  {
+    key: "innovation" as const,
+    title: "Innovation",
+    statement: "Technology for a healthier tomorrow.",
+    detail:
+      "Constitutional operating architecture and NOELIA on the HIVE runtime bring disciplined intelligence to complex multi-sector operations.",
+  },
+  {
+    key: "impact" as const,
+    title: "Impact",
+    statement: "Shaping a healthier environment.",
+    detail:
+      "Rooted in Tanzania and built for generational longevity across healthcare, finance, agriculture, infrastructure, and philanthropic stewardship.",
+  },
 ] as const;
 
 const SECTOR_BANNER_MAP = {
@@ -142,19 +176,19 @@ const SECTOR_BANNER_MAP = {
 } as const;
 
 /**
- * The CANONICAL PUBLIC HOMEPAGE.
+ * The CANONICAL PUBLIC HOMEPAGE (`www.beyu.co.tz` / central control plane).
  *
- * The marketing surface lives at `/`. It is never replaced by a dashboard, a
- * launcher, the sign-in form or a generic landing page — that is the homepage
- * requirement this module exists to honour. It renders the authoritative BEYU
- * OS emblem, in-page navigation with real anchors, the four Sector OS
- * destinations, shared capabilities, byte-exact NOELIA portrait, live governed
- * public news & events feed, and the governed destination gateway.
- *
- * `MarketingPage` takes the destination→entry-URL resolver as a prop because the
- * entry URL depends on DEPLOYMENT configuration (`BEYU_CANONICAL_DOMAIN`), which
- * is read per request on the server. It is presentation only: an entry URL is
- * where a visitor is OFFERED a sign-in, never an authorization outcome.
+ * Implements the complete 10-stage institutional sequence (A–J):
+ *   A. Hero Section (Official BEYU emblem + "Bridging Care. Building Trust.")
+ *   B. Institutional Introduction (Purpose, identity, African roots, global reach)
+ *   C. BEYU Institutional Architecture (3-layer interactive explorer + schematic)
+ *   D. The BEYU Ecosystem (Shared capabilities + 8-destination topology)
+ *   E. Sector & Destination Directory (4 Sector OSs + Foundation + Surfaces)
+ *   F. Innovation & NOELIA + HIVE Governance Schematic (byte-exact portrait)
+ *   G. Institutional Values & Philosophy (Trust, Care, Integrity, Innovation, Impact)
+ *   H. Impact & Community Commitment (BEYU Foundation + Quick Access)
+ *   I. News, Insights & Announcements (Live `/api/public/content` feed only)
+ *   J. Institutional Footer & Contact
  */
 export function MarketingPage({
   entryHref,
@@ -174,7 +208,7 @@ export function MarketingPage({
       {/* Top institutional utility bar */}
       <PublicUtilityBar showSearch />
 
-      {/* Main white navigation header + universal 8-destination switcher */}
+      {/* Sticky white navigation header + universal 8-destination switcher */}
       <header className="beyu-topbar">
         <div className="beyu-home-inner beyu-topbar-inner">
           <a href="#top" className="beyu-brand" aria-label="BEYU home">
@@ -187,27 +221,35 @@ export function MarketingPage({
             </div>
           </a>
 
-          <nav className="beyu-main-nav" aria-label="Main navigation">
-            <a href="#top" className="beyu-nav-active">Home</a>
-            <a href="#about">About BEYU</a>
-            <a href="#sector-os">Our Ecosystem</a>
-            <a href="#capabilities">Capabilities</a>
-            <Link href="/news">News &amp; Events</Link>
-            <a href="#gateway">Resources</a>
-            <a href="#contact">Contact</a>
-          </nav>
+          <PublicDesktopPrimaryNav
+            apexHref="/"
+            activeRoute="home"
+            ecosystemDestinations={ecosystemDestinations}
+          />
 
           <details className="beyu-mobile-nav">
             <summary aria-label="Open site navigation">Menu <span aria-hidden="true">☰</span></summary>
             <nav aria-label="Mobile navigation">
-              <a href="#top">Home</a>
-              <a href="#about">About BEYU</a>
-              <a href="#sector-os">Our Ecosystem</a>
-              <a href="#capabilities">Capabilities</a>
+              <a href="#top" aria-current="page">Home</a>
+              <Link href="/about">About BEYU</Link>
+              <Link href="/our-story">Our Story</Link>
+              <Link href="/governance">Governance &amp; Structure</Link>
+              <Link href="/ecosystem">Our Ecosystem</Link>
+              <Link href="/sectors">Sectors &amp; Destinations</Link>
+              <Link href="/innovation">Innovation</Link>
+              <Link href="/noelia">NOELIA &amp; HIVE</Link>
+              <Link href="/foundation">Foundation &amp; Impact</Link>
+              <Link href="/family-office">Family Office</Link>
               <Link href="/news">News &amp; Events</Link>
+              <Link href="/contact">Contact</Link>
+              <span className="beyu-mobile-group-label">On This Page</span>
+              <a href="#about">Institutional Overview</a>
+              <a href="#architecture">Constitutional Architecture</a>
+              <a href="#sector-os">Sector Operating Systems</a>
+              <a href="#capabilities">Shared Capabilities</a>
+              <a href="#noelia">NOELIA Intelligence</a>
+              <a href="#values">Values &amp; Philosophy</a>
               <a href="#gateway">Digital Gateway</a>
-              <a href="#noelia">Noelia AI</a>
-              <a href="#contact">Contact</a>
               <span className="beyu-mobile-group-label">Ecosystem Destinations</span>
               {ecosystemDestinations.map((item) => (
                 <a
@@ -236,25 +278,32 @@ export function MarketingPage({
       </header>
 
       <main id="main-content">
-        {/* Hero section */}
+        {/* A. Hero Section */}
         <section className="beyu-hero" aria-labelledby="beyu-home-title">
           <div className="beyu-home-inner beyu-hero-inner">
             <div className="beyu-hero-copy">
+              <div className="beyu-hero-emblem-pill">
+                <span className="beyu-hero-emblem-mark">
+                  <BeyuOsLogo size={22} decorative />
+                </span>
+                <span>CONSTITUTIONAL ENTERPRISE INSTITUTION · TANZANIA</span>
+              </div>
               <h1 id="beyu-home-title">
                 Bridging Care.
                 <span>Building Trust.</span>
               </h1>
               <p className="beyu-hero-kicker">A Constitutional Enterprise Operating Ecosystem.</p>
               <p className="beyu-hero-text">
-                BEYU connects institutional governance, enterprise operations, intelligence, and multi-sector
-                capabilities through one unified operating architecture.
+                BEYU unites institutional governance, multi-company stewardship, shared enterprise capabilities,
+                four governed Sector Operating Systems, an independent nonprofit sister organization, and
+                human-accountable intelligence under one constitutional architecture.
               </p>
               <div className="beyu-hero-actions">
-                <a href="#about" className="beyu-primary-btn">
+                <Link href="/about" className="beyu-primary-btn">
                   Explore BEYU <span aria-hidden="true">›</span>
-                </a>
-                <a href="#sector-os" className="beyu-secondary-btn">
-                  Discover Our Ecosystem <span aria-hidden="true">›</span>
+                </Link>
+                <a href="#gateway" className="beyu-secondary-btn">
+                  Explore Destinations <span aria-hidden="true">›</span>
                 </a>
               </div>
             </div>
@@ -263,132 +312,274 @@ export function MarketingPage({
           </div>
         </section>
 
-        {/* About BEYU section */}
+        {/* B. Institutional Introduction */}
         <section className="beyu-about-section" id="about">
           <div className="beyu-home-inner beyu-about-grid">
-            <div className="beyu-about-copy" id="architecture">
-              <h2 className="beyu-section-title">About BEYU</h2>
+            <ScrollReveal className="beyu-about-copy">
+              <p className="beyu-ds-eyebrow">INSTITUTIONAL IDENTITY &amp; PURPOSE</p>
+              <h2 className="beyu-section-title">Built in Africa for Generational Institutional Stewardship</h2>
               <div className="beyu-bar" />
               <p>
-                BEYU is a constitutional enterprise ecosystem built on three foundational pillars: the{" "}
-                <strong>Constitutional Control Plane</strong>, <strong>Enterprise Operating Kernel</strong>, and{" "}
-                <strong>Governed Intelligence Layer</strong> — uniting holding stewardship, multi-company operations,
-                and BEYU Foundation&apos;s sister nonprofit mission under disciplined institutional accountability.
+                Headquartered in Dar es Salaam, Tanzania, BEYU is designed as a durable African enterprise
+                institution that pairs human care with verifiable digital governance. Rather than operating
+                disconnected silos, BEYU governs identity, authority, financial integrity, workforce records,
+                and audit provenance once — while keeping each operating sector disciplined within its own domain.
               </p>
-              <a href="#capabilities" className="beyu-learn-btn">
-                Learn More <span aria-hidden="true">›</span>
-              </a>
-            </div>
+              <p>
+                Across healthcare, finance, agriculture, engineering construction, family stewardship, and sister
+                nonprofit programmes, BEYU ensures that institutional growth strengthens accountability rather than
+                diluting it.
+              </p>
+              <div className="beyu-hero-actions">
+                <Link href="/about" className="beyu-learn-btn">
+                  About BEYU <span aria-hidden="true">›</span>
+                </Link>
+                <Link href="/our-story" className="beyu-ds-btn-outline-navy" style={{ marginTop: 20 }}>
+                  Our Story <span aria-hidden="true">›</span>
+                </Link>
+              </div>
+            </ScrollReveal>
 
-            <AboutHeadquartersIllustration />
+            <ScrollReveal delayMs={80}>
+              <AboutHeadquartersIllustration />
+            </ScrollReveal>
           </div>
         </section>
 
-        {/* Four Sector Operating Systems */}
+        {/* C. BEYU Institutional Architecture (3 Foundational Layers) */}
+        <section className="beyu-ds-section beyu-ds-tone-ivory" id="architecture" aria-labelledby="architecture-heading">
+          <div className="beyu-home-inner">
+            <ScrollReveal>
+              <SectionHeader
+                id="architecture-heading"
+                eyebrow="CONSTITUTIONAL ARCHITECTURE"
+                title="Three Foundational Layers. One Verifiable Chain of Authority."
+                subtitle="BEYU is built on three distinct architectural layers — the Constitutional Control Plane, the Enterprise Operating Kernel, and the Governed Intelligence Layer — ensuring every action traces back to human governance."
+              />
+              <ConstitutionalArchitectureExplorer />
+            </ScrollReveal>
+          </div>
+        </section>
+
+        {/* D. The BEYU Ecosystem & Shared Capabilities */}
+        <section className="beyu-capability-section" id="capabilities">
+          <div className="beyu-home-inner">
+            <ScrollReveal>
+              <SectionHeader
+                eyebrow="UNIFIED OPERATING ECOSYSTEM"
+                title="Shared Enterprise Capabilities & Institutional Topology"
+                subtitle="Powering the BEYU ecosystem with integrated capabilities."
+              />
+              <EcosystemTopologySchematic />
+            </ScrollReveal>
+
+            <div className="beyu-capability-shell" id="technology" style={{ marginTop: 28 }}>
+              <div className="beyu-capabilities-panel">
+                <h3 className="beyu-section-title beyu-section-title-sm">Shared Enterprise Capabilities</h3>
+                <p className="beyu-cap-subtitle">
+                  Governed once in BEYU OS so no sector duplicates identity, employee master records, fiduciary
+                  governance, or audit infrastructure.
+                </p>
+                <div className="beyu-bar" />
+                <div className="beyu-capability-grid">
+                  {SHARED_CAPABILITIES.map(({ label, icon, href }) =>
+                    label === CAPABILITY_LABEL_FAMILY_OFFICE ? (
+                      <a
+                        key={label}
+                        href={entryHref(FAMILY_OFFICE_SURFACE)}
+                        className="beyu-capability-item beyu-capability-link"
+                      >
+                        <span className="beyu-capability-icon" aria-hidden="true">
+                          <CapabilityIcon kind={icon} />
+                        </span>
+                        <span className="beyu-capability-label">{label}</span>
+                      </a>
+                    ) : href ? (
+                      <Link key={label} href={href} className="beyu-capability-item beyu-capability-link">
+                        <span className="beyu-capability-icon" aria-hidden="true">
+                          <CapabilityIcon kind={icon} />
+                        </span>
+                        <span className="beyu-capability-label">{label}</span>
+                      </Link>
+                    ) : (
+                      <div key={label} className="beyu-capability-item">
+                        <span className="beyu-capability-icon" aria-hidden="true">
+                          <CapabilityIcon kind={icon} />
+                        </span>
+                        <span className="beyu-capability-label">{label}</span>
+                      </div>
+                    ),
+                  )}
+                </div>
+                <p className="beyu-capability-footnote">
+                  Supported by Multi-Company Management (MCM), canonical HCM employee master records, sovereign
+                  RBAC/ABAC, and PostgreSQL forced Row Level Security across every entity.
+                </p>
+              </div>
+
+              {/* F (Part 1). Canonical NOELIA Portrait Card */}
+              <aside className="beyu-noelia-panel" id="noelia" aria-labelledby="noelia-card-heading">
+                <div className="beyu-noelia-portrait">
+                  {/*
+                   * NOELIA'S APPEARANCE — the ONE canonical asset, byte-exact.
+                   * Rendered via a plain <img> referencing NOELIA_CANONICAL_APPEARANCE.path
+                   * so Next.js image optimization never recompresses or alters the SHA-256
+                   * pinned portrait asset.
+                   */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={NOELIA_CANONICAL_APPEARANCE.path}
+                    alt={NOELIA_CANONICAL_APPEARANCE.altText}
+                    width={NOELIA_CANONICAL_APPEARANCE.dimensions.width}
+                    height={NOELIA_CANONICAL_APPEARANCE.dimensions.height}
+                    draggable={false}
+                    className="beyu-noelia-image"
+                  />
+                </div>
+                <div className="beyu-noelia-copy">
+                  <h2 id="noelia-card-heading">NOELIA</h2>
+                  <p className="beyu-noelia-pillars">Intelligence • Governance • Care</p>
+                  <div className="beyu-noelia-tag">
+                    Your governed AI assistant, supporting the BEYU ecosystem on the HIVE runtime — permission-aware,
+                    advisory by design, and subject to human accountability.
+                  </div>
+                  <div className="beyu-hero-actions" style={{ marginTop: 18 }}>
+                    <a href={entryHref(NOELIA_SURFACE)} className="beyu-noelia-cta" style={{ marginTop: 0 }}>
+                      Open Noelia AI <span aria-hidden="true">›</span>
+                    </a>
+                    <Link href="/noelia" className="beyu-secondary-btn" style={{ minHeight: 40, fontSize: 13 }}>
+                      Architecture &amp; HIVE <span aria-hidden="true">›</span>
+                    </Link>
+                  </div>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </section>
+
+        {/* E. Four Sector Operating Systems + Connected Destination Directory */}
         <section className="beyu-systems-section" id="sector-os">
           <div className="beyu-home-inner">
-            <div className="beyu-section-header-center">
-              <h2 className="beyu-section-title">One Ecosystem. Four Sector Operating Systems.</h2>
-              <div className="beyu-bar beyu-bar-center" />
-            </div>
-            <div className="beyu-systems-grid">
-              {SECTOR_OPERATING_SYSTEMS.map((os, index) => (
-                <article key={os.code} className={`beyu-system-card beyu-${SYSTEM_TONES[index % SYSTEM_TONES.length]}`}>
-                  <div className="beyu-system-banner">
-                    <SectorBannerArtwork sector={SECTOR_BANNER_MAP[os.code as keyof typeof SECTOR_BANNER_MAP] ?? "HEALTH"} />
-                  </div>
-                  <div className="beyu-system-card-body">
-                    <h3 className="beyu-system-label">{os.name}</h3>
-                    <p>{os.highlights[0]}</p>
-                    <a href={entryHref(os)} className="beyu-system-cta">
-                      Explore <span aria-hidden="true">›</span>
-                    </a>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Shared Enterprise Capabilities + NOELIA Split */}
-        <section className="beyu-capability-section" id="capabilities">
-          <div className="beyu-home-inner beyu-capability-shell">
-            <div className="beyu-capabilities-panel" id="technology">
-              <h2 className="beyu-section-title beyu-section-title-sm">Shared Enterprise Capabilities</h2>
-              <p className="beyu-cap-subtitle">Powering the BEYU ecosystem with integrated capabilities.</p>
-              <div className="beyu-bar" />
-              <div className="beyu-capability-grid">
-                {SHARED_CAPABILITIES.map(({ label, icon }) =>
-                  label === CAPABILITY_LABEL_FAMILY_OFFICE ? (
-                    <a key={label} href={entryHref(FAMILY_OFFICE_SURFACE)} className="beyu-capability-item beyu-capability-link">
-                      <span className="beyu-capability-icon" aria-hidden="true">
-                        <CapabilityIcon kind={icon} />
-                      </span>
-                      <span className="beyu-capability-label">{label}</span>
-                    </a>
-                  ) : (
-                    <div key={label} className="beyu-capability-item">
-                      <span className="beyu-capability-icon" aria-hidden="true">
-                        <CapabilityIcon kind={icon} />
-                      </span>
-                      <span className="beyu-capability-label">{label}</span>
+            <ScrollReveal>
+              <div className="beyu-section-header-center">
+                <p className="beyu-ds-eyebrow">SECTOR OPERATING SYSTEMS</p>
+                <h2 className="beyu-section-title">One Ecosystem. Four Sector Operating Systems.</h2>
+                <div className="beyu-bar beyu-bar-center" />
+                <p className="beyu-ds-subtitle" style={{ maxWidth: 680, marginInline: "auto" }}>
+                  The Sector OS catalogue is constitutionally closed at four operating systems, each served on its
+                  own canonical destination host while enforcing server-side identity, tenant, and policy checks.
+                </p>
+              </div>
+              <div className="beyu-systems-grid">
+                {SECTOR_OPERATING_SYSTEMS.map((os, index) => (
+                  <article
+                    key={os.code}
+                    className={`beyu-system-card beyu-${SYSTEM_TONES[index % SYSTEM_TONES.length]}`}
+                  >
+                    <div className="beyu-system-banner">
+                      <SectorBannerArtwork
+                        sector={SECTOR_BANNER_MAP[os.code as keyof typeof SECTOR_BANNER_MAP] ?? "HEALTH"}
+                      />
                     </div>
-                  ),
-                )}
+                    <div className="beyu-system-card-body">
+                      <h3 className="beyu-system-label">{os.name}</h3>
+                      <p>{os.highlights[0]}</p>
+                      <a href={entryHref(os)} className="beyu-system-cta">
+                        Explore {os.name} <span aria-hidden="true">›</span>
+                      </a>
+                    </div>
+                  </article>
+                ))}
               </div>
-              <p className="beyu-capability-footnote">
-                Supported by Multi-Company Management (MCM), sovereign RBAC/ABAC, and immutable audit trails across
-                every entity.
-              </p>
-            </div>
-
-            <aside className="beyu-noelia-panel" id="noelia" aria-labelledby="noelia-card-heading">
-              <div className="beyu-noelia-portrait">
-                {/*
-                 * NOELIA'S APPEARANCE — the ONE canonical asset, byte-exact.
-                 * Rendered via a plain <img> referencing NOELIA_CANONICAL_APPEARANCE.path
-                 * so Next.js image optimization never recompresses or alters the SHA-256
-                 * pinned portrait asset.
-                 */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={NOELIA_CANONICAL_APPEARANCE.path}
-                  alt={NOELIA_CANONICAL_APPEARANCE.altText}
-                  width={NOELIA_CANONICAL_APPEARANCE.dimensions.width}
-                  height={NOELIA_CANONICAL_APPEARANCE.dimensions.height}
-                  draggable={false}
-                  className="beyu-noelia-image"
-                />
-              </div>
-              <div className="beyu-noelia-copy">
-                <h2 id="noelia-card-heading">NOELIA</h2>
-                <p className="beyu-noelia-pillars">Intelligence • Governance • Care</p>
-                <div className="beyu-noelia-tag">
-                  Your governed AI assistant, supporting the BEYU ecosystem.
-                </div>
-                <a href={entryHref(NOELIA_SURFACE)} className="beyu-noelia-cta">
-                  Chat with NOELIA <span aria-hidden="true">›</span>
-                </a>
-              </div>
-            </aside>
+            </ScrollReveal>
           </div>
         </section>
 
-        {/* Institutional Vision + Quick Access */}
+        {/* F (Part 2). Innovation, NOELIA & HIVE Runtime Governance */}
+        <section className="beyu-ds-section beyu-ds-tone-ivory" id="innovation" aria-labelledby="innovation-heading">
+          <div className="beyu-home-inner">
+            <ScrollReveal>
+              <div className="beyu-about-grid">
+                <div>
+                  <p className="beyu-ds-eyebrow">INNOVATION &amp; GOVERNED INTELLIGENCE</p>
+                  <h2 id="innovation-heading" className="beyu-section-title">
+                    NOELIA on the HIVE Runtime: Responsible AI Under Human Authority
+                  </h2>
+                  <div className="beyu-bar" />
+                  <p style={{ marginTop: 16, color: "#243656", fontSize: "15px", lineHeight: 1.7 }}>
+                    BEYU treats enterprise intelligence as a governed institutional discipline rather than an
+                    unbounded chatbot. <strong>NOELIA</strong> is the single intelligence identity across the entire
+                    BEYU ecosystem — orchestrated by the <strong>HIVE</strong> runtime, restricted to the caller&apos;s
+                    verified permissions, and audited end-to-end.
+                  </p>
+                  <ul className="beyu-arch-detail-list" style={{ marginTop: 14 }}>
+                    <li>One canonical NOELIA identity across all destinations — zero fragmented AI personas.</li>
+                    <li>Permission-scoped retrieval and data-classification enforcement before any tool runs.</li>
+                    <li>Advisory by design: material institutional or financial actions always require human approval.</li>
+                  </ul>
+                  <div className="beyu-hero-actions" style={{ marginTop: 22 }}>
+                    <Link href="/innovation" className="beyu-learn-btn" style={{ marginTop: 0 }}>
+                      Explore Innovation <span aria-hidden="true">›</span>
+                    </Link>
+                    <Link href="/noelia" className="beyu-ds-btn-outline-navy">
+                      NOELIA Governance <span aria-hidden="true">›</span>
+                    </Link>
+                  </div>
+                </div>
+
+                <HiveGovernanceSchematic />
+              </div>
+            </ScrollReveal>
+          </div>
+        </section>
+
+        {/* G. Institutional Values & Philosophy */}
+        <section className="beyu-ds-section beyu-ds-tone-light" id="values" aria-labelledby="values-heading">
+          <div className="beyu-home-inner">
+            <ScrollReveal>
+              <SectionHeader
+                id="values-heading"
+                align="center"
+                eyebrow="VALUES & PHILOSOPHY"
+                title="Five Enduring Institutional Pillars"
+                subtitle="Guided by our motto — Bridging Care. Building Trust. — every BEYU system, charter, and workflow reflects five non-negotiable institutional commitments."
+              />
+              <div className="beyu-ds-grid-5">
+                {INSTITUTIONAL_VALUES.map((pillar) => (
+                  <ValuePillarCard
+                    key={pillar.key}
+                    title={pillar.title}
+                    statement={pillar.statement}
+                    detail={pillar.detail}
+                    icon={<ValueEmblemIcon value={pillar.key} />}
+                  />
+                ))}
+              </div>
+            </ScrollReveal>
+          </div>
+        </section>
+
+        {/* H. Impact, BEYU Foundation & Quick Access */}
         <section className="beyu-vision-section" id="vision">
           <div className="beyu-home-inner beyu-vision-grid">
             <div className="beyu-vision-card">
               <VisionSavannaArtwork />
               <div className="beyu-vision-content">
-                <p className="beyu-vision-eyebrow">OUR INSTITUTIONAL VISION.</p>
-                <h2>Rooted in Africa. Inspired Globally.</h2>
+                <p className="beyu-vision-eyebrow">FOUNDATION &amp; COMMUNITY COMMITMENT</p>
+                <h2>Rooted in Africa. Stewarded for Public Benefit.</h2>
                 <p className="beyu-vision-text">
-                  A prosperous, inclusive and digitally empowered Africa through trusted institutions and intelligent
-                  ecosystems across healthcare, finance, agriculture, and infrastructure.
+                  Alongside BEYU&apos;s commercial operating systems, <strong>BEYU Foundation</strong> operates as an
+                  independent nonprofit sister organization advancing healthcare access, food security, and community
+                  stewardship under strict safeguarding and fiduciary transparency.
                 </p>
-                <a href="#gateway" className="beyu-primary-btn">
-                  Our Vision <span aria-hidden="true">›</span>
-                </a>
+                <div className="beyu-hero-actions" style={{ marginTop: 0 }}>
+                  <Link href="/foundation" className="beyu-primary-btn">
+                    Foundation &amp; Impact <span aria-hidden="true">›</span>
+                  </Link>
+                  <a href={entryHref(FOUNDATION_ORGANIZATION)} className="beyu-secondary-btn">
+                    Visit BEYU Foundation <span aria-hidden="true">›</span>
+                  </a>
+                </div>
               </div>
             </div>
 
@@ -399,7 +590,7 @@ export function MarketingPage({
                   <a href="#gateway">
                     <span className="beyu-quick-item-left">
                       <QuickAccessIcon kind="services" />
-                      <span>BEYU Digital Services</span>
+                      <span>BEYU Digital Gateway</span>
                     </span>
                     <span aria-hidden="true">›</span>
                   </a>
@@ -423,29 +614,29 @@ export function MarketingPage({
                   </Link>
                 </li>
                 <li>
-                  <a href="#sector-os">
+                  <Link href="/sectors">
                     <span className="beyu-quick-item-left">
                       <QuickAccessIcon kind="directory" />
                       <span>Institutional Directory</span>
                     </span>
                     <span aria-hidden="true">›</span>
-                  </a>
+                  </Link>
                 </li>
                 <li>
-                  <a href="#contact">
+                  <Link href="/contact">
                     <span className="beyu-quick-item-left">
                       <QuickAccessIcon kind="partner" />
-                      <span>Partner with BEYU</span>
+                      <span>Contact &amp; Partner with BEYU</span>
                     </span>
                     <span aria-hidden="true">›</span>
-                  </a>
+                  </Link>
                 </li>
               </ul>
             </aside>
           </div>
         </section>
 
-        {/* Live Governed News & Announcements + Join Our Journey */}
+        {/* I. Live Governed News & Announcements + Institutional Engagement */}
         <section className="beyu-news-section" id="news-section">
           <div className="beyu-home-inner beyu-news-layout">
             <div className="beyu-news-column">
@@ -477,9 +668,9 @@ export function MarketingPage({
                 collaboration and governed digital services across our growing ecosystem.
               </p>
               <div className="beyu-journey-actions">
-                <a href="#contact" className="beyu-primary-btn">
-                  Get Involved <span aria-hidden="true">›</span>
-                </a>
+                <Link href="/contact" className="beyu-primary-btn">
+                  Contact BEYU <span aria-hidden="true">›</span>
+                </Link>
                 <a href="/sign-in" className="beyu-journey-signin">
                   Sign In to BEYU <span aria-hidden="true">›</span>
                 </a>
@@ -488,15 +679,15 @@ export function MarketingPage({
           </div>
         </section>
 
-        {/* Compact Governed Digital Gateway Directory */}
+        {/* E (Part 2). Governed Digital Gateway Directory — All Connected Destinations */}
         <section className="beyu-gateway-section" id="gateway">
           <div className="beyu-home-inner">
             <div className="beyu-gateway-heading">
               <p className="beyu-gateway-eyebrow">BEYU DIGITAL GATEWAY</p>
               <h2 className="beyu-section-title beyu-section-title-sm">One Institution. Connected Destinations.</h2>
               <p>
-                Select an institutional destination. Each destination opens its governed entry point and applies
-                server-side identity, MFA, and tenant access controls.
+                Select an institutional destination. Each destination opens its governed public homepage or entry
+                point and enforces server-side identity, MFA, and tenant access controls before any workspace opens.
               </p>
             </div>
             <div className="beyu-gateway-grid">
@@ -510,12 +701,18 @@ export function MarketingPage({
                   <b>Enter destination ›</b>
                 </a>
               ))}
+              <Link className="beyu-gateway-card" href="/sectors">
+                <span className="beyu-gateway-index">08 · DIRECTORY</span>
+                <strong>Full Ecosystem Directory</strong>
+                <small>Compare mandates, constitutional boundaries, and entry points across all eight hosts.</small>
+                <b>View full directory ›</b>
+              </Link>
             </div>
           </div>
         </section>
       </main>
 
-      {/* Deep-navy institutional footer with signature gold & blue horizon wave */}
+      {/* J. Deep-navy institutional footer with signature gold & blue horizon wave */}
       <div id="contact">
         <PublicInstitutionalFooter
           currentCode="BEYU"
@@ -523,16 +720,20 @@ export function MarketingPage({
           apexHref={apexHref}
           overviewTitle="About BEYU"
           overviewLinks={[
-            { href: "#about", label: "Institutional Overview" },
-            { href: "#architecture", label: "Governance & Architecture" },
-            { href: "#capabilities", label: "Enterprise Capabilities" },
-            { href: "#vision", label: "Our Vision" },
+            { href: "/about", label: "About BEYU" },
+            { href: "/our-story", label: "Our Story" },
+            { href: "/governance", label: "Governance & Structure" },
+            { href: "/ecosystem", label: "BEYU Ecosystem" },
+            { href: "/innovation", label: "Innovation & NOELIA" },
+            { href: "/contact", label: "Contact BEYU" },
           ]}
           legalContent={
             <>
               <li><Link href="/privacy">Privacy Policy</Link></li>
               <li><Link href="/terms">Terms of Use</Link></li>
               <li><Link href="/security">Security &amp; Disclosure</Link></li>
+              <li><Link href="/foundation">Foundation &amp; Impact</Link></li>
+              <li><Link href="/family-office">Family Office</Link></li>
               <li><a href="#gateway">Digital Gateway</a></li>
             </>
           }
@@ -558,15 +759,8 @@ export async function CanonicalEntryPage({
 
   const canonicalHost = await canonicalHostForRequest();
   const canonicalHostOptions = canonicalHostOptionsFromEnvironment();
-  // The destination this host SELECTED: the control plane for the apex/`www`, the
-  // OS or surface for a `<label>.<apex>` host, and nothing for a NEUTRAL host.
   const selectedDestination = destinationForResolution(canonicalHost);
-  // The sign-in is the governed entry on EVERY hostname. A NEUTRAL host selects no
-  // destination and carries the control-plane context — it never falls back to an
-  // un-governed page and can never select a destination frontend.
   const signInDestination = selectedDestination ?? CONTROL_PLANE_DESTINATION;
-  // The context the HOST selected (null for NEUTRAL). The post-authentication
-  // landing is derived from it alone — never from a query string.
   const requestedContext = selectedDestination?.context ?? null;
   const sessionExpired = !principal && (await sessionCookiePresent());
   const identities = isProductionDeployment() ? [] : BOOTSTRAP_IDENTITIES;
@@ -583,10 +777,6 @@ export async function CanonicalEntryPage({
           : can(principal, canonicalHost.surface.entryPermission).allowed;
       if (allowed) redirect(canonicalHost.surface.href);
     }
-    // Denial is a DESTINATION-host outcome: a signed-in identity on a Sector OS or
-    // surface host it may not enter is told so on that host. The control plane and
-    // NEUTRAL hosts deny nothing here — a signed-in identity there continues to the
-    // destinations it is authorized for (the launcher, or its single destination).
     if ((canonicalHost.kind === "SECTOR_OS" || canonicalHost.kind === "SURFACE") && selectedDestination) {
       return (
         <DestinationDenied
@@ -624,9 +814,6 @@ export async function CanonicalEntryPage({
     }
   }
 
-  // Every other case: the ONE governed sign-in, carrying the selected context. The
-  // landing is the context's own route — never a query string — so this cannot
-  // become an open redirector.
   return (
     <GovernedSignIn
       destination={signInDestination}

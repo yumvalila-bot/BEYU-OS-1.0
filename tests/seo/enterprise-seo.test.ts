@@ -104,10 +104,45 @@ describe("BEYU enterprise SEO registry and visibility policy", () => {
   });
 
   it("is default-deny for routes and keeps all protected namespaces out of indexability", () => {
-    expect(sitemapStaticPaths()).toEqual(["/", "/news", "/privacy", "/terms", "/security"]);
+    expect(sitemapStaticPaths()).toEqual([
+      "/",
+      "/about",
+      "/our-story",
+      "/governance",
+      "/ecosystem",
+      "/sectors",
+      "/innovation",
+      "/noelia",
+      "/foundation",
+      "/family-office",
+      "/contact",
+      "/news",
+      "/privacy",
+      "/terms",
+      "/security",
+    ]);
+    expect(sitemapStaticPaths({ includeCentralOnly: false })).toEqual([
+      "/",
+      "/contact",
+      "/news",
+      "/privacy",
+      "/terms",
+      "/security",
+    ]);
     expect(classifySeoVisibility("/unreviewed-public-page")).toBe("INTERNAL");
     expect(classifySeoVisibility("/news?kind=EVENT&q=test")).toBe("PUBLIC_INDEXABLE");
     expect(classifySeoVisibility("/news/approved-news-item")).toBe("PUBLIC_INDEXABLE");
+
+    const healthHost = resolveCanonicalHost("health.beyu.co.tz", options);
+    const centralHost = resolveCanonicalHost("www.beyu.co.tz", options);
+    expect(publicMetadataForResolution(centralHost, options, { pathname: "/about" }).robots).toMatchObject({
+      index: true,
+      follow: true,
+    });
+    expect(publicMetadataForResolution(healthHost, options, { pathname: "/about" }).robots).toMatchObject({
+      index: false,
+      follow: false,
+    });
 
     for (const prefix of PRIVATE_ROUTE_PREFIXES) {
       expect(isPrivateSeoPath(prefix), prefix).toBe(true);

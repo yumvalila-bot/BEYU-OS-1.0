@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { CanonicalHostOptions, CanonicalHostResolution } from "@/lib/canonical-hosts";
-import { classifySeoVisibility } from "./public-route-policy";
+import { classifySeoVisibility, publicRoutePolicy } from "./public-route-policy";
 import { canonicalSeoUrl, seoProfileForResolution } from "./seo-registry";
 
 export type PublicMetadataOverride = {
@@ -31,7 +31,9 @@ export function publicMetadataForResolution(
   const path = pathWithoutQuery(override.pathname ?? "/");
   const profile = seoProfileForResolution(resolution);
   const canonical = canonicalSeoUrl(resolution, options, path);
-  const approvedForIndexing = classifySeoVisibility(path) === "PUBLIC_INDEXABLE";
+  const policy = publicRoutePolicy(path);
+  const centralScoped = Boolean(policy?.centralOnly && resolution.kind !== "CONTROL_PLANE");
+  const approvedForIndexing = classifySeoVisibility(path) === "PUBLIC_INDEXABLE" && !centralScoped;
   const indexable = Boolean(profile && canonical && approvedForIndexing && override.indexable !== false);
 
   if (!profile || !canonical) {

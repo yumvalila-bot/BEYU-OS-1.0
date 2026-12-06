@@ -17,7 +17,7 @@ export function staticSitemapEntries(
   resolution: Parameters<typeof canonicalSeoUrl>[0],
   options: Parameters<typeof canonicalSeoUrl>[1],
 ): MetadataRoute.Sitemap {
-  return sitemapStaticPaths()
+  return sitemapStaticPaths({ includeCentralOnly: resolution.kind === "CONTROL_PLANE" })
     .map((pathname) => canonicalSeoUrl(resolution, options, pathname))
     .filter((url): url is string => Boolean(url))
     .map((url) => ({ url }));

@@ -175,4 +175,26 @@ test.describe("public homepage automated accessibility", () => {
       }
     });
   }
+
+  test("central institutional subpages: WCAG 2.2 AA and responsive zero-overflow", async ({ page }) => {
+    test.setTimeout(180_000);
+    const host = hostFor("");
+    const subpages = ["/about", "/our-story", "/governance", "/ecosystem", "/sectors", "/innovation", "/noelia", "/foundation", "/family-office", "/contact"];
+
+    for (const pathname of subpages) {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(`${base.protocol}//${host}${pathname}`, { waitUntil: "networkidle" });
+      const results = await new AxeBuilder({ page }).withTags(axeWcagAaTags).analyze();
+      expect(
+        results.violations.map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.map((node) => node.target) })),
+        `subpage ${pathname}`,
+      ).toEqual([]);
+
+      for (const width of [320, 390, 768, 1440]) {
+        await page.setViewportSize({ width, height: 844 });
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+        expect(overflow, `${pathname} overflow at ${width}px`).toBe(false);
+      }
+    }
+  });
 });
