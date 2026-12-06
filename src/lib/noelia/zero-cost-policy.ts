@@ -89,6 +89,23 @@ export type ZeroCostDecision = {
  * and must be justified; the policy treats absent or contradictory evidence as
  * UNKNOWN rather than inferring a favourable answer.
  */
+export type HostedFreeCostEvidence = {
+  status: "VERIFIED_FREE";
+  providerId: string;
+  model: string;
+  sourceUrl: string;
+  verifiedBy: string;
+  verifiedAt: string;
+  expiresAt: string;
+  billingEnabled: false;
+  automaticUpgradeEnabled: false;
+  paymentDetailsRequired: false;
+  trialCreditsUsed: false;
+  zeroSpendCapUsd: 0;
+  remainingRequests: number;
+  remainingTokens: number;
+};
+
 export type ProviderCostDeclaration = {
   costClass: CostClass;
   deployment: DeploymentKind;
@@ -99,11 +116,64 @@ export type ProviderCostDeclaration = {
   /** True when access depends on credits that expire or are promotional. */
   reliesOnTrialCredits: boolean;
   /**
-   * Whether a human has independently verified the zero-cost claim. An
-   * unverified FREE_HOSTED declaration is not sufficient to run.
+   * Whether a human has independently verified the zero-cost claim. For a
+   * remote FREE_HOSTED model, this must come from valid, short-lived evidence
+   * attached to the governed model row; costClass alone is never evidence.
    */
   humanVerified: boolean;
 };
+
+const FREE_EVIDENCE_HOSTS: Record<string, string[]> = {
+  PROV_GEMINI: ["ai.google.dev", "aistudio.google.com"],
+  PROV_GROQ: ["console.groq.com"],
+  PROV_OPENROUTER: ["openrouter.ai"],
+};
+
+/**
+ * Verify model-specific free-tier evidence recorded by an accountable reviewer.
+ * The record is deliberately short-lived (24 hours maximum) and says the
+ * provider account has billing disabled, no automatic upgrade, no paid credits
+ * and a zero-spend cap. The app cannot inspect billing accounts itself.
+ */
+export function validateHostedFreeCostEvidence(
+  value: unknown,
+  expected: { providerId: string; model: string; now?: Date },
+): HostedFreeCostEvidence | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const evidence = value as Partial<HostedFreeCostEvidence>;
+  if (
+    evidence.status !== "VERIFIED_FREE" ||
+    evidence.providerId !== expected.providerId ||
+    evidence.model !== expected.model ||
+    typeof evidence.verifiedBy !== "string" || !evidence.verifiedBy.trim() ||
+    evidence.billingEnabled !== false ||
+    evidence.automaticUpgradeEnabled !== false ||
+    evidence.paymentDetailsRequired !== false ||
+    evidence.trialCreditsUsed !== false ||
+    evidence.zeroSpendCapUsd !== 0 ||
+    typeof evidence.remainingRequests !== "number" || !Number.isInteger(evidence.remainingRequests) || evidence.remainingRequests < 1 ||
+    typeof evidence.remainingTokens !== "number" || !Number.isInteger(evidence.remainingTokens) || evidence.remainingTokens < 1
+  ) return null;
+
+  const hosts = FREE_EVIDENCE_HOSTS[expected.providerId];
+  if (!hosts || typeof evidence.sourceUrl !== "string") return null;
+  let source: URL;
+  try {
+    source = new URL(evidence.sourceUrl);
+  } catch {
+    return null;
+  }
+  if (source.protocol !== "https:" || !hosts.includes(source.hostname.toLowerCase()) || source.username || source.password) return null;
+
+  const verifiedAt = typeof evidence.verifiedAt === "string" ? Date.parse(evidence.verifiedAt) : NaN;
+  const expiresAt = typeof evidence.expiresAt === "string" ? Date.parse(evidence.expiresAt) : NaN;
+  const now = (expected.now ?? new Date()).getTime();
+  const maximumAgeMs = 24 * 60 * 60 * 1000;
+  if (!Number.isFinite(verifiedAt) || !Number.isFinite(expiresAt)) return null;
+  if (verifiedAt > now || now - verifiedAt > maximumAgeMs || expiresAt <= now || expiresAt <= verifiedAt || expiresAt - verifiedAt > maximumAgeMs) return null;
+
+  return evidence as HostedFreeCostEvidence;
+}
 
 export type ZeroCostPolicyConfig = {
   /** Remote inference is disabled unless an owner explicitly enables it. */

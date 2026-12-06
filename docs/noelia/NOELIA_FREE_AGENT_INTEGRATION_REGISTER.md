@@ -37,6 +37,12 @@ This is a compatibility/fit assessment, not a full security audit of every upstr
 | OpenTelemetry Python — [open-telemetry/opentelemetry-python](https://github.com/open-telemetry/opentelemetry-python) | Apache-2.0; pushed 2026-12-05 | Telemetry library; exporters can transmit data and some backends may bill | **DEFERRED** | Existing BEYU telemetry/spans are present. No hosted exporter is approved; adding an exporter without destination and data review risks egress | No install/exporter configuration; do not infer “zero-cost” for hosted telemetry |
 | Qdrant — [qdrant/qdrant](https://github.com/qdrant/qdrant) | Apache-2.0; pushed 2026-12-05 | Self-hosted vector service; software license free, infrastructure not free | **REJECTED for current requirements** | Adds a second data store and data ownership/backup boundary. Current retrieval is PostgreSQL-native; no evidence justifies a separate vector DB | No install or external service |
 
+## Provider adapter disposition (2026-12-06)
+
+The active increment now adds optional native Gemini, Groq, and OpenRouter adapters inside the existing HIVE model gateway. These are replaceable model transports, not frameworks, agents, or new authority. Each provider requires a global and individual opt-in; all are off by default. The gateway retains model/provider governance, public-only data classification, kill switches, and the zero-cost gate. No provider credentials, service calls, accounts, model downloads, quota evidence, or billing settings were used or verified.
+
+This is **mock-tested transport code, not live provider integration**. Account billing cannot be inspected by the application, provider quota is not introspected, and durable cross-process quota reservation is not implemented. Those are blockers to live/production authorization: do not enable the providers until an authorized human has verified current exact-model eligibility, provider-side billing lockout, quota controls and data terms. No claim is made that these services currently offer a zero-cost option. The HIVE gateway currently blocks every cloud request before network transmission until a durable atomic quota-reservation ledger is implemented. Setup, attestation requirements and rollback are in [NOELIA_CLOUD_INFERENCE.md](./NOELIA_CLOUD_INFERENCE.md).
+
 ## Cost and dependency budget
 
 - New runtime dependencies added: **0**.

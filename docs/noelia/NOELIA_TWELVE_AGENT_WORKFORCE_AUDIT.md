@@ -32,6 +32,27 @@ For all rows, **execution** means: the bounded endpoint may dispatch one profile
 | `SECTOR_SPECIALIST` | Sector Specialist — compare authorized sector posture without a cross-OS shortcut | `ANALYTICAL` | `cross.os.intelligence`; `analytics.run`; `agriculture.export.analytics` | Caller-authorized intersection; low-risk ceiling; `READ_ONLY` supervision | No profile binding | Registry rechecks OS/tenant scope; no profile lifecycle/execution test | **REGISTERED BUT NOT EXECUTABLE** as an autonomous agent. Preserve. |
 | `EVIDENCE_AUDITOR` | Evidence Auditor — inspect provenance and surface contradictions; cannot suppress another finding | `LEARNING` | `noelia.evaluation.status`; `noelia.decision_memory.query`; `noelia.knowledge_graph.query`; `memory.read`; `noelia.world_model.query` | Caller-authorized intersection; low-risk ceiling; `READ_ONLY` supervision | No profile binding | Governed evidence and memory capabilities exist; no profile lifecycle/execution test | **REGISTERED BUT NOT EXECUTABLE** as an autonomous agent. Preserve; findings cannot overwrite/suppress. |
 
+## Cloud provider disposition for the complete roster (2026-12-06)
+
+The Gemini, Groq and OpenRouter adapters are shared transport candidates behind the existing model gateway; none is assigned as a specialist's model or provider. Every profile continues to resolve only its declared capability through the caller-authorized registry intersection. **All cloud generative execution is currently blocked before HTTP transmission** by `CLOUD_QUOTA_LEDGER_UNAVAILABLE`, even if provider flags/evidence are supplied. This is a roster-level decision, not a new profile or authority.
+
+| Existing profile ID | Cloud-provider decision |
+|---|---|
+| `FINANCIAL_ANALYST` | No dedicated provider route; shared cloud gateway blocked pending durable quota reservation |
+| `RISK_ANALYST` | No dedicated provider route; shared cloud gateway blocked pending durable quota reservation |
+| `COMPLIANCE_OFFICER` | No dedicated provider route; shared cloud gateway blocked pending durable quota reservation |
+| `GOVERNANCE_ANALYST` | No dedicated provider route; shared cloud gateway blocked pending durable quota reservation |
+| `KNOWLEDGE_LIBRARIAN` | No dedicated provider route; shared cloud gateway blocked pending durable quota reservation |
+| `OPERATIONS_COORDINATOR` | No dedicated provider route; shared cloud gateway blocked pending durable quota reservation |
+| `STRATEGIC_PLANNER` | No dedicated provider route; shared cloud gateway blocked pending durable quota reservation |
+| `INSTITUTIONAL_HISTORIAN` | No dedicated provider route; shared cloud gateway blocked pending durable quota reservation |
+| `TREASURY_OBSERVER` | No dedicated provider route; shared cloud gateway blocked pending durable quota reservation |
+| `WORKFORCE_ANALYST` | No dedicated provider route; shared cloud gateway blocked pending durable quota reservation |
+| `SECTOR_SPECIALIST` | No dedicated provider route; shared cloud gateway blocked pending durable quota reservation |
+| `EVIDENCE_AUDITOR` | No dedicated provider route; shared cloud gateway blocked pending durable quota reservation |
+
+No live model or profile execution is claimed. This extends the roster decision without changing the identities, their declared risk ceilings, or their capabilities.
+
 ## Twelve-profile verification record
 
 | Requirement | Evidence at baseline | Finding |
