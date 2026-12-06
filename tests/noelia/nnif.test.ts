@@ -6,7 +6,7 @@ const candidate = (overrides: Partial<NNIFRouteCandidate> = {}): NNIFRouteCandid
   providerId: "PROV_LOCAL",
   capabilities: ["text.reasoning"],
   approved: true,
-  healthy: true,
+  registryAvailable: true,
   local: true,
   classificationCeiling: 2,
   allowedResidencies: ["TZ"],
@@ -25,8 +25,20 @@ describe("NOELIA NNIF additive registry and constrained ranking", () => {
     expect(architectureStatusCounts()["NOT IMPLEMENTED"]).toBeGreaterThan(0);
   });
 
-  it("only ranks a candidate already approved by canonical governance", () => {
+  it("only ranks a candidate approved and available in the canonical registry", () => {
     expect(rankApprovedCandidates([candidate({ approved: false })], policy)).toMatchObject({ decision: "NO_ELIGIBLE_MODEL" });
+    expect(rankApprovedCandidates([candidate({ registryAvailable: false })], policy)).toMatchObject({ decision: "NO_ELIGIBLE_MODEL" });
+  });
+
+  it("honors the existing generic governed-analysis capability without treating arbitrary values as wildcards", () => {
+    expect(rankApprovedCandidates([candidate({ capabilities: ["governed-analysis"] })], {
+      ...policy,
+      requiredCapabilities: ["finance-intelligence"],
+    })).toMatchObject({ decision: "SELECTED", modelId: "MOD_LOCAL" });
+    expect(rankApprovedCandidates([candidate({ capabilities: ["*"] })], {
+      ...policy,
+      requiredCapabilities: ["finance-intelligence"],
+    })).toMatchObject({ decision: "NO_ELIGIBLE_MODEL" });
   });
 
   it("does not allow a cloud candidate to bypass local-only privacy policy", () => {

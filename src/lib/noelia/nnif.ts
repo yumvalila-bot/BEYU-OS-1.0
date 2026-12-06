@@ -55,9 +55,9 @@ export type NNIFRouteCandidate = {
   modelId: string;
   providerId: string;
   capabilities: readonly string[];
-  /** Facts from the trusted model registry / health service, not model output. */
+  /** Facts from the trusted model registry and policy filter, not model output. */
   approved: boolean;
-  healthy: boolean;
+  registryAvailable: boolean;
   local: boolean;
   /** Numeric classification rank supplied by the canonical policy layer. */
   classificationCeiling: number;
@@ -71,7 +71,7 @@ export type NNIFRouteCandidate = {
 export type NNIFRoutePolicy = {
   requiredCapabilities: readonly string[];
   dataClassificationRank: number;
-  dataResidency: string;
+  dataResidency?: string | null;
   localOnly: boolean;
   preferLocal: boolean;
   maxLatencyMs?: number | null;
@@ -83,8 +83,10 @@ export type NNIFRouteDecision =
   | { decision: "NO_ELIGIBLE_MODEL"; reasons: readonly string[] };
 
 /**
- * Rank only trusted, pre-authorized candidates. All hard privacy and availability
- * constraints are filters, never soft scores. No implicit provider fallback.
+ * Rank only trusted candidates already filtered by the canonical model registry
+ * and policy pathway. `registryAvailable` represents that persisted eligibility,
+ * not a live network health probe. All hard privacy and availability constraints
+ * are filters, never soft scores. No implicit provider fallback.
  */
 export function rankApprovedCandidates(
   candidates: readonly NNIFRouteCandidate[],
@@ -92,21 +94,25 @@ export function rankApprovedCandidates(
 ): NNIFRouteDecision {
   if (
     !Number.isFinite(policy.dataClassificationRank) || policy.dataClassificationRank < 0 ||
-    !policy.dataResidency.trim() ||
+    (policy.dataResidency != null && !policy.dataResidency.trim()) ||
     (policy.maxLatencyMs != null && (!Number.isFinite(policy.maxLatencyMs) || policy.maxLatencyMs < 0)) ||
     (policy.maxCostMicroUsd != null && (!Number.isFinite(policy.maxCostMicroUsd) || policy.maxCostMicroUsd < 0))
   ) {
     return { decision: "NO_ELIGIBLE_MODEL", reasons: ["INVALID_ROUTING_POLICY"] };
   }
   const eligible = candidates.filter((candidate) => {
-    if (!candidate.approved || !candidate.healthy) return false;
+    if (!candidate.approved || !candidate.registryAvailable) return false;
     if (!Number.isFinite(candidate.classificationCeiling) || candidate.classificationCeiling < 0) return false;
     if (candidate.latencyMs != null && (!Number.isFinite(candidate.latencyMs) || candidate.latencyMs < 0)) return false;
     if (candidate.estimatedCostMicroUsd != null && (!Number.isFinite(candidate.estimatedCostMicroUsd) || candidate.estimatedCostMicroUsd < 0)) return false;
     if (policy.localOnly && !candidate.local) return false;
     if (candidate.classificationCeiling < policy.dataClassificationRank) return false;
-    if (!candidate.allowedResidencies.includes(policy.dataResidency)) return false;
-    if (!policy.requiredCapabilities.every((capability) => candidate.capabilities.includes(capability))) return false;
+    if (policy.dataResidency != null && !candidate.allowedResidencies.includes(policy.dataResidency)) return false;
+    // `governed-analysis` is the existing registry's explicit generic
+    // capability. It is intentionally distinct from arbitrary wildcard values.
+    if (!policy.requiredCapabilities.every((capability) =>
+      candidate.capabilities.includes(capability) || candidate.capabilities.includes("governed-analysis"),
+    )) return false;
     if (policy.maxLatencyMs != null && (candidate.latencyMs == null || candidate.latencyMs > policy.maxLatencyMs)) return false;
     if (policy.maxCostMicroUsd != null && (candidate.estimatedCostMicroUsd == null || candidate.estimatedCostMicroUsd > policy.maxCostMicroUsd)) return false;
     return true;
@@ -114,7 +120,7 @@ export function rankApprovedCandidates(
   if (eligible.length === 0) {
     return {
       decision: "NO_ELIGIBLE_MODEL",
-      reasons: ["NO_APPROVED_HEALTHY_CANDIDATE_MEETS_CAPABILITY_PRIVACY_RESIDENCY_AND_BUDGET"],
+      reasons: ["NO_APPROVED_REGISTRY_AVAILABLE_CANDIDATE_MEETS_CAPABILITY_PRIVACY_RESIDENCY_AND_BUDGET"],
     };
   }
   const score = (candidate: NNIFRouteCandidate): number => {

@@ -24,7 +24,7 @@ NNIF is an internal NOELIA intelligence infrastructure layer. Existing services 
 | Observability | Existing metadata-only observability | `src/lib/noelia/observability.ts#BeyuNoeliaObservabilityService` | Reuse; default telemetry excludes prompts, outputs and retrieved document bodies. |
 | Governance / approvals | Existing authorization, action and approval layers | `src/lib/noelia/governance.ts`; `actions.ts`; `human-approval.ts`; `execution-control.ts`; `src/lib/authz` | Models cannot authorize. Consequential actions continue through existing human approvals and controls. |
 | User interface | Existing NOELIA console/command centre | `src/app/os/noelia/`; `docs/noelia/NOELIA_COMMAND_CENTRE.md` | No second dashboard was added; UI integration is deferred until real model/health data requirements are established. |
-| NNIF additive metadata | Architecture descriptors and constrained ranking | `src/lib/noelia/nnif.ts#NNIF_ARCHITECTURES`, `rankApprovedCandidates` | Describes evidence and ranks only trusted candidates supplied by governed routing; not a new runtime or provider registry. |
+| NNIF additive metadata and ranking | Architecture descriptors and constrained ranking | `src/lib/noelia/nnif.ts#NNIF_ARCHITECTURES`, `rankApprovedCandidates`; integrated by `src/lib/noelia/ai-platform.ts#BeyuNoeliaAiPlatformService.route` | Ranks only candidates that have passed the route's canonical registry/approval/policy filters; no new runtime or provider registry. Registry active state is not live health evidence; gateway performs adapter checks before execution. |
 
 ## Capability count check
 
@@ -32,6 +32,6 @@ The canonical inventory document records 92 registered tool capabilities and `te
 
 ## Key integration sequence
 
-`Authorized human request → HIVE identity/authz/classification/policy checks → existing model route and model lifecycle eligibility → NNIF evidence/capability/privacy/resource ranking of the eligible set → existing gateway/provider execution → existing cognitive synthesis and source-bound context → output/audit/observability → existing governed action/approval layer`.
+`Authorized human request → HIVE identity/authz/classification/policy checks → canonical model route applies kill-switch, approval, classification, residency and provider-registry filters → NNIF ranks only that already-filtered candidate set in the existing route → routing decision is recorded → existing gateway/provider validates model/provider and adapter execution conditions → existing cognitive synthesis and source-bound context → output/audit/observability → existing governed action/approval layer`.
 
-The NNIF helper is a narrowing/ranking stage, never a grant stage. Candidate fields must be built from trusted registry/health/configuration information, never from model-generated text. If its policy inputs are incomplete or no candidate qualifies, it returns no eligible model rather than relaxing privacy or residency.
+The NNIF helper is a narrowing/ranking stage, never a grant stage. Candidate fields are built from trusted registry metadata, never model-generated text. The route's provider `active` flag is not a live network health probe; the current gateway enforces mounted-adapter/runtime checks at execution. If capability or policy constraints exclude all candidates, the route fails closed. No privacy or residency rule is relaxed.
