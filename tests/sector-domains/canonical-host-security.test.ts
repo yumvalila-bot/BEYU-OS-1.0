@@ -287,9 +287,17 @@ describe("5. reaching a canonical host authorizes nothing", () => {
       .map((file) => path.relative(ROOT, file).split(path.sep).join("/"))
       .sort();
     expect(consumers).toEqual([
+      "src/app/about/page.tsx",
+      "src/app/contact/page.tsx",
+      "src/app/ecosystem/page.tsx",
+      "src/app/family-office/page.tsx",
+      "src/app/foundation/page.tsx",
+      "src/app/governance/page.tsx",
+      "src/app/innovation/page.tsx",
       "src/app/launcher/page.tsx",
       "src/app/news/[slug]/page.tsx",
       "src/app/news/page.tsx",
+      "src/app/noelia/page.tsx",
       "src/app/os/agriculture/layout.tsx",
       "src/app/os/capability-map.tsx",
       "src/app/os/finance/layout.tsx",
@@ -297,8 +305,10 @@ describe("5. reaching a canonical host authorizes nothing", () => {
       "src/app/os/health/mount.ts",
       "src/app/os/layout.tsx",
       "src/app/os/ujenzi/layout.tsx",
+      "src/app/our-story/page.tsx",
       "src/app/page.tsx",
       "src/app/privacy/page.tsx",
+      "src/app/sectors/page.tsx",
       "src/app/security/page.tsx",
       "src/app/terms/page.tsx",
       "src/components/public-info-shell.tsx",
@@ -307,8 +317,18 @@ describe("5. reaching a canonical host authorizes nothing", () => {
 
   it("keeps every reviewed public hostname consumer presentation-only", () => {
     for (const file of [
+      "src/app/about/page.tsx",
+      "src/app/contact/page.tsx",
+      "src/app/ecosystem/page.tsx",
+      "src/app/family-office/page.tsx",
+      "src/app/foundation/page.tsx",
+      "src/app/governance/page.tsx",
+      "src/app/innovation/page.tsx",
       "src/app/news/page.tsx",
+      "src/app/noelia/page.tsx",
+      "src/app/our-story/page.tsx",
       "src/app/privacy/page.tsx",
+      "src/app/sectors/page.tsx",
       "src/app/security/page.tsx",
       "src/app/terms/page.tsx",
     ]) {

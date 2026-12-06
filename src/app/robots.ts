@@ -33,7 +33,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
     rules: [
       {
         userAgent: "*",
-        allow: [...sitemapStaticPaths()],
+        allow: [...sitemapStaticPaths({ includeCentralOnly: resolution.kind === "CONTROL_PLANE" })],
         // Keep both the namespace root and slash form where they differ: crawler
         // parsers then cover `/sign-in` and `/sign-in/...` consistently.
         disallow: PRIVATE_ROUTE_PREFIXES.flatMap((prefix) => [prefix, `${prefix}/`]),

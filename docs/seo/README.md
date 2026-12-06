@@ -49,16 +49,29 @@ The canonical public ecosystem is one registry with eight host-scoped destinatio
 Only these static paths are route-approved for public indexing:
 
 ```text
-/
-/news
-/privacy
-/terms
-/security
+BEYU Central (`www.beyu.co.tz`) & Connected Destinations:
+  /
+  /contact
+  /news
+  /privacy
+  /terms
+  /security
+
+BEYU Central (`www.beyu.co.tz`) Institutional Corpus (`centralOnly: true`):
+  /about
+  /our-story
+  /governance
+  /ecosystem
+  /sectors
+  /innovation
+  /noelia
+  /foundation
+  /family-office
 ```
 
-`/news/<slug>` is indexable only when the governed record is `PUBLIC`, independently approved, `PUBLISHED`, and released; it is included only in the BEYU Central sitemap. All other routes are noindex by default. Search/filter parameters canonicalize to the pathname and are not separately listed in a sitemap.
+`/news/<slug>` is indexable only when the governed record is `PUBLIC`, independently approved, `PUBLISHED`, and released; it is included only in the BEYU Central sitemap. Institutional subpages marked `centralOnly: true` emit `noindex, nofollow` on non-central destination hosts so search engines index them once on `https://www.beyu.co.tz/`. All other routes are noindex by default. Search/filter parameters canonicalize to the pathname and are not separately listed in a sitemap.
 
-The protected namespace registry includes real platform paths such as `/os`, `/launcher`, `/sign-in`, `/enroll`, `/api`, `/health/os`, and sensitive illustrative namespaces such as `/governance`, `/hive`, `/dashboard`, `/settings`, and NOELIA internals. `robots.txt` is never treated as access control.
+The protected namespace registry includes real platform paths such as `/os`, `/launcher`, `/sign-in`, `/enroll`, `/api`, `/health/os`, and sensitive illustrative namespaces such as `/hive`, `/dashboard`, `/settings`, and NOELIA internals. `robots.txt` is never treated as access control.
 
 ## Structured-data policy
 

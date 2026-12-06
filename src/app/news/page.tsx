@@ -85,6 +85,7 @@ export default async function PublicNewsPage({
 
   return (
     <PublicInfoShell
+      activeRoute="news"
       eyebrow="BEYU Institutional Communications"
       title="News & Events"
       subtitle="Verified announcements, ecosystem milestones, and public events approved for release through BEYU's maker-checker governance workflow."

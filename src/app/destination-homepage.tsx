@@ -357,6 +357,7 @@ export function DestinationHomepage({ destination, entryHref, apexHref }: Destin
           { href: "#about", label: `About ${d.name}` },
           { href: "#access", label: "Governed Access" },
           { href: "#directory", label: "Institutional Directory" },
+          { href: "/contact", label: "Institutional Contact" },
           { href: apexHref, label: "BEYU Central Homepage" },
         ]}
       />
