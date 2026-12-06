@@ -414,11 +414,22 @@ table.beyu-table tr:last-child td { border-bottom: none; }
 .beyu-ecosystem-list li {
   flex: 0 0 auto;
 }
-.beyu-ecosystem-link {
+/*
+ * The switcher sits on the dedicated deep-navy surface below. These selectors
+ * deliberately include the public-shell anchor context: `.beyu-home-shell a`
+ * otherwise has greater specificity than a bare utility class and would turn
+ * the inactive labels institutional navy on this navy surface.
+ *
+ * The pale ink retains the familiar navy-and-gold hierarchy while measuring
+ * 16.26:1 against #071535. The 40% cool-white outline composites to #636e85
+ * on that surface (3.51:1), so the inactive pill boundary is also distinct
+ * without replacing the institutional gold or navy palette.
+ */
+.beyu-home-shell a.beyu-ecosystem-link {
   display: inline-flex;
   min-height: 32px;
   align-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(238, 244, 252, 0.4);
   border-radius: 999px;
   padding: 0 11px;
   color: #eef4fc;
@@ -427,16 +438,16 @@ table.beyu-table tr:last-child td { border-bottom: none; }
   white-space: nowrap;
   transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
-.beyu-ecosystem-link:hover {
+.beyu-home-shell a.beyu-ecosystem-link:hover {
   background: rgba(255, 255, 255, 0.12);
   border-color: rgba(244, 200, 74, 0.7);
   color: #ffffff;
 }
-.beyu-ecosystem-link:focus-visible {
+.beyu-home-shell a.beyu-ecosystem-link:focus-visible {
   outline: 2px solid #f4c84a;
   outline-offset: 2px;
 }
-.beyu-ecosystem-link.beyu-eco-active {
+.beyu-home-shell a.beyu-ecosystem-link.beyu-eco-active {
   background: #f4c84a;
   border-color: #f4c84a;
   color: #071535;
