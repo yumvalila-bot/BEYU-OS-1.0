@@ -28,6 +28,20 @@
  */
 import { NextResponse, type NextRequest } from "next/server";
 import { canonicalHostOptionsFromEnvironment, decideProxyAction } from "@/lib/canonical-hosts";
+import { isPrivateSeoPath } from "@/lib/seo/public-route-policy";
+
+/**
+ * Search directives are defense in depth only. They never substitute for the
+ * server-side authentication, authorization, tenant and RLS controls enforced
+ * by the actual route handlers.
+ */
+function nextWithSeoBoundary(pathname: string): NextResponse {
+  const response = NextResponse.next();
+  if (isPrivateSeoPath(pathname)) {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive, nosnippet");
+  }
+  return response;
+}
 
 export function proxy(request: NextRequest): NextResponse {
   const action = decideProxyAction(
@@ -61,13 +75,16 @@ export function proxy(request: NextRequest): NextResponse {
       return NextResponse.redirect(location, action.status);
     }
     default:
-      return NextResponse.next();
+      return nextWithSeoBoundary(request.nextUrl.pathname);
   }
 }
 
 export const config = {
-  // Static assets and framework internals are never routed; everything else —
-  // pages, the Health mount, the launcher and the API — passes through the one
-  // decision function.
-  matcher: ["/((?!_next/static|_next/image|brand/|noelia/|favicon\\.ico|manifest\\.webmanifest|NOELIA\\.png).*)"],
+  // Framework internals and the large brand raster assets are never routed.
+  // `/noelia/*` remains in scope because it contains protected internal
+  // namespaces as well as public icon assets; public assets simply receive a
+  // normal pass-through response while protected paths receive noindex headers.
+  // Everything else — pages, the Health mount, the launcher and the API — passes
+  // through the one decision function.
+  matcher: ["/((?!_next/static|_next/image|brand/|favicon\\.ico|manifest\\.webmanifest|NOELIA\\.png).*)"],
 };

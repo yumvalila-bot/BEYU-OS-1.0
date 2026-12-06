@@ -38,7 +38,13 @@
  *     the control-plane surface with every existing gate in force; it can never
  *     select a destination frontend.
  */
+import type { Metadata } from "next";
 import { CanonicalSignInPage } from "../page";
+
+export const metadata: Metadata = {
+  title: "Sign In",
+  robots: { index: false, follow: false },
+};
 
 // Route segment configuration must be declared by the route module itself: the
 // canonical host, the session and the destination authorization are all

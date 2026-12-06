@@ -10,6 +10,8 @@
     "start": "next start",
     "lint": "eslint .",
     "verify:scg": "tsx scripts/scg-checks.ts",
+    "seo:validate": "tsx scripts/seo/validate-public-seo.ts",
+    "seo:validate:source": "tsx scripts/seo/validate-public-seo.ts --source-only",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "verify": "node scripts/verify.mjs",

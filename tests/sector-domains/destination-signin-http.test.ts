@@ -278,9 +278,10 @@ describe("1/2. every canonical host serves its OWN first-class frontend at / and
         const root = await getWithHost("/", destination.host);
         expect(root.status, destination.host).toBe(200);
         // The destination's public institutional identity, from the ONE catalogue
-        // entry the host resolved.
+        // entry the host resolved, rendered with human-readable product names.
+        const visibleHtml = text(root.body).replace(/<script[\s\S]*?<\/script>/gi, "");
         expect(text(root.body), destination.host).toContain(destination.headline);
-        expect(text(root.body), destination.host).toContain(destination.registry);
+        expect(visibleHtml, destination.host).not.toContain(destination.registry);
         expect(text(root.body), destination.host).toContain(destination.name);
         expect(text(root.body), destination.host).not.toContain(CONTROL_PLANE_ONLY);
         // A PUBLIC HOMEPAGE, not a sign-in: no credential input, no privileged

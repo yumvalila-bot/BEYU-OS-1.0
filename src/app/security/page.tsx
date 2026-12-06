@@ -1,9 +1,16 @@
+import type { Metadata } from "next";
 import { PublicInfoShell } from "@/components/public-info-shell";
+import { canonicalHostForRequest } from "@/lib/canonical-host";
+import { canonicalHostOptionsFromEnvironment } from "@/lib/canonical-hosts";
+import { publicMetadataForResolution } from "@/lib/seo/metadata";
 
-export const metadata = {
-  title: "Security & Responsible Disclosure · BEYU",
-  description: "BEYU OS security architecture, fail-closed guarantees, and vulnerability disclosure policy.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return publicMetadataForResolution(await canonicalHostForRequest(), canonicalHostOptionsFromEnvironment(), {
+    pathname: "/security",
+    title: "Security & Responsible Disclosure",
+    description: "BEYU security architecture, fail-closed protections, and responsible vulnerability disclosure information.",
+  });
+}
 
 export default function SecurityPolicyPage() {
   return (

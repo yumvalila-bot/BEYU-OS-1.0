@@ -264,7 +264,7 @@ export const CANONICAL_SURFACES: CanonicalSurfaceDestination[] = [
     code: "NOELIA_AI",
     name: "Noelia AI",
     kind: "GOVERNED_AI_INTERFACE",
-    description: "The single governed BEYU AI identity (NOELIA_AI) over HIVE: policy-bound, audited, never self-authorizing and never sector-specific.",
+    description: "The single governed BEYU AI identity (Noelia AI) over HIVE: policy-bound, audited, never self-authorizing and never sector-specific.",
     href: "/os/noelia",
     icon: "hive",
     subdomain: "noelia",

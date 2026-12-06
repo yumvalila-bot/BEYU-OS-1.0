@@ -2,6 +2,15 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { BeyuOsLogo } from "@/components/beyu-os-logo";
 import { SignInLockIcon } from "@/components/homepage-artwork";
+import {
+  buildEcosystemDestinations,
+  PublicEcosystemBar,
+  PublicInstitutionalFooter,
+  PublicUtilityBar,
+  type PublicEcosystemCode,
+} from "@/components/public-navigation";
+import { apexHrefForRequest, canonicalHostForRequest, entryHrefForRequest } from "@/lib/canonical-host";
+import { destinationForResolution } from "@/lib/canonical-hosts";
 
 type Props = {
   eyebrow: string;
@@ -11,68 +20,79 @@ type Props = {
 };
 
 /**
- * Shared public institutional page shell used by `/news`, `/news/[slug]`,
- * `/privacy`, `/terms`, and `/security`. Keeps navigation, brand identity,
- * and footer links consistent with the canonical BEYU public homepage.
+ * Shared public institutional page shell for approved documentation. It uses
+ * the same host-aware eight-destination navigation as every public homepage;
+ * navigation targets come from the canonical host contract and never from an
+ * independently maintained hostname list.
  */
-export function PublicInfoShell({ eyebrow, title, subtitle, children }: Props) {
+export async function PublicInfoShell({ eyebrow, title, subtitle, children }: Props) {
+  const host = await canonicalHostForRequest();
+  const selected = destinationForResolution(host);
+  const currentCode = (selected?.context.code ?? "BEYU") as PublicEcosystemCode;
+  const entryHref = await entryHrefForRequest();
+  const apexHref = await apexHrefForRequest();
+  const ecosystemDestinations = buildEcosystemDestinations(entryHref, apexHref);
+
   return (
-    <div className="beyu-public-page">
-      <div className="beyu-topbar">
-        <div className="beyu-public-inner beyu-topbar-inner">
-          <div className="beyu-topbar-contact">
-            <a href="tel:+255615766716">+255615766716</a>
-            <span aria-hidden="true">|</span>
-            <a href="mailto:info@beyu.co.tz">info@beyu.co.tz</a>
-            <span aria-hidden="true">|</span>
-            <span>Tanzania</span>
-          </div>
-          <div className="beyu-topbar-right">
-            <Link href="/news" className="beyu-topbar-link">
-              News &amp; Events
-            </Link>
-            <span aria-hidden="true">|</span>
-            <Link href="/sign-in" className="beyu-topbar-link">
-              Governed Sign In
-            </Link>
-          </div>
-        </div>
-      </div>
+    <div className="beyu-home-shell beyu-public-page">
+      <a className="beyu-skip-link" href="#public-document-main">
+        Skip to main content
+      </a>
 
-      <header className="beyu-nav-wrap">
-        <div className="beyu-public-inner beyu-nav-inner">
-          <Link href="/" className="beyu-brand-lockup" aria-label="BEYU home">
-            <BeyuOsLogo size={42} ariaLabel="BEYU" />
+      <PublicUtilityBar />
+
+      <header className="beyu-topbar">
+        <div className="beyu-home-inner beyu-topbar-inner">
+          <a href={apexHref} className="beyu-brand" aria-label="BEYU — central institutional homepage">
+            <div className="beyu-brand-mark">
+              <BeyuOsLogo size={38} ariaLabel="BEYU" />
+            </div>
             <span className="beyu-brand-text">
-              <strong>BEYU</strong>
-              <span>Bridging Care. Building Trust.</span>
+              <strong className="beyu-brand-name">BEYU</strong>
+              <span className="beyu-brand-tag">Bridging Care. Building Trust.</span>
             </span>
-          </Link>
+          </a>
 
-          <nav className="beyu-nav-links" aria-label="Public navigation">
-            <Link href="/" className="beyu-nav-link">
-              Home
-            </Link>
-            <Link href="/#about" className="beyu-nav-link">
-              About BEYU
-            </Link>
-            <Link href="/#sector-os" className="beyu-nav-link">
-              Our Ecosystem
-            </Link>
-            <Link href="/news" className="beyu-nav-link">
-              News &amp; Events
-            </Link>
-            <Link href="/security" className="beyu-nav-link">
-              Security
-            </Link>
+          <nav className="beyu-main-nav" aria-label="Public navigation">
+            <a href={apexHref}>Home</a>
+            <a href={`${apexHref}#about`}>About BEYU</a>
+            <a href={`${apexHref}#sector-os`}>Our Ecosystem</a>
+            <Link href="/news">News &amp; Events</Link>
+            <Link href="/security">Security</Link>
           </nav>
 
-          <Link href="/sign-in" className="beyu-nav-signin">
-            <SignInLockIcon />
-            <span>Sign In</span>
-            <span aria-hidden="true">›</span>
-          </Link>
+          <details className="beyu-mobile-nav">
+            <summary aria-label="Open public navigation">
+              Menu <span aria-hidden="true">☰</span>
+            </summary>
+            <nav aria-label="Public mobile navigation">
+              <a href={apexHref}>Home</a>
+              <a href={`${apexHref}#about`}>About BEYU</a>
+              <a href={`${apexHref}#sector-os`}>Our Ecosystem</a>
+              <Link href="/news">News &amp; Events</Link>
+              <Link href="/privacy">Privacy Policy</Link>
+              <Link href="/terms">Terms of Use</Link>
+              <Link href="/security">Security</Link>
+              <span className="beyu-mobile-group-label">Ecosystem Destinations</span>
+              {ecosystemDestinations.map((item) => (
+                <a key={item.code} href={item.href} aria-current={item.code === currentCode ? "page" : undefined}>
+                  {item.shortLabel}
+                </a>
+              ))}
+              <a href="/sign-in">Sign In</a>
+            </nav>
+          </details>
+
+          <div className="beyu-top-actions">
+            <a href="/sign-in" className="beyu-signin-btn">
+              <SignInLockIcon />
+              <span>Sign In</span>
+              <span aria-hidden="true">›</span>
+            </a>
+          </div>
         </div>
+
+        <PublicEcosystemBar currentCode={currentCode} entryHref={entryHref} apexHref={apexHref} />
       </header>
 
       <section className="beyu-subpage-hero">
@@ -83,22 +103,22 @@ export function PublicInfoShell({ eyebrow, title, subtitle, children }: Props) {
         </div>
       </section>
 
-      <main className="beyu-subpage-main">
+      <main id="public-document-main" className="beyu-subpage-main">
         <div className="beyu-public-inner">{children}</div>
       </main>
 
-      <footer className="beyu-footer-compact">
-        <div className="beyu-public-inner beyu-footer-compact-inner">
-          <p>© {new Date().getFullYear()} BEYU. All Rights Reserved. Constitutional Enterprise Operating Ecosystem.</p>
-          <nav aria-label="Institutional legal and security links" className="beyu-footer-compact-links">
-            <Link href="/">Home</Link>
-            <Link href="/news">News &amp; Events</Link>
-            <Link href="/privacy">Privacy Policy</Link>
-            <Link href="/terms">Terms of Use</Link>
-            <Link href="/security">Security</Link>
-          </nav>
-        </div>
-      </footer>
+      <PublicInstitutionalFooter
+        currentCode={currentCode}
+        entryHref={entryHref}
+        apexHref={apexHref}
+        overviewTitle="Public Information"
+        overviewLinks={[
+          { href: apexHref, label: "BEYU Central Homepage" },
+          { href: "/news", label: "News & Events" },
+          { href: "/privacy", label: "Privacy Policy" },
+          { href: "/security", label: "Security & Disclosure" },
+        ]}
+      />
     </div>
   );
 }

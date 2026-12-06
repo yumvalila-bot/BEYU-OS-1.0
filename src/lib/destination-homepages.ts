@@ -432,7 +432,7 @@ export const DESTINATION_PUBLIC_HOMEPAGES: Readonly<Record<PublicHomepageCode, D
   NOELIA_AI: {
     promise: "One governed intelligence layer — Intelligence · Governance · Care.",
     mission:
-      "NOELIA_AI is the single governed intelligence identity of the BEYU ecosystem, running on the HIVE runtime. There is one NOELIA: not a per-sector AI persona, not a separate assistant per operating system, and never an authority. NOELIA assists, explains, drafts and prepares — under policy, permission and human oversight.",
+      "Noelia AI is the single governed intelligence identity of the BEYU ecosystem, running on the HIVE runtime. There is one NOELIA: not a per-sector AI persona, not a separate assistant per operating system, and never an authority. NOELIA assists, explains, drafts and prepares — under policy, permission and human oversight.",
     sections: [
       {
         id: "identity",

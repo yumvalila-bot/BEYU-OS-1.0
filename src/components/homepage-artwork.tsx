@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 
 export function HeroEcosystemGlobe() {
   return (
-    <div className="beyu-hero-visual" role="img" aria-label="BEYU Ecosystem connecting HEALTH_OS, FINANCE_OS, AGRICULTURE_OS, and UJENZI_OS">
+    <div className="beyu-hero-visual" role="img" aria-label="BEYU Ecosystem connecting Health OS, Finance OS, Agriculture OS, and Ujenzi OS">
       <svg viewBox="0 0 560 440" role="img" aria-hidden="true" className="beyu-hero-globe-svg">
         <defs>
           <radialGradient id="beyuGlobeGlow" cx="50%" cy="50%" r="50%">
@@ -89,52 +89,52 @@ export function HeroEcosystemGlobe() {
         </text>
 
         {/* Four Sector OS Orbit Medallions */}
-        {/* HEALTH_OS — Top Left */}
+        {/* Health OS — Top Left */}
         <g transform="translate(30, 74)">
           <rect x="0" y="0" width="146" height="64" rx="14" fill="#0b2152" fillOpacity="0.94" stroke="#d4a017" strokeOpacity="0.7" strokeWidth="1.4" />
           <circle cx="30" cy="32" r="17" fill="#133478" stroke="#f5d061" strokeWidth="1.4" />
           <path d="M30 23 V41 M21 32 H39" stroke="#f5d061" strokeWidth="3" strokeLinecap="round" />
-          <text x="56" y="29" fill="#ffffff" fontSize="11.5" fontWeight="800" letterSpacing="0.5">
-            HEALTH_OS
+          <text x="56" y="29" fill="#ffffff" fontSize="12" fontWeight="800" letterSpacing="0.3">
+            Health OS
           </text>
           <text x="56" y="45" fill="#bfd3f7" fontSize="9.5">
             Care &amp; Clinical
           </text>
         </g>
 
-        {/* AGRICULTURE_OS — Top Right */}
+        {/* Agriculture OS — Top Right */}
         <g transform="translate(384, 74)">
           <rect x="0" y="0" width="150" height="64" rx="14" fill="#0b2152" fillOpacity="0.94" stroke="#d4a017" strokeOpacity="0.7" strokeWidth="1.4" />
           <circle cx="30" cy="32" r="17" fill="#133478" stroke="#f5d061" strokeWidth="1.4" />
           <path d="M30 42 V24 M30 34 C23 32 22 25 27 22 C31 24 31 30 30 34 Z M30 31 C37 29 39 23 34 20 C30 22 29 27 30 31 Z" fill="none" stroke="#f5d061" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-          <text x="54" y="29" fill="#ffffff" fontSize="10.5" fontWeight="800" letterSpacing="0.3">
-            AGRICULTURE_OS
+          <text x="54" y="29" fill="#ffffff" fontSize="11.5" fontWeight="800" letterSpacing="0.2">
+            Agriculture OS
           </text>
           <text x="54" y="45" fill="#bfd3f7" fontSize="9.5">
             Agribusiness
           </text>
         </g>
 
-        {/* FINANCE_OS — Bottom Left */}
+        {/* Finance OS — Bottom Left */}
         <g transform="translate(30, 302)">
           <rect x="0" y="0" width="146" height="64" rx="14" fill="#0b2152" fillOpacity="0.94" stroke="#d4a017" strokeOpacity="0.7" strokeWidth="1.4" />
           <circle cx="30" cy="32" r="17" fill="#133478" stroke="#f5d061" strokeWidth="1.4" />
           <path d="M21 38 L27 31 L32 34 L39 24 M34 24 H39 V29" fill="none" stroke="#f5d061" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
-          <text x="56" y="29" fill="#ffffff" fontSize="11.5" fontWeight="800" letterSpacing="0.5">
-            FINANCE_OS
+          <text x="56" y="29" fill="#ffffff" fontSize="12" fontWeight="800" letterSpacing="0.3">
+            Finance OS
           </text>
           <text x="56" y="45" fill="#bfd3f7" fontSize="9.5">
             Ledger &amp; Treasury
           </text>
         </g>
 
-        {/* UJENZI_OS — Bottom Right */}
+        {/* Ujenzi OS — Bottom Right */}
         <g transform="translate(384, 302)">
           <rect x="0" y="0" width="150" height="64" rx="14" fill="#0b2152" fillOpacity="0.94" stroke="#d4a017" strokeOpacity="0.7" strokeWidth="1.4" />
           <circle cx="30" cy="32" r="17" fill="#133478" stroke="#f5d061" strokeWidth="1.4" />
           <path d="M21 40 H39 M24 40 V26 L30 22 L36 26 V40 M28 31 H32" fill="none" stroke="#f5d061" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
-          <text x="56" y="29" fill="#ffffff" fontSize="11.5" fontWeight="800" letterSpacing="0.5">
-            UJENZI_OS
+          <text x="56" y="29" fill="#ffffff" fontSize="12" fontWeight="800" letterSpacing="0.3">
+            Ujenzi OS
           </text>
           <text x="56" y="45" fill="#bfd3f7" fontSize="9.5">
             Infrastructure
@@ -225,8 +225,8 @@ export function AboutHeadquartersIllustration() {
   );
 }
 
-export function SectorBannerArtwork({ sector }: { sector: "HEALTH_OS" | "FINANCE_OS" | "AGRICULTURE_OS" | "UJENZI_OS" }) {
-  if (sector === "HEALTH_OS") {
+export function SectorBannerArtwork({ sector }: { sector: "HEALTH" | "FINANCE" | "AGRICULTURE" | "UJENZI" }) {
+  if (sector === "HEALTH") {
     return (
       <svg viewBox="0 0 360 156" className="beyu-sector-banner-svg" aria-hidden="true">
         <defs>
@@ -253,7 +253,7 @@ export function SectorBannerArtwork({ sector }: { sector: "HEALTH_OS" | "FINANCE
     );
   }
 
-  if (sector === "FINANCE_OS") {
+  if (sector === "FINANCE") {
     return (
       <svg viewBox="0 0 360 156" className="beyu-sector-banner-svg" aria-hidden="true">
         <defs>
@@ -281,7 +281,7 @@ export function SectorBannerArtwork({ sector }: { sector: "HEALTH_OS" | "FINANCE
     );
   }
 
-  if (sector === "AGRICULTURE_OS") {
+  if (sector === "AGRICULTURE") {
     return (
       <svg viewBox="0 0 360 156" className="beyu-sector-banner-svg" aria-hidden="true">
         <defs>

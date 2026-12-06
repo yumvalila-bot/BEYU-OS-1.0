@@ -2,19 +2,26 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const page = readFileSync(new URL("../../src/app/page.tsx", import.meta.url), "utf8");
+const destinationHomepage = readFileSync(new URL("../../src/app/destination-homepage.tsx", import.meta.url), "utf8");
 const artwork = readFileSync(new URL("../../src/components/homepage-artwork.tsx", import.meta.url), "utf8");
 const newsFeed = readFileSync(new URL("../../src/components/public-news-events.tsx", import.meta.url), "utf8");
 const governedSignIn = readFileSync(new URL("../../src/app/governed-sign-in.tsx", import.meta.url), "utf8");
 const loginSurface = readFileSync(new URL("../../src/app/login-surface.tsx", import.meta.url), "utf8");
 
 describe("BEYU public homepage reference upgrade and constitutional fidelity", () => {
-  it("corrects mockup typos and preserves constitutional Sector OS naming", () => {
+  it("corrects mockup typos, removes underscore product names from public surfaces, and preserves constitutional Sector OS naming", () => {
     expect(page).not.toContain("LUENZI_OS");
     expect(artwork).not.toContain("LUENZI_OS");
-    expect(artwork).toContain("HEALTH_OS");
-    expect(artwork).toContain("FINANCE_OS");
-    expect(artwork).toContain("AGRICULTURE_OS");
-    expect(artwork).toContain("UJENZI_OS");
+    expect(artwork).toContain("Health OS");
+    expect(artwork).toContain("Finance OS");
+    expect(artwork).toContain("Agriculture OS");
+    expect(artwork).toContain("Ujenzi OS");
+    expect(artwork).not.toContain("HEALTH_OS");
+    expect(artwork).not.toContain("FINANCE_OS");
+    expect(artwork).not.toContain("AGRICULTURE_OS");
+    expect(artwork).not.toContain("UJENZI_OS");
+    expect(destinationHomepage).not.toContain("registryCode");
+    expect(destinationHomepage).not.toContain("BEYU_OS");
 
     expect(page).not.toContain("governnd");
     expect(page).not.toContain("FOUNDATION_OS");
