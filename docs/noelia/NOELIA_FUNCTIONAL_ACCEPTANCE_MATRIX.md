@@ -12,7 +12,7 @@
 | Eight brain declarations | `src/lib/noelia/cognitive/brain-contracts.ts` | `tests/noelia/cognitive-core.test.ts`, `tests/noelia/eight-brain-scenario.test.ts` | **IMPLEMENTED AND VERIFIED** as governed declarations; they are not eight independent model processes |
 | Twelve specialists | `src/lib/noelia/cognitive/workforce.ts` | `tests/noelia/cognitive-workforce.test.ts` passed 14/14; `agent-surface-guard.test.ts` passed 5/5 | **IMPLEMENTED AND VERIFIED** as capability profiles. Not twelve independently executable agents; see `NOELIA_TWELVE_AGENT_WORKFORCE_AUDIT.md` |
 | Authenticated NOELIA request | `POST /api/v1/ai/noelia` uses `guarded`, `ai:noelia.query`, validation, rate limit and audit then `askNoelia` | HTTP/DB tests could not run: `DATABASE_URL is required` in this sandbox | **IMPLEMENTED BUT NOT LIVE-VERIFIED** in this review environment |
-| HIVE-specialist task selection and execution | Tool registry, cognitive runtime and workforce reach intersection exist; no API accepts a specialist ID and executes it as an independent agent | No such specialist-execution route/function found in the route listing or workforce source | **NOT IMPLEMENTED** as autonomous specialist task execution. Existing registry capability calls remain permission-gated |
+| Bounded specialist capability execution | `POST /api/v1/ai/noelia/agents/[agentId]/execute` accepts one canonical profile ID, one declared capability and its tool input; it intersects profile/registry/caller reach and dispatches through `NoeliaToolRegistry.invoke` | `tests/noelia/workforce-execution.test.ts` covers profile, capability, authorization, registration and risk-ceiling resolution; live HTTP path was not exercised because database/session context is unavailable | **PARTIALLY IMPLEMENTED** as one governed tool call. No free-form planner, durable task queue, autonomous loop, multi-agent task, local-model call or agent lifecycle is added |
 | Council synthesis | `src/lib/noelia/cognitive/council.ts` plan/classification/synthesis preserves dissent and requires human decision | `tests/noelia/cognitive-simulation-council-learning.test.ts` passed 28/28; API suite depends on database | **IMPLEMENTED AND VERIFIED** at deterministic synthesis/unit level; HTTP persistence not live-verified here |
 | Ollama adapter | `src/lib/noelia/ollama-provider.ts`, explicit config and model gateway | Adapter tests include HTTP doubles; no Ollama binary/model detected or live request attempted | **IMPLEMENTED BUT NOT LIVE-VERIFIED**; actual inference is **BLOCKED** by absent local runtime/model |
 | Deterministic fallback | Existing governed deterministic analyst provider | `provider-contract.test.ts` passed 4/4; pure policy/cognitive tests passed | **IMPLEMENTED AND VERIFIED** by tests; this is not generative inference |
@@ -29,11 +29,19 @@
 |---|---|---|
 | Baseline `NODE_OPTIONS="--max-old-space-size=3072" npm run typecheck` before dependency install | Could not start: `tsc: not found` | Dependencies were absent in the checkout; not a TypeScript result |
 | `npm ci --ignore-scripts --no-audit --no-fund` | Installed 447 locked packages; two deprecation warnings from existing esbuild-kit packages | No package manifest or lockfile changes; install is not a runtime integration |
-| `NODE_OPTIONS="--max-old-space-size=3072" npm run typecheck` | PASS, exit 0 | Current source typechecks |
-| `npm run lint -- --no-warn-ignored` | PASS, 0 errors, 1 existing `<img>` warning in `src/components/noelia-cross-os-visual.tsx` | No lint errors; warning is outside the NOELIA change scope |
-| Targeted 18-file NOELIA Vitest invocation (see below) | 10 files passed, 7 failed, 1 skipped; 188 passed, 30 failed, 38 skipped assertions | Not a product regression verdict: database-dependent suites could not initialize without `DATABASE_URL`; DB-dependent imports also affected Ollama gateway/model-lifecycle/security/approval suites |
+| `NODE_OPTIONS="--max-old-space-size=3072" npm run typecheck` | PASS, exit 0 after implementation | Current source typechecks |
+| `npm run lint -- --no-warn-ignored` (baseline) and targeted ESLint on changed TS/TSX files | Full lint: 0 errors, 1 existing `<img>` warning in `src/components/noelia-cross-os-visual.tsx`; targeted changed-file lint: PASS | No lint errors; warning is outside the NOELIA change scope |
+| `NODE_OPTIONS="--max-old-space-size=3072" npm run build` | PASS; optimized production build compiled and enumerated 173 routes, including the new profile endpoint | Build is compilation evidence only; it does not exercise authenticated API or model inference |
+| Focused pure NOELIA suite, including `workforce-execution.test.ts` | 12 files passed; 211 passed, 0 failed | Pure contracts/resolution; no live HTTP or database claim |
+| Targeted 18-file NOELIA Vitest invocation (see below; run before adding the bounded endpoint) | 10 files passed, 7 failed, 1 skipped; 188 passed, 30 failed, 38 skipped assertions | Not a product regression verdict: database-dependent suites could not initialize without `DATABASE_URL`; DB-dependent imports also affected Ollama gateway/model-lifecycle/security/approval suites |
 
-Targeted test command:
+Focused pure-suite command (12 files; 211 passed / 0 failed):
+
+```bash
+npx vitest run tests/noelia/workforce-execution.test.ts tests/noelia/cognitive-workforce.test.ts tests/noelia/eight-brain-scenario.test.ts tests/noelia/cognitive-core.test.ts tests/noelia/cognitive-simulation-council-learning.test.ts tests/noelia/provider-contract.test.ts tests/noelia/ollama-provider.test.ts tests/noelia/nnif.test.ts tests/noelia/memory-security.test.ts tests/noelia/agent-surface-guard.test.ts tests/noelia/zero-cost-policy.test.ts tests/noelia/security/attack-matrix.test.ts
+```
+
+Broader attempted 18-file command (includes database-dependent suites):
 
 ```bash
 npx vitest run tests/noelia/cognitive-workforce.test.ts tests/noelia/eight-brain-scenario.test.ts tests/noelia/cognitive-core.test.ts tests/noelia/cognitive-integration.test.ts tests/noelia/cognitive-simulation-council-learning.test.ts tests/noelia/provider-contract.test.ts tests/noelia/model-lifecycle.test.ts tests/noelia/ollama-provider.test.ts tests/noelia/ollama-gateway.test.ts tests/noelia/nnif.test.ts tests/noelia/memory-integration.test.ts tests/noelia/memory-security.test.ts tests/noelia/agent-surface-guard.test.ts tests/noelia/adversarial-ai-security.test.ts tests/noelia/workflow-integration.test.ts tests/noelia/human-approval.test.ts tests/noelia/cognitive-http.test.ts tests/noelia/zero-cost-policy.test.ts
@@ -51,13 +59,14 @@ Existing route files under `src/app/api/v1/ai/noelia/` include:
 - `POST /api/v1/ai/noelia/cognitive/knowledge-graph`
 - `POST /api/v1/ai/noelia/cognitive/simulation`
 - `POST /api/v1/ai/noelia/cognitive/world-model`
+- `POST /api/v1/ai/noelia/agents/[agentId]/execute` — bounded single-capability execution via the declared HIVE workforce profile; not an autonomous agent run.
 - Existing `actions`, `analyze`, `brief`, `compliance`, `control`, `phase5`, `schedules` and `workflows` route groups.
 
-No dedicated `/agents`, `/agents/[agentId]/execute`, `/hive/execute`, `/brains/[brainId]/execute` or `/models/health` route was found in this namespace during the file inventory. Existing route conventions should be extended only when the backed service and authorization contract exist; this review adds no placeholder endpoints.
+The bounded profile route `/api/v1/ai/noelia/agents/[agentId]/execute` was added in this PR. No generic `/tasks`, `/hive/execute`, `/brains/[brainId]/execute` or `/models/health` route was present in the inspected namespace. Existing route conventions should be extended only when the backed service and authorization contract exist; no placeholder endpoints are added.
 
 ## Required follow-up to claim full functional activation
 
-1. Decide through architecture review whether and how the twelve capability profiles become task-level executors. Current source expressly defines them as profiles rather than independent agents; changing that semantic boundary is not a safe inferred code-only decision.
+1. Decide through architecture review whether the bounded single-capability endpoint should grow into durable task planning/lifecycle or remain a thin registry adapter. The current profiles are deliberately not independent autonomous agents; changing that semantic boundary requires an explicit design/security review.
 2. Provision an isolated test PostgreSQL database and run the actual DB-backed route, memory, approval, workflow, RLS and telemetry tests twice where durable fixtures require it.
 3. Run Ollama on an approved host with a specifically reviewed model and demonstrate a real inference request, model identity, health transition and zero-cost evidence; otherwise retain **BLOCKED**.
 4. Exercise the existing API and Command Centre via authenticated HTTP/browser in a configured environment. A successful TypeScript build or unit test alone does not prove end-to-end execution.
