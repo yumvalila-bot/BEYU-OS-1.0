@@ -12,6 +12,7 @@ import {
 } from "@/db/schema";
 import { classificationRank, isKnownClassification, type Classification } from "@/lib/constants";
 import type { NoeliaToolOutput, ToolInvocationContext } from "./types";
+import { rankApprovedCandidates } from "./nnif";
 
 function requireCanonicalContext(): void {
   if (!hasDatabaseTransactionContext()) {
@@ -471,16 +472,6 @@ export class BeyuNoeliaAiPlatformService {
       candidates.push({ model, provider: provider ?? null });
     }
 
-    // 3. Prefer internal/self-hosted deterministic models (never fabricate a
-    //    different model when the only governed model is the HIVE analyst).
-    candidates.sort((a, b) => {
-      const aOwned = a.model.deploymentType === "SELF_HOSTED" || a.model.deploymentType === "BEYU_OWNED";
-      const bOwned = b.model.deploymentType === "SELF_HOSTED" || b.model.deploymentType === "BEYU_OWNED";
-      if (aOwned !== bOwned) return aOwned ? -1 : 1;
-      if ((a.model.latencyMs ?? 0) !== (b.model.latencyMs ?? 0)) return (a.model.latencyMs ?? 0) - (b.model.latencyMs ?? 0);
-      return a.model.id.localeCompare(b.model.id);
-    });
-
     if (candidates.length === 0) {
       const denialReasons = reasons.length
         ? reasons
@@ -513,7 +504,88 @@ export class BeyuNoeliaAiPlatformService {
       };
     }
 
-    const chosen = candidates[0];
+    // NNIF ranks only the models that have already passed the canonical
+    // registry, approval, classification, residency, provider and kill-switch
+    // gates above. This is not a second authorization decision. Provider
+    // `active` is registry state, not a live health probe; the execution
+    // gateway remains responsible for checking a mounted adapter and failing
+    // closed when it is unavailable.
+    const ranking = rankApprovedCandidates(
+      candidates.map(({ model, provider }) => ({
+        modelId: model.id,
+        providerId: provider?.id ?? model.providerId ?? "NO_PROVIDER",
+        capabilities: model.capabilities,
+        approved: true,
+        registryAvailable: provider ? provider.active : model.providerId == null,
+        local: model.deploymentType === "SELF_HOSTED",
+        classificationCeiling: classificationRank(model.maxClassification),
+        allowedResidencies: [
+          model.dataResidency,
+          ...(model.hostingLocation ? [model.hostingLocation] : []),
+          ...(model.dataResidency === "BEYU_CONTROLLED" && request.countryCode ? [request.countryCode] : []),
+        ],
+        // No task-specific quality or per-request cost measurement is available
+        // from this registry path; null remains unknown rather than fabricated.
+        qualityScore: null,
+        latencyMs: model.latencyMs,
+        estimatedCostMicroUsd: null,
+      })),
+      {
+        requiredCapabilities: [request.capability],
+        dataClassificationRank: classificationRank(request.classification),
+        dataResidency: request.countryCode ?? null,
+        localOnly: classificationRank(request.classification) > classificationRank("INTERNAL"),
+        preferLocal: true,
+      },
+    );
+
+    if (ranking.decision !== "SELECTED") {
+      const denialReasons = [...ranking.reasons];
+      await db.insert(noeliaRoutingDecisions).values({
+        id: routingId,
+        requestId,
+        tenantId: target.tenantId,
+        legalEntityId: target.legalEntityId,
+        countryCode: target.countryCode,
+        osId: request.osId ?? null,
+        task: request.task,
+        capability: request.capability,
+        classification: request.classification,
+        riskLevel: request.riskLevel,
+        selectedModelId: null,
+        selectedProviderId: null,
+        decision: "FAIL_CLOSED",
+        denialReasons,
+        policyVersion: "2026.09",
+        createdBy: "NOELIA",
+      });
+      return { decision: "FAIL_CLOSED", selectedModelId: null, selectedProviderId: null, reasons: denialReasons, requestId, routingId };
+    }
+
+    const chosen = candidates.find(({ model }) => model.id === ranking.modelId);
+    if (!chosen) {
+      const denialReasons = ["NNIF_SELECTED_MODEL_NOT_IN_CANONICAL_CANDIDATE_SET"];
+      await db.insert(noeliaRoutingDecisions).values({
+        id: routingId,
+        requestId,
+        tenantId: target.tenantId,
+        legalEntityId: target.legalEntityId,
+        countryCode: target.countryCode,
+        osId: request.osId ?? null,
+        task: request.task,
+        capability: request.capability,
+        classification: request.classification,
+        riskLevel: request.riskLevel,
+        selectedModelId: null,
+        selectedProviderId: null,
+        decision: "FAIL_CLOSED",
+        denialReasons,
+        policyVersion: "2026.09",
+        createdBy: "NOELIA",
+      });
+      return { decision: "FAIL_CLOSED", selectedModelId: null, selectedProviderId: null, reasons: denialReasons, requestId, routingId };
+    }
+
     await db.insert(noeliaRoutingDecisions).values({
       id: routingId,
       requestId,
@@ -537,7 +609,7 @@ export class BeyuNoeliaAiPlatformService {
       decision: "SELECTED",
       selectedModelId: chosen.model.id,
       selectedProviderId: chosen.provider?.id ?? null,
-      reasons: [`Selected governed model ${chosen.model.id}.`],
+      reasons: [`Selected governed model ${chosen.model.id}.`, ...ranking.reasons],
       requestId,
       routingId,
     };

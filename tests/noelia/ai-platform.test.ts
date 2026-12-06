@@ -81,6 +81,7 @@ describe("Noelia AI platform routing (migration 0023)", () => {
       expect(verdict.decision).toBe("SELECTED");
       expect(verdict.selectedModelId).toBe("MOD_NOELIA_DET");
       expect(verdict.selectedProviderId).toBe("PROV_NOELIA_DET");
+      expect(verdict.reasons).toContain("RANKING_IS_NOT_AUTHORIZATION_OR_MODEL_APPROVAL");
       expect(verdict.routingId).toMatch(/^ART_/);
 
       const [row] = await db

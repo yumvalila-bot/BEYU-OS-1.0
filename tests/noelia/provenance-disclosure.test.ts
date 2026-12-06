@@ -134,6 +134,9 @@ async function registerOllamaGovernedModel(): Promise<void> {
       maxClassification: "RESTRICTED",
       jurisdictionRestrictions: [],
       capabilityMetadata: {},
+      // The model must explicitly declare the canonical generic capability used
+      // by governed-generation; NNIF does not infer or grant model capabilities.
+      capabilities: ["governed-analysis"],
       timeoutMs: 30_000,
       approvedBy: "USR_PROVENANCE_TEST",
       providerId: OLLAMA_PROVIDER_ID,
