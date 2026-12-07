@@ -103,6 +103,11 @@ function adapter(
 }
 
 describe("cloud adapters remain opt-in and replaceable infrastructure", () => {
+  it("keeps OllamaFreeAPI as an unregistered candidate and preserves the three planned cloud IDs", () => {
+    expect(Object.values(CLOUD_PROVIDER_IDS)).toEqual(["PROV_GEMINI", "PROV_GROQ", "PROV_OPENROUTER"]);
+    expect(Object.values(CLOUD_PROVIDER_IDS)).not.toContain("ollamafreeapi");
+  });
+
   it("keeps all cloud adapters absent from the default HIVE runtime", () => {
     const defaults = defaultGovernedModelProviders({} as NodeJS.ProcessEnv);
     expect(defaults.map((provider) => provider.id)).toEqual(["PROV_NOELIA_DET"]);

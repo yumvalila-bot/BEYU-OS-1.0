@@ -4,6 +4,8 @@
 **Authority:** existing NOELIA HIVE/model gateway only. These adapters add no agent, identity, registry, tool authority, or approval capability.
 **Cost ceiling:** USD $0.00. If an operator cannot positively verify a no-billing account state and current model eligibility, do not enable a provider.
 
+The separate [OllamaFreeAPI community-inference candidate assessment](./NOELIA_OLLAMAFREEAPI_ASSESSMENT.md) rejects that project for integration: its published node catalog is HTTP-only and the license/integrity gates are unresolved. It is not a fourth adapter or mounted provider.
+
 ## 1. What is implemented
 
 - Native provider-neutral adapters for Google's Gemini `generateContent` API, Groq's OpenAI-compatible chat completions API, and OpenRouter's OpenAI-compatible chat completions API.

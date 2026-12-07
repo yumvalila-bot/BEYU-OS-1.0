@@ -43,6 +43,10 @@ The active increment now adds optional native Gemini, Groq, and OpenRouter adapt
 
 This is **mock-tested transport code, not live provider integration**. Account billing cannot be inspected by the application, provider quota is not introspected, and durable cross-process quota reservation is not implemented. Those are blockers to live/production authorization: do not enable the providers until an authorized human has verified current exact-model eligibility, provider-side billing lockout, quota controls and data terms. No claim is made that these services currently offer a zero-cost option. The HIVE gateway currently blocks every cloud request before network transmission until a durable atomic quota-reservation ledger is implemented. Setup, attestation requirements and rollback are in [NOELIA_CLOUD_INFERENCE.md](./NOELIA_CLOUD_INFERENCE.md).
 
+### OllamaFreeAPI community-inference candidate
+
+**Disposition: REJECTED FOR INTEGRATION; documented, disabled candidate only.** Proposed identity is `ollamafreeapi` / `untrusted_community_inference` / `experimental`; both `default_enabled` and `production_enabled` stay false. Source review found all packaged node URLs are HTTP, an unverifiable license grant, unsigned/unprovenanced release metadata, unpinned dependencies and a stale static catalog. No package, adapter, provider registry row, key, probe or live request was added. Full evidence and gate results: [NOELIA_OLLAMAFREEAPI_ASSESSMENT.md](./NOELIA_OLLAMAFREEAPI_ASSESSMENT.md).
+
 ## Cost and dependency budget
 
 - New runtime dependencies added: **0**.
