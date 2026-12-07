@@ -234,6 +234,109 @@ test('new literal is not allowed merely because it is labelled ephemeral', () =>
   assert.equal(result.status, 1, result.stderr);
 }));
 
+test('environment-variable names and provider configuration constants are not credential values', () => fixture(dir => {
+  const envName = 'ENV_OLLAMA_' + 'API_KEY';
+  const cloudEnvName = 'ENV_OLLAMA_CLOUD_' + 'API_KEY';
+  const apiKeyName = 'API' + '_KEY';
+  const envValue = 'NOELIA_OLLAMA_' + 'API_KEY';
+  const cloudEnvValue = 'OLLAMA_' + 'API_KEY';
+  const authHeader = 'Author' + 'ization';
+  const bearerScheme = 'Bea' + 'rer';
+  const bearerReference = '$' + '{BEYU_TOKEN}';
+  commitFixture(dir, [
+    `export const ${envName} = "${envValue}";`,
+    `export const ${cloudEnvName} = "${cloudEnvValue}";`,
+    `export const ${apiKeyName} = process.env.OLLAMA_API_KEY ?? "";`,
+    'const EMPTY_PASSWORD = "";',
+    `const headers = { ${authHeader}: "${bearerScheme} ${bearerReference}" };`,
+    '// OLLAMA_API_KEY names the server-side environment setting.',
+  ].join("\n") + "\n");
+  const result = scanLiteralHistory(dir);
+  assert.equal(result.status, 0, result.stderr);
+}));
+
+test('only exact documented placeholders are allowed for credential assignments', () => fixture(dir => {
+  const apiKeyName = 'API' + '_KEY';
+  const passwordName = 'PASS' + 'WORD';
+  commitFixture(dir, `const ${apiKeyName} = "YOUR_API_KEY";\nconst ${passwordName} = "CHANGE_ME";\n`);
+  const result = scanLiteralHistory(dir);
+  assert.equal(result.status, 0, result.stderr);
+}));
+
+test('an environment-name declaration assigned a credential-like value still fails', () => fixture(dir => {
+  const token = 'gh' + 'p_' + 'D'.repeat(36);
+  const envName = 'ENV_OLLAMA_' + 'API_KEY';
+  commitFixture(dir, `export const ${envName} = "${token}";\n`);
+  const result = scanLiteralHistory(dir);
+  assert.equal(result.status, 1, result.stderr);
+  assert.ok(!(result.stdout + result.stderr).includes(token));
+}));
+
+test('hardcoded bearer credentials in history fail without disclosure', () => fixture(dir => {
+  const token = 'synthetic-' + 'bearer-token-58291';
+  const authHeader = 'Author' + 'ization';
+  const bearerScheme = 'Bea' + 'rer';
+  commitFixture(dir, `const headers = { ${authHeader}: "${bearerScheme} ${token}" };\n`);
+  const result = scanLiteralHistory(dir);
+  assert.equal(result.status, 1, result.stderr);
+  assert.ok(!(result.stdout + result.stderr).includes(token));
+}));
+
+test('credential literals in comments and larger strings remain detectable', () => fixture(dir => {
+  const value = 'synthetic-' + 'comment-credential-9381';
+  const apiKeyName = 'API' + '_KEY';
+  commitFixture(dir, `// ${apiKeyName} = "${value}"\nconst message = "${'pass' + 'word'}='${value}'";\n`);
+  const result = scanLiteralHistory(dir);
+  assert.equal(result.status, 1, result.stderr);
+  assert.ok(!(result.stdout + result.stderr).includes(value));
+}));
+
+test('history scan detects a credential introduced only while resolving a merge', () => fixture(dir => {
+  const git = (...args) => execFileSync('git', args, { cwd: dir, stdio: 'ignore' });
+  git('config', 'user.name', 'Synthetic Test');
+  git('config', 'user.email', 'fixture@example.invalid');
+  writeFileSync(join(dir, 'src/merge-fixture.ts'), 'export const VALUE = "base";\n');
+  git('add', 'src/merge-fixture.ts');
+  git('commit', '-qm', 'merge fixture base');
+  git('branch', '-M', 'main');
+  git('switch', '-qc', 'topic');
+  writeFileSync(join(dir, 'src/merge-fixture.ts'), 'export const VALUE = "topic";\n');
+  git('add', 'src/merge-fixture.ts');
+  git('commit', '-qm', 'topic change');
+  git('switch', '-q', 'main');
+  writeFileSync(join(dir, 'src/merge-fixture.ts'), 'export const VALUE = "main";\n');
+  git('add', 'src/merge-fixture.ts');
+  git('commit', '-qm', 'main change');
+  const merge = spawnSync('git', ['merge', '--no-ff', 'topic', '-m', 'synthetic merge'], { cwd: dir, encoding: 'utf8' });
+  assert.notEqual(merge.status, 0, 'fixture must produce a content conflict');
+  const token = 'synthetic-' + 'merge-credential-49281';
+  const apiKeyName = 'API' + '_KEY';
+  writeFileSync(join(dir, 'src/merge-fixture.ts'), `export const ${apiKeyName} = "${token}";\n`);
+  git('add', 'src/merge-fixture.ts');
+  git('commit', '-qm', 'resolve merge fixture');
+  const result = scanLiteralHistory(dir);
+  assert.equal(result.status, 1, result.stderr);
+  assert.ok(!(result.stdout + result.stderr).includes(token));
+}));
+
+test('renaming a file cannot hide a credential added in the renamed path', () => fixture(dir => {
+  const git = (...args) => execFileSync('git', args, { cwd: dir, stdio: 'ignore' });
+  git('config', 'user.name', 'Synthetic Test');
+  git('config', 'user.email', 'fixture@example.invalid');
+  writeFileSync(join(dir, 'src/old-name.ts'), 'export const VALUE = "safe";\n');
+  git('add', 'src/old-name.ts');
+  git('commit', '-qm', 'rename fixture base');
+  git('mv', 'src/old-name.ts', 'src/new-name.ts');
+  const token = 'synthetic-' + 'rename-credential-73018';
+  const apiKeyName = 'API' + '_KEY';
+  writeFileSync(join(dir, 'src/new-name.ts'), `export const ${apiKeyName} = "${token}";\n`);
+  git('add', '-A');
+  git('commit', '-qm', 'rename and add credential fixture');
+  const result = scanLiteralHistory(dir);
+  assert.equal(result.status, 1, result.stderr);
+  assert.ok(!(result.stdout + result.stderr).includes(token));
+}));
+
 test('literal history scan fails closed for an empty repository', () => fixture(dir => {
   const result = scanLiteralHistory(dir);
   assert.equal(result.status, 2);
@@ -242,6 +345,46 @@ test('literal history scan fails closed for an empty repository', () => fixture(
 function scanTrackedLiterals(dir) {
   return spawnSync(process.execPath, [join(process.cwd(), 'scripts/ci/scan-credential-literals.mjs')], { cwd: dir, encoding: 'utf8' });
 }
+
+test('current tracked-tree scan accepts environment names, empty values, and exact placeholders', () => fixture(dir => {
+  const envName = 'ENV_OLLAMA_' + 'API_KEY';
+  const envValue = 'NOELIA_OLLAMA_' + 'API_KEY';
+  const apiKeyName = 'API' + '_KEY';
+  const authHeader = 'Author' + 'ization';
+  const bearerScheme = 'Bea' + 'rer';
+  const bearerReference = '$' + '{BEYU_TOKEN}';
+  const content = [
+    `export const ${envName} = "${envValue}";`,
+    `const ${apiKeyName} = process.env.OLLAMA_API_KEY ?? "";`,
+    `const headers = { ${authHeader}: "${bearerScheme} ${bearerReference}" };`,
+    'const PASSWORD = "CHANGE_ME";',
+  ].join("\n") + "\n";
+  writeFileSync(join(dir, 'src/provider-config.ts'), content);
+  execFileSync('git', ['add', 'src/provider-config.ts'], { cwd: dir });
+  const result = scanTrackedLiterals(dir);
+  assert.equal(result.status, 0, result.stderr);
+}));
+
+test('current tracked-tree scan detects a hardcoded bearer token', () => fixture(dir => {
+  const token = 'synthetic-' + 'bearer-token-74620';
+  const authHeader = 'Author' + 'ization';
+  const bearerScheme = 'Bea' + 'rer';
+  writeFileSync(join(dir, 'src/provider-config.ts'), `const headers = { ${authHeader}: "${bearerScheme} ${token}" };\n`);
+  execFileSync('git', ['add', 'src/provider-config.ts'], { cwd: dir });
+  const result = scanTrackedLiterals(dir);
+  assert.equal(result.status, 1, result.stderr);
+  assert.ok(!(result.stdout + result.stderr).includes(token));
+}));
+
+test('current tracked-tree scan still detects a real-looking value under an ENV key', () => fixture(dir => {
+  const token = 'gh' + 'p_' + 'E'.repeat(36);
+  const envName = 'ENV_OLLAMA_' + 'API_KEY';
+  writeFileSync(join(dir, 'src/provider-config.ts'), `export const ${envName} = "${token}";\n`);
+  execFileSync('git', ['add', 'src/provider-config.ts'], { cwd: dir });
+  const result = scanTrackedLiterals(dir);
+  assert.equal(result.status, 1, result.stderr);
+  assert.ok(!(result.stdout + result.stderr).includes(token));
+}));
 
 for (const name of ['DB_PASSWORD', 'BEYU_RUNTIME_DB_PASSWORD', 'SOME_SERVICE_API_KEY']) {
   test(`tracked ${name} literal is detected without disclosure`, () => fixture(dir => {

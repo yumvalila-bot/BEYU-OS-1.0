@@ -82,6 +82,25 @@ const baseCommitFixtures = new Set([
 ]);
 const literal = /(?:password|(?<![\w'\"])(?:api_key|apiKey|[A-Z][A-Z0-9_]*(?:PASSWORD|API_KEY|ACCESS_TOKEN|CLIENT_SECRET)|PASSWORD|API_KEY|ACCESS_TOKEN|CLIENT_SECRET))\s*=\s*(["'])([^"']{8,})/g;
 const shellReference = /^(?:\$\{[A-Za-z_][A-Za-z0-9_]*\}|\$[A-Za-z_][A-Za-z0-9_]*|\$\(\s*openssl\s+rand\s+-(?:hex|base64)\s+[1-9][0-9]*\s*\))$/;
+// Exact documentation placeholders only. Near-matches and labels such as
+// "ephemeral" are not exempt because they can conceal real credential text.
+const safeCredentialPlaceholders = new Set(['CHANGE_ME', 'REPLACE_ME', 'YOUR_API_KEY', 'YOUR_PASSWORD']);
+const bearerLiteral = /\b(?:authorization|proxy-authorization)\s*[:=]\s*(["'])Bearer\s+([^"']{8,})/gi;
+
+/**
+ * An ENV_* constant whose quoted value is itself a syntactically valid
+ * environment-variable name is configuration metadata, not a credential.
+ * Keep this exception structural: API_KEY assignments, arbitrary identifiers,
+ * placeholders, and values with token punctuation remain subject to detection.
+ */
+function isEnvironmentNameDeclaration(line, match) {
+  const equalsAt = match[0].indexOf('=');
+  const leftSide = line.slice(match.index, match.index + equalsAt).trim();
+  const identifier = leftSide.split(/\s+/).at(-1) ?? '';
+  const value = match[2];
+  return /^ENV_[A-Z0-9_]+$/.test(identifier) && /^[A-Z][A-Z0-9_]*$/.test(value);
+}
+
 const diff = git(['log', '--no-walk=unsorted', '-m', '--root', '--format=BEYU_COMMIT:%H',
   '--no-color', '--no-ext-diff', '--no-renames', '--unified=0', '-p', ...commits,
   '--', 'src/', 'scripts/', 'tests/']);
@@ -100,6 +119,12 @@ for (const line of diff.split('\n')) {
     if (baseCommitFixtures.has(`${commit}|${path}|${hash}`)) continue;
     for (const match of added.matchAll(literal)) {
       if (path.endsWith('.sh') && match[1] === '"' && shellReference.test(match[2])) continue;
+      if (safeCredentialPlaceholders.has(match[2])) continue;
+      if (isEnvironmentNameDeclaration(added, match)) continue;
+      findings.add(`${commit} ${path}`);
+    }
+    for (const match of added.matchAll(bearerLiteral)) {
+      if (shellReference.test(match[2]) || safeCredentialPlaceholders.has(match[2])) continue;
       findings.add(`${commit} ${path}`);
     }
   }
