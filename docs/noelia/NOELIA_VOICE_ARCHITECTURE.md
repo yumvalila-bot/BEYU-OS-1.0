@@ -2,12 +2,13 @@
 
 ## Status
 
-**ARCHITECTURE READY · PRODUCTION VOICE EXTERNALLY DEPENDENT.**
+**PROVIDER-NEUTRAL STUBS ONLY · PRODUCTION VOICE NOT IMPLEMENTED.**
 
-Provider-neutral voice interfaces exist. No fake production voice integration
-is implemented. The architecture is ready for future speech-to-text, text-to-speech,
-voice selection, speaking state, interruption, streaming, and lip synchronization
-providers.
+Provider-neutral voice interfaces and default `NOT_CONFIGURED` adapters exist.
+No production speech provider, authenticated audio gateway, microphone capture,
+transcript-to-HIVE route, or synthesis playback path is implemented. See
+[NOELIA_NSVIF_ASSESSMENT.md](./NOELIA_NSVIF_ASSESSMENT.md) for provider/license
+blockers and the safe next increment.
 
 ## Provider-Neutral Interfaces
 
@@ -67,8 +68,13 @@ providers.
   `NOELIA_VOICE_INTERRUPT`, `NOELIA_VOICE_STREAM_STARTED`, `NOELIA_VOICE_STREAM_ENDED`,
   `NOELIA_VOICE_ERROR`.
 
+## Original voice design (not a trained or selected voice)
+
+`NOELIA_ORIGINAL` / Queen Bee is an original synthetic voice design target: feminine-presenting, warm, mature, composed, clear, professional, moderately paced, naturally conversational, calmly confident and gently reassuring. It is not a clone or imitation of a real person. English and Kiswahili consistency are targets only; neither has been evaluated here. No pretrained voice has been selected, configured or tested, and no original NOELIA model has been trained or deployed.
+
 ## Source of Truth
 
-- Design: `docs/noelia/NOELIA_VOICE_ARCHITECTURE.md` (this file)
+- Architecture and status: `docs/noelia/NOELIA_VOICE_ARCHITECTURE.md` (this file)
+- Candidate and blocker assessment: `docs/noelia/NOELIA_NSVIF_ASSESSMENT.md`
 - Code interfaces: `src/lib/noelia/voice-architecture.ts`
-- Tests: `tests/noelia/voice-architecture.test.ts` (to be added)
+- Stub-contract tests: `tests/noelia/security/adversarial-ai-security-voice.test.ts` (mocks/stubs only; not provider runtime tests)
