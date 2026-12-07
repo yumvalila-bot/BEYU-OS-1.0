@@ -1,10 +1,10 @@
-# NOELIA Cloud Inference: Gemini, Groq, OpenRouter
+# NOELIA Cloud Inference: Gemini, Groq, OpenRouter and Ollama disposition
 
-**Status:** optional transport adapters implemented, but the HIVE gateway deliberately blocks every cloud inference call until a durable atomic quota-reservation ledger exists. Cloud inference is disabled by default and has not been live-tested.
+**Status:** optional Gemini/Groq/OpenRouter adapters are implemented, but the HIVE gateway deliberately blocks every cloud inference call until a durable atomic quota-reservation ledger exists. The official Ollama Cloud API is a guarded extension of the existing Ollama adapter but is also hard-blocked for unknown/metered cost. Cloud inference is disabled by default and has not been live-tested.
 **Authority:** existing NOELIA HIVE/model gateway only. These adapters add no agent, identity, registry, tool authority, or approval capability.
-**Cost ceiling:** USD $0.00. If an operator cannot positively verify a no-billing account state and current model eligibility, do not enable a provider.
+**Cost ceiling:** USD $0.00. If an operator cannot positively verify a no-billing account state and current model eligibility, deny the provider; Ollama's current public pricing is token-metered. See [NOELIA_OLLAMA_CLOUD_INTEGRATION.md](./NOELIA_OLLAMA_CLOUD_INTEGRATION.md) for the API contract, config and blockers.
 
-The separate [OllamaFreeAPI community-inference candidate assessment](./NOELIA_OLLAMAFREEAPI_ASSESSMENT.md) rejects that project for integration: its published node catalog is HTTP-only and the license/integrity gates are unresolved. It is not a fourth adapter or mounted provider.
+The separate [OllamaFreeAPI community-inference candidate assessment](./NOELIA_OLLAMAFREEAPI_ASSESSMENT.md) rejects that project for integration: its published node catalog is HTTP-only and the license/integrity gates are unresolved. It is not a provider or fallback.
 
 ## 1. What is implemented
 

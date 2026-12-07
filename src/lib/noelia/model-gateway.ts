@@ -11,11 +11,16 @@ import {
   type ModelExecutionResult,
 } from "./model-provider";
 import { BeyuOllamaProvider } from "./ollama-provider";
-import { resolveOllamaRuntimeConfig, type OllamaRuntimeConfig } from "./ollama-config";
+import { OLLAMA_CLOUD_PROVIDER_ID, resolveOllamaRuntimeConfig, type OllamaRuntimeConfig } from "./ollama-config";
 import { evaluateZeroCost, resolveZeroCostPolicyConfig, validateHostedFreeCostEvidence, type ProviderCostDeclaration } from "./zero-cost-policy";
 import { CLOUD_PROVIDER_IDS, createCloudProviderAdapters } from "./cloud-provider-adapters";
 import type { NoeliaRouteRequest } from "./ai-platform";
 import type { NoeliaToolOutput, ToolInvocationContext } from "./types";
+
+const HOSTED_CLOUD_PROVIDER_IDS = new Set<string>([
+  ...Object.values(CLOUD_PROVIDER_IDS),
+  OLLAMA_CLOUD_PROVIDER_ID,
+]);
 
 /**
  * Governed Model Gateway (section 19 of the Noelia capability target).
@@ -48,7 +53,10 @@ import type { NoeliaToolOutput, ToolInvocationContext } from "./types";
 export function defaultGovernedModelProviders(env: NodeJS.ProcessEnv = process.env): AIModelProvider[] {
   const providers: AIModelProvider[] = [new BeyuDeterministicAnalystProvider()];
   const ollamaConfig = resolveOllamaRuntimeConfig(env);
-  if (ollamaConfig.enabled) providers.push(new BeyuOllamaProvider(ollamaConfig));
+  const globalCloudEnabled = env.NOELIA_CLOUD_ENABLED === "1" || env.NOELIA_CLOUD_ENABLED === "true";
+  if (ollamaConfig.enabled && (!ollamaConfig.cloudMode || globalCloudEnabled && env.NOELIA_OLLAMA_CLOUD_OPT_IN === "1")) {
+    providers.push(new BeyuOllamaProvider(ollamaConfig));
+  }
   // Cloud adapters are mounted only after two independent server-side opt-ins:
   // the global cloud kill switch and that provider's own enable flag. Missing
   // credentials/model configuration still yields an inert NOT_CONFIGURED adapter.
@@ -230,7 +238,7 @@ export class BeyuNoeliaModelGateway {
     if (modelRow.status !== "ACTIVE" || modelRow.approvalStatus !== "APPROVED" || modelRow.evaluationStatus !== "APPROVED") {
       return this.unavailable({ ...request, selectedModelId: route.selectedModelId ?? "none" }, route, providerId, `Routed model ${route.selectedModelId} is not ACTIVE/APPROVED/APPROVED.`);
     }
-    if (providerId && Object.values(CLOUD_PROVIDER_IDS).includes(providerId as (typeof CLOUD_PROVIDER_IDS)[keyof typeof CLOUD_PROVIDER_IDS])) {
+    if (providerId && HOSTED_CLOUD_PROVIDER_IDS.has(providerId)) {
       const configuredModel = (provider as AIModelProvider & { modelId?: unknown }).modelId;
       if (modelRow.costClass !== "FREE_HOSTED" || typeof configuredModel !== "string" || configuredModel !== modelRow.model) {
         return this.unavailable(
@@ -311,7 +319,7 @@ export class BeyuNoeliaModelGateway {
 
     const useGenerative = Boolean(generative) && provider.kind !== "DETERMINISTIC_ANALYST" && provider.mode !== "DETERMINISTIC" && provider.mode !== "NOT_CONFIGURED";
 
-    if (useGenerative && providerId && Object.values(CLOUD_PROVIDER_IDS).includes(providerId as (typeof CLOUD_PROVIDER_IDS)[keyof typeof CLOUD_PROVIDER_IDS])) {
+    if (useGenerative && providerId && HOSTED_CLOUD_PROVIDER_IDS.has(providerId)) {
       const requestedOutputTokens = generative?.maxTokens ?? 512;
       const boundedOutputTokens = Number.isFinite(requestedOutputTokens) && requestedOutputTokens > 0
         ? Math.max(1, Math.min(Math.floor(requestedOutputTokens), 1024))
@@ -338,7 +346,7 @@ export class BeyuNoeliaModelGateway {
       }
     }
 
-    if (useGenerative && providerId && Object.values(CLOUD_PROVIDER_IDS).includes(providerId as (typeof CLOUD_PROVIDER_IDS)[keyof typeof CLOUD_PROVIDER_IDS])) {
+    if (useGenerative && providerId && HOSTED_CLOUD_PROVIDER_IDS.has(providerId)) {
       // No durable atomic quota-reservation ledger exists yet. A positive
       // attestation is only a snapshot and cannot safely be decremented across
       // concurrent/serverless processes. Therefore cloud network transmission

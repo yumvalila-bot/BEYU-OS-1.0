@@ -9,6 +9,8 @@
 
 **Selected new frameworks: none.** HIVE is the canonical orchestrator; the repository already has a governed tool registry, durable workflow and approval path, eight brain contracts, twelve specialist capability profiles, PostgreSQL-backed memory/retrieval, one model gateway, an Ollama adapter, and observability/audit services. Adding another orchestrator, registry, memory source of truth, or hosted service now would duplicate governance rather than make the existing path more functional.
 
+**Official Ollama Cloud disposition:** the existing adapter now recognizes Ollama's documented native API and the server-only `OLLAMA_API_KEY` name, but inference remains hard-blocked under the $0.00 ceiling: public pricing is token-metered, no account-specific zero-spend eligibility is verified, and durable quota reservation is absent. No Ollama-free inference claim is made. See [NOELIA_OLLAMA_CLOUD_INTEGRATION.md](./NOELIA_OLLAMA_CLOUD_INTEGRATION.md). This is distinct from the rejected third-party OllamaFreeAPI candidate.
+
 This is a compatibility/fit assessment, not a full security audit of every upstream project. GitHub repository API metadata was checked on the review date for the official repository URL, top-level SPDX license and `pushed_at` timestamp. “Commercial use” below means only the general permissions of the listed OSI-style MIT/Apache-2.0 license; it is not legal advice, does not cover model weights or bundled assets, and does not waive obligations. Transitive package dependencies and security advisories were **not** audited because no candidate is being installed. No framework was installed or executed in this change.
 
 ## Candidate register
