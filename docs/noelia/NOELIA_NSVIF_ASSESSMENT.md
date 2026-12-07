@@ -1,21 +1,22 @@
 # NOELIA Self-Hosted Voice Intelligence Framework (NSVIF) — assessment
 
-**Assessment date:** 2026-12-07 UTC  
-**Disposition:** **PARTIAL / NO PROVIDER OR VOICE GATEWAY IMPLEMENTED**  
+**Assessment date:** 2026-12-06 UTC
+**Disposition:** **PARTIAL / BROWSER DEVICE ADAPTERS ONLY; NO SELF-HOSTED SERVICE OR VOICE GATEWAY**
 **Zero-cost rule:** no external inference; no paid dependency, model download, API key, or service was activated.  
-**Runtime status:** speech input/output remains `NOT_CONFIGURED`; no actual provider runtime was tested.
+**Runtime status:** self-hosted/BEYU voice services remain `NOT_CONFIGURED`; browser speech APIs are feature-detected but not tested against real engines or devices.
 
-This assessment records existing capabilities and blockers. It is not evidence that the voice experience is deployed, that a model is licensed for BEYU commercial use, or that any device can run a model.
+This assessment records a limited browser Web Speech API implementation, existing capabilities and remaining blockers. It is not evidence that a real browser/device speech runtime works, that the voice experience is deployed, that a model is licensed for BEYU commercial use, or that any device can run a model.
 
 ## 1. Existing NOELIA/HIVE baseline
 
 - `src/lib/noelia/canonical-identity.ts` remains the one NOELIA identity and already describes voice as a future capability.
 - `src/lib/noelia/hive-runtime.ts`, `model-gateway.ts`, `model-lifecycle.ts`, and the existing authentication/authorization path remain the only execution and policy authorities. Voice must submit validated transcript text through that existing path; it must not route directly to specialist tools or providers.
 - `src/lib/noelia/cognitive/workforce.ts` defines the existing twelve specialist capability profiles. Speech is a modality, not a thirteenth specialist or another agent registry.
-- `src/lib/noelia/voice-architecture.ts` already provides provider-neutral `SpeechInputProvider`, `SpeechOutputProvider`, `VoiceProfile`, `VoiceSession`, and lip-sync interfaces, with default adapters returning `NOT_CONFIGURED`/`NOT_SUPPORTED`.
-- `tests/noelia/security/adversarial-ai-security-voice.test.ts` exercises those default/stub contracts. It does not run a recognizer, synthesizer, HTTP voice gateway, or audio UI.
-- `src/components/noelia-shell.tsx` has a voice-affordance setting/status surface; no microphone capture, audio upload, transcript-to-HIVE route, or TTS playback pipeline was found. No authenticated voice-specific route exists.
-- Existing NOELIA APIs and session authorization can inform future integration, but this work adds no new route and makes no claim about voice-specific GlobalUserID, tenant, RBAC/ABAC, RLS, audit, quota, or audio-isolation enforcement.
+- `src/lib/noelia/voice-architecture.ts` provides provider-neutral `SpeechInputProvider`, `SpeechOutputProvider`, `VoiceProfile`, `VoiceSession`, and lip-sync interfaces, with default adapters returning `NOT_CONFIGURED`/`NOT_SUPPORTED`.
+- `src/lib/noelia/device-speech-adapter.ts` adds browser feature detection, Web Speech recognition, SpeechSynthesis, and a route-decision helper. Tests simulate APIs; no real browser engine or device recognizer/synthesizer ran.
+- `src/components/noelia-shell.tsx` exposes optional user-initiated browser recognition and device TTS. Both controls are gated by a per-session consent checkbox because processing may be remote. The transcript remains editable and is not submitted until the user explicitly presses Ask; that action uses the existing authenticated `/api/v1/ai/noelia` route. No separate audio endpoint was added.
+- The UI adapter does not use `getUserMedia`/MediaRecorder, write audio files, or implement self-hosted fallback. It cannot establish where browser/system speech services process audio. No native Android/iOS app, desktop OS binding, or real-device verification exists.
+- Existing NOELIA APIs and session authorization remain authoritative. This work adds no route and makes no new claim about voice-specific GlobalUserID, tenant, RBAC/ABAC, RLS, audit, quota, or audio-isolation enforcement.
 
 ## 2. Original NOELIA voice design (specification only)
 
@@ -45,21 +46,30 @@ Source metadata and README statements are upstream claims, not independent audit
 
 | Capability | Status | Evidence/limitation |
 |---|---|---|
-| Existing provider-neutral voice types | **PARTIAL** | Interfaces and default `NOT_CONFIGURED` adapters exist. No configured STT/TTS implementation. |
-| Authenticated audio gateway, validation, quotas and cancellation | **NOT_IMPLEMENTED** | No voice-specific authenticated request, bounded queue, format/duration enforcement, user/tenant quota or cancellation pipeline found. |
-| STT to existing NOELIA/HIVE | **NOT_IMPLEMENTED** | No speech endpoint passes a transcript through current identity, authorization, classification and gateway. |
-| TTS from existing NOELIA response | **NOT_IMPLEMENTED** | No production adapter or authenticated response audio path. Text-only output is existing. |
-| Website/mobile microphone and playback | **NOT_IMPLEMENTED** | Existing voice affordance/status is not audio capture or playback. No mobile-device verification. |
-| Original voice profile | **PARTIAL** | A target voice design is specified above; no pretrained voice is selected, configured or trained. |
-| English evaluation | **NOT_IMPLEMENTED** | No dataset/evaluation harness, transcription accuracy, synthesis intelligibility or latency result. |
-| Kiswahili evaluation | **NOT_IMPLEMENTED** | No language-specific test or quality evidence. A multilingual label is insufficient. |
-| Authentication, tenant isolation, RLS and audio privacy | **BLOCKED** | No voice data path exists to test. Future design must inherit existing authenticated context, avoid client-supplied tenant scope, keep audio persistence off, delete temporary data, and never log raw audio/transcripts. |
+| Provider-neutral interfaces and device capability discovery | **PARTIAL / MOCK-TESTED** | Browser API registry and mock adapters exist; native OS capability discovery is not implemented. Processing/offline state for browser recognition remains unknown. |
+| Authenticated audio gateway, validation, quotas and server cancellation | **NOT_IMPLEMENTED** | No raw audio is sent to BEYU; no voice-specific authenticated request, bounded queue, format/duration enforcement, user/tenant quota, or server cancellation pipeline exists. |
+| Browser STT into the existing NOELIA flow | **PARTIAL / MOCK-TESTED** | Browser speech recognition can populate an editable question only after click + consent. The transcript reaches the existing endpoint only after explicit Ask, which retains current server authorization. Browser service privacy is not verified. |
+| Browser device TTS | **PARTIAL / MOCK-TESTED** | SpeechSynthesis adapter selects an advertised language-compatible system voice, applies rate/pitch, and stops/cancels. No live audio playback test; remote service behavior may be unknown. |
+| Native Windows/macOS/Linux/Android/iOS adapters | **NOT_IMPLEMENTED** | No OS SDK bridge, native app wrapper, Android/iOS permissions/audio focus integration, or real-device test. Browser access may exist on these platforms but is not equivalent to an OS adapter. |
+| Web accessibility controls | **PARTIAL** | Keyboard button controls, visible listening state, cancel/stop, transcript review, captions-as-visible-text and text fallback are present. Screen-reader/browser audits have not been run for this change. |
+| Original voice profile | **PARTIAL** | Target voice design and device TTS defaults are specified; generic system voice can differ; no pretrained/model voice selected, trained, or evaluated. |
+| English evaluation | **NOT_EVALUATED** | UI defaults to English (US); no recognition accuracy, synthesis intelligibility, performance, or latency test. |
+| Kiswahili evaluation | **NOT_EVALUATED** | User may choose `sw-TZ`, but engine support is not discoverable/verified and no language quality test exists. Unsupported recognition falls back to editable text; TTS refuses silent language substitution when installed voice metadata shows no match. |
+| Authentication, tenant isolation, RLS and audio privacy | **PARTIAL / NOT AUDIO-TESTED** | The reviewed transcript uses the existing authenticated endpoint; the browser audio stream is not sent to BEYU. There is no dedicated speech authorization/audit test, and browser-service audio processing/retention is outside BEYU's visibility. Future server audio paths must inherit session scope and avoid client-supplied tenant scope. |
 | Provider health/readiness | **NOT_IMPLEMENTED** | `NOT_CONFIGURED` stubs exist; no `READY` status based on actual model load and end-to-end test. |
 | Self-host deployment | **NOT_IMPLEMENTED** | No voice server, worker, TLS ingress, resource limit, queue, health monitor, or deployment manifest exists. |
 
 The Galaxy A21s (approximately 4 GB RAM / 64 GB storage per task brief) should be treated as an authenticated client/lightweight test endpoint only. No device profiling was performed. A separate capable server would be needed for heavier local models, and its compute, storage, bandwidth, electricity and maintenance costs would still require approval even if software and model weights were free.
 
-## 5. Privacy and zero-cost gates
+## 5. Verification performed for browser adapter increment
+
+- `NODE_OPTIONS='--max-old-space-size=3072' npm run typecheck -- --pretty false` — passed.
+- `npx eslint src/lib/noelia/device-speech-adapter.ts src/components/noelia-shell.tsx tests/noelia/security/device-speech-adapter.test.ts` — passed.
+- `npx vitest run tests/noelia/security/adversarial-ai-security-voice.test.ts tests/noelia/security/device-speech-adapter.test.ts` — **17/17 passed** (7 existing stub-contract tests + 10 mocked browser-adapter tests).
+- Mock tests cover capability detection without microphone prompt, explicit action/consent routing, supported/unsupported API, denied microphone permission, invalid language rejection, selected language handoff, startup cancellation, transcript review/cancel, matching TTS language/settings, and no silent TTS language substitution.
+- These are simulated APIs only. No real microphone permission dialog, browser service, TTS playback, network-disabled/offline condition, Windows/Linux/macOS host, Android/Samsung phone, or iOS device was exercised. No end-to-end HIVE authorization test specific to audio was performed; the text post continues through the existing endpoint.
+
+## 6. Privacy and zero-cost gates
 
 - Audio persistence must default off; delete request audio immediately after processing; do not train or clone from user recordings; retain transcripts only with explicit consent, bounded retention, classification and access policy.
 - Audio/transcripts are untrusted inputs. Run existing authentication and policy gates before HIVE; recognized speech grants no permission. Consequential operations continue to require current approval workflows.
@@ -67,7 +77,7 @@ The Galaxy A21s (approximately 4 GB RAM / 64 GB storage per task brief) should b
 - External STT/TTS remains disabled. Unknown API costs, account quotas, weight license, retention or data residency means deny. No paid fallback or billing activation.
 - This assessment made no provider call, model download, API-key use, production configuration change, deployment, or database operation.
 
-## 6. Smallest safe next implementation increment
+## 7. Smallest safe next implementation increment
 
 1. Approve a specific self-hosted server target, owner, network boundary, resource budget and model-weight/license evidence. The phone is not the inference server by default.
 2. Pin one STT/TTS candidate and dependency/model artifacts; complete SBOM, license and vulnerability review before installation. Measure memory, CPU/GPU, latency and concurrency on the chosen hardware.
