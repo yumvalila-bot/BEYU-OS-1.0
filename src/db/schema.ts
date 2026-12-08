@@ -202,3 +202,15 @@ export * from "./schema/ifrs10";
 export * from "./schema/tax-knowledge";
 export * from "./schema/workforce";
 export * from "./schema/automation";
+
+/**
+ * PR #145 continuation — the two outstanding financial engines of the
+ * X10THINK mandate: the Enterprise Cash Waterfall (liquidity, obligations,
+ * reserves, authorized allocations, strict actual/forecast separation) and
+ * the Investment & Distribution Waterfall (contract-governed allocation of
+ * realized proceeds over investor capital accounts). Both extend Finance OS
+ * and the private-capital substrate; neither creates a parallel ledger,
+ * investor master or approval system.
+ */
+export * from "./schema/cash-waterfall";
+export * from "./schema/investment-waterfall";

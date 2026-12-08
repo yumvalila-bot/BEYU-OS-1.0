@@ -577,6 +577,29 @@ export const RUNTIME_TABLE_ALLOWLIST = [
   "tax_knowledge_sources",
   "tax_obligations",
   "workforce_assignments",
+  // ------------------------------------------------------------------
+  // PR #145 continuation (migrations 0095/0096): the two outstanding
+  // financial engines. Cash Waterfall registers:
+  // ------------------------------------------------------------------
+  "cash_positions",
+  "cash_flow_events",
+  "cash_obligations",
+  "cash_allocation_policies",
+  "cash_allocation_stages",
+  "cash_forecasts",
+  "cash_forecast_lines",
+  "cash_waterfall_runs",
+  "cash_waterfall_run_lines",
+  // Investment & Distribution Waterfall registers:
+  "investment_agreement_terms",
+  "investment_waterfall_tiers",
+  "investment_realized_proceeds",
+  "investor_capital_account_movements",
+  "investment_distribution_runs",
+  "investment_distribution_allocations",
+  "distribution_run_approvals",
+  "investment_escrow_holds",
+  "investment_clawbacks",
 ] as const;
 
 export const RUNTIME_READ_ONLY_TABLES = [
@@ -860,6 +883,31 @@ export const RUNTIME_NO_DELETE_TABLES = [
   "tax_knowledge_sources",
   "tax_obligations",
   "workforce_assignments",
+  // ------------------------------------------------------------------
+  // PR #145 continuation (migrations 0095/0096): financial evidence is
+  // amended by state transition, never withdrawn by deletion. Allocation
+  // policies carry approval evidence; runs carry reproducibility hashes;
+  // proceeds/capital-account movements/distributions are financial history;
+  // approvals and escrow/clawback records are governance proof.
+  // ------------------------------------------------------------------
+  "cash_positions",
+  "cash_flow_events",
+  "cash_obligations",
+  "cash_allocation_policies",
+  "cash_allocation_stages",
+  "cash_forecasts",
+  "cash_forecast_lines",
+  "cash_waterfall_runs",
+  "cash_waterfall_run_lines",
+  "investment_agreement_terms",
+  "investment_waterfall_tiers",
+  "investment_realized_proceeds",
+  "investor_capital_account_movements",
+  "investment_distribution_runs",
+  "investment_distribution_allocations",
+  "distribution_run_approvals",
+  "investment_escrow_holds",
+  "investment_clawbacks",
 ] as const;
 
 export const RUNTIME_INSERT_ONLY_TABLES = [
