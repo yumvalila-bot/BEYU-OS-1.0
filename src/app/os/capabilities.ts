@@ -553,6 +553,16 @@ export const CAPABILITY_IA: CapabilityGroup[] = [
         icon: "payments",
         visibility: { kind: "permission", permission: "finance:payments.read" },
       },
+      {
+        href: "/os/finance/waterfalls",
+        label: "Cash & Distribution Waterfalls",
+        description: "Enterprise cash waterfall and investment/distribution waterfall runs over governed registers — calculation is never payment authorization.",
+        icon: "waterfall",
+        visibility: {
+          kind: "permission",
+          permission: "finance:cash.read",
+        },
+      },
     ],
   },
   {
@@ -708,6 +718,7 @@ const NAVIGATION_CATEGORY_BY_HREF: Record<string, NavigationCategoryId> = {
   "/os/waterfall": "sector-operating-systems",
   "/os/tax": "sector-operating-systems",
   "/os/finance/payments": "sector-operating-systems",
+  "/os/finance/waterfalls": "sector-operating-systems",
 
   "/os/administration/audit": "administration",
   "/os/settings": "administration",

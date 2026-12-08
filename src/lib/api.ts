@@ -449,3 +449,12 @@ export async function parseBody<T>(request: Request, schema: ZodSchema<T>): Prom
   const json = await request.json().catch(() => ({}));
   return schema.parse(json);
 }
+
+/**
+ * JSON-safe view of engine output: BigInt minor units serialize as decimal
+ * strings (JSON has no bigint), everything else passes through unchanged.
+ * Never invents or rounds a value — it only chooses a wire representation.
+ */
+export function jsonSafePayload<T>(value: T): unknown {
+  return JSON.parse(JSON.stringify(value, (_k, v: unknown) => (typeof v === "bigint" ? v.toString() : v)));
+}
