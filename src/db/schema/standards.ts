@@ -61,6 +61,12 @@ export const STANDARDS_SOURCE_CLASSES = [
   "INTERNAL_BEYU_POLICY",
   "PROFESSIONAL_GUIDANCE",
   "BEST_PRACTICE",
+  // BIEG-FMT (migration 0089): financial-reporting and governance-framework
+  // classes for the international standards register.
+  "IFRS_ACCOUNTING_STANDARD",
+  "IFRS_SME_STANDARD",
+  "PRINCIPLES_FRAMEWORK",
+  "GOVERNANCE_PRINCIPLES",
 ] as const;
 export type StandardsSourceClass = (typeof STANDARDS_SOURCE_CLASSES)[number];
 
@@ -147,6 +153,12 @@ export const standardsCatalogue = pgTable("standards_catalogue", {
   sourceUrl: text("source_url").notNull(),
   sourceAccessDate: date("source_access_date").notNull(),
   notes: text("notes"),
+  // BIEG-FMT (migration 0089): effective window, jurisdiction scope and
+  // supersession metadata for the international register.
+  effectiveFrom: date("effective_from"),
+  effectiveTo: date("effective_to"),
+  jurisdictionScope: text("jurisdiction_scope").notNull().default("GLOBAL"),
+  supersededEdition: text("superseded_edition"),
 });
 
 /** Standards-specific obligation record (tenant-scoped; PART 55). */

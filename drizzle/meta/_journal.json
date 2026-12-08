@@ -624,6 +624,48 @@
       "when": 1796210714894,
       "tag": "0088_standards_catalogue_read_only",
       "breakpoints": true
+    },
+    {
+      "idx": 89,
+      "version": "7",
+      "when": 1796719812404,
+      "tag": "0089_international_standards_foundation",
+      "breakpoints": true
+    },
+    {
+      "idx": 90,
+      "version": "7",
+      "when": 1796719812405,
+      "tag": "0090_ifrs10_control_and_consolidation_scope",
+      "breakpoints": true
+    },
+    {
+      "idx": 91,
+      "version": "7",
+      "when": 1796719812406,
+      "tag": "0091_tax_knowledge_and_group_accounting",
+      "breakpoints": true
+    },
+    {
+      "idx": 92,
+      "version": "7",
+      "when": 1796719812407,
+      "tag": "0092_hcm_workforce_and_payroll_controls",
+      "breakpoints": true
+    },
+    {
+      "idx": 93,
+      "version": "7",
+      "when": 1796719812408,
+      "tag": "0093_automation_registers_and_data_dictionary",
+      "breakpoints": true
+    },
+    {
+      "idx": 94,
+      "version": "7",
+      "when": 1796721671139,
+      "tag": "0094_control_assessment_draft_workflow_correction",
+      "breakpoints": true
     }
   ]
 }

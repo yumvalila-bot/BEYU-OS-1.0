@@ -185,3 +185,20 @@ export * from "./schema/noelia-cognitive";
  * verified evidence enforced at the database boundary.
  */
 export * from "./schema/standards";
+
+/*
+ * BIEG-FMT INTERNATIONAL FOUNDATIONS (additive, migrations 0089-0093).
+ *
+ * The international governance and financial-control foundation every future
+ * module inherits: standards applicability and control mapping, IFRS 10
+ * control assessments and consolidation scope, source-backed tax knowledge and
+ * determinations, workforce assignments and payroll controls, and the
+ * Single-Entry Multi-Register automation plane. Each module is additive to the
+ * existing kernel (governance, MCM, Finance OS, HCM); none replaces or forks
+ * an existing identity, ledger or authority model.
+ */
+export * from "./schema/international-standards";
+export * from "./schema/ifrs10";
+export * from "./schema/tax-knowledge";
+export * from "./schema/workforce";
+export * from "./schema/automation";
