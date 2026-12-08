@@ -452,6 +452,22 @@ export const KNOWN_METADATA_DEBT = {
     // approval. The scope gate in src/lib/international/consolidation.ts still
     // reads APPROVED assessments only.
     "0094",
+    // 0097 is the Investment & Distribution Waterfall participant-FK alignment:
+    // the schema-drift gate surfaced two DECLARED_NOT_IN_DB foreign keys
+    // (investment_clawbacks.participant_id and
+    // investment_escrow_holds.participant_id -> private_fund_participants.id)
+    // that migration 0096's hand-authored SQL created as columns without the
+    // constraints. 0097 adds exactly those two ADD CONSTRAINT statements —
+    // constraint definitions rather than new tables or columns, so the
+    // resulting table state is identical to 0096's and
+    // scripts/migration/snapshot.ts correctly refuses to write an empty
+    // snapshot. Registered here for the same documented reason as 0077–0079,
+    // 0085, 0088 and 0094: the journal entry IS present and the gap is
+    // acknowledged and reviewable, not hidden. What verifies it is the live
+    // database: scripts/migration/schema-drift.ts is green (blocking []),
+    // and tests/finance/investment-waterfall.test.ts exercises both tables
+    // through the release path (escrow holds, clawback offsets).
+    "0097",
   ] as string[],
   /** Journal inventory reconciled through 0048 on 2026-09-20.
    * Historical snapshots remain absent; no fabricated backdated snapshots. */

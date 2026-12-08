@@ -680,6 +680,13 @@
       "when": 1796724869501,
       "tag": "0096_investment_and_distribution_waterfall",
       "breakpoints": true
+    },
+    {
+      "idx": 97,
+      "version": "7",
+      "when": 1796730796867,
+      "tag": "0097_investment_waterfall_participant_fk_alignment",
+      "breakpoints": true
     }
   ]
 }
