@@ -216,3 +216,4 @@ export * from "./schema/cash-waterfall";
 export * from "./schema/investment-waterfall";
 export * from "./schema/trust-finance";
 export * from "./schema/trust-beneficiary";
+export * from "./schema/banking";

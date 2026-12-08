@@ -701,6 +701,13 @@
       "when": 1796735547260,
       "tag": "0099_trust_beneficiary_distribution_administration",
       "breakpoints": true
+    },
+    {
+      "idx": 100,
+      "version": "7",
+      "when": 1796736430939,
+      "tag": "0100_banking_registry_connectors_transactions",
+      "breakpoints": true
     }
   ]
 }
