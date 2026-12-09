@@ -53,6 +53,7 @@ export * from "./schema/blockchain";
 /*
  * Family Office CAPITAL & WEALTH domain — materialized.
  */
+export * from "./schema/family-office";
 export * from "./schema/family-office-capital";
 
 /*

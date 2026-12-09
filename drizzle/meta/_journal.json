@@ -708,6 +708,13 @@
       "when": 1796736430939,
       "tag": "0100_banking_registry_connectors_transactions",
       "breakpoints": true
+    },
+    {
+      "idx": 101,
+      "version": "7",
+      "when": 1796813326019,
+      "tag": "0101_family_office_policy_tasks_delegations",
+      "breakpoints": true
     }
   ]
 }
