@@ -879,6 +879,15 @@ describe("audit module — never mutates the ledger it inspects", () => {
       -- Trust finance income/capital event registers). Excluded by exact name so
       -- this guard still fails if the audit module itself ever defines a table.
         and table_name not in ('control_change_events', 'cash_flow_events', 'trust_income_events', 'trust_investment_income_events')
+      -- BIEG-FMT tax-integrity event ledgers (drizzle/0102): business_events
+      -- (the capture-once source of truth), tax_events (separately-identified
+      -- obligations) and event_status_history (their append-only transition
+      -- ledger). Each is guarded by its own immutable-identity triggers and
+      -- tenant RLS; they are written by the finance event/tax engines and none
+      -- is written by or read as the audit ledger (recordAudit still owns
+      -- audit_log alone). Excluded by exact name so this guard still fails if
+      -- the audit module itself ever defines a table.
+        and table_name not in ('business_events', 'tax_events', 'event_status_history')
       order by table_name
     `)).map((r) => r.table_name);
     // The ledger-domain tables: baseline + internal_event_receipts (Phase 8

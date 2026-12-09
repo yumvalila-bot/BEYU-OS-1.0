@@ -19,6 +19,14 @@ function git(args, maxBuffer = 64 * 1024 * 1024) {
 // branches are deliberately out of scope: their commits cannot land through
 // this PR, and their experimental test fixtures are not this codebase's
 // history. The tree-level and high-confidence scanners remain unaffected.
+// A shallow checkout has grafted parents: the synthetic PR merge diff then
+// re-attributes base-commit fixture lines to the merge commit and history
+// attribution becomes meaningless. Refuse to scan rather than emit findings
+// against the wrong commit — the CI checkout must fetch the history it scans.
+if (git(['rev-parse', '--is-shallow-repository']).trim() === 'true') {
+  console.error('::error::Shallow checkout: a history scan requires the reviewed history (fetch-depth: 0). Refusing to guess.');
+  process.exit(2);
+}
 const commits = git(['rev-list', '--max-count=200', 'HEAD']).trim().split('\n').filter(Boolean);
 if (!commits.length || commits.some(id => !/^[a-f0-9]{40,64}$/.test(id))) {
   console.error('::error::No valid commits available for history scan.');

@@ -324,6 +324,15 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          # The credential-history scan is a HISTORY scan and must see the
+          # reviewed history (HEAD ancestry incl. the merge-base fixtures).
+          # A depth-1 checkout grafts the parents and the synthetic PR merge
+          # diff then re-attributes base-commit fixture lines to the merge
+          # commit — false positives on immutable history. fetch-depth: 0
+          # restores the history the exact (commit, path, line-hash)
+          # exceptions are keyed to. No check is weakened.
+          fetch-depth: 0
 
       - name: Use Node.js 22
         # actions/setup-node v4 — pinned to an immutable commit SHA.

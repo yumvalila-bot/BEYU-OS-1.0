@@ -231,4 +231,30 @@ describe("synthetic merge checkout (GitHub refs/pull/N/merge)", () => {
       rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  it("refuses to scan a shallow checkout — history attribution is impossible there", () => {
+    // A depth-1 checkout (actions/checkout without fetch-depth: 0) grafts the
+    // parents of the synthetic PR merge; the merge diff then re-attributes
+    // base-commit fixture lines to the merge commit and every finding points
+    // at the wrong commit. The scanner must fail CLOSED with an actionable
+    // message instead of emitting misattributed findings. Regression for the
+    // CI false positive where the PR-merge checkout was shallow.
+    const dir = buildSyntheticRepo({});
+    const shallow = `${dir}-shallow`;
+    try {
+      const clone = spawnSync(
+        "git",
+        ["clone", "--depth", "1", `file://${dir}`, shallow],
+        { encoding: "utf8" },
+      );
+      expect(clone.status, clone.stderr).toBe(0);
+      const scan = runScannerIn(shallow);
+      expect(scan.status).toBe(2);
+      expect(scan.output).toMatch(/Shallow checkout/);
+      expect(scan.output).toMatch(/fetch-depth: 0/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+      rmSync(shallow, { recursive: true, force: true });
+    }
+  });
 });
