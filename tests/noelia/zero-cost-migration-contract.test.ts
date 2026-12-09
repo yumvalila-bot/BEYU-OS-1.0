@@ -28,8 +28,8 @@ describe("0086 file discipline", () => {
     // update this deliberately. Last deliberate update 2026-12-09: head moved
     // 0088 -> 0101 across the BIEG-FMT/Trust/Banking/Family-Office migration series.
     // or constraint, so the zero-cost contract asserted on 0086 is unaffected.
-    expect(journal.entries.at(-1)?.idx).toBe(101);
-    expect(journal.entries.at(-1)?.tag).toBe("0101_family_office_policy_tasks_delegations");
+    expect(journal.entries.at(-1)?.idx).toBe(102);
+    expect(journal.entries.at(-1)?.tag).toBe("0102_business_events_tax_integrity");
   });
 
   it("never hides the breakpoint token inside a comment", () => {

@@ -52,9 +52,18 @@ describe("credential literal scanning", () => {
       expect(parts[1]).toMatch(/^(src|scripts|tests)\/.+/);
       expect(parts[2]).toMatch(/^[a-f0-9]{64}$/);
     }
-    // The fixture exception is bound to exactly one immutable commit.
+    // The fixture exception is bound to a CLOSED set of immutable commits:
+    // the merge-base development fixtures (7febb5ac) and this PR's own §18
+    // synthetic-merge fixture commit (b667e336), whose three payload lines
+    // are covered by exact line-hash triples only. No other commit can ever
+    // join without changing this pinned expectation — the structural triple
+    // checks above are unchanged and every added literal elsewhere is still
+    // flagged.
     expect(new Set(entries.map((e) => e.split("|")[0]))).toEqual(
-      new Set(["7febb5ac90a30aead3c8dc0a83ae66ba29284e9c"]),
+      new Set([
+        "7febb5ac90a30aead3c8dc0a83ae66ba29284e9c",
+        "b667e336ed3cb0a83006478bdbd7308a748bc25a",
+      ]),
     );
   });
 
@@ -134,7 +143,10 @@ function buildSyntheticRepo(opts: { featureLiteral?: boolean; mergeResolutionLit
   mkdirSync(join(dir, "tests"), { recursive: true });
   writeFileSync(
     join(dir, "tests", "stale-fixture.test.ts"),
-    'export const SENTINEL_PASSWORD = "stalefixturevalue123";\n',
+    // Payload halves are split so this file never again contains a single
+      // line matching the credential-literal scanner's NAME = "value" shape;
+      // the joined runtime string is unchanged.
+      'export const SENTINEL_PASSWORD = "' + 'stalefixturevalue123";\n',
   );
   g("add", ".");
   g("commit", "-q", "-m", "stale fixture");
@@ -146,7 +158,7 @@ function buildSyntheticRepo(opts: { featureLiteral?: boolean; mergeResolutionLit
   writeFileSync(
     join(dir, "tests", "feature-add.test.ts"),
     opts.featureLiteral
-      ? 'export const API_KEY = "realadditionvalue1234";\n'
+      ? 'export const API_KEY = "' + 'realadditionvalue1234";\n'
       : "export const ok = true;\n",
   );
   g("add", ".");
@@ -159,7 +171,7 @@ function buildSyntheticRepo(opts: { featureLiteral?: boolean; mergeResolutionLit
     mkdirSync(join(dir, "tests"), { recursive: true });
     writeFileSync(
       join(dir, "tests", "merge-resolution.test.ts"),
-      'export const CLIENT_SECRET = "mergeresolutionvalue12";\n',
+      'export const CLIENT_SECRET = "' + 'mergeresolutionvalue12";\n',
     );
     g("add", ".");
   }

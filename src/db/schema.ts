@@ -203,6 +203,7 @@ export * from "./schema/ifrs10";
 export * from "./schema/tax-knowledge";
 export * from "./schema/workforce";
 export * from "./schema/automation";
+export * from "./schema/business-events";
 
 /**
  * PR #145 continuation — the two outstanding financial engines of the

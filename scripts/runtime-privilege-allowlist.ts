@@ -574,6 +574,16 @@ export const RUNTIME_TABLE_ALLOWLIST = [
   "standards_control_mappings",
   "tax_determination_rules",
   "tax_determinations",
+  // Single-Entry business-event register and unified tax-integrity registers
+  // (migration 0102). Append-only immutability for business_events and
+  // tax_events is enforced by database triggers (superseding rows, never
+  // edits); tax_credit_claims refuses deletion outright. Runtime DML here is
+  // the ordinary operational surface — the triggers are the lineage guard.
+  "business_events",
+  "tax_events",
+  "tax_credit_claims",
+  "duplicate_tax_reviews",
+  "event_status_history",
   "tax_knowledge_sources",
   "tax_obligations",
   "workforce_assignments",
