@@ -177,16 +177,16 @@ ALTER TABLE "family_office_delegations" ADD CONSTRAINT "family_office_delegation
 -- recorded revocation must carry its path (when, who, why).
 ALTER TABLE "family_office_delegations" ADD CONSTRAINT "family_office_delegations_revocation_path_check" CHECK (("status" <> 'REVOKED') OR ("revoked_at" IS NOT NULL AND "revoked_by_party_id" IS NOT NULL AND "revocation_reason" IS NOT NULL));--> statement-breakpoint
 -- Append-only task lifecycle audit: corrections are new transition rows.
-CREATE OR REPLACE FUNCTION beyu_reject_family_task_transition_mutation() RETURNS trigger AS $fn$
+CREATE OR REPLACE FUNCTION beyu_reject_family_task_transition_mutation() RETURNS trigger AS $$
 BEGIN
   IF TG_OP = 'UPDATE' THEN
-    RAISE EXCEPTION 'family office task transition % is immutable; record a new transition instead', OLD.id
+    RAISE EXCEPTION 'family office task transition % is immutable, record a new transition instead', OLD.id
       USING ERRCODE = 'restrict_violation';
   END IF;
-  RAISE EXCEPTION 'family office task transition % cannot be deleted; the lifecycle audit is append-only', OLD.id
+  RAISE EXCEPTION 'family office task transition % cannot be deleted, the lifecycle audit is append-only', OLD.id
     USING ERRCODE = 'restrict_violation';
 END;
-$fn$ LANGUAGE plpgsql;--> statement-breakpoint
+$$ LANGUAGE plpgsql;--> statement-breakpoint
 DROP TRIGGER IF EXISTS beyu_family_task_transition_immutable ON "family_office_task_transitions";--> statement-breakpoint
 CREATE TRIGGER beyu_family_task_transition_immutable
   BEFORE UPDATE OR DELETE ON "family_office_task_transitions"

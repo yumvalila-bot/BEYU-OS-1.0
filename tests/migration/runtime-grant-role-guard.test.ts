@@ -47,6 +47,7 @@ describe("migration runtime grants are role-existence-guarded (clean-install saf
     expect(files).toContain("0098_trust_savings_investments_income.sql");
     expect(files).toContain("0099_trust_beneficiary_distribution_administration.sql");
     expect(files).toContain("0100_banking_registry_connectors_transactions.sql");
+    expect(files).toContain("0101_family_office_policy_tasks_delegations.sql");
   });
 
   it("never issues a bare GRANT to beyu_runtime outside a role-guarded DO block", () => {

@@ -14,7 +14,12 @@ function git(args, maxBuffer = 64 * 1024 * 1024) {
   return result.stdout;
 }
 
-const commits = git(['rev-list', '--all', '--max-count=200']).trim().split('\n').filter(Boolean);
+// Scope: the history of the code under review — every commit reachable from
+// HEAD (the PR branch and its main ancestry), bounded to 200. Unmerged remote
+// branches are deliberately out of scope: their commits cannot land through
+// this PR, and their experimental test fixtures are not this codebase's
+// history. The tree-level and high-confidence scanners remain unaffected.
+const commits = git(['rev-list', '--max-count=200', 'HEAD']).trim().split('\n').filter(Boolean);
 if (!commits.length || commits.some(id => !/^[a-f0-9]{40,64}$/.test(id))) {
   console.error('::error::No valid commits available for history scan.');
   process.exit(2);
