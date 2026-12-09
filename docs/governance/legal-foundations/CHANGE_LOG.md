@@ -188,3 +188,32 @@ registries were unreachable (`GATE-0_REPOSITORY_AND_EVIDENCE_AUDIT.md` §9).
 
 **Change control:** a change to any document in this pack is recorded here, with the reason. **A change that
 alters a legal position is also recorded in `D73` and, where an instrument is affected, in `D74`.**
+
+---
+
+## Version 1.2 — 2026-12-09 — institutional foundation document set (`INSTF`)
+
+### 1. Created
+
+| Group | Items | Status as filed |
+|---|---|---|
+| Sources (`institutional-foundation/`) | `README.md`; `BEYU_INSTR_A_TRUST_DEED.md` (16,250 w); `BEYU_INSTR_B_TRUST_CONSTITUTION.md` (7,723 w); `BEYU_INSTR_C_FAMILY_OFFICE_MANUAL.md` (7,082 w); `BEYU_INSTR_R_LEGAL_RESEARCH_MEMORANDUM.md` (7,518 w, 36 sources) | `DRAFT` — **not executed, not adopted, not approved** |
+| Rendered deliverables (`deliverables/beyu-institutional-foundation/`) | 6 DOCX/PDF pairs (Documents A/B/C + research memorandum) + 9 governance XLSX registers (authority matrix, clause cross-reference, open decisions, implementation checklist, delegation register, service catalogue, SOP register, risk register, implementation roadmap) + `FINAL_REPORT_…md` | `DRAFT` / `RESEARCHED` |
+| Tooling (`scripts/legal-foundations/`) | `mdrender.py` (Markdown→DOCX+PDF with BEYU brand, TOC, status labels); `build_xlsx.py` (nine workbooks) | `INFORMATIONAL` |
+
+### 2. Relationship to this pack
+
+`INSTF` is the **consolidated three-instrument set** required by the X10THINK master brief. It does
+**not** renumber or replace `D01`–`D75` / `TC-01` etc.; it is consistent with them (route-neutral
+legal form pending `DAA-ARCH-006`; Family Council non-fiduciary; Family Office mandate-only;
+Foundation separate; NOELIA non-fiduciary). The rendered files under `deliverables/` are
+**outputs**, not additional pack documents.
+
+### 3. Deliberately left open
+
+All monetary thresholds (`[PLACEHOLDER]`), the legal-form decision (`Q-T-01`/`F-02`), Settlor and
+Trustee identity particulars (`F-01`, `F-03`), incorporation eligibility, trust-taxation treatment
+(`Q-T-05`), AML reporting-person classification (`Q-T-06`) and PDPA applicability (`Q-T-13`).
+**No filing, execution, registration, adoption or approval has occurred**; every signature block in
+the set is blank. See `deliverables/beyu-institutional-foundation/FINAL_REPORT_BEYU_FAMILY_INSTITUTIONAL_FOUNDATION.md`
+for QA evidence and the full open-decision register.
