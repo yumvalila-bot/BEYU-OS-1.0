@@ -95,3 +95,128 @@ describe("credential literal scanning", () => {
     expect(files.length).toBeGreaterThan(100);
   });
 });
+
+/**
+ * Synthetic merge checkout regression (mandate: "Add a regression test
+ * reproducing the synthetic merge checkout").
+ *
+ * GitHub Actions checks out refs/pull/N/merge — a synthetic merge commit of
+ * the PR branch into the base branch. `git rev-list --all` in such a checkout
+ * also reaches every OTHER remote head (stale session branches carry
+ * test-sentinel literals that can never inherit the merge-base fixtures),
+ * which is exactly how step 6 flagged foreign history in run 48284312520.
+ * The scanner scopes its window to HEAD's ancestry (the reviewed history);
+ * these tests reproduce the checkout shape and pin both halves of the
+ * contract: foreign-branch content is never scanned, while real branch
+ * additions and merge-resolution additions remain caught.
+ */
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+
+function buildSyntheticRepo(opts: { featureLiteral?: boolean; mergeResolutionLiteral?: boolean }): string {
+  const dir = mkdtempSync(join(tmpdir(), "beyu-scan-repro-"));
+  const g = (...args: string[]): string => {
+    const res = spawnSync("git", ["-C", dir, "-c", "user.name=ci-repro", "-c", "user.email=repro@local", ...args], {
+      encoding: "utf8",
+    });
+    if (res.status !== 0) throw new Error(`git ${args.join(" ")} failed: ${res.stderr}`);
+    return res.stdout.trim();
+  };
+  g("init", "-q", "-b", "main");
+  mkdirSync(join(dir, "tests"), { recursive: true });
+  writeFileSync(join(dir, "README.md"), "repro\n");
+  g("add", ".");
+  g("commit", "-q", "-m", "base");
+
+  // Stale session branch: fixture-shaped literal that must NEVER be scanned
+  // under a synthetic-merge checkout of a different PR.
+  g("checkout", "-q", "-b", "stale/session");
+  mkdirSync(join(dir, "tests"), { recursive: true });
+  writeFileSync(
+    join(dir, "tests", "stale-fixture.test.ts"),
+    'export const SENTINEL_PASSWORD = "stalefixturevalue123";\n',
+  );
+  g("add", ".");
+  g("commit", "-q", "-m", "stale fixture");
+  g("checkout", "-q", "main");
+
+  // Feature branch under review.
+  g("checkout", "-q", "-b", "feature");
+  mkdirSync(join(dir, "tests"), { recursive: true });
+  writeFileSync(
+    join(dir, "tests", "feature-add.test.ts"),
+    opts.featureLiteral
+      ? 'export const API_KEY = "realadditionvalue1234";\n'
+      : "export const ok = true;\n",
+  );
+  g("add", ".");
+  g("commit", "-q", "-m", "feature work");
+
+  // GitHub-style synthetic merge of the feature branch into the base branch.
+  g("checkout", "-q", "main");
+  g("merge", "-q", "--no-ff", "--no-commit", "feature");
+  if (opts.mergeResolutionLiteral) {
+    mkdirSync(join(dir, "tests"), { recursive: true });
+    writeFileSync(
+      join(dir, "tests", "merge-resolution.test.ts"),
+      'export const CLIENT_SECRET = "mergeresolutionvalue12";\n',
+    );
+    g("add", ".");
+  }
+  g("commit", "-q", "-m", "Merge feature (synthetic)");
+  return dir;
+}
+
+function runScannerIn(dir: string): { status: number | null; output: string } {
+  const res = spawnSync("node", [SCANNER], { encoding: "utf8", cwd: dir });
+  return { status: res.status, output: res.stdout + res.stderr };
+}
+
+describe("synthetic merge checkout (GitHub refs/pull/N/merge)", () => {
+  it("never scans foreign-branch fixtures, and the reproduction is real", () => {
+    const dir = buildSyntheticRepo({});
+    try {
+      // The stale branch exists in the repo and its literal matches the
+      // scanner's pattern — the reproduction is genuine, not vacuous.
+      const staleHits = spawnSync("git", ["-C", dir, "grep", "-l", "SENTINEL_PASSWORD", "stale/session", "--"], {
+        encoding: "utf8",
+      });
+      expect(staleHits.status).toBe(0);
+      // Under a synthetic-merge checkout the stale ref is in --all...
+      const allRevs = spawnSync("git", ["-C", dir, "rev-list", "--all"], { encoding: "utf8" });
+      const headRevs = spawnSync("git", ["-C", dir, "rev-list", "HEAD"], { encoding: "utf8" });
+      expect(allRevs.stdout.split("\n").filter(Boolean).length).toBeGreaterThan(
+        headRevs.stdout.split("\n").filter(Boolean).length,
+      );
+      // ...but the scanner window is HEAD's ancestry, so it stays green.
+      const scan = runScannerIn(dir);
+      expect(scan.status, scan.output).toBe(0);
+      expect(scan.output).toMatch(/No added credential literals detected/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("still flags a credential literal added on the branch under review", () => {
+    const dir = buildSyntheticRepo({ featureLiteral: true });
+    try {
+      const scan = runScannerIn(dir);
+      expect(scan.status).toBe(1);
+      expect(scan.output).toMatch(/Possible credential literals detected/);
+      expect(scan.output).toMatch(/tests\/feature-add\.test\.ts/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("still flags a credential literal introduced by the merge resolution itself", () => {
+    const dir = buildSyntheticRepo({ mergeResolutionLiteral: true });
+    try {
+      const scan = runScannerIn(dir);
+      expect(scan.status).toBe(1);
+      expect(scan.output).toMatch(/tests\/merge-resolution\.test\.ts/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});

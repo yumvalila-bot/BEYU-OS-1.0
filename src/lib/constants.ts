@@ -443,6 +443,8 @@ export const PERMISSIONS = {
   // on family entitlement — MFA step-up, human only, REQUIRES_LEGAL_REVIEW.
   "familyoffice:trust.read": "Read trust instruments, provisions, trustee decisions and distribution records",
   "familyoffice:trust.manage": "Record trust instruments, jurisdiction-aware provisions (INERT without ratified legal effect), trustee decisions and distribution decision records (never a payment; consequential legal act — MFA step-up)",
+  "familyoffice:task.read": "Read the Family Office task register, lifecycle transitions and delegation records (coordination only — the Family Office never owns Trust or company assets)",
+  "familyoffice:task.manage": "Request, classify, assign, verify authority, approve (never one's own), execute and close Family Office tasks; record and revoke task delegations (coordination only; authority is verified by reference, never inferred)",
   // Governed contracting domain (X10THINK master program, §13–§22, §37–§39).
   //
   // ONE governed contract lifecycle capability inside BEYU OS — deliberately
@@ -1114,6 +1116,7 @@ export const ROLES: Record<
       "equity:esop.read",
       "equity:dilution.read",
       "familyoffice:trust.read",
+      "familyoffice:task.read",
       // Governed contracting oversight (explicit grant, A-06-1): the CEO progresses the
       // lifecycle and reads the evidence ledger. No money movement is granted here —
       // CAP_POSTING, the Finance posting engine, the ownership registry and HCM remain
@@ -1427,6 +1430,8 @@ export const ROLES: Record<
       "equity:dilution.simulate",
       "familyoffice:trust.read",
       "familyoffice:trust.manage",
+      "familyoffice:task.read",
+      "familyoffice:task.manage",
       "foundation:registry.read",
       "foundation:structure.read",
       "foundation:governance.read",
@@ -1641,6 +1646,8 @@ export const ROLES: Record<
       // and legal enforceability stays REQUIRES_LEGAL_REVIEW.
       "familyoffice:trust.read",
       "familyoffice:trust.manage",
+      "familyoffice:task.read",
+      "familyoffice:task.manage",
       // Cap-table visibility for succession/liquidity planning (read-only).
       "equity:cap-table.read",
       "equity:vesting.read",
