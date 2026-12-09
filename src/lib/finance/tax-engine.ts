@@ -194,6 +194,7 @@ export async function recordTaxEvent(
     taxBaseExact: input.taxBaseExact,
     rateRuleId: input.rateRuleId ?? null,
     rateRuleVersion: input.rateRuleVersion ?? null,
+    authorityRef: input.authorityRef ?? null,
     taxAmountExact: input.taxAmountExact,
     currency: input.currency,
     exemptionReliefBasis: input.exemptionReliefBasis ?? null,

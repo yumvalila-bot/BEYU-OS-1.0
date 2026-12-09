@@ -15,8 +15,8 @@
  */
 
 import { createHash, randomUUID } from "node:crypto";
-import { businessEvents, eventStatusHistory, automationDeliveries } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { businessEvents, eventStatusHistory, legalEntities, automationDeliveries } from "@/db/schema";
+import { and, eq } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import {
   currencyScale,
@@ -125,6 +125,19 @@ export async function captureBusinessEvent(
     throw new EventEngineError("sourceSystem, sourceRecordId, eventType and createdBy are required", "VALIDATION_REFUSED");
   }
   assertExactAmount(input.currency, input.amountExact);
+  // The legal entity must belong to the capturing tenant — a foreign entity id
+  // can never enter the register through any caller (boundary, not convention).
+  const entityRows = await db
+    .select({ id: legalEntities.id })
+    .from(legalEntities)
+    .where(and(eq(legalEntities.id, input.legalEntityId), eq(legalEntities.tenantId, input.tenantId)))
+    .limit(1);
+  if (!entityRows.length) {
+    throw new EventEngineError(
+      "legalEntityId is not a legal entity of the capturing tenant",
+      "BOUNDARY_REFUSED",
+    );
+  }
   const idempotencyKey = businessEventIdempotencyKey(input);
 
   const byKey = await db

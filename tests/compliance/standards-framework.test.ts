@@ -311,7 +311,7 @@ describe("migration 0087 — discipline and boundary enforcement", () => {
     // SELECT-only policy on standards_catalogue). The head moves because a
     // migration was added; the discipline assertions below still target 0087,
     // which 0088 does not modify.
-    expect(journal.entries.at(-1)?.tag).toBe("0102_business_events_tax_integrity");
+    expect(journal.entries.at(-1)?.tag).toBe("0103_tax_event_authority_ref");
   });
 
   it("every statement ends with exactly one statement-breakpoint and no comment carries one", () => {

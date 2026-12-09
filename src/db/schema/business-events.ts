@@ -123,6 +123,8 @@ export const taxEvents = pgTable(
      */
     rateRuleId: text("rate_rule_id").references(() => taxDeterminationRules.id),
     rateRuleVersion: integer("rate_rule_version"),
+    /** Explicit human authority citation when no rule row exists (frozen). */
+    authorityRef: text("authority_ref"),
     taxAmountExact: numeric("tax_amount_exact").notNull(),
     currency: text("currency").notNull(),
     exemptionReliefBasis: jsonb("exemption_relief_basis"),
