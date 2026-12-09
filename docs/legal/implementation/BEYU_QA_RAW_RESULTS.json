@@ -1,0 +1,112 @@
+{
+  "checks": [
+    {
+      "check": "C1 inventory: 234 numbered rows, unique IDs",
+      "status": "PASS",
+      "detail": "dupes=[]"
+    },
+    {
+      "check": "C2 every inventory item dispositioned (allowed vocabulary)",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "C3 output files exist for every item (docx+pdf or xlsx)",
+      "status": "PASS",
+      "detail": "missing=0: []"
+    },
+    {
+      "check": "C4 no duplicate output filenames",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "C5 status label present in every rendered document",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "C6 no false executed/registered/adopted/signature claims",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "C7 no signature images in any docx",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "C8 cross-references (item N) resolve to inventory",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "C9 no personal data, DOBs, emails, account numbers in outputs",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "C10 xlsx structure (title, header row 3, freeze A4, autofilter, data)",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "C11 master register contains all 234 items",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "C12 execution/signature blocks (blank) present in documents",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "C13 effective-date-blank marker present in documents",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "C14 pdf renders match docx headings (208 documents checked)",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "C15 no empty/truncated documents",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "C16 'BEYU Group' only in negation/education contexts",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "C17 completion statuses within allowed vocabulary",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "C18 consolidations explicitly recorded (items H04,L02,L08)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "C19 deferrals recorded with reasons (items A09,A19,G17)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "C20 machine-checkable cross-reference matrix produced",
+      "status": "PASS",
+      "detail": "196 rows -> docs/legal/implementation/BEYU_CROSS_REFERENCE_MATRIX.csv"
+    }
+  ],
+  "failures": 0,
+  "totals": {
+    "documents_docx": 208,
+    "workbooks_xlsx": 33,
+    "inventory_items": 241,
+    "numbered_items": 234,
+    "content_docs": 196
+  }
+}
