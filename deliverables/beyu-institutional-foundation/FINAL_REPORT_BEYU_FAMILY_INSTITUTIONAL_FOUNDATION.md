@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-09 · **Branch:** `arena/6587d062-beyu-os-1-0`
 **Status of every artefact in this report:** DRAFT/RESEARCHED — **nothing executed, filed, registered or operational**
-**PR link:** *(inserted after PR creation — see §25)*
+**PR link:** https://github.com/yumvalila-bot/BEYU-OS-1.0/pull/146
 
 ---
 
@@ -177,9 +177,9 @@ Top risks (full register in the open-decisions workbook): R-01 incorporation ref
 
 ## 25. Pull request
 
-*(PR created from branch `arena/6587d062-beyu-os-1-0` — link inserted below after creation.)*
+Created from branch `arena/6587d062-beyu-os-1-0` against `main` (not merged, per the mandate):
 
-**PR:** `PENDING`
+**PR #146:** https://github.com/yumvalila-bot/BEYU-OS-1.0/pull/146
 
 ---
 
