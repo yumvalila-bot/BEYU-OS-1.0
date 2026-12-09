@@ -23,6 +23,7 @@
 import { eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { legalEntities } from "@/db/schema";
+import { isZeroMoney, parseNumericString, subMoney, toNumericString } from "./exact-money";
 
 export const INTERCOMPANY_VERSION = "intercompany-1.0.0";
 
@@ -213,9 +214,10 @@ export function matchReciprocal(input: {
     };
   }
 
-  const difference = (Number(input.sourceAmount) - Number(input.destinationAmount)).toFixed(2);
+  const differenceValue = subMoney(parseNumericString(input.sourceAmount, "source amount"), parseNumericString(input.destinationAmount, "destination amount"));
+  const difference = toNumericString(differenceValue);
 
-  if (Number(difference) !== 0) {
+  if (!isZeroMoney(differenceValue)) {
     return {
       matched: false,
       decision: "AMOUNT_MISMATCH",

@@ -30,6 +30,16 @@
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
+  addMoney,
+  currencyScale,
+  moneyEquals,
+  parseNumericString,
+  subMoney,
+  toNumericString,
+  toScale,
+  type ScaledMinor,
+} from "./exact-money";
+import {
   financialPeriods,
   journalEntries,
   journalLines,
@@ -92,27 +102,32 @@ export type PostingErrorCode =
   | "CONFLICT";
 
 /**
- * Money is handled as integer minor units (cents) to avoid binary floating-point drift.
- * Number is safe here: 2^53 minor units is ~90 trillion major units, far beyond any balance
- * this system will hold, and all arithmetic below is integer addition only.
+ * Money is handled as exact decimals over BigInt minor units (see
+ * ./exact-money.ts): no binary floating point ever touches a monetary value.
+ * Amounts are validated against the ENTRY CURRENCY's scale (ISO 4217 minor
+ * units) — a currency is not assumed to use two decimal places — and any value
+ * carrying more fractional digits than its currency defines is refused rather
+ * than silently rounded.
  */
-function decimal(value: string): number {
-  if (!/^-?\d+(\.\d{1,2})?$/.test(value)) {
+function decimal(value: string, currency: string): ScaledMinor {
+  let parsed: ScaledMinor;
+  try {
+    parsed = parseNumericString(value);
+  } catch {
     throw new PostingError("RULE_VIOLATION", `Amount '${value}' is not a valid monetary value.`);
   }
-  const [whole, frac = ""] = value.split(".");
-  const negative = whole.startsWith("-");
-  const magnitude = Number(`${whole.replace("-", "")}${frac.padEnd(2, "0")}`);
-  if (!Number.isSafeInteger(magnitude)) {
-    throw new PostingError("RULE_VIOLATION", `Amount '${value}' exceeds the safe monetary range.`);
+  const scale = currencyScale(currency || "USD");
+  if (parsed.scale > scale) {
+    throw new PostingError(
+      "RULE_VIOLATION",
+      `Amount '${value}' carries more fractional digits than ${currency || "the currency"} defines (${scale}).`,
+    );
   }
-  return negative ? -magnitude : magnitude;
+  return toScale(parsed, scale);
 }
 
-function format(scaled: number): string {
-  const negative = scaled < 0;
-  const s = Math.abs(scaled).toString().padStart(3, "0");
-  return `${negative ? "-" : ""}${s.slice(0, -2)}.${s.slice(-2)}`;
+function format(value: ScaledMinor): string {
+  return toNumericString(value);
 }
 
 /**
@@ -126,8 +141,8 @@ export function validateJournalStructure(input: PostJournalInput): {
   totalCredit: string;
 } {
   const errors: string[] = [];
-  let debits = 0;
-  let credits = 0;
+  let debits: ScaledMinor | null = null;
+  let credits: ScaledMinor | null = null;
 
   if (!Array.isArray(input.lines) || input.lines.length === 0) {
     errors.push("A journal entry must have at least one line.");
@@ -137,30 +152,33 @@ export function validateJournalStructure(input: PostJournalInput): {
   }
 
   for (const [index, line] of (input.lines ?? []).entries()) {
-    let d = 0;
-    let c = 0;
+    let d: ScaledMinor;
+    let c: ScaledMinor;
     try {
-      d = decimal(line.debit);
-      c = decimal(line.credit);
+      d = decimal(line.debit, input.currency);
+      c = decimal(line.credit, input.currency);
     } catch (error) {
       errors.push(`Line ${index + 1}: ${(error as Error).message}`);
       continue;
     }
-    if (d < 0 || c < 0) errors.push(`Line ${index + 1}: amounts must not be negative.`);
-    if (d > 0 && c > 0) errors.push(`Line ${index + 1}: a line must be single-sided.`);
-    if (d === 0 && c === 0) errors.push(`Line ${index + 1}: a line must carry an amount.`);
-    debits += d;
-    credits += c;
+    if (d.minor < BigInt(0) || c.minor < BigInt(0)) errors.push(`Line ${index + 1}: amounts must not be negative.`);
+    if (d.minor > BigInt(0) && c.minor > BigInt(0)) errors.push(`Line ${index + 1}: a line must be single-sided.`);
+    if (d.minor === BigInt(0) && c.minor === BigInt(0)) errors.push(`Line ${index + 1}: a line must carry an amount.`);
+    debits = debits ? addMoney(debits, d) : d;
+    credits = credits ? addMoney(credits, c) : c;
   }
 
-  if (debits !== credits) {
-    errors.push(`Entry does not balance: debits ${format(debits)} != credits ${format(credits)}.`);
+  const zero: ScaledMinor = { minor: BigInt(0), scale: currencyScale(input.currency || "USD") };
+  const totalDebit = debits ?? zero;
+  const totalCredit = credits ?? zero;
+  if (!moneyEquals(totalDebit, totalCredit)) {
+    errors.push(`Entry does not balance: debits ${format(totalDebit)} != credits ${format(totalCredit)}.`);
   }
-  if (debits === 0 && credits === 0 && errors.length === 0) {
+  if (totalDebit.minor === BigInt(0) && totalCredit.minor === BigInt(0) && errors.length === 0) {
     errors.push("Entry total must be greater than zero.");
   }
 
-  return { valid: errors.length === 0, errors, totalDebit: format(debits), totalCredit: format(credits) };
+  return { valid: errors.length === 0, errors, totalDebit: format(totalDebit), totalCredit: format(totalCredit) };
 }
 
 /**
@@ -388,6 +406,6 @@ export async function trialBalance(
     accountId: r.accountId,
     debit: r.debit,
     credit: r.credit,
-    balance: format(decimal(Number(r.debit).toFixed(2)) - decimal(Number(r.credit).toFixed(2))),
+    balance: toNumericString(subMoney(parseNumericString(String(r.debit), "line debit"), parseNumericString(String(r.credit), "line credit"))),
   }));
 }

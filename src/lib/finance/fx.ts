@@ -25,6 +25,7 @@ import { eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { treasuryPositions } from "@/db/schema";
 import { unavailable, type ClassifiedValue, type EpistemicClass } from "./epistemics";
+import { currencyScale, mulRate, parseNumericString, sumMoney, toNumericString, type ScaledMinor } from "./exact-money";
 
 export const FX_ENGINE_VERSION = "fx-1.0.0";
 
@@ -209,7 +210,13 @@ export async function convert(input: {
     );
   }
 
-  const converted = (Number(input.amount) * Number(resolution.rate.rate)).toFixed(2);
+  // Exact decimal multiplication (BigInt minor units): amount × rate is never
+  // a float product. The result lands at the TARGET currency's ISO 4217 scale.
+  const converted = toNumericString(
+    mulRate(parseNumericString(input.amount, "amount"), parseNumericString(resolution.rate.rate, "rate"), {
+      targetScale: currencyScale(input.toCurrency),
+    }),
+  );
 
   return {
     amount: converted,
@@ -410,7 +417,7 @@ export async function sumMultiCurrency(input: {
     );
   }
 
-  let total = 0;
+  const parts: ScaledMinor[] = [];
   for (const a of input.amounts) {
     const c = await convert({
       amount: a.amount,
@@ -422,11 +429,11 @@ export async function sumMultiCurrency(input: {
     if (c.amount === null) {
       return unavailable("REQUIRES_AUTHORITY", c.reason ?? "Conversion unavailable.", "fx");
     }
-    total += Number(c.amount);
+    parts.push(parseNumericString(c.amount, "converted amount"));
   }
 
   return {
-    amount: total.toFixed(2),
+    amount: toNumericString(sumMoney(parts, currencyScale(input.targetCurrency))),
     currency: input.targetCurrency,
     epistemicClass: "DERIVED",
     sourceType: "fx:sum",

@@ -22,6 +22,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { journalEntries, journalLines, ledgerAccounts } from "@/db/schema";
 import type { EpistemicClass } from "./epistemics";
+import { moneyEquals, parseNumericString, subMoney, sumMoney, toNumericString } from "./exact-money";
 
 export const REPORTING_ENGINE_VERSION = "reporting-1.0.0";
 
@@ -176,7 +177,8 @@ export async function trialBalance(input: {
     accountCode: r.accountCode ?? null,
     debit: r.debit,
     credit: r.credit,
-    balance: (Number(r.debit) - Number(r.credit)).toFixed(2),
+    // Exact decimal arithmetic (BigInt minor units): never Number()/toFixed().
+    balance: toNumericString(subMoney(parseNumericString(r.debit, "line debit"), parseNumericString(r.credit, "line credit"))),
     currency: r.currency,
     // Aggregating posted lines yields a DERIVED figure, not a POSTED one.
     epistemicClass: r.accountCode === null ? "DATA_CONFLICT" : "DERIVED",
@@ -186,9 +188,11 @@ export async function trialBalance(input: {
         : null,
   }));
 
-  const totalDebits = rows.reduce((s, r) => s + Number(r.debit), 0).toFixed(2);
-  const totalCredits = rows.reduce((s, r) => s + Number(r.credit), 0).toFixed(2);
-  const balanced = Number(totalDebits) === Number(totalCredits);
+  const totalDebitsValue = sumMoney(rows.map((r) => parseNumericString(r.debit, "line debit")));
+  const totalCreditsValue = sumMoney(rows.map((r) => parseNumericString(r.credit, "line credit")));
+  const totalDebits = toNumericString(totalDebitsValue);
+  const totalCredits = toNumericString(totalCreditsValue);
+  const balanced = moneyEquals(totalDebitsValue, totalCreditsValue);
 
   const limitations: string[] = [];
   if (mixed) {
