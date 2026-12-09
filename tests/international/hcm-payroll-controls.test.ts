@@ -15,7 +15,7 @@
  *   * payroll-to-GL reconciliation totals and tax-determination linkage.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
   employees,
@@ -108,6 +108,18 @@ beforeAll(async () => {
 afterAll(async () => {
   for (const id of created.lines) await db.delete(payrollRunLines).where(eq(payrollRunLines.id, id));
   for (const id of created.runs) await db.delete(payrollRuns).where(eq(payrollRuns.id, id));
+  // Journal fixtures follow the Phase 5R purge discipline (see
+  // tests/finance/ledger-integrity.test.ts): the immutability triggers guard
+  // production history, so they are disabled only inside a try/finally to
+  // remove this suite's own fixture rows and are always re-enabled.
+  try {
+    await db.execute(sql`alter table journal_lines disable trigger user`);
+    await db.execute(sql`alter table journal_entries disable trigger user`);
+    for (const id of created.journals) await db.delete(journalEntries).where(eq(journalEntries.id, id));
+  } finally {
+    await db.execute(sql`alter table journal_entries enable trigger user`);
+    await db.execute(sql`alter table journal_lines enable trigger user`);
+  }
   for (const id of created.assignments) await db.delete(workforceAssignments).where(eq(workforceAssignments.id, id));
   for (const id of created.taxDets) await db.delete(taxDeterminations).where(eq(taxDeterminations.id, id));
   for (const id of created.taxRules) await db.delete(taxDeterminationRules).where(eq(taxDeterminationRules.id, id));

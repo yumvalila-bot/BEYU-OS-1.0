@@ -90,7 +90,7 @@ const FK_CHILDREN: Record<"payment_transactions" | "journal_entries", readonly s
  */
 const FOREIGN_FINANCIAL_CHILDREN: Record<"payment_transactions" | "journal_entries", readonly string[]> = {
   payment_transactions: [],
-  journal_entries: ["intercompany_transactions"],
+  journal_entries: ["intercompany_transactions", "payroll_runs"],
 };
 
 /**
@@ -99,6 +99,12 @@ const FOREIGN_FINANCIAL_CHILDREN: Record<"payment_transactions" | "journal_entri
  */
 const FINANCIAL_REFERENCES: ReadonlyArray<{ child: string; column: string; parent: "journal_entries" | "payment_transactions" }> = [
   { child: "intercompany_transactions", column: "finance_reference_id", parent: "journal_entries" },
+  // payroll_runs.gl_journal_id (HCM payroll accounting, POST_TO_GL) references a
+  // Finance OS journal once a payroll run is posted to the GL. That link is the
+  // payroll subledger's reconciliation to the ledger — financial truth in the
+  // HCM domain, not fixture noise — so its presence must stop the reset exactly
+  // like an intercompany reference rather than being silently detached.
+  { child: "payroll_runs", column: "gl_journal_id", parent: "journal_entries" },
 ];
 
 export type FixtureResetReport = {

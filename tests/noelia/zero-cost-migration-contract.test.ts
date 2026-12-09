@@ -24,11 +24,12 @@ describe("0086 file discipline", () => {
     };
     const entry = journal.entries.find((e) => e.idx === 86);
     expect(entry?.tag).toBe("0086_zero_cost_model_policy_and_local_embeddings");
-    // The head must be 0088 — a later migration has to update this deliberately.
-    // 0088 is the read-only enforcement half of 0087 and adds no table, column
+    // The head must match the drizzle/ folder head — a later migration has to
+    // update this deliberately. Last deliberate update 2026-12-09: head moved
+    // 0088 -> 0100 across the BIEG-FMT/Trust/Banking migration series.
     // or constraint, so the zero-cost contract asserted on 0086 is unaffected.
-    expect(journal.entries.at(-1)?.idx).toBe(88);
-    expect(journal.entries.at(-1)?.tag).toBe("0088_standards_catalogue_read_only");
+    expect(journal.entries.at(-1)?.idx).toBe(100);
+    expect(journal.entries.at(-1)?.tag).toBe("0100_banking_registry_connectors_transactions");
   });
 
   it("never hides the breakpoint token inside a comment", () => {

@@ -239,13 +239,18 @@ ALTER TABLE "bank_ingest_batches" FORCE ROW LEVEL SECURITY;--> statement-breakpo
 DROP POLICY IF EXISTS "bank_ingest_batches_tenant_isolation" ON "bank_ingest_batches";--> statement-breakpoint
 CREATE POLICY "bank_ingest_batches_tenant_isolation" ON "bank_ingest_batches" USING ("tenant_id" = ANY("beyu_tenant_ids"()) OR "beyu_global_scope"()) WITH CHECK ("tenant_id" = ANY("beyu_tenant_ids"()) OR "beyu_global_scope"());--> statement-breakpoint
 
+-- Runtime grants are role-existence-guarded exactly as in 0088: the beyu_runtime
+-- role is provisioned by scripts/setup-db-role.ts AFTER migrations run, so a
+-- bare GRANT fails a from-scratch clean install with SQLSTATE 42704.
 DO $$
 DECLARE t text;
 BEGIN
-  FOREACH t IN ARRAY ARRAY['bank_accounts','bank_account_applications','banking_consents','bank_signatory_mandates','bank_transactions','bank_ingest_batches'] LOOP
-    EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON %I TO beyu_runtime', t);
-  END LOOP;
-  EXECUTE 'GRANT SELECT ON bank_connectors TO beyu_runtime';
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'beyu_runtime') THEN
+    FOREACH t IN ARRAY ARRAY['bank_accounts','bank_account_applications','banking_consents','bank_signatory_mandates','bank_transactions','bank_ingest_batches'] LOOP
+      EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON %I TO beyu_runtime', t);
+    END LOOP;
+    EXECUTE 'GRANT SELECT ON bank_connectors TO beyu_runtime';
+  END IF;
 END $$;--> statement-breakpoint
 
 INSERT INTO "register_mappings" ("id","sheet_name","sheet_group","classification","canonical_table","owning_module","source_of_truth_owner","trigger_events","validation_requirements","approval_gates")

@@ -86,7 +86,15 @@ ALTER TABLE "trust_distribution_requests" ENABLE ROW LEVEL SECURITY;--> statemen
 ALTER TABLE "trust_distribution_requests" FORCE ROW LEVEL SECURITY;--> statement-breakpoint
 DROP POLICY IF EXISTS "trust_distribution_requests_tenant_isolation" ON "trust_distribution_requests";--> statement-breakpoint
 CREATE POLICY "trust_distribution_requests_tenant_isolation" ON "trust_distribution_requests" USING ("tenant_id" = ANY("beyu_tenant_ids"()) OR "beyu_global_scope"()) WITH CHECK ("tenant_id" = ANY("beyu_tenant_ids"()) OR "beyu_global_scope"());--> statement-breakpoint
-GRANT SELECT, INSERT, UPDATE, DELETE ON "trust_distribution_requests" TO beyu_runtime;--> statement-breakpoint
+-- Role-existence-guarded runtime grant (0088 pattern): beyu_runtime is created
+-- by scripts/setup-db-role.ts AFTER migrations, so a bare GRANT breaks clean
+-- installs with SQLSTATE 42704.
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'beyu_runtime') THEN
+    GRANT SELECT, INSERT, UPDATE, DELETE ON "trust_distribution_requests" TO beyu_runtime;
+  END IF;
+END $$;--> statement-breakpoint
 
 INSERT INTO "register_mappings" ("id","sheet_name","sheet_group","classification","canonical_table","owning_module","source_of_truth_owner","trigger_events","validation_requirements","approval_gates")
 SELECT v.id, v.sheet_name, v.sheet_group, v.classification, v.canonical_table, v.owning_module, v.source_of_truth_owner, v.trigger_events::jsonb, v.validation_requirements::jsonb, v.approval_gates::jsonb
