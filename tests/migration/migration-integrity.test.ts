@@ -157,15 +157,33 @@ describe("P2 — reconciliation against the canonical source", () => {
     expect(missingJournal).toEqual([...KNOWN_METADATA_DEBT.missingJournal].sort());
   });
 
-  it("the 0038/0039 snapshot collision is still present and still acknowledged", () => {
-    // Documented, not silently green: this is the exact condition that made
+  it("the 0038/0039 snapshot collision was REPAIRED and no collision remains", () => {
+    // Documented, not silently green: this collision used to make
     // `drizzle-kit generate` abort with exit 0, which blinded the old gate.
+    // It was repaired as a metadata-only fix during 0089 authoring (fresh
+    // unique id for 0039 with prevId=0038; 0048.prevId repointed) — no SQL
+    // rewritten. What must hold now: zero collisions detected, an empty
+    // acknowledgment register (a re-introduced collision would therefore be
+    // UNACKNOWLEDGED and fail this gate), and a structurally sound chain.
     const collisions = result.issues.filter(
       (i) => i.code === "SNAPSHOT_CHAIN_COLLISION" || i.code === "SNAPSHOT_ID_NOT_UNIQUE",
     );
-    expect(collisions.length).toBeGreaterThan(0);
-    expect(collisions.every((c) => c.subject === "0039")).toBe(true);
-    expect(collisions.every((c) => c.acknowledged)).toBe(true);
+    expect(collisions).toEqual([]);
+    expect([...KNOWN_METADATA_DEBT.chainCollision]).toEqual([]);
+
+    const snap = (n: string): { id: string; prevId: string } =>
+      JSON.parse(readFileSync(join(process.cwd(), "drizzle", "meta", `${n}_snapshot.json`), "utf8")) as {
+        id: string;
+        prevId: string;
+      };
+    const s37 = snap("0037");
+    const s38 = snap("0038");
+    const s39 = snap("0039");
+    const s48 = snap("0048");
+    expect(s38.prevId).toBe(s37.id);
+    expect(s39.prevId).toBe(s38.id);
+    expect(s48.prevId).toBe(s39.id);
+    expect(new Set([s37.id, s38.id, s39.id, s48.id]).size).toBe(4);
   });
 });
 

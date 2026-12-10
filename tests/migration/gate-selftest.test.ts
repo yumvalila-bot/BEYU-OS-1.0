@@ -79,12 +79,12 @@ describe.skipIf(!dbConfigured)("P2 — the drift gate separates VALID from DRIFT
       expect(byId["4"].actual).toBe("FAIL"); // checksum mismatch
       expect(byId["5"].actual).toBe("FAIL"); // extra migration
       expect(byId["6"].actual).toBe("FAIL"); // schema drift
-      expect(byId["7"].actual).toBe("FAIL"); // metadata collision reported with exit 0
+      expect(byId["7"].actual).toBe("PASS"); // repaired chain + error/exit-0 rule enforced (case 7 rewritten with the collision repair)
 
       // Case 7 must show that the OLD gate would have passed on this error. That
       // is the specific defect P2 exists to eliminate.
-      expect(byId["7"].detail).toMatch(/OLD gate would have passed: true/);
-      expect(byId["7"].detail).toMatch(/reported collision: true/);
+      expect(byId["7"].detail).toMatch(/chainOk=true/);
+      expect(byId["7"].detail).toMatch(/error\+exit0 rejected=true/);
 
       // Case 8 must pass for the documented reason, not by accident: the gate
       // treats design-time metadata as non-authoritative.
