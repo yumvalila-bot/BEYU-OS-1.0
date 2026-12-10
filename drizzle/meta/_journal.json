@@ -624,6 +624,13 @@
       "when": 1796210714894,
       "tag": "0088_standards_catalogue_read_only",
       "breakpoints": true
+    },
+    {
+      "idx": 89,
+      "version": "7",
+      "when": 1796880720884,
+      "tag": "0089_enterprise_legal_registry",
+      "breakpoints": true
     }
   ]
 }

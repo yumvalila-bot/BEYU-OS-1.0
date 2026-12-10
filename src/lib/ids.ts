@@ -258,6 +258,11 @@ export const ID_PREFIX = {
   contractSignature: "CSG",
   contractDispute: "CTD",
   legalDocumentLifecycle: "LDL",
+  /* Enterprise legal registry (X10THINK legal infrastructure). */
+  legalRegistry: "LGR",
+  legalTransition: "LGT",
+  legalConsistencyLink: "LCL",
+  networkGovernance: "NGV",
   /* Governed blockchain capability (execution/evidence technology under BEYU governance). */
   blockchainAnchor: "BCA",
   blockchainOracleSource: "BCO",

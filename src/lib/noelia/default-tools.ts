@@ -15,6 +15,7 @@ import { registerFamilyOfficeTools } from "@/lib/family/office/noelia-tools";
 import { registerAgricultureExportTools } from "@/lib/noelia/agriculture-export-tools";
 import { registerVizTools } from "@/lib/viz/noelia-tools";
 import { registerEnterpriseIntelligenceTools } from "@/lib/noelia/enterprise-intelligence-tools";
+import { registerLegalIntelligenceTools } from "@/lib/noelia/legal-intelligence-tools";
 import { registerMcmTools } from "@/lib/noelia/mcm-tools";
 import { registerCognitiveCoreTools } from "@/lib/noelia/cognitive/tools";
 import { can } from "@/lib/authz";
@@ -1525,6 +1526,14 @@ export function createDefaultNoeliaToolRegistry(
    * NONE: approval, posting and payment have no Noelia tool path and remain human-governed.
    */
   registerEnterpriseIntelligenceTools(registry);
+  /**
+   * Legal intelligence (X10THINK) — governed, read-only tools over the
+   * enterprise legal-document registry, its audited lifecycle history and the
+   * legal-to-code consistency register. Every tool is sideEffects NONE:
+   * transitions, approvals, dispute opening and consistency verdicts have no
+   * Noelia tool path and remain human-governed (`contracts:authority`).
+   */
+  registerLegalIntelligenceTools(registry);
   /**
    * Multi-Company Management — governed, read-only portfolio intelligence. The
    * tools are adapters over `src/lib/mcm/read-services.ts`, so the entity

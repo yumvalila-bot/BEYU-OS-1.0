@@ -470,8 +470,9 @@ export const CAPABILITY_IA: CapabilityGroup[] = [
       },
       {
         href: "/os/legal",
-        label: "Legal & Liability",
-        description: "Legal matters, obligations and exposure with human legal authority preserved.",
+        label: "Legal & Contracts",
+        description:
+          "Master legal-document registry across the institutional structure, legal matters, obligations and exposure — human legal authority preserved.",
         icon: "legal",
         visibility: { kind: "permission", permission: "legal:matter.read" },
       },
