@@ -323,6 +323,23 @@ export const PERMISSIONS = {
   "finance:waterfall.read": "Read waterfall configurations and runs",
   "finance:waterfall.simulate": "Simulate a waterfall distribution",
   "finance:waterfall.commit": "Commit a waterfall run (requires resolution)",
+  // Enterprise Cash Waterfall (0095). Split read / record / policy / run /
+  // approve: a single permission would let one grant carry both preparation
+  // and approval, the separation of duties this domain enforces.
+  "finance:cash.read": "Read cash positions, flow events, obligations, forecasts and waterfall runs",
+  "finance:cash.record": "Record cash positions, cash flow events and obligations",
+  "finance:cash.policy": "Create allocation policies (approval is a separate permission)",
+  "finance:cash.run": "Run the enterprise cash waterfall (calculation only)",
+  "finance:cash.approve": "Approve a cash allocation policy or waterfall run (authorizes no payment)",
+  // Investment & Distribution Waterfall (0096). A calculation is never a
+  // payment authorization: calculate / review / release are distinct
+  // capabilities and release still requires the six-role quorum in the
+  // distribution_run_approvals register.
+  "finance:distribution.read": "Read agreement terms, realized proceeds and distribution runs",
+  "finance:distribution.record": "Record agreement terms and realized investment proceeds",
+  "finance:distribution.calculate": "Calculate a distribution waterfall (calculation only)",
+  "finance:distribution.review": "Record one of the six governance reviews of a distribution run",
+  "finance:distribution.release": "Release a fully reviewed distribution for execution (posts no money)",
   "finance:tax.read": "Read tax strategy intelligence",
   "finance:tax.assess": "Assess tax strategy eligibility",
   "finance:tax.review": "Record a specialist review of a tax calculation or draft return",
@@ -426,6 +443,8 @@ export const PERMISSIONS = {
   // on family entitlement — MFA step-up, human only, REQUIRES_LEGAL_REVIEW.
   "familyoffice:trust.read": "Read trust instruments, provisions, trustee decisions and distribution records",
   "familyoffice:trust.manage": "Record trust instruments, jurisdiction-aware provisions (INERT without ratified legal effect), trustee decisions and distribution decision records (never a payment; consequential legal act — MFA step-up)",
+  "familyoffice:task.read": "Read the Family Office task register, lifecycle transitions and delegation records (coordination only — the Family Office never owns Trust or company assets)",
+  "familyoffice:task.manage": "Request, classify, assign, verify authority, approve (never one's own), execute and close Family Office tasks; record and revoke task delegations (coordination only; authority is verified by reference, never inferred)",
   // Governed contracting domain (X10THINK master program, §13–§22, §37–§39).
   //
   // ONE governed contract lifecycle capability inside BEYU OS — deliberately
@@ -685,6 +704,14 @@ export const HIGH_RISK_PERMISSIONS: PermissionCode[] = [
   "finance:payments.authorize",
   "finance:settlement.manage",
   "finance:waterfall.commit",
+  // Approving a cash policy/run or reviewing/releasing a distribution is a
+  // consequential financial governance act on the same footing as committing a
+  // waterfall run (MFA step-up). Release still requires the six-role quorum of
+  // DISTINCT principals and never posts money or journals.
+  "finance:cash.policy",
+  "finance:cash.approve",
+  "finance:distribution.review",
+  "finance:distribution.release",
   "family:beneficiary.manage",
   // Changing an insurance beneficiary designation changes who receives a
   // contingent death benefit. It is a consequential legal act on the same
@@ -1089,6 +1116,7 @@ export const ROLES: Record<
       "equity:esop.read",
       "equity:dilution.read",
       "familyoffice:trust.read",
+      "familyoffice:task.read",
       // Governed contracting oversight (explicit grant, A-06-1): the CEO progresses the
       // lifecycle and reads the evidence ledger. No money movement is granted here —
       // CAP_POSTING, the Finance posting engine, the ownership registry and HCM remain
@@ -1253,6 +1281,20 @@ export const ROLES: Record<
       "finance:waterfall.read",
       "finance:waterfall.simulate",
       "finance:waterfall.commit",
+      // Enterprise Cash Waterfall + Investment & Distribution Waterfall
+      // (migrations 0095/0096). Finance OS authority rests with the Group CFO
+      // (Constitution Art. 5); these are record/calculation/approval verbs
+      // only — none of them posts money, moves cash or authorizes a payment.
+      "finance:cash.read",
+      "finance:cash.record",
+      "finance:cash.policy",
+      "finance:cash.run",
+      "finance:cash.approve",
+      "finance:distribution.read",
+      "finance:distribution.record",
+      "finance:distribution.calculate",
+      "finance:distribution.review",
+      "finance:distribution.release",
       "finance:tax.read",
       "finance:tax.assess",
       "finance:tax.approve",
@@ -1388,6 +1430,8 @@ export const ROLES: Record<
       "equity:dilution.simulate",
       "familyoffice:trust.read",
       "familyoffice:trust.manage",
+      "familyoffice:task.read",
+      "familyoffice:task.manage",
       "foundation:registry.read",
       "foundation:structure.read",
       "foundation:governance.read",
@@ -1602,6 +1646,8 @@ export const ROLES: Record<
       // and legal enforceability stays REQUIRES_LEGAL_REVIEW.
       "familyoffice:trust.read",
       "familyoffice:trust.manage",
+      "familyoffice:task.read",
+      "familyoffice:task.manage",
       // Cap-table visibility for succession/liquidity planning (read-only).
       "equity:cap-table.read",
       "equity:vesting.read",

@@ -54,7 +54,10 @@ const migration = read("drizzle/0087_standards_accreditation_framework.sql");
 const journal = JSON.parse(read("drizzle/meta/_journal.json")) as { entries: Array<{ tag: string }> };
 
 describe("closed vocabularies match the framework exactly", () => {
-  it("source classes are exactly the ten mandated classes", () => {
+  it("source classes are exactly the mandated classes", () => {
+    // The ten framework classes plus the four BIEG-FMT international-standards
+    // classes added by migration 0089 (IFRS/IFRS-SME accounting standards and
+    // principles/governance frameworks — metadata taxonomy only, never law).
     expect([...STANDARDS_SOURCE_CLASSES]).toEqual([
       "STATUTORY_LAW",
       "REGULATORY_REQUIREMENT",
@@ -66,6 +69,10 @@ describe("closed vocabularies match the framework exactly", () => {
       "INTERNAL_BEYU_POLICY",
       "PROFESSIONAL_GUIDANCE",
       "BEST_PRACTICE",
+      "IFRS_ACCOUNTING_STANDARD",
+      "IFRS_SME_STANDARD",
+      "PRINCIPLES_FRAMEWORK",
+      "GOVERNANCE_PRINCIPLES",
     ]);
   });
 
@@ -304,7 +311,7 @@ describe("migration 0087 — discipline and boundary enforcement", () => {
     // SELECT-only policy on standards_catalogue). The head moves because a
     // migration was added; the discipline assertions below still target 0087,
     // which 0088 does not modify.
-    expect(journal.entries.at(-1)?.tag).toBe("0088_standards_catalogue_read_only");
+    expect(journal.entries.at(-1)?.tag).toBe("0103_tax_event_authority_ref");
   });
 
   it("every statement ends with exactly one statement-breakpoint and no comment carries one", () => {

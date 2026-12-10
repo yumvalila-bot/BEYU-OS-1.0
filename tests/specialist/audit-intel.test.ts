@@ -870,6 +870,24 @@ describe("audit module — never mutates the ledger it inspects", () => {
       -- written by or read as the audit ledger (recordAudit still owns audit_log alone).
       -- Excluded by exact name so this guard still fails if the audit module ever defines a table.
         and table_name not in ('contract_lifecycle_events', 'contract_obligation_events', 'blockchain_events', 'blockchain_oracle_readings', 'smart_contract_registry', 'governance_calendar_events', 'communication_delivery_events', 'communication_security_events', 'communication_webhook_events', 'pe_exit_events', 'legal_entity_lifecycle_events', 'mcm_integration_events')
+      -- Domain event ledgers added by later programmes, each append-only in its
+      -- own domain and none written by or read as the audit ledger (recordAudit
+      -- still owns audit_log alone): control_change_events (drizzle/0090,
+      -- IFRS 10 control/consolidation-scope change ledger), cash_flow_events
+      -- (drizzle/0095, Enterprise Cash Waterfall actuals-only ledger), and
+      -- trust_income_events / trust_investment_income_events (drizzle/0098,
+      -- Trust finance income/capital event registers). Excluded by exact name so
+      -- this guard still fails if the audit module itself ever defines a table.
+        and table_name not in ('control_change_events', 'cash_flow_events', 'trust_income_events', 'trust_investment_income_events')
+      -- BIEG-FMT tax-integrity event ledgers (drizzle/0102): business_events
+      -- (the capture-once source of truth), tax_events (separately-identified
+      -- obligations) and event_status_history (their append-only transition
+      -- ledger). Each is guarded by its own immutable-identity triggers and
+      -- tenant RLS; they are written by the finance event/tax engines and none
+      -- is written by or read as the audit ledger (recordAudit still owns
+      -- audit_log alone). Excluded by exact name so this guard still fails if
+      -- the audit module itself ever defines a table.
+        and table_name not in ('business_events', 'tax_events', 'event_status_history')
       order by table_name
     `)).map((r) => r.table_name);
     // The ledger-domain tables: baseline + internal_event_receipts (Phase 8
