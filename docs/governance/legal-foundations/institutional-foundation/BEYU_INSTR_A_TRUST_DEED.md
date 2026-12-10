@@ -295,6 +295,22 @@
 
 **8.22 Delegation of office.** A Trustee may not delegate the office of trustee or the core fiduciary discretion, except: (a) to a co-Trustee; (b) as permitted by clause 11.1(i) and the Constitution; or (c) as permitted by law. Delegation of a function does not relieve the delegating Trustee of accountability for supervision of the delegate.
 
+**8.23 Trustee removal and replacement.**
+
+(a) **Consolidated procedure.** Removal of a Trustee is carried out under clause 8.8 and this clause; replacement is carried out under clauses 8.4, 8.11 and 8.12. This clause states the procedure that applies to every removal and replacement, so that the office of Trustee is never left vacant for longer than clause 8.11 permits.
+
+(b) **Grounds, notice and response.** A removal under clause 8.8(a)–(c) is effected by written notice stating: the ground relied on; the effective date; the authority exercising it (the Settlor, the Protector or a Board resolution); and the name of the proposed replacement, if any. Where the ground is contested, the Trustee is given a reasonable opportunity to respond — not less than fourteen (14) days, or such shorter period as urgency under clause 8.9 requires — before the decision is taken, and the response, the decision and the reasons are recorded.
+
+(c) **Schedule 6 consents.** Where the removal or the appointment of the replacement is a Reserved Matter or otherwise requires a consent under Schedule 6, the removal and the replacement take effect only when that consent has been obtained.
+
+(d) **Effect of removal.** On the effective date the removed Trustee ceases to exercise Trustee powers and shall hand over all Trust records, seals, keys, credentials and instruments of the Trust to the remaining Trustees or, if there are none, to the successor authority under clause 8.4(b). The removed Trustee remains accountable for acts and omissions during the tenure, and the indemnity, insurance and expense provisions in clauses 8.15 to 8.17 continue to apply in respect of that tenure on the same terms.
+
+(e) **Continuity of the Board.** The remaining Trustees continue to act notwithstanding the removal, provided the minimum composition in clause 8.3 is met. If the removal would leave the Board below that minimum or without any Trustee, the vacancy is filled under clause 8.4(b) within the period stated in clause 8.11; until a replacement has accepted office, the authority under clause 8.4(b) may exercise trustee powers only to the extent necessary to appoint a replacement and to preserve the Trust, and shall record and report every such act to the Family Council at its next meeting.
+
+(f) **Replacement safeguards.** A replacement Trustee is subject to eligibility under clause 8.2, due diligence, acceptance under clause 8.5 and any consent required by Schedule 6, and is recorded in the Trust register of officeholders together with the removal that created the vacancy.
+
+(g) **Records and reporting.** Every removal and replacement is recorded in the register of officeholders with the date, ground, authority, consents obtained and the successor's acceptance reference. A removal for cause is reported to the Family Council under clause 8.8 without privileged deliberative detail.
+
 ## 9. The Protector and Board procedure
 
 **9.1 Office of Protector.** The Settlor may constitute the office of Protector as an office of **oversight only**. The Protector is **not a trustee**, does not hold legal or beneficial title to any Trust property, has no discretion over Distributions, and may exercise only the powers expressly conferred by this deed, the Constitution and Schedule 5.
@@ -463,6 +479,18 @@
 
 **12.12 No beneficiary action against trustees without internal process.** A Beneficiary shall first use the internal process in clause 21 before commencing proceedings, save where urgent protective relief is required or where a minor's representative acts to protect the minor's interests.
 
+**12.13 Spendthrift provision.**
+
+(a) **No assignment or anticipation.** No Beneficiary may assign, charge, anticipate, declare a trust over, or otherwise deal with any interest in the Trust Fund or any right to receive a Distribution, whether by way of sale, settlement, attachment, sequestration, bankruptcy or operation of law. A purported assignment or charge of such an interest is void to the fullest extent permitted by applicable law [COUNSEL TO CONFIRM as to the enforceability of spendthrift provisions under Tanzanian law].
+
+(b) **No creditor reach beyond the law.** A creditor of a Beneficiary may reach only such interest or Distribution as applicable law permits, and then only after the Distribution has been made to or for the benefit of that Beneficiary and only to the extent of a debt established by a court of competent jurisdiction. Nothing in this clause excludes or limits any right that applicable law does not permit to be excluded [COUNSEL TO CONFIRM].
+
+(c) **Payment modes preserve the bar.** Distributions may be paid to third parties under clause 13.7, held in a designated sub-account, or deferred under clause 13.8, without any part becoming property of the Beneficiary that is available to creditors by reason only of that arrangement.
+
+(d) **Interaction with other provisions.** This clause operates alongside the disclaimer right in clause 12.9, the exclusion provisions in clause 12.7 and the Trustees' powers under Part H, and does not restrict any power of the Trustees.
+
+(e) **Severability.** If and to the extent this clause is invalid or unenforceable under applicable law, it is severed to the minimum extent necessary under clause 23.2, and the remaining provisions of this deed continue in effect.
+
 [[PAGEBREAK]]
 
 # PART H — DISTRIBUTIONS AND BENEFICIARY WELFARE
@@ -525,6 +553,20 @@
 **13.13 No entitlement to particular assets.** No Beneficiary is entitled to demand distribution of any particular asset; the Trustees may satisfy a Distribution in cash or in kind with consent of the recipient.
 
 **13.14 Taxation of Distributions.** Distributions are made without deduction for taxes charged on the Trust unless required by law; the Trustees shall apply section 52(2)-type and withholding rules as advised by tax counsel [COUNSEL TO CONFIRM — see Legal Research Memorandum Q-T-05], and shall provide any certificates required by law to recipients.
+
+**13.15 Discretionary Distribution clause.**
+
+(a) **Discretionary character.** Every Distribution under this Part is discretionary. No Beneficiary has an entitlement to any Distribution, to any frequency of Distribution, or to any particular asset, and no expectation under clause 12.5(d) confers a right to demand payment. The Trustees may grant, refuse, vary, suspend or cease a Distribution on recorded grounds.
+
+(b) **Differential treatment permitted.** In exercising the discretion the Trustees may treat Beneficiaries differently within and between Beneficiary Classes, provided they act in good faith, for proper purposes, with regard to the factors in clause 13.1, and consistently with the Distribution Policy in Schedule 8.
+
+(c) **Withholding and accrual.** The Trustees may withhold a Distribution entirely, or resolve that an approved Distribution accrues without interest until a stated condition or date, where liquidity, the interests of other classes, professional tax advice or the purposes of clause 4 so require. A decision to withhold or accrue is recorded under clause 13.6 and is appealable under clause 21.
+
+(d) **Reliance on advice.** The Trustees may rely in good faith on written advice from qualified legal, tax or medical professionals on matters within their expertise, and are not liable for a Distribution made on that advice except for that Trustee's own fraud, dishonesty or bad faith.
+
+(e) **Record of the decision.** The written record required by clause 13.6 is evidence of the exercise of the discretion, subject to review under clause 21 and to applicable law [COUNSEL TO CONFIRM].
+
+(f) **No variation by conduct.** No course of dealing, regularity of payment, or statement made to a Beneficiary converts a discretionary Distribution into a fixed entitlement or creates a precedent-binding obligation on the Trustees.
 
 [[PAGEBREAK]]
 
@@ -769,6 +811,16 @@ Duplicate accounting entries and duplicate recognition of the same income or exp
 **21.4 Continuing administration.** Unless a court orders otherwise or the dispute makes it impossible, the Trust continues to be administered during any dispute, and Trustees are not required to act on a matter that is the subject of a genuine dispute until it is resolved.
 
 **21.5 Settlement.** The Board may settle any claim on terms recorded in writing, with reasons, and where the settlement concerns a Reserved Matter, with the consents required by Schedule 6.
+
+**21.6 No contest provision.**
+
+(a) **Internal process first.** A Beneficiary, or a person claiming through a Beneficiary, shall not commence proceedings, contest validity, or challenge any exercise of discretion under this deed except after using the graduated process in clause 21.1 — save for urgent protective relief, and save where a minor's representative acts to protect the minor's interests (clause 12.12).
+
+(b) **Carve-outs preserved.** Nothing in this clause: (i) prevents a challenge brought in good faith to the validity of this deed or of an amendment, or to acts of a Trustee involving fraud, dishonesty or bad faith, where a court or tribunal determines the challenge to be well founded; (ii) prevents any complaint, report or cooperation with a regulator, law-enforcement agency or court; (iii) limits the information rights in clause 12.11; or (iv) affects the position of a minor or an incapacitated person, which is governed by clauses 12.11, 12.12 and 21.3.
+
+(c) **Consequence of an unsuccessful contest.** Where a contest commenced otherwise than in reliance on a carve-out in (b) is determined against the challenger, or is discontinued after the Trustees have incurred costs, the Trustees may — acting in good faith and consistently with clause 21.2 — decline to make Distributions to the challenger for such period and on such terms as they record with reasons, and may recover the Trust's reasonable costs of the contest, in each case only so far as applicable law permits and without leaving a Primary Beneficiary's basic needs unprovided for [COUNSEL TO CONFIRM as to the enforceability of no-contest and forfeiture provisions under Tanzanian law].
+
+(d) **No forfeiture of vested rights.** Nothing in this clause operates to forfeit or invalidate a Distribution already made or a right already vested, or to defeat a spouse's or creditor's lawful claims where applicable law so provides [COUNSEL TO CONFIRM].
 
 [[PAGEBREAK]]
 
