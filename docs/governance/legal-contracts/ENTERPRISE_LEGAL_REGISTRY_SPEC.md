@@ -107,6 +107,18 @@ contract status into the registry (and the result carries `mirroredSection22`):
 | SUPERSEDED / WITHDRAWN / ARCHIVED / LEGAL_HOLD | same value |
 | anything else | no mirror (null) |
 
+### 4a. Applicability engine (Phase 0 gap G-12) — `src/lib/legal/applicability.ts`
+
+Pure module (no I/O, no DB, no clock): answers "does this registry document apply
+to this target context?" from facets already stored on registry rows (entity
+code, jurisdiction facet, optional sector facet). Fail-closed: unknown/missing
+facet → `applicable: false` with an explicit reason. Mainland and Zanzibar are
+separated (a Mainland facet never applies in Zanzibar and vice versa; `TZ` covers
+both unless narrowed); entity scoping follows the parent chain or
+`MULTI_INSTITUTION`; sector facets only ever narrow (conflict denies). It never
+decides legal validity — only facet compatibility (`PENDING_COUNSEL` remains for
+legal effect). Tests: `tests/legal/applicability.test.ts` — 22/22.
+
 ## 5. Consistency engine (`src/lib/legal/consistency.ts`)
 
 Links smart contracts to legal documents with a verifiable agreement version:
@@ -198,10 +210,11 @@ transitions, or records a consistency verdict. The frozen tool-name guard
 | Lifecycle engine unit | `tests/legal/lifecycle.test.ts` | green |
 | Registry + seed unit | `tests/legal/registry.test.ts` | green |
 | Consistency unit | `tests/legal/consistency.test.ts` | green |
-| **Total `tests/legal`** | | **43/43 PASS** |
+| Applicability unit (gap G-12) | `tests/legal/applicability.test.ts` | 22/22 green |
+| **Total `tests/legal`** | | **65/65 PASS** |
 | Contract/authority regression | `tests/contracts tests/smart-contracts tests/blockchain tests/authority` | 6 files, 251 passed, 0 failed |
 | Migration gates + head labels | `tests/migration`, `tests/compliance/standards-framework`, sector head-tag tests | green after deliberate 0089 updates |
-| Full CI-equivalent regression | `npm test` with production server (`BEYU_TEST_BASE_URL`, canonical domain env) | see FINAL REPORT §J for exact numbers |
+| Full CI-equivalent regression | `npm test` with production server (`BEYU_TEST_BASE_URL`, canonical domain env) | **424 files: 420 passed, 4 skipped, 0 failed · 6776 tests: 6728 passed, 0 failed** |
 
 No test was weakened to achieve green: the three head-tag assertions were updated
 deliberately (their own comments designate them as deliberate updates), the
@@ -227,7 +240,7 @@ guard was extended with an explicit comment.
 ```bash
 NODE_OPTIONS="--max-old-space-size=6144" npx tsc --noEmit   # 0 errors
 npm run lint                                                  # 0 errors
-npx vitest run tests/legal                                   # 43/43
+npx vitest run tests/legal                                   # 65/65 (43 + applicability 22)
 npx tsx --env-file=.env scripts/migration/schema-drift.ts    # SCHEMA DRIFT PASSED
 npm test                                                     # full regression
 ```

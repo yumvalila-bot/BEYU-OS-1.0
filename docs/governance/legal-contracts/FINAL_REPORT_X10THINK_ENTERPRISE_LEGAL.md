@@ -59,6 +59,29 @@ Baseline proof at audit time: `npm ci` → fresh PG16 → migrate → seed →
 
 ## C. Workstream A — institutional foundation completion
 
+### C.1 Trust Deed amendments — four clauses added (2026-12-10)
+
+**Document:** BeYu Family Trust Deed —
+`docs/legal/beyu-family-trust/01-establishment/BEYU_FAMILY_TRUST_DEED.docx/.pdf`
+(source: `docs/governance/legal-foundations/institutional-foundation/BEYU_INSTR_A_TRUST_DEED.md`).
+Appended within their natural Parts so **no existing clause number or
+cross-reference shifted**:
+
+| New clause | Part | Substance |
+|---|---|---|
+| **12.13 Spendthrift provision** | G — Beneficiaries | No assignment/anticipation/charge of any beneficiary interest (void to the fullest extent permitted by law [COUNSEL TO CONFIRM]); creditor reach only as applicable law permits, after distribution, per court determination; payment modes (third-party payees, sub-accounts, deferral) preserve the bar; interaction with disclaimer/exclusion/Part H; severability under clause 23.2. |
+| **13.15 Discretionary Distribution clause** | H — Distributions | Every distribution discretionary — no entitlement to any sum, frequency or asset; differential treatment permitted within clause 13.1/Schedule 8; withholding/accrual recorded and appealable; reliance on professional advice (liability only for fraud/dishonesty/bad faith); written record as evidence subject to clause 21; no variation by conduct. |
+| **21.6 No contest provision** | O — Disputes | Graduated internal process first (clause 21.1) with urgent-relief and minor-representative carve-outs; carve-outs preserved (good-faith validity/fraud challenges determined by a court, regulator/law-enforcement cooperation, clause 12.11 information rights, minors/incapacitated persons); consequences of an unsuccessful contest only so far as law permits with basic needs preserved [COUNSEL TO CONFIRM]; no forfeiture of vested rights or lawful creditor/spouse claims. |
+| **8.23 Trustee removal and replacement** | E — Trustees | Consolidated procedure alongside 8.8/8.4/8.11/8.12: written grounds + ≥14-day response window (or urgency under 8.9) with recorded reasons; Schedule 6 consents condition effectiveness; handover duties, continuing accountability and 8.15–8.17 survival after removal; Board-continuity fallback under 8.4(b) limited to appointment + preservation; replacement safeguards (8.2/8.5/Schedule 6/register); records + Family Council reporting.
+
+Verification: `build.py --only A01` rendered 1/1; python-docx confirms each clause
+appears exactly once in the DOCX; pypdf confirms all four in the 43-page PDF;
+`qa.py` **20/20 PASS**. The deed remains **DRAFT — SUBJECT TO LEGAL REVIEW,
+FOUNDER APPROVAL AND FORMAL EXECUTION**; signature blocks stay blank; nothing is
+marked signed/adopted/executed/registered.
+
+### C.2 Prior foundation deliverables (preserved)
+
 The 17 institutional-foundation deliverables and the 234-document legal framework
 (207 rendered, QA 20/20, FINAL REPORT at
 `docs/legal/implementation/FINAL_REPORT_BEYU_LEGAL_FRAMEWORK.md`, commits
@@ -187,7 +210,7 @@ fail-closed registry machinery (Phase 0: EXISTS_AND_VERIFIED) is unchanged.
 | `npx vitest run tests/legal` (incl. applicability) | 43/43 + 22/22 PASS |
 | Baseline regression `tests/contracts tests/smart-contracts tests/blockchain tests/authority` | 6 files, 251 passed, 0 failed |
 | Contract-trio fixes (`p1-migration-labels`, `zero-cost-migration-contract`, `agent-surface-guard`) | 30/30 PASS after deliberate updates |
-| Full CI-equivalent regression (`npm test` with production server on :3100, `BEYU_TEST_BASE_URL` + canonical-domain env, `BEYU_ALLOW_LOCAL_PLAINTEXT_DB=1`, `MFA_ENCRYPTION_KEY` set) | **PENDING_FINAL_RUN** |
+| Full CI-equivalent regression (`npm test` with production server on :3100, `BEYU_TEST_BASE_URL` + canonical-domain env, `BEYU_ALLOW_LOCAL_PLAINTEXT_DB=1`, `MFA_ENCRYPTION_KEY`/`AUTH_SECRET` set) | **GREEN — 424 files: 420 passed, 4 skipped, 0 failed · 6776 tests: 6728 passed, 17 skipped, 31 todo, 0 failed** |
 
 Test-integrity statements (no test was weakened):
 - Three head-tag assertions were updated `0088_standards_catalogue_read_only` →
@@ -204,6 +227,18 @@ Test-integrity statements (no test was weakened):
   exists so metadata debt cannot GROW unnoticed).
 - `FROZEN_TOOL_NAMES` extended with the four legal tools (comment: no transition
   or verdict tool exists).
+
+Failure history (transparent, all root-caused; final run above is green):
+- Pre-triage full run: 12 failed files / 35 failed tests — head-tag pins, frozen-tool
+  list, 0089 register entry, collision assertions, missing governance DB role.
+- Server started without `AUTH_SECRET`/`MFA_ENCRYPTION_KEY` in `.env`: every login
+  500'd (`could not authenticate`) → 44 failed files. Keys added to gitignored `.env`
+  (CI sets them explicitly), a leftover disposable test trigger/function
+  (`test_appt_origin_unknown_failure`, from an interrupted run) dropped via the admin
+  DSN — all 44 files passed on re-run.
+- HTTP 429s during repeated same-minute re-runs were rate-limiter artefacts (the
+  exact condition `scripts/verify.mjs` documents); isolated re-runs after the 60 s
+  window passed. Use `npm run verify` (65 s cooldowns) for hand-run verification.
 
 ## K. Migrations and database safety
 
