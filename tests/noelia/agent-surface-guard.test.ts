@@ -84,7 +84,14 @@ const FROZEN_TOOL_NAMES = [
   "knowledge.rag.search",
   "knowledge.replace",
   "legal.authority.status",
+  // X10THINK legal intelligence — read-only registry/consistency reporting.
+  // Transitions, approvals and consistency verdicts have NO tool path; they
+  // remain human-governed (`contracts:authority`) in a reviewed change.
+  "legal.consistency.check",
   "legal.knowledge.query",
+  "legal.registry.lifecycle",
+  "legal.registry.search",
+  "legal.registry.summary",
   // MCM (multi-company) read-only portfolio intelligence. Each is an adapter over
   // `src/lib/mcm/read-services.ts` with `sideEffects: NONE` — company creation,
   // lifecycle transitions, ownership validation, filings, intercompany

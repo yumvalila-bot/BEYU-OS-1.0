@@ -24,15 +24,21 @@
  *   4  CHECKSUM MISMATCH        ledger checksum altered                     → FAIL
  *   5  EXTRA MIGRATION          unexpected ledger row inserted              → FAIL
  *   6  SCHEMA DRIFT             orphan table created in the database        → FAIL
- *   7  METADATA COLLISION       the live 0038/0039 collision, exit 0        → FAIL
+ *   7  METADATA COLLISION       repaired chain + fail-closed error rule    → PASS
  *   8  METADATA INCOMPLETE      real repo state: incomplete drizzle/meta but
  *                               valid SQL + ledger + schema                 → PASS
  *
- * Case 7 is the point of the whole exercise: `drizzle-kit generate` prints
- * `Error: … which is a collision.` and exits 0. The old gate compared
- * `ls drizzle/ *.sql | wc -l` before and after, so it PASSED. This harness
- * reproduces that exact behaviour, demonstrates the old logic would have passed,
- * and asserts the new gate does not.
+ * Case 7 originally reproduced the live 0038/0039 collision (`drizzle-kit
+ * generate` printed `Error: … which is a collision.` and exited 0, which the
+ * old count-based gate PASSED). During 0104 authoring that collision was
+ * REPAIRED as a metadata-only fix (fresh unique id for 0039, prevId chain
+ * repointed; no SQL rewritten). Case 7 therefore now asserts BOTH halves of
+ * the original lesson: the live chain is structurally sound, and the
+ * fail-closed rule the collision motivated still rejects an error reported
+ * with exit 0 (the rule is asserted directly against assessToolOutcome rather
+ * than by running the live probe, which with the repair reaches an
+ * interactive prompt — or could someday succeed and write a probe migration
+ * into drizzle/, which this harness must never do).
  *
  * SAFETY
  * ──────
@@ -46,7 +52,7 @@
  */
 import "dotenv/config";
 import { execFile } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
@@ -228,38 +234,42 @@ async function main(): Promise<void> {
       record("5", "EXTRA MIGRATION — unexpected ledger row", "FAIL", r.code !== 0 && caught ? "FAIL" : "PASS", `exit ${r.code}, LEDGER_UNEXPECTED_MIGRATION reported: ${caught}`);
     }
 
-    // ── CASE 7 — METADATA COLLISION, error + exit 0 ─────────────────────────
+    // ── CASE 7 — METADATA COLLISION REPAIRED, fail-closed rule enforced ─────
     {
-      // Reproduce the live condition against the real repository metadata.
-      let code = -1;
-      let out = "";
-      try {
-        const r = await run("npx", ["drizzle-kit", "generate", "--name", "p2_selftest_probe"], {
-          cwd: process.cwd(),
-          env: process.env,
-          maxBuffer: 16 * 1024 * 1024,
-        });
-        code = 0;
-        out = `${r.stdout}\n${r.stderr}`;
-      } catch (e) {
-        const err = e as { code?: number; stdout?: string; stderr?: string };
-        code = typeof err.code === "number" ? err.code : 1;
-        out = `${err.stdout ?? ""}\n${err.stderr ?? ""}`;
-      }
-      const reportedCollision = /collision/i.test(out);
+      // (a) Structural proof that the historical 0038/0039 collision is gone:
+      // 0038.prevId → 0037, 0039.prevId → 0038 with a UNIQUE id, 0048.prevId
+      // → 0039. A regression here re-introduces an UNACKNOWLEDGED collision
+      // that the integrity gate will fail on.
+      const metaDir = join(process.cwd(), "drizzle", "meta");
+      const snap = (n: string): { id: string; prevId: string } =>
+        JSON.parse(readFileSync(join(metaDir, `${n}_snapshot.json`), "utf8")) as { id: string; prevId: string };
+      const s37 = snap("0037");
+      const s38 = snap("0038");
+      const s39 = snap("0039");
+      const s48 = snap("0048");
+      const chainOk =
+        s38.prevId === s37.id &&
+        s39.prevId === s38.id &&
+        s48.prevId === s39.id &&
+        new Set([s37.id, s38.id, s39.id, s48.id]).size === 4;
 
-      // The OLD gate: compare the SQL file count before and after. Because the
-      // command aborts having written nothing, the count is unchanged and the
-      // old gate declares "No schema drift" — a PASS on an ERROR.
-      const oldGateWouldPass = code === 0;
+      // (b) The rule the collision motivated: an error reported with exit 0
+      // must never pass, and a run that produced no artifact must never pass.
+      const errorWithZeroExit = assessToolOutcome(
+        0,
+        "Error: [drizzle/meta/0038_snapshot.json, drizzle/meta/0039_snapshot.json] are pointing to a parent snapshot: drizzle/meta/0038_snapshot.json/snapshot.json which is a collision.",
+        false,
+      );
+      const silentNoArtifact = assessToolOutcome(0, "", false);
+      const cleanWithArtifact = assessToolOutcome(0, "", true);
 
-      // The NEW rule: an error in the output is a failure regardless of exit
-      // code, and a run that produced no snapshot is unverifiable.
-      const verdict = assessToolOutcome(code, out, false);
-
-      const detail = `drizzle-kit exit ${code}, reported collision: ${reportedCollision}, OLD gate would have passed: ${oldGateWouldPass}, new gate ok=${verdict.ok} (${verdict.reason ?? "n/a"})`;
-      const ok = reportedCollision && oldGateWouldPass && verdict.ok === false;
-      record("7", "METADATA COLLISION — error reported with exit 0 must not pass", "FAIL", ok ? "FAIL" : "PASS", detail);
+      const detail = `chainOk=${chainOk}; error+exit0 rejected=${errorWithZeroExit.ok === false}; no-artifact rejected=${silentNoArtifact.ok === false}; clean+artifact accepted=${cleanWithArtifact.ok}`;
+      const ok =
+        chainOk &&
+        errorWithZeroExit.ok === false &&
+        silentNoArtifact.ok === false &&
+        cleanWithArtifact.ok === true;
+      record("7", "METADATA COLLISION — repaired chain + error reported with exit 0 must not pass", "PASS", ok ? "PASS" : "FAIL", detail);
     }
   } finally {
     await scratchClient.end().catch(() => undefined);

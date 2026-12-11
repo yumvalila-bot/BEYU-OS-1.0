@@ -106,6 +106,7 @@ export const RUNTIME_TABLE_ALLOWLIST = [
   "beyu_migrations",
   "blockchain_anchors",
   "blockchain_events",
+  "blockchain_network_governance",
   "blockchain_oracle_readings",
   "blockchain_oracle_sources",
   "blockchain_reconciliation_runs",
@@ -322,6 +323,8 @@ export const RUNTIME_TABLE_ALLOWLIST = [
   "leaver_cases",
   "ledger_accounts",
   "legal_document_lifecycle",
+  "legal_document_registry",
+  "legal_document_transitions",
   "legal_entities",
   "legal_matters",
   "metric_definitions",
@@ -428,6 +431,7 @@ export const RUNTIME_TABLE_ALLOWLIST = [
   "service_principals",
   "sessions",
   "share_classes",
+  "smart_contract_legal_links",
   "smart_contract_registry",
   "source_of_truth",
   "strategic_objectives",
@@ -616,6 +620,10 @@ export const RUNTIME_READ_ONLY_TABLES = [
   // MCM reference/configuration: readable, never runtime-mutable (0076 restrictive
   // policies enforce the same fact in the database).
   "fx_rates",
+  // Global network catalogue (0104): reference facts for the deploy gate.
+  // Restrictive policies in the migration already forbid runtime writes;
+  // status changes are governed admin migrations after human review.
+  "blockchain_network_governance",
   "mcm_country_profiles",
   "mcm_integration_contracts",
   "admin_bootstrap_state",
@@ -718,6 +726,11 @@ export const RUNTIME_NO_DELETE_TABLES = [
   "compliance_standards_records",
   "standards_crosswalk",
   "standards_change_monitor",
+  // Enterprise legal registry (0104). Registry rows move by state transition
+  // (UPDATE), never by deletion — VOIDED/ARCHIVED/DISPOSED are states; the
+  // legal-to-code consistency links are re-verified in place, never dropped:
+  "legal_document_registry",
+  "smart_contract_legal_links",
   // MCM evidence and record tables (0077 restrictive RLS hardening). These carry
   // the fact that something was verified, filed, agreed, decided or attributed —
   // so they are amended by state transition, never withdrawn by deletion:
@@ -931,6 +944,9 @@ export const RUNTIME_INSERT_ONLY_TABLES = [
   // A simulation is recorded once and then read. It is never updated: a past
   // scenario must not be silently revised to match a present narrative.
   "noelia_simulations",
+  // Legal transition evidence (0104): append-only. A transition row records
+  // what happened; history is never rewritten — refusals live in audit_log.
+  "legal_document_transitions",
 ] as const;
 
 export const RUNTIME_SEQUENCE_ALLOWLIST = [

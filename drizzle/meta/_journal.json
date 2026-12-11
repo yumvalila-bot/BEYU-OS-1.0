@@ -729,6 +729,13 @@
       "when": 1796849267261,
       "tag": "0103_tax_event_authority_ref",
       "breakpoints": true
+    },
+    {
+      "idx": 104,
+      "version": "7",
+      "when": 1796880720884,
+      "tag": "0104_enterprise_legal_registry",
+      "breakpoints": true
     }
   ]
 }

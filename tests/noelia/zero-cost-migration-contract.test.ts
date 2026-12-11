@@ -24,12 +24,13 @@ describe("0086 file discipline", () => {
     };
     const entry = journal.entries.find((e) => e.idx === 86);
     expect(entry?.tag).toBe("0086_zero_cost_model_policy_and_local_embeddings");
-    // The head must match the drizzle/ folder head — a later migration has to
-    // update this deliberately. Last deliberate update 2026-12-09: head moved
-    // 0088 -> 0101 across the BIEG-FMT/Trust/Banking/Family-Office migration series.
-    // or constraint, so the zero-cost contract asserted on 0086 is unaffected.
-    expect(journal.entries.at(-1)?.idx).toBe(103);
-    expect(journal.entries.at(-1)?.tag).toBe("0103_tax_event_authority_ref");
+    // The head must be 0104 — a later migration has to update this deliberately.
+    // 0088 is the read-only enforcement half of 0087 and adds no table, column
+    // or constraint; 0104 adds the enterprise legal registry tables (fully
+    // classified in runtime-privilege-allowlist.ts). Neither touches the
+    // zero-cost policy/embedding contract asserted on 0086.
+    expect(journal.entries.at(-1)?.idx).toBe(104);
+    expect(journal.entries.at(-1)?.tag).toBe("0104_enterprise_legal_registry");
   });
 
   it("never hides the breakpoint token inside a comment", () => {

@@ -51,6 +51,12 @@ export * from "./schema/contracts";
 export * from "./schema/blockchain";
 
 /*
+ * Enterprise LEGAL registry, transition evidence, legal-to-code consistency
+ * and network governance (X10THINK legal infrastructure) — additive.
+ */
+export * from "./schema/legal";
+
+/*
  * Family Office CAPITAL & WEALTH domain — materialized.
  */
 export * from "./schema/family-office";

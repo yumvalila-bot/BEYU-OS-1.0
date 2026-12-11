@@ -380,3 +380,81 @@ export const mcmIntegrationStateEnum = pgEnum("beyu_mcm_integration_state", [
   "UNAVAILABLE",
   "RETIRED",
 ]);
+
+/**
+ * Enterprise legal-document lifecycle states (X10THINK legal infrastructure).
+ * The full lifecycle, from identification through archival, plus exception and
+ * hold states. Document-type-specific applicability is enforced by the pure
+ * engine in `src/lib/legal/lifecycle.ts`, not by the enum.
+ */
+export const legalDocumentStateEnum = pgEnum("beyu_legal_document_state", [
+  "IDENTIFIED",
+  "REQUIRED",
+  "PLANNED",
+  "DRAFTING",
+  "INTERNAL_REVIEW",
+  "LEGAL_REVIEW",
+  "APPROVAL_PENDING",
+  "APPROVED",
+  "EXECUTION_PENDING",
+  "EXECUTED",
+  "FILING_PENDING",
+  "FILED",
+  "REGISTRATION_PENDING",
+  "REGISTERED",
+  "ACTIVE",
+  "REVIEW_DUE",
+  "AMENDMENT_PENDING",
+  "AMENDED",
+  "RENEWAL_PENDING",
+  "RENEWED",
+  "TERMINATED",
+  "SUPERSEDED",
+  "EXPIRED",
+  "ARCHIVED",
+  "REJECTED",
+  "WITHDRAWN",
+  "BLOCKED",
+  "DISPUTED",
+  "LEGAL_HOLD",
+  "VOIDED",
+  "NOT_APPLICABLE",
+  "DISPOSED",
+]);
+
+/** Document-category facet for the enterprise legal registry (A–L + supporting). */
+export const legalDocumentCategoryEnum = pgEnum("beyu_legal_doc_category", [
+  "A",
+  "B",
+  "C",
+  "D",
+  "E",
+  "F",
+  "G",
+  "H",
+  "I",
+  "J",
+  "K",
+  "L",
+  "SUPPORTING",
+]);
+
+/** Legal-to-code consistency posture between a legal instrument and deployed behaviour. */
+export const legalConsistencyStatusEnum = pgEnum("beyu_legal_consistency_status", [
+  "NOT_VERIFIED",
+  "CONSISTENT",
+  "REVIEW_REQUIRED",
+  "AMENDMENT_PENDING",
+  "INCONSISTENT",
+]);
+
+/** Governed network status ladder for the blockchain network catalogue. */
+export const networkGovernanceStatusEnum = pgEnum("beyu_network_governance_status", [
+  "PROPOSED",
+  "UNDER_EVALUATION",
+  "TESTING",
+  "APPROVED_NONPRODUCTION",
+  "APPROVED_PRODUCTION",
+  "SUSPENDED",
+  "RETIRED",
+]);

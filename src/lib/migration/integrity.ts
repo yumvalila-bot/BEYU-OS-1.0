@@ -468,12 +468,33 @@ export const KNOWN_METADATA_DEBT = {
     // and tests/finance/investment-waterfall.test.ts exercises both tables
     // through the release path (escrow holds, clawback offsets).
     "0097",
+    // 0104 is the X10THINK enterprise legal registry (legal_document_registry,
+    // legal_document_transitions, smart_contract_legal_links,
+    // blockchain_network_governance + enums + tenant RLS + network seed).
+    // Hand-authored SQL + journal entry, same documented policy as 0063–0088:
+    // no snapshot is fabricated; every table is classified in
+    // scripts/runtime-privilege-allowlist.ts; the applied DDL is verified
+    // against src/db/schema by scripts/migration/schema-drift.ts (green) and
+    // exercised by tests/legal/*. Registered here deliberately and visibly —
+    // the reviewable act, not silent rot.
+    "0104",
   ] as string[],
   /** Journal inventory reconciled through 0048 on 2026-09-20.
    * Historical snapshots remain absent; no fabricated backdated snapshots. */
   missingJournal: [] as string[],
-  /** Snapshots that are byte-identical copies of their predecessor. */
-  chainCollision: ["0039"] as string[],
+  /**
+   * Snapshots that are byte-identical copies of their predecessor.
+   *
+   * REPAIRED during 0104 authoring: the historical 0038/0039 collision (both
+   * carrying id c424f097-… with 0039.prevId pointing at 0037 instead of 0038)
+   * was repaired as a metadata-only fix — 0039 received a fresh unique id
+   * with prevId=0038, and 0048.prevId was repointed at the new 0039 id. No
+   * SQL file changed, no migration was rewritten. The register is empty
+   * because the defect no longer exists; if a future edit re-introduces a
+   * collision it will be UNACKNOWLEDGED and this gate will fail, which is the
+   * correct fail-closed behaviour.
+   */
+  chainCollision: [] as string[],
 } as const;
 
 /**

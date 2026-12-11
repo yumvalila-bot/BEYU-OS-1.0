@@ -55,3 +55,7 @@ pgdata
 
 # Test-run artifacts: large JSON reporter output. Useful locally, never committed.
 .regression*.json
+
+# python tooling
+__pycache__/
+*.pyc
