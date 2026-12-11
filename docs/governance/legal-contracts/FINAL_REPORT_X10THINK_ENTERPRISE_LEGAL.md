@@ -335,7 +335,201 @@ BEYU_TEST_PUBLIC_DOMAIN=beyu.co.tz npm test
 | API | `src/app/api/v1/legal/**` (6 route files) |
 | UI | `src/app/os/legal/page.tsx`, `src/app/os/capabilities.ts` |
 | Tests | `tests/legal/*.test.ts` |
-| Inventory export | `scripts/legalgen/export_registry_json.py` → 241 rows |
+| Inventory export | `scripts/legalgen/export_registry_json.py` → 268 rows (255 numbered + 13 supporting) |
 | PR (OPEN) | https://github.com/yumvalila-bot/BEYU-OS-1.0/pull/146 |
+
+---
+
+## §17. Documentation Expansion 235–255 — Final Report (18 items)
+
+Scope: extension of the BEYU legal documentation framework to **255 numbered documents
+(268 register rows)** — Category M items 235–255 — with jurisdictional research, automated
+cross-document consistency, formula validation and updated registers. All content is
+`DRAFT — SUBJECT TO LEGAL REVIEW, FOUNDER APPROVAL AND FORMAL EXECUTION`.
+
+**1. Pull request, base commit and final SHAs.**
+PR **#146** (`https://github.com/yumvalila-bot/BEYU-OS-1.0/pull/146`) — **OPEN, never merged**.
+Base commit (branch point from `main`): `7febb5ac90a30aead3c8dc0a83ae66ba29284e9c`.
+Main-merge commit (7 conflicts resolved; migration renumbered 0089 → 0104): `9a07cf1b`.
+Expansion content commit (518 files): `77d6b06a`. This §17 is appended in the immediately
+following commit; the head SHA at push time is recorded verbatim in the PR comment.
+The repository was unshallowed (`git fetch --unshallow`) so the history secret scan can
+attribute literals (a `--depth=1` fetch of main had marked it shallow).
+
+**2. Per-document status (235–255).**
+Every item is a **complete** document (not an outline), generated, QA-checked, banner-stamped,
+with blank signature fields, `[PLACEHOLDER]` values and ID/version/status/owner/approval/
+jurisdiction/related/review-date/revision-history blocks:
+
+| Item | M-ID | Document | Format | Status |
+|---|---|---|---|---|
+| 235 | M01 | Capital Contribution Agreement | DOCX+PDF | DRAFT — complete, QA pass |
+| 236 | M02 | LLC Loan Agreement (generic; TZ equivalents noted) | DOCX+PDF | DRAFT — complete, QA pass |
+| 237 | M03 | Founders Agreement | DOCX+PDF | DRAFT — complete, QA pass |
+| 238 | M04 | Incorporation Documents Package (checklist; no fabricated certificates) | DOCX+PDF | DRAFT — complete, QA pass |
+| 239 | M05 | Co-founder Exit Clause and Framework | DOCX+PDF | DRAFT — complete, QA pass |
+| 240 | M06 | Shareholders' Agreement (Articles-required provisions; E02 relation = open decision) | DOCX+PDF | DRAFT — complete, QA pass |
+| 241 | M07 | Cap Table XLSX (formulas + validation; blank inputs) | XLSX | DRAFT — complete, formula PASS |
+| 242 | M08 | ESOP + Option Register (CAPX; **no options issued**) | XLSX | DRAFT — complete, QA pass |
+| 243 | M09 | NDA — mutual and one-way (distinct from F12) | DOCX+PDF | DRAFT — complete, QA pass |
+| 244 | M10 | Non-Compete and Restrictive Covenants (TZ mainland/Zanzibar/foreign research; narrow alternatives; enforceability flags) | DOCX+PDF | DRAFT — complete, QA pass |
+| 245 | M11 | IP Assignment and Existing-IP Schedule (distinct from D14) | DOCX+PDF | DRAFT — complete, QA pass |
+| 246 | M12 | Trademark/IP Protection Package (BRELA/TMSA + Zanzibar BPRA; evidence-supported claims only) | DOCX+PDF | DRAFT — complete, QA pass |
+| 247 | M13 | Employment Contracts — Mainland ELRA Cap 366 / Zanzibar Employment Act 11 of 2005 (contractor ≠ employee) | DOCX+PDF | DRAFT — complete, QA pass |
+| 248 | M14 | Offer Letters EN + Kiswahili (English controlling) | DOCX+PDF | DRAFT — complete, QA pass |
+| 249 | M15 | HR Policies and Procedures Manual (distinct from B13) | DOCX+PDF | DRAFT — complete, QA pass |
+| 250 | M16 | Terms of Service with sector schedules (not a licence replacement) | DOCX+PDF | DRAFT — complete, QA pass |
+| 251 | M17 | Privacy Policy EN + Kiswahili (PDPA research; no PDPC-registration claims) | DOCX+PDF | DRAFT — complete, QA pass |
+| 252 | M18 | Legal Compliance Package + H02 register (11 fields per obligation) | DOCX+PDF | DRAFT — complete, QA pass |
+| 253 | M19 | Investor Pitch Deck — **"CONDITIONAL TEMPLATE — NOT AN OFFER"** (no invented traction/revenue; projections labelled) | PPTX+PDF | DRAFT — complete, QA pass |
+| 254 | M20 | Financial Model XLSX (formulas; blank inputs; no fabricated actuals) | XLSX | DRAFT — complete, formula PASS |
+| 255 | M21 | Conditional Term Sheet (**"CONDITIONAL TEMPLATE — NOT AN OFFER"**; binding vs non-binding identified) | DOCX+PDF | DRAFT — complete, QA pass |
+
+**3. Generated files.**
+New Category M directories (per §13 conventions):
+`docs/legal/founders-and-equity/` (235, 237, 239–242),
+`docs/legal/intellectual-property/` (243, 245, 246),
+`docs/legal/employment-and-people/` (244, 247–249),
+`docs/legal/website-and-digital/` (250),
+`docs/legal/investment-and-fundraising/` (253, 255);
+252 → `compliance-and-regulatory/`, 254 → `financial-tax-and-accounting/`; documents named
+`M<id>_<TITLE>.docx/.pdf` (deck: `M19_INVESTOR_PITCH_DECK.pptx/.pdf`; models: `M07`/`M20 .xlsx`).
+Evidence and tooling: `docs/legal/implementation/` (QA report DOCX/PDF, raw QA JSON,
+cross-reference matrix CSV, consistency report, formula evidence, dummy test copies, final
+report), `docs/legal/legal-research/BEYU_JURISDICTIONAL_RESEARCH_ADDENDUM_235_255.md`,
+`scripts/legalgen/{bundle_m1..m3.md, crosscheck.py, validate_formulas.py}`.
+
+**4. Register reconciliation.**
+Inventory **241 → 268 rows** = **255 numbered (1–255 contiguous) + 13 supporting**
+(RES, DECX, DOAX, SOPX, RSK, RDM, QA + new §14 registers CAPX, CCX, LFX, IPX, HRX, PRX).
+Updated in lockstep: `scripts/legalgen/inventory.py` (assert 255), master register XLSX
+(268 rows), `scripts/legalgen/export_registry_json.py` →
+`src/lib/legal/framework-inventory.json` (268 rows), `src/lib/legal/registry.ts` comment,
+`tests/legal/registry.test.ts` (268 seeded / 268 after-A01-delete 267 / summary expectations).
+All **17 §14 registers** refreshed: master, entity/ownership, founder/director, shareholder,
+cap-table/option (CAPX), capital-contribution (CCX), loan/financing (LFX), contract,
+IP/trademark (IPX), employee/HR (HRX), privacy/processing (PRX), compliance (H02),
+approval/execution, legal-review + adviser, filing/renewal, risk/dependency, version/change.
+
+**5. Research completed and sources.**
+`docs/legal/legal-research/BEYU_JURISDICTIONAL_RESEARCH_ADDENDUM_235_255.md` — 10 topics
+(capital classification; LLC/foreign forms; founders/SHA/Cap 212 articles; IP/employment
+Tanzania; NDA/non-compete; ESOP; PDPA; consumer/e-commerce; CMSA; Zanzibar), **20+ primary
+and practitioner URLs accessed 2026-12-09**, every obligation classified
+Mandatory / Regulatory / Contractual / Recommended / Internal / Conditional, and every
+template flagged as not a legal opinion. Recorded gaps: no TZ/Zanzibar non-compete case law;
+ESOP benefit-in-kind timing conflict (Deloitte vs Global Law Experts — TRA to confirm);
+Patents Act citation Cap 217 vs 219 conflict; ELRA amendment citation conflict
+(No. 4 of 2025 vs "No. 13 of 2024"). Prior 36-source register remains in
+`BEYU_INSTR_R_LEGAL_RESEARCH_MEMORANDUM.md` Part 9.
+
+**6. Documents needing local counsel before use.**
+M10 non-compete/restrictive covenants (enforceability untested in TZ/Zanzibar);
+M08/M21 ESOP tax timing (TRA); M06 SHA vs Companies Act Table A / E02 open decision;
+M11 employee-IP clauses vs Patents (Registration) Act s.16 non-diminishment;
+M12 trademark filings (BRELA/TMSA vs BPRA — separate registries, no filings made);
+M13/M14 employment terms (ELRA Cap 366 vs Zanzibar Employment Act 11 of 2005;
+Labour Laws (Amendments) Act citation to confirm);
+M17 privacy (PDPA registration threshold — none claimed);
+M02/M21 fundraising (CMSA prospectus/licence analysis per transaction);
+M04 incorporation (certificate/registration facts to be supplied by a Tanzanian advocate).
+
+**7. Unresolved founder decisions (explicit placeholders, no invented values).**
+Founder names/identities and equity split (M03/M06/M07); contribution amounts, asset values
+and valuations (M01/M20); vesting start dates and cliff choices (M08); jurisdiction choices
+Mainland vs Zanzibar vs foreign (M02/M04/M12/M13); term-sheet economics and conditions
+(M21); sector schedules to adopt (M16); E02 vs M06 precedence (item 240 open decision);
+exit-price mechanics and call/put triggers (M05).
+
+**8. Cap table / financial model / deck validation evidence.**
+`scripts/legalgen/validate_formulas.py` →
+`docs/legal/implementation/FORMULA_VALIDATION_EVIDENCE.md` (**VALIDATION RESULT: PASS**):
+dummy copies `BEYU_CAP_TABLE_DUMMY_TEST_COPY.xlsx` + `BEYU_FINANCIAL_MODEL_DUMMY_TEST_COPY.xlsx`
+clearly labelled synthetic data — cap table 60/30/10 %, totals 1000, formulas + data
+validation live; model revenue Y1 110,000, EBITDA 5,000, net Y1 3,500, net Y3 11,585,
+upside 17,377.5, downside 5,792.5. **Re-check: the real M07/M20 workbooks remain blank
+inputs (PASS)** — no fabricated ownership or actuals anywhere. Deck (M19) verified by QA
+C21: structure, DRAFT banner, "NOT AN OFFER" wording, no invented traction/revenue.
+
+**9. Cross-document consistency results.**
+`scripts/legalgen/crosscheck.py` → `docs/legal/implementation/CROSS_DOCUMENT_CONSISTENCY_REPORT.md`
+— **16 checks, 0 FAIL ("CONSISTENCY RESULT: PASS")**: entities, capital figures, roles,
+share classes, vesting/exit, IP, employment terms, confidentiality, privacy-vs-practice,
+approval authorities, governing law, tax treatment, references, placeholders, signature
+blankness, banner uniformity across all 226 DOCX documents.
+
+**10. Tests, CI and failures encountered.**
+Pre-merge full suite: 442 files, 420 passed / 4 skipped / 0 failed (HEAD `d043a067`).
+Post-merge first run: 10 failed files (20 tests) — three environmental causes, all fixed:
+(a) **stale pre-merge Next server** on :3100 → main's new HTTP routes returned 404
+(rebuilt production bundle with merged code and restarted the server);
+(b) **DB pollution** from those failed runs (stray resolutions/bodies/matters/votes)
+→ fresh PG16 rebuild (105 migrations, seed, both roles);
+(c) **shallow checkout** after a `--depth=1` fetch → `git fetch --unshallow`;
+plus **missing `exceljs`** (main added the dependency) → `npm ci` to resync node_modules.
+After fixes: the 10 files re-ran green (244 tests) and the credential-history scan passed.
+**Final full-suite result (production server on :3100): 442 test files — 438 passed,
+4 skipped, 0 failed; 6,918 tests passed, 17 skipped, 31 todo, 0 failed.**
+Static gates: `npx tsc --noEmit` **0 errors** (sandbox runs a 4 GB box; local heap budget
+3072 MB — CI keeps `--max-old-space-size=6144`), `npm run lint` **0 errors** (1 pre-existing
+`<img>` warning), `npm run build` production build **succeeds**, `npm run verify:scg` PASS,
+`npm run scan:secrets` / history scanner **9/9 PASS**.
+
+**11. Secret-scan results.**
+`tests/security/credential-history-scan.test.ts` **9/9 PASS** after unshallow (history
+attribution works; the merge-resolution tripwire test passes);
+CI tree-level credential pattern matches nothing in `src`, `scripts` or `tests`;
+`.env` is gitignored and was never staged or committed; no secrets in any commit;
+registers contain no family/beneficiary/identity data (empty by design).
+
+**12. Validation §15 checklist (QA).**
+`scripts/legalgen/qa.py` → **27 checks, 0 FAIL** (`BEYU_QA_RAW_RESULTS.json`,
+`BEYU_DOCUMENT_COMPLETENESS_AND_QA_REPORT.docx/.pdf`): inventory completeness
+(268/255/214 counts), DOCX+PDF readability and banner, XLSX formula integrity (M07 ≥40,
+M20 ≥30 formula cells + data validation), PPTX structure checks, duplicate detection
+(0 duplicates), ID continuity (255 contiguous, no new ID for overlaps), cross-doc
+consistency report present, placeholder/signature blankness, broken-link scan, secret scan,
+bilingual parity (M14/M17), 19 §14 register files, research addendum completeness,
+dummy/evidence markers. Lint/typecheck/tests/PR-CI recorded in item 10.
+
+**13. Safeguards §16 (confirmed observed).**
+Existing branch only (`arena/6587d062-beyu-os-1-0`); original numbering preserved
+(no renumbering of 1–234; overlaps 240/243/245/247/249/251 received **new** IDs with
+distinct scope and explicit cross-references to E02/D14/F12/F10/B13/H12 — no overwrite,
+no duplicate ID); no new repository; no second PR; PR #146 not merged; no deploy; no
+production DB migration (local disposable PG16 only, 0104 migration frozen); no DNS/Vercel/
+Search Console changes; no secrets; unresolved matters remain explicit placeholders.
+
+**14. No filing, payment, issuance, transfer or signing.**
+Confirmed: zero filings (BRELA/BPRA/CMSA/RITA/TMDA not contacted), zero payments, zero
+token/option issuance (ESOP register explicitly "no options issued"), zero asset transfers,
+zero signatures, zero legal notices. All signature fields blank; no signature images;
+nothing marked signed/adopted/executed/registered anywhere in the tree.
+
+**15. Blockers and risks.**
+(1) All Category M documents are drafts — founder approval and Tanzanian counsel review
+are prerequisites to any use; (2) research gaps in item 5 remain UNVERIFIED;
+(3) local sandbox memory (4 GB) constrains typecheck/build budgets — CI is authoritative;
+(4) item 240 vs E02 precedence is a founder decision; (5) PDPA registration status
+unverified — no PDPC claim made; (6) deck/term sheet must stay marked "NOT AN OFFER"
+until counsel approves.
+
+**16. Formats and directory conventions §13.**
+Every new document exists in its specified format (DOCX+PDF, XLSX with formulas, PPTX+PDF),
+in a Category M subdirectory matching the §13/§14 naming convention, discoverable from
+`docs/legal/README.md` (updated directory map + regeneration commands).
+
+**17. QA/disposition honesty.**
+255 numbered items are all dispositioned in the master register (no orphans, no duplicates);
+"complete" means generated + QA-passed as drafts — never approved, signed, filed or
+registered; deferrals/consolidations/reused items remain explicitly labelled; the final
+report generator (`scripts/legalgen/final_report.py`) and QA report render dynamically from
+the inventory (no stale 234/241 counts).
+
+**18. PR #146 remains OPEN.**
+No merge, no auto-merge, no push to main, no deployment. This expansion is committed to
+`arena/6587d062-beyu-os-1-0` and pushed for **human review only**; the PR stays open
+pending founder/counsel review. Next actions for the reviewer: founder decisions (item 7),
+counsel referrals (item 6), then decide on merge.
 
 *End of final report.*
