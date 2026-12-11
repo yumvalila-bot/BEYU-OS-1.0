@@ -134,6 +134,11 @@
       "check": "C27 section 14 register set present (19 files across 17 register families)",
       "status": "PASS",
       "detail": "[]"
+    },
+    {
+      "check": "C28 inventory reconciliation PASS (every ID maps to output/register/json)",
+      "status": "PASS",
+      "detail": "rows=268 gaps=0"
     }
   ],
   "failures": 0,

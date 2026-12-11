@@ -577,6 +577,23 @@ def main():
     add(f"C27 section 14 register set present ({len(reg_files)} files across 17 register families)",
         "PASS" if not missing_regs else "FAIL", str(missing_regs[:5]))
 
+    # C28 machine-verifiable inventory reconciliation (scripts/legalgen/reconcile.py)
+    recon_md = os.path.join(ROOT, "docs", "legal", "implementation", "INVENTORY_RECONCILIATION.md")
+    recon_csv = os.path.join(ROOT, "docs", "legal", "implementation",
+                             "BEYU_INVENTORY_RECONCILIATION.csv")
+    recon_ok = False
+    recon_detail = "missing reconciliation outputs"
+    if os.path.exists(recon_md) and os.path.exists(recon_csv):
+        rtxt = open(recon_md, encoding="utf-8").read()
+        import csv as _csv
+        with open(recon_csv, newline="", encoding="utf-8") as fh:
+            rrows = list(_csv.DictReader(fh))
+        recon_ok = ("RECONCILIATION RESULT: PASS" in rtxt and len(rrows) == len(iv.ROWS)
+                    and all(r["status"] == "OK" for r in rrows))
+        recon_detail = f"rows={len(rrows)} gaps={sum(1 for r in rrows if r['status'] != 'OK')}"
+    add("C28 inventory reconciliation PASS (every ID maps to output/register/json)",
+        "PASS" if recon_ok else "FAIL", recon_detail)
+
     results["totals"] = {
         "documents_docx": len(docx_paths),
         "workbooks_xlsx": len(xlsx_paths),

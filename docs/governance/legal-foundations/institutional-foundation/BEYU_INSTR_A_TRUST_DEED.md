@@ -7,7 +7,8 @@
 %GOVERNING LAW: Tanzania (Mainland) [COUNSEL TO CONFIRM] — Zanzibar assets subject to Zanzibar law
 %SOURCE INSTRUMENT: This deed — no prior executed instrument exists
 %REVIEW CYCLE: On counsel markup; then annually after execution
-%SETTLOR WORKING REFERENCE: Sengiyumva Joram William (working name only — confirm against official identification before execution)
+%SETTLOR WORKING REFERENCE: First Settlor — Sengiyumva Joram William (working name only — confirm against official identification before execution)
+%SECOND SETTLOR: [SECOND SETTLOR NAME — PLACEHOLDER] (to be identified and confirmed by the First Settlor and counsel before execution; no name is assumed here)
 
 # PART A — FOUNDATION AND ESTABLISHMENT
 
@@ -27,13 +28,19 @@
 
 **B.** The Settlor records the family values — **Trust, Care, Integrity, Innovation and Impact** — and the family motto *"Bridging Care. Building Trust."* as the spirit in which the Trust is to be administered, recognising that these are expressions of intention except where this deed makes them binding.
 
-**C.** The Settlor has settled, or intends to settle, on the Trustees the property described in Schedule 1, subject to completion of the transfers required by clause 5.
+**C.** The Settlors have settled, or intend to settle, on the Trustees the property described in Schedule 1 — recorded against each contributing Settlor — subject to completion of the transfers required by clause 5.
 
 **D.** The Trustees have agreed to accept the office of trustee on the terms of this deed.
 
 ## 2. Parties
 
-**2.1 The Settlor.** The Settlor is **Sengiyumva Joram William** (working name reference only), of **[SETTLOR ADDRESS — PLACEHOLDER]**, holder of national identity card / passport **[SETTLOR ID — PLACEHOLDER]** (the "**Settlor**" or "**Founder**"). *The Settlor's full legal name, identity particulars and address must be confirmed against official identification before execution and inserted in Schedule 11.*
+**2.1 The Settlors.** This deed accommodates **two Settlors**:
+
+(a) the **First Settlor** — **Sengiyumva Joram William** (working name reference only), of **[SETTLOR ADDRESS — PLACEHOLDER]**, holder of national identity card / passport **[SETTLOR ID — PLACEHOLDER]**; and
+
+(b) the **Second Settlor** — **[SECOND SETTLOR NAME — PLACEHOLDER]**, of **[SECOND SETTLOR ADDRESS — PLACEHOLDER]**, holder of national identity card / passport **[SECOND SETTLOR ID — PLACEHOLDER]**.
+
+Together they are the "**Settlors**" and each is a "**Settlor**"; the First Settlor also has the office meaning of "**Founder**" in Part G. *Each Settlor's full legal name, identity particulars and address must be confirmed against official identification before execution and inserted in Schedule 11. No second Settlor is assumed: if only one Settlor executes, the Second Settlor fields remain marked UNEXECUTED and this deed takes effect for the executing Settlor only [COUNSEL TO CONFIRM].*
 
 **2.2 The Original Trustees.** The persons who accept the office of trustee by signing this deed are:
 
@@ -90,14 +97,16 @@
 | **Family Council** | the family governance body described in Part I and the Constitution; **not a trustee** |
 | **Family Office** | the shared family service capability described in Part I and in the Family Office Constitution and Operations Manual; **not a subsidiary of the Trust** |
 | **Finance OS** | the BEYU accounting authority of record for the ecosystem, being the sole source of truth for money records where adopted by the relevant entity |
-| **Founder** | the Settlor, and, where the context permits, the Settlor's successors in the offices reserved to the Settlor under Part D |
+| **Founder** | the First Settlor, and, where the context permits, the First Settlor's successors in the offices reserved to the Settlor under Part D |
 | **Independent Trustee** | a Trustee who is not a Beneficiary, is not connected to a Beneficiary by family relationship or close personal association, and is not an employee, director or shareholder of any BEYU group entity other than as required solely for the office of trustee |
 | **Reserved Matter** | a matter listed in Schedule 6 on which the Trustees may not act without the consent or approval specified in that Schedule |
-| **Settlor** | the person who settles the Initial Trust Property under this deed |
+| **Settlor** | each of the two persons named in clause 2.1 who settles (or intends to settle) Initial Trust Property under this deed; Schedule 1 records which Settlor contributed which property |
 | **Trustee** | a trustee for the time being of the Trust |
 | **Trust Fund** | the Initial Trust Property together with all property added to or acquired for the Trust, and all income, proceeds and accumulations of it |
 
 **3.13 Drafting tags.** `[COUNSEL TO CONFIRM]` marks a provision requiring professional legal confirmation before execution; `[PLACEHOLDER]` marks information to be supplied by the Settlor or Trustees; `[PROPOSED]` marks a private term the parties may negotiate.
+
+**3.14 Two-Settlor construction.** Words in the singular include the plural and vice versa. A reference to "the Settlor" means **each Settlor** and, where a power or duty requires joint action, **both Settlors acting jointly**; Schedule 5 may allocate a reserved power to one identified Settlor. Contributions are credited to the Settlor who made them as recorded in Schedule 1; nothing in this deed imposes joint and several liability, creates an entitlement between the Settlors, or fixes any division of the Trust Fund between them, except as expressly recorded in a schedule executed by both [COUNSEL TO CONFIRM as to joint/several construction and its interaction with reserved powers under applicable law]. Where only one Settlor has executed at completion, that Settlor alone is "the Settlor" for all purposes of this deed until a second Settlor accedes by supplemental instrument executed under clause 22 [COUNSEL TO CONFIRM].
 
 [[PAGEBREAK]]
 
@@ -880,14 +889,14 @@ Duplicate accounting entries and duplicate recognition of the same income or exp
 
 ## Schedule 1 — Initial Trust Property (placeholder; empty by design)
 
-> **EMPTY BY DESIGN.** No asset, value, account or identity is recorded here. Each item is added only when the Settlor supplies verified particulars and the transfer steps in clause 5 are completed.
+> **EMPTY BY DESIGN.** No asset, value, account or identity is recorded here. Each item is added only when the relevant Settlor supplies verified particulars and the transfer steps in clause 5 are completed. The **Contributing Settlor** column records which of the two Settlors (clause 2.1) made each contribution; the allocation between Settlors is [PLACEHOLDER — TO BE CONFIRMED BY THE SETTLORS AND COUNSEL] and creates no beneficiary entitlement.
 
-| # | Description of property | Title/registration reference | Transfer method required | Status (PENDING TRANSFER / TRANSFERRED) | Date |
-|---|---|---|---|---|---|
-| 1 | [DESCRIPTION — PLACEHOLDER] | [REFERENCE — PLACEHOLDER] | [e.g., share transfer / deed of assignment / land transfer] | PENDING TRANSFER | — |
-| 2 | [DESCRIPTION — PLACEHOLDER] | [REFERENCE — PLACEHOLDER] | [METHOD — PLACEHOLDER] | PENDING TRANSFER | — |
+| # | Contributing Settlor (First / Second) | Description of property | Title/registration reference | Transfer method required | Status (PENDING TRANSFER / TRANSFERRED) | Date |
+|---|---|---|---|---|---|---|
+| 1 | [FIRST OR SECOND — PLACEHOLDER] | [DESCRIPTION — PLACEHOLDER] | [REFERENCE — PLACEHOLDER] | [e.g., share transfer / deed of assignment / land transfer] | PENDING TRANSFER | — |
+| 2 | [FIRST OR SECOND — PLACEHOLDER] | [DESCRIPTION — PLACEHOLDER] | [REFERENCE — PLACEHOLDER] | [METHOD — PLACEHOLDER] | PENDING TRANSFER | — |
 
-**Certification (to be completed at execution):** *We, the Settlor and the Original Trustees, certify that each item listed above has been verified for title and that the stated transfer method has been completed or is correctly recorded as pending.*
+**Certification (to be completed at execution):** *We, the Settlors (or the executing Settlor) and the Original Trustees, certify that each item listed above has been verified for title, that the Contributing Settlor column is correct, and that the stated transfer method has been completed or is correctly recorded as pending.*
 
 ## Schedule 2 — Trustee particulars
 
@@ -1059,11 +1068,21 @@ Date: ______________________________  Witness: ______________________________
 
 **THE BEYU FAMILY TRUST DEED** is to be executed by the following persons, with the dates written beside their signatures (all fields currently blank):
 
-**THE SETTLOR:**
+**THE FIRST SETTLOR:**
 
 Signature: ______________________________
 
 Full name (print): **Sengiyumva Joram William** *(working name reference — confirm against official identification)*
+
+Identity number: [PLACEHOLDER]   Address: [PLACEHOLDER]
+
+Date: ______________________________
+
+**THE SECOND SETTLOR:** *(execute only if clause 2.1(b) particulars have been completed; otherwise mark UNEXECUTED)*
+
+Signature: ______________________________
+
+Full name (print): ______________________________
 
 Identity number: [PLACEHOLDER]   Address: [PLACEHOLDER]
 

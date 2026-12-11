@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { apiOk, guarded, parseBody } from "@/lib/api";
+import { apiOk, guarded, parseBody, withIdempotency } from "@/lib/api";
 import { LEGAL_LIFECYCLE_STATES } from "@/lib/legal/lifecycle";
 import { transitionLegalDocument } from "@/lib/legal/registry";
 import { legalRefusal } from "../../../_shared";
@@ -32,16 +32,29 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       action: "legal.registry.transition",
       rateLimit: { limit: 60, windowMs: 60_000 },
       audit: { objectType: "LEGAL_DOCUMENT_TRANSITION", objectId: id },
+      // Release the authorization transaction before the handler: the handler
+      // claims its Idempotency-Key outside any request transaction.
+      databaseContext: "handler",
     },
     async (ctx) => {
       try {
         const body = await parseBody(request, TransitionSchema);
-        const result = await transitionLegalDocument(
-          ctx.principal,
+        // Replay protection for lifecycle moves: the same Idempotency-Key with
+        // the same payload returns the original transition result instead of
+        // re-executing; a reused key with a different payload is refused (409).
+        return await withIdempotency(
+          ctx,
+          "legal.registry.transition",
           { registryId: id, ...body },
-          { traceId: ctx.traceId, ipAddress: ctx.ip, userAgent: ctx.userAgent },
+          async () => {
+            const result = await transitionLegalDocument(
+              ctx.principal,
+              { registryId: id, ...body },
+              { traceId: ctx.traceId, ipAddress: ctx.ip, userAgent: ctx.userAgent },
+            );
+            return { status: 201, body: result };
+          },
         );
-        return apiOk(result, ctx.traceId, 201);
       } catch (err) {
         const refusal = legalRefusal(err, ctx.traceId);
         if (refusal) return refusal;

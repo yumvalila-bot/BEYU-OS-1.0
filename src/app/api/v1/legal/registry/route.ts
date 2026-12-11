@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { apiError, apiOk, guarded, parseBody } from "@/lib/api";
+import { apiError, apiOk, guarded, parseBody, withIdempotency } from "@/lib/api";
 import { LEGAL_CATEGORIES, LEGAL_DOCUMENT_TYPES, LEGAL_LIFECYCLE_STATES, REGISTRY_ENTITY_CODES, SUB_JURISDICTIONS } from "@/lib/legal/lifecycle";
 import { readLegalRegistry, registerLegalDocument } from "@/lib/legal/registry";
 import { legalRefusal } from "../_shared";
@@ -94,16 +94,24 @@ export async function POST(request: Request) {
       action: "legal.registry.create",
       rateLimit: { limit: 30, windowMs: 60_000 },
       audit: { objectType: "LEGAL_DOCUMENT" },
+      // Release the authorization transaction before the handler: the handler
+      // claims its Idempotency-Key outside any request transaction.
+      databaseContext: "handler",
     },
     async (ctx) => {
       try {
         const body = await parseBody(request, CreateSchema);
-        const result = await registerLegalDocument(ctx.principal, body, {
-          traceId: ctx.traceId,
-          ipAddress: ctx.ip,
-          userAgent: ctx.userAgent,
+        // Transport-level replay protection: an identical Idempotency-Key +
+        // payload replays the original creation instead of executing again;
+        // a reused key with a different payload is refused (409).
+        return await withIdempotency(ctx, "legal.registry.create", body, async () => {
+          const result = await registerLegalDocument(ctx.principal, body, {
+            traceId: ctx.traceId,
+            ipAddress: ctx.ip,
+            userAgent: ctx.userAgent,
+          });
+          return { status: 201, body: result };
         });
-        return apiOk(result, ctx.traceId, 201);
       } catch (err) {
         const refusal = legalRefusal(err, ctx.traceId);
         if (refusal) return refusal;

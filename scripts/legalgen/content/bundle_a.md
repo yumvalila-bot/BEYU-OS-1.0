@@ -8,12 +8,21 @@ Family Trust. It is **not** the trust instrument: legal effect arises only from 
 Trust Deed (item 1). Where any provision of this Declaration conflicts with the Deed, the Deed
 prevails.
 
-## 2. Declarant
+## 2. Declarants (two Settlors — Trust Deed clause 2.1)
 
-Name: **Sengiyumva Joram William** — *working-name reference only; to be confirmed against
-official identification before execution*.
+**First Settlor:** Name: **Sengiyumva Joram William** — *working-name reference only; to be
+confirmed against official identification before execution*.
 Address: [ADDRESS — PLACEHOLDER].
 Occupation/status: [PLACEHOLDER].
+
+**Second Settlor:** Name: [SECOND SETTLOR NAME — PLACEHOLDER] — *no name is assumed; to be
+identified and confirmed before execution*.
+Address: [SECOND SETTLOR ADDRESS — PLACEHOLDER].
+Occupation/status: [PLACEHOLDER].
+
+Each declarant declares individually as to their own intentions; nothing in this Declaration
+creates any right or obligation between the two Settlors, and the allocation of initial Trust
+property between them is [PLACEHOLDER — TO BE CONFIRMED BY THE SETTLORS AND COUNSEL].
 
 ## 3. Intentions declared
 
@@ -38,15 +47,19 @@ registration status (see items 145–148).
 3.6 That NOELIA and HIVE are technology capabilities only and will hold no role in the Trust's
 governance.
 
-## 4. Acknowledgements
+## 4. Acknowledgements (each Declarant)
 
-4.1 I have received advice from [COUNSEL — PLACEHOLDER] on the meaning of the Deed.
-4.2 I understand this Declaration does not itself create a trust.
-4.3 I understand no registration, exemption or recognition has been obtained.
+4.1 Each Declarant has received advice from [COUNSEL — PLACEHOLDER] on the meaning of the Deed.
+4.2 Each Declarant understands this Declaration does not itself create a trust.
+4.3 Each Declarant understands no registration, exemption or recognition has been obtained.
 
 ## 5. Execution (blank)
 
-Declarant signature: __________________  Date: __________
+**First Settlor** — Declarant signature: __________________  Date: __________
+
+**Second Settlor** — Declarant signature: __________________  Date: __________
+*(execute only if clause 2.1(b) particulars are complete; otherwise mark UNEXECUTED)*
+
 Witness: _____________________________  Date: __________
 [Signature blocks intentionally blank]
 
@@ -113,10 +126,16 @@ Trustee 2: _________________ Date: __________
 
 ## 1. Parties
 
-**Settlor:** Sengiyumva Joram William (working-name reference; identity to be confirmed) —
-"the Settlor".
+**First Settlor:** Sengiyumva Joram William (working-name reference; identity to be confirmed).
+**Second Settlor:** [SECOND SETTLOR NAME — PLACEHOLDER] (to be identified and confirmed before
+execution; no name is assumed). Together — "the Settlors"; each — "a Settlor"; singular
+references to "the Settlor" mean each Settlor and, where joint action is required, both
+Settlors acting jointly [COUNSEL TO CONFIRM].
 **Trustees:** [NAMES/ENTITIES — PLACEHOLDER] — "the Trustees".
 (Collectively the parties; the Trust is the arrangement created by the executed Deed.)
+No contribution by either Settlor creates any entitlement against the other Settlor, and the
+split of initial Trust property between them is [PLACEHOLDER — TO BE CONFIRMED BY THE
+SETTLORS AND COUNSEL].
 
 ## 2. Background
 
@@ -127,8 +146,9 @@ C. This Agreement is subordinate to the Deed; on conflict the Deed prevails.
 
 ## 3. Initial settlement
 
-3.1 The Settlor shall settle the property described in the **Initial Trust Property Schedule**
-(item 6, [PLACEHOLDER — EMPTY until verified particulars are supplied]).
+3.1 The Settlors shall settle the property described in the **Initial Trust Property Schedule**
+(item 6, [PLACEHOLDER — EMPTY until verified particulars are supplied]), recorded in that
+Schedule against the contributing Settlor.
 3.2 Each asset transfers by its own instrument (item 7 / item 26 as applicable): shares by share
 transfer and register update; land by the applicable land transfer process [COUNSEL TO CONFIRM];
 cash by bank credit to a Trust account opened under items 21–22; other assets by the instrument
@@ -149,13 +169,14 @@ consents.
 
 5.1 On completion of each transfer: the Trustees record the asset in the Master Trust Asset
 Register (item 60) with date, instrument, consideration (if any) and evidence reference.
-5.2 The Settlor receives a completion certificate per asset signed by the Trustees [form in
-Sch. 13 of the Deed pattern].
+5.2 The contributing Settlor receives a completion certificate per asset signed by the
+Trustees [form in Sch. 13 of the Deed pattern].
 
 ## 6. Warranties and risk
 
-6.1 The Settlor warrants authority to transfer each asset and that no transfer infringes any
-obligation — subject to counsel's review of each asset class.
+6.1 Each Settlor warrants their own authority to transfer each asset they contribute and that
+no transfer infringes any obligation — subject to counsel's review of each asset class. A
+Settlor gives no warranty for property contributed by the other Settlor.
 6.2 Risk passes as the applicable instrument provides; **no transfer has occurred** as at the
 date of this draft.
 
@@ -170,7 +191,10 @@ Tanzania; disputes follow the Deed's dispute clause.
 
 ## 9. Execution (blank)
 
-Settlor: ____________________ Date: __________
+First Settlor: _______________ Date: __________
+Second Settlor: ______________ Date: __________
+*(execute only if clause 2.1(b) particulars of the Deed are complete; otherwise mark
+UNEXECUTED)*
 Trustee: ____________________ Date: __________
 Witness: _____________________ Date: __________
 
@@ -182,15 +206,16 @@ Witness: _____________________ Date: __________
 ## 1. Status
 
 **[SCHEDULE — INTENTIONALLY EMPTY]** — the Schedule is populated only with verified particulars
-supplied by the Settlor and confirmed by the Trustees after legal review. No asset, value,
-account or identifier is invented in this document.
+supplied by the contributing Settlor (First or Second, per Deed clause 2.1) and confirmed by
+the Trustees after legal review. No asset, value, account or identifier is invented in this
+document, and no allocation between the two Settlors is assumed.
 
 ## 2. Schedule table (template)
 
-| # | Asset class | Description (plain) | Title/registration ref | Location/jurisdiction | Current holder | Est. value [PLACEHOLDER] | Transfer instrument (item 7/26) | Evidence ref | Verified by | Date |
-|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | [CLASS] | [DESCRIPTION] | [REF] | [JURISDICTION] | [HOLDER] | [VALUE] | [INSTRUMENT] | [EV] | [NAME] | [DATE] |
-| 2 | | | | | | | | | | |
+| # | Contributing Settlor (First/Second) | Asset class | Description (plain) | Title/registration ref | Location/jurisdiction | Current holder | Est. value [PLACEHOLDER] | Transfer instrument (item 7/26) | Evidence ref | Verified by | Date |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | [FIRST/SECOND] | [CLASS] | [DESCRIPTION] | [REF] | [JURISDICTION] | [HOLDER] | [VALUE] | [INSTRUMENT] | [EV] | [NAME] | [DATE] |
+| 2 | | | | | | | | | | | |
 
 ## 3. Completion rules
 
@@ -205,9 +230,10 @@ template stands alone.
 
 ## 4. Prohibited entries
 
-No: unverified claims; assets not owned by the Settlor; assets subject to undisclosed
-encumbrances; personal data of third parties beyond what transfer requires; invented account
-numbers or values.
+No: unverified claims; assets not owned by the contributing Settlor; assets subject to
+undisclosed encumbrances; personal data of third parties beyond what transfer requires;
+invented account numbers or values; any entry that fixes a division of the Trust Fund between
+the two Settlors without an instrument executed by both [COUNSEL TO CONFIRM].
 
 > **DRAFT — SUBJECT TO LEGAL REVIEW, FOUNDER APPROVAL AND FORMAL EXECUTION.**
 
