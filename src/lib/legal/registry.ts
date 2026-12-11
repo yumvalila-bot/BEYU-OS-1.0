@@ -507,7 +507,7 @@ export interface RegistrySummary {
 
 /**
  * Dashboard counts plus framework reconciliation. `expected` comes from the
- * committed inventory JSON (234 numbered + 7 supporting = 241) — a missing row
+ * committed inventory JSON (255 numbered + 13 supporting = 268) — a missing row
  * is reported by id, never papered over.
  */
 export async function legalRegistrySummary(principal: Principal, asOf: string): Promise<RegistrySummary> {

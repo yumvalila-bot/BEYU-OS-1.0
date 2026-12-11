@@ -2,7 +2,7 @@
 
 > **DRAFT — SUBJECT TO LEGAL REVIEW, FOUNDER APPROVAL AND FORMAL EXECUTION**
 
-**Deliverable:** BEYU Family Trust, Family Governance and Family Office — Complete Legal Documentation Framework (234-document master inventory)
+**Deliverable:** BEYU Family Trust, Family Governance and Family Office — Complete Legal Documentation Framework (255-document master inventory)
 
 **Repository:** `yumvalila-bot/BEYU-OS-1.0` · **Branch:** `arena/6587d062-beyu-os-1.0` · **Location:** `docs/legal/` · **Date:** 2026-12-09 · **Language:** English (controlling draft language; professionally reviewed Kiswahili translation planned after counsel review, with identical legal meaning)
 
@@ -10,14 +10,14 @@
 
 ## 1. Purpose, scope and honest status of this report
 
-This report accompanies the complete 234-document legal documentation framework autonomously researched, designed, drafted, validated and organised under `docs/legal/`. It records what exists, what state it is in, what was deferred or consolidated and why, what the automated checks found, and what must happen next.
+This report accompanies the complete 255-document legal documentation framework autonomously researched, designed, drafted, validated and organised under `docs/legal/`. It records what exists, what state it is in, what was deferred or consolidated and why, what the automated checks found, and what must happen next.
 
-**Honest status:** every document in this framework is a **draft**. Nothing has been approved, signed, witnessed, adopted, executed, filed or registered. No external filing, payment, deployment, transfer, registration or merge was performed. Effect dates are blank. Signature blocks are blank. Placeholders mark every value that requires a real decision or real data. This report does **not** claim that all 234 documents are complete in the legal sense — it claims they are *dispositioned and drafted to the level stated in section 28*.
+**Honest status:** every document in this framework is a **draft**. Nothing has been approved, signed, witnessed, adopted, executed, filed or registered. No external filing, payment, deployment, transfer, registration or merge was performed. Effect dates are blank. Signature blocks are blank. Placeholders mark every value that requires a real decision or real data. This report does **not** claim that all 255 documents are complete in the legal sense — it claims they are *dispositioned and drafted to the level stated in section 28*.
 
 ## 2. Methodology
 
 1. **Research** — statutory and regulatory sources collected and recorded (36-source register inside the Legal Research Memorandum; practitioner sources marked UNVERIFIED where primary text was not accessed).
-2. **Design** — master inventory of 234 numbered items (Categories A–L) plus seven supporting outputs, each with ID, title, entity, jurisdiction, classification (A–G), priority (1–8), disposition, format and directory.
+2. **Design** — master inventory of 255 numbered items (Categories A–M) plus thirteen supporting outputs, each with ID, title, entity, jurisdiction, classification (A–G), priority (1–8), disposition, format and directory.
 3. **Draft** — content authored per item under the shared document-control header (15 mandatory fields), reusing the prior institutional-foundation pack for the Trust Deed, Trust Constitution, Family Office constitution/manual halves and the Research Memorandum.
 4. **Validate** — Part XI consistency engine (20 checks) and Part XII QA automation executed over all rendered outputs; raw results persisted as JSON; cross-reference matrix persisted as CSV.
 5. **Organise** — outputs filed under the `docs/legal/` category tree with exact mandatory filenames for master outputs.
@@ -54,21 +54,21 @@ The framework keeps seven conceptually distinct steps separate — never conflat
 
 ## 6. Master inventory summary
 
-- Numbered inventory items: **234** (1–234, contiguous — verified)
-- Supporting outputs (research, QA, master registers without inventory numbers): **7** (RES, DECX, DOAX, SOPX, RSK, RDM, QA)
-- Total distinct output files: **241** entries; 208 DOCX + matching PDFs, 33 XLSX workbooks
+- Numbered inventory items: **255** (1–255, contiguous — verified)
+- Supporting outputs (research, QA, master registers without inventory numbers): **13** (RES, DECX, DOAX, SOPX, RSK, RDM, QA, CAPX, CCX, LFX, IPX, HRX, PRX)
+- Total distinct output files: **268** entries; 226 DOCX + matching PDFs, 43 XLSX workbooks
 
 **Dispositions (numbered items):**
 
 | Disposition | Count | Meaning |
 |---|---|---|
-| FULL | 128 | Complete draft rendered to DOCX+PDF |
-| TEMPLATE | 72 | Conditional template with stated trigger conditions |
-| XLSX | 28 | Workbook register |
+| FULL | 132 | Complete draft rendered to DOCX+PDF |
+| TEMPLATE | 86 | Conditional template with stated trigger conditions |
+| XLSX | 30 | Workbook register |
 | DEFERRAL | 3 | Authority-issued document — deferral notice with reason |
 | CONSOLIDATED | 3 | Merged into a named register; both IDs retained |
 
-**Classification mix:** A: 1, B: 12, C: 50, D: 16, E: 53, F: 91, G: 11
+**Classification mix:** A: 1, B: 14, C: 57, D: 21, E: 53, F: 94, G: 15
 
 ## 7. Directory structure
 
@@ -112,7 +112,7 @@ All 29 mandatory master outputs exist with the exact required filenames:
 
 **Seven DOCX+PDF pairs:** BEYU_FAMILY_TRUST_DEED, BEYU_FAMILY_TRUST_CONSTITUTION, BEYU_FAMILY_CHARTER, BEYU_FAMILY_GOVERNANCE_CODE, BEYU_FAMILY_OFFICE_CONSTITUTION, BEYU_FAMILY_OFFICE_OPERATIONS_MANUAL, BEYU_LEGAL_RESEARCH_MEMORANDUM — plus BEYU_DOCUMENT_COMPLETENESS_AND_QA_REPORT (DOCX+PDF).
 
-**Registers (XLSX):** BEYU_LEGAL_INFORMATION_AND_DECISION_REGISTER, BEYU_MASTER_LEGAL_DOCUMENT_REGISTER (all 234 rows), BEYU_LEGAL_OBLIGATIONS_AND_COMPLIANCE_MATRIX, BEYU_LEGAL_ENTITY_DOCUMENT_OWNERSHIP_MATRIX, BEYU_LEGAL_DOCUMENT_DEPENDENCY_MATRIX, BEYU_DOCUMENT_PRIORITY_AND_IMPLEMENTATION_ROADMAP, BEYU_LEGAL_RISK_AND_GAPS_REGISTER, BEYU_DOCUMENT_APPROVAL_AND_EXECUTION_REGISTER, BEYU_TRUST_ASSET_AND_OWNERSHIP_REGISTER, BEYU_TRUSTEE_AND_DIRECTOR_APPOINTMENT_REGISTER, BEYU_CONTRACT_AND_AGREEMENT_REGISTER, BEYU_REGULATORY_FILING_AND_RENEWAL_REGISTER, BEYU_LEGAL_REVIEW_AND_AMENDMENT_REGISTER, BEYU_DOCUMENT_VERSION_CONTROL_REGISTER, BEYU_PROFESSIONAL_ADVISER_AND_LEGAL_OPINION_REGISTER, BEYU_FAMILY_OFFICE_DELEGATION_MATRIX, BEYU_FAMILY_OFFICE_SERVICE_CATALOGUE, BEYU_FAMILY_OFFICE_SOP_REGISTER, BEYU_FINANCIAL_AUTHORITY_AND_APPROVAL_MATRIX, BEYU_INSTITUTIONAL_RISK_AND_CONTROL_REGISTER, BEYU_LEGAL_IMPLEMENTATION_ROADMAP.
+**Registers (XLSX):** BEYU_LEGAL_INFORMATION_AND_DECISION_REGISTER, BEYU_MASTER_LEGAL_DOCUMENT_REGISTER (all numbered rows), BEYU_LEGAL_OBLIGATIONS_AND_COMPLIANCE_MATRIX, BEYU_LEGAL_ENTITY_DOCUMENT_OWNERSHIP_MATRIX, BEYU_LEGAL_DOCUMENT_DEPENDENCY_MATRIX, BEYU_DOCUMENT_PRIORITY_AND_IMPLEMENTATION_ROADMAP, BEYU_LEGAL_RISK_AND_GAPS_REGISTER, BEYU_DOCUMENT_APPROVAL_AND_EXECUTION_REGISTER, BEYU_TRUST_ASSET_AND_OWNERSHIP_REGISTER, BEYU_TRUSTEE_AND_DIRECTOR_APPOINTMENT_REGISTER, BEYU_CONTRACT_AND_AGREEMENT_REGISTER, BEYU_REGULATORY_FILING_AND_RENEWAL_REGISTER, BEYU_LEGAL_REVIEW_AND_AMENDMENT_REGISTER, BEYU_DOCUMENT_VERSION_CONTROL_REGISTER, BEYU_PROFESSIONAL_ADVISER_AND_LEGAL_OPINION_REGISTER, BEYU_FAMILY_OFFICE_DELEGATION_MATRIX, BEYU_FAMILY_OFFICE_SERVICE_CATALOGUE, BEYU_FAMILY_OFFICE_SOP_REGISTER, BEYU_FINANCIAL_AUTHORITY_AND_APPROVAL_MATRIX, BEYU_INSTITUTIONAL_RISK_AND_CONTROL_REGISTER, BEYU_LEGAL_IMPLEMENTATION_ROADMAP.
 
 Plus the BEYU_REGULATORY_COMPLIANCE_CALENDAR and the remaining category registers (A13, B06, B07, D02, D13, D17, E05, I04, I07, I10, J14) — 33 workbooks total.
 
@@ -198,7 +198,7 @@ Dispositions: FULL 11, TEMPLATE 0, XLSX 0, DEFERRAL 0, CONSOLIDATED 0.
 
 Dispositions: FULL 0, TEMPLATE 0, XLSX 12, DEFERRAL 0, CONSOLIDATED 2.
 
-- Items 222 and 228 consolidated (into items 157 and 60 respectively) with transparency notes; item 221 is the 234-row master register.
+- Items 222 and 228 consolidated (into items 157 and 60 respectively) with transparency notes; item 221 is the master register of all numbered items.
 - All registers share IDs, header row 3, frozen rows, autofilters, validation-friendly status values and amber placeholders.
 
 ## 21. Research, citations and verification discipline
@@ -227,7 +227,7 @@ Both inventory IDs remain visible in the master register; each consolidated item
 
 ## 24. Conditional templates and trigger conditions
 
-72 numbered items are conditional templates. Each states its trigger on the face of the document (e.g., item 7 transfer agreements: trigger = specific asset settlement after legal review; item 96 intercompany loans: trigger = board-approved funding need; item 195+ cross-border items: trigger = approved foreign structure with local counsel opinion). Templates are complete instruments with blank particulars — never half-outlines, never populated with invented data.
+86 numbered items are conditional templates. Each states its trigger on the face of the document (e.g., item 7 transfer agreements: trigger = specific asset settlement after legal review; item 96 intercompany loans: trigger = board-approved funding need; item 195+ cross-border items: trigger = approved foreign structure with local counsel opinion). Templates are complete instruments with blank particulars — never half-outlines, never populated with invented data.
 
 ## 25. Centralised decisions, questions and risks
 
@@ -241,7 +241,7 @@ Both inventory IDs remain visible in the master register; each consolidated item
 
 | # | Check | Result |
 |---|---|---|
-| 1 | C1 inventory: 234 numbered rows, unique IDs | **PASS** |
+| 1 | C1 inventory: 255 numbered rows, unique IDs, contiguous | **PASS** |
 | 2 | C2 every inventory item dispositioned (allowed vocabulary) | **PASS** |
 | 3 | C3 output files exist for every item (docx+pdf or xlsx) | **PASS** |
 | 4 | C4 no duplicate output filenames | **PASS** |
@@ -251,7 +251,7 @@ Both inventory IDs remain visible in the master register; each consolidated item
 | 8 | C8 cross-references (item N) resolve to inventory | **PASS** |
 | 9 | C9 no personal data, DOBs, emails, account numbers in outputs | **PASS** |
 | 10 | C10 xlsx structure (title, header row 3, freeze A4, autofilter, data) | **PASS** |
-| 11 | C11 master register contains all 234 items | **PASS** |
+| 11 | C11 master register contains all 255 numbered items | **PASS** |
 | 12 | C12 execution/signature blocks (blank) present in documents | **PASS** |
 | 13 | C13 effective-date-blank marker present in documents | **PASS** |
 | 14 | C14 pdf renders match docx headings (208 documents checked) | **PASS** |
@@ -261,8 +261,15 @@ Both inventory IDs remain visible in the master register; each consolidated item
 | 18 | C18 consolidations explicitly recorded (items H04,L02,L08) | **PASS** |
 | 19 | C19 deferrals recorded with reasons (items A09,A19,G17) | **PASS** |
 | 20 | C20 machine-checkable cross-reference matrix produced | **PASS** |
+| 21 | C21 pitch deck (PPTX): ≥10 slides, DRAFT banner, no-offer disclaimer, placeholders | **PASS** |
+| 22 | C22 cap table & financial model: live formulas + data validation present | **PASS** |
+| 23 | C23 formulas tested only on labelled DUMMY test copies; evidence recorded | **PASS** |
+| 24 | C24 cross-document consistency checks run and recorded (§12) | **PASS** |
+| 25 | C25 research addendum: sources, access dates, obligation classifications (§11) | **PASS** |
+| 26 | C26 offer letter & privacy policy: English (controlling) + Kiswahili both present | **PASS** |
+| 27 | C27 section 14 register set present (19 files across 17 register families) | **PASS** |
 
-**20/20 PASS; 0 FAIL.** Machine-checkable cross-reference matrix: `docs/legal/implementation/BEYU_CROSS_REFERENCE_MATRIX.csv` (every `item N` reference validated against the inventory).
+**27/27 PASS; 0 FAIL.** Machine-checkable cross-reference matrix: `docs/legal/implementation/BEYU_CROSS_REFERENCE_MATRIX.csv` (every `item N` reference validated against the inventory).
 
 ### 26.2 Part XII QA automation
 
@@ -270,7 +277,7 @@ Automated checks executed over all rendered outputs (evidence: `BEYU_QA_RAW_RESU
 
 1. Valid DOCX and PDF exist for every document item; valid XLSX for every register item.
 2. Every document non-empty (≥15 paragraphs); PDF headings match DOCX headings.
-3. Every one of the 234 inventory items dispositioned (no orphans, no duplicates).
+3. Every one of the 255 inventory items dispositioned (no orphans, no duplicates).
 4. Cross-references resolve to real inventory numbers.
 5. No placeholder leaks of sensitive kinds: no emails, dates-of-birth, ID numbers or account numbers in outputs (required `[PLACEHOLDER]` markers are intentional and highlighted).
 6. No personal data or secrets in the repository outputs.
@@ -280,7 +287,7 @@ Automated checks executed over all rendered outputs (evidence: `BEYU_QA_RAW_RESU
 10. No false executed/registered/adopted claims (context-aware scan; only negations and template language present).
 11. Status label present in every document; effective-date-blank marker present; execution blocks present with blank fields.
 12. XLSX structure: title, header row 3, frozen panes, autofilters, data rows.
-13. Master register contains all 234 items; deferrals and consolidations explicitly recorded; completion statuses within the allowed vocabulary.
+13. Master register contains all 255 items; deferrals and consolidations explicitly recorded; completion statuses within the allowed vocabulary.
 
 ## 27. Data protection, prohibited actions and limitations
 
@@ -290,7 +297,7 @@ Automated checks executed over all rendered outputs (evidence: `BEYU_QA_RAW_RESU
 
 **Limitations:** (1) all outputs are drafts pending counsel; (2) practitioner-sourced legal points are UNVERIFIED; (3) placeholders await founder data/decisions; (4) no adviser has been engaged and no opinion obtained; (5) Kiswahili translation not yet commissioned; (6) family/wealth data stays out of git by policy; (7) this report's claims are bounded by the QA evidence referenced here — no claim of approval, execution or registration is made anywhere in the framework.
 
-## 28. Full 234-row status table
+## 28. Full numbered-item status table
 
 Columns: Doc ID · Title · Entity · Jurisdiction · Classification · Priority · Format · Completion status · Legal review status · Outstanding decisions · Evidence path.
 
@@ -530,6 +537,27 @@ Columns: Doc ID · Title · Entity · Jurisdiction · Classification · Priority
 | 232 | L12 | BEYU Legal Review and Amendment Register | Multiple BEYU institutions | Tanzania (Mainland); Zanzibar matters are non-union unless stated | F | 3 | XLSX | DRAFTED — REVIEW REQUIRED | AWAITING COUNSEL REVIEW | — | `docs/legal/master-registers/BEYU_LEGAL_REVIEW_AND_AMENDMENT_REGISTER.xlsx` |
 | 233 | L13 | BEYU Document Version Control Register | Multiple BEYU institutions | Tanzania (Mainland); Zanzibar matters are non-union unless stated | F | 3 | XLSX | DRAFTED — REVIEW REQUIRED | AWAITING COUNSEL REVIEW | — | `docs/legal/master-registers/BEYU_DOCUMENT_VERSION_CONTROL_REGISTER.xlsx` |
 | 234 | L14 | BEYU Professional Adviser and Legal Opinion Register | Multiple BEYU institutions | Tanzania (Mainland); Zanzibar matters are non-union unless stated | F | 3 | XLSX | DRAFTED — REVIEW REQUIRED | AWAITING COUNSEL REVIEW | — | `docs/legal/master-registers/BEYU_PROFESSIONAL_ADVISER_AND_LEGAL_OPINION_REGISTER.xlsx` |
+| 235 | M01 | Capital Contribution Agreement | Multiple BEYU institutions | Tanzania (Mainland); Zanzibar matters are non-union unless stated | C | 2 | DOCX+PDF | DRAFTED — LEGAL REVIEW REQUIRED (conditional) | AWAITING COUNSEL REVIEW | — | `docs/legal/founders-and-equity/M01_CAPITAL_CONTRIBUTION_AGREEMENT.docx` |
+| 236 | M02 | LLC Loan Agreement | BEYU Holding Company / corporate tier | Tanzania (Mainland); Zanzibar matters are non-union unless stated | C | 2 | DOCX+PDF | DRAFTED — LEGAL REVIEW REQUIRED (conditional) | AWAITING COUNSEL REVIEW | — | `docs/legal/beyu-holding-company/04-intercompany-agreements/M02_LLC_LOAN_AGREEMENT.docx` |
+| 237 | M03 | Founders Agreement | BEYU Holding Company / corporate tier | Tanzania (Mainland); Zanzibar matters are non-union unless stated | D | 1 | DOCX+PDF | DRAFTED — LEGAL REVIEW REQUIRED | AWAITING COUNSEL REVIEW | — | `docs/legal/founders-and-equity/M03_FOUNDERS_AGREEMENT.docx` |
+| 238 | M04 | Incorporation Documents Package (Jurisdiction Checklist) | BEYU Holding Company / corporate tier | Per country (Mainland Tanzania and Zanzibar treated separately) | B | 1 | DOCX+PDF | DRAFTED — LEGAL REVIEW REQUIRED (conditional) | AWAITING COUNSEL REVIEW | — | `docs/legal/beyu-holding-company/01-corporate-formation/M04_INCORPORATION_DOCUMENTS_PACKAGE_JURISDICTION_CHECKLIST.docx` |
+| 239 | M05 | Co-founder Exit Clause and Framework | BEYU Holding Company / corporate tier | Tanzania (Mainland); Zanzibar matters are non-union unless stated | D | 2 | DOCX+PDF | DRAFTED — LEGAL REVIEW REQUIRED | AWAITING COUNSEL REVIEW | — | `docs/legal/founders-and-equity/M05_COFOUNDER_EXIT_CLAUSE_AND_FRAMEWORK.docx` |
+| 240 | M06 | Shareholders' Agreement | BEYU Holding Company / corporate tier | Tanzania (Mainland); Zanzibar matters are non-union unless stated | D | 1 | DOCX+PDF | DRAFTED — LEGAL REVIEW REQUIRED (conditional) | AWAITING COUNSEL REVIEW | — | `docs/legal/founders-and-equity/M06_SHAREHOLDERS_AGREEMENT.docx` |
+| 241 | M07 | BEYU Cap Table | BEYU Holding Company / corporate tier | Tanzania (Mainland); Zanzibar matters are non-union unless stated | D | 1 | XLSX | DRAFTED — REVIEW REQUIRED | AWAITING COUNSEL REVIEW | — | `docs/legal/founders-and-equity/M07_BEYU_CAP_TABLE.xlsx` |
+| 242 | M08 | Employee Share Option Plan (ESOP) | BEYU Holding Company / corporate tier | Tanzania (Mainland); Zanzibar matters are non-union unless stated | G | 2 | DOCX+PDF | DRAFTED — LEGAL REVIEW REQUIRED (conditional) | AWAITING COUNSEL REVIEW | — | `docs/legal/founders-and-equity/M08_EMPLOYEE_SHARE_OPTION_PLAN_ESOP.docx` |
+| 243 | M09 | Non-Disclosure Agreement (Mutual and One-Way) | Multiple BEYU institutions | Tanzania (Mainland); Zanzibar matters are non-union unless stated | C | 2 | DOCX+PDF | DRAFTED — LEGAL REVIEW REQUIRED (conditional) | AWAITING COUNSEL REVIEW | — | `docs/legal/intellectual-property/M09_NONDISCLOSURE_AGREEMENT_MUTUAL_AND_ONEWAY.docx` |
+| 244 | M10 | Non-Compete and Restrictive Covenants | Multiple BEYU institutions | Tanzania (Mainland); Zanzibar matters are non-union unless stated | C | 3 | DOCX+PDF | DRAFTED — LEGAL REVIEW REQUIRED (conditional) | AWAITING COUNSEL REVIEW | — | `docs/legal/employment-and-people/M10_NONCOMPETE_AND_RESTRICTIVE_COVENANTS.docx` |
+| 245 | M11 | Intellectual Property Assignment Agreement | Multiple BEYU institutions | Tanzania (Mainland); Zanzibar matters are non-union unless stated | D | 2 | DOCX+PDF | DRAFTED — LEGAL REVIEW REQUIRED (conditional) | AWAITING COUNSEL REVIEW | — | `docs/legal/intellectual-property/M11_INTELLECTUAL_PROPERTY_ASSIGNMENT_AGREEMENT.docx` |
+| 246 | M12 | Trademark and IP Protection Package | Multiple BEYU institutions | Tanzania (Mainland); Zanzibar matters are non-union unless stated | B | 2 | DOCX+PDF | DRAFTED — LEGAL REVIEW REQUIRED (conditional) | AWAITING COUNSEL REVIEW | — | `docs/legal/intellectual-property/M12_TRADEMARK_AND_IP_PROTECTION_PACKAGE.docx` |
+| 247 | M13 | Employment Contracts (Mainland Tanzania and Zanzibar) | Multiple BEYU institutions | Per country (Mainland Tanzania and Zanzibar treated separately) | C | 1 | DOCX+PDF | DRAFTED — LEGAL REVIEW REQUIRED (conditional) | AWAITING COUNSEL REVIEW | — | `docs/legal/employment-and-people/M13_EMPLOYMENT_CONTRACTS_MAINLAND_TANZANIA_AND_ZANZIBAR.docx` |
+| 248 | M14 | Offer Letters (English and Kiswahili) | Multiple BEYU institutions | Per country (Mainland Tanzania and Zanzibar treated separately) | C | 2 | DOCX+PDF | DRAFTED — LEGAL REVIEW REQUIRED (conditional) | AWAITING COUNSEL REVIEW | — | `docs/legal/employment-and-people/M14_OFFER_LETTERS_ENGLISH_AND_KISWAHILI.docx` |
+| 249 | M15 | Human Resources Policies Manual | Multiple BEYU institutions | Tanzania (Mainland); Zanzibar matters are non-union unless stated | F | 3 | DOCX+PDF | DRAFTED — LEGAL REVIEW REQUIRED | AWAITING COUNSEL REVIEW | — | `docs/legal/employment-and-people/M15_HUMAN_RESOURCES_POLICIES_MANUAL.docx` |
+| 250 | M16 | Terms of Service (Sector Schedules) | Multiple BEYU institutions | Tanzania (Mainland); Zanzibar matters are non-union unless stated | C | 2 | DOCX+PDF | DRAFTED — LEGAL REVIEW REQUIRED (conditional) | AWAITING COUNSEL REVIEW | — | `docs/legal/website-and-digital/M16_TERMS_OF_SERVICE_SECTOR_SCHEDULES.docx` |
+| 251 | M17 | Website Privacy Policy (English and Kiswahili) | Multiple BEYU institutions | Per country (Mainland Tanzania and Zanzibar treated separately) | F | 2 | DOCX+PDF | DRAFTED — LEGAL REVIEW REQUIRED (conditional) | AWAITING COUNSEL REVIEW | — | `docs/legal/privacy-and-cybersecurity/M17_WEBSITE_PRIVACY_POLICY_ENGLISH_AND_KISWAHILI.docx` |
+| 252 | M18 | Legal Compliance Package | Multiple BEYU institutions | Tanzania (Mainland); Zanzibar matters are non-union unless stated | F | 2 | DOCX+PDF | DRAFTED — LEGAL REVIEW REQUIRED | AWAITING COUNSEL REVIEW | — | `docs/legal/compliance-and-regulatory/M18_LEGAL_COMPLIANCE_PACKAGE.docx` |
+| 253 | M19 | Investor Pitch Deck | BEYU Holding Company / corporate tier | Tanzania (Mainland); Zanzibar matters are non-union unless stated | G | 3 | PPTX | PPTX | AWAITING COUNSEL REVIEW | — | `docs/legal/investment-and-fundraising/M19_INVESTOR_PITCH_DECK.docx` |
+| 254 | M20 | Financial Model | BEYU Holding Company / corporate tier | Tanzania (Mainland); Zanzibar matters are non-union unless stated | G | 3 | XLSX | DRAFTED — REVIEW REQUIRED | AWAITING COUNSEL REVIEW | — | `docs/legal/financial-tax-and-accounting/M20_FINANCIAL_MODEL.xlsx` |
+| 255 | M21 | Conditional Term Sheet | BEYU Holding Company / corporate tier | Tanzania (Mainland); Zanzibar matters are non-union unless stated | G | 3 | DOCX+PDF | DRAFTED — LEGAL REVIEW REQUIRED (conditional) | AWAITING COUNSEL REVIEW | — | `docs/legal/investment-and-fundraising/M21_CONDITIONAL_TERM_SHEET.docx` |
 
 **Supporting outputs (not numbered inventory items):**
 
@@ -542,6 +570,12 @@ Columns: Doc ID · Title · Entity · Jurisdiction · Classification · Priority
 | RSK | Institutional Risk and Control Register | XLSX | DRAFTED — REVIEW REQUIRED | `docs/legal/master-registers/BEYU_INSTITUTIONAL_RISK_AND_CONTROL_REGISTER.xlsx` |
 | RDM | Legal Implementation Roadmap | XLSX | DRAFTED — REVIEW REQUIRED | `docs/legal/implementation/BEYU_LEGAL_IMPLEMENTATION_ROADMAP.xlsx` |
 | QA | Document Completeness and QA Report | DOCX+PDF | DRAFTED — LEGAL REVIEW REQUIRED | `docs/legal/implementation/BEYU_DOCUMENT_COMPLETENESS_AND_QA_REPORT.docx` |
+| CAPX | BEYU Cap Table and Option Register | XLSX | DRAFTED — REVIEW REQUIRED | `docs/legal/master-registers/CAPX_BEYU_CAP_TABLE_AND_OPTION_REGISTER.xlsx` |
+| CCX | BEYU Capital Contribution Register | XLSX | DRAFTED — REVIEW REQUIRED | `docs/legal/master-registers/CCX_BEYU_CAPITAL_CONTRIBUTION_REGISTER.xlsx` |
+| LFX | BEYU Loan and Financing Register | XLSX | DRAFTED — REVIEW REQUIRED | `docs/legal/master-registers/LFX_BEYU_LOAN_AND_FINANCING_REGISTER.xlsx` |
+| IPX | BEYU Intellectual Property and Trademark Register | XLSX | DRAFTED — REVIEW REQUIRED | `docs/legal/intellectual-property/IPX_BEYU_INTELLECTUAL_PROPERTY_AND_TRADEMARK_REGISTER.xlsx` |
+| HRX | BEYU Employee and HR Register | XLSX | DRAFTED — REVIEW REQUIRED | `docs/legal/employment-and-people/HRX_BEYU_EMPLOYEE_AND_HR_REGISTER.xlsx` |
+| PRX | BEYU Privacy Processing Register | XLSX | DRAFTED — REVIEW REQUIRED | `docs/legal/privacy-and-cybersecurity/PRX_BEYU_PRIVACY_PROCESSING_REGISTER.xlsx` |
 
 ---
 

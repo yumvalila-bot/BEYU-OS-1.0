@@ -92,7 +92,7 @@ def out(doc_id: str) -> str:
     raise KeyError(doc_id)
 
 def num_rows():
-    return [r for r in iv.ROWS if r[1]]  # numbered 1..234
+    return [r for r in iv.ROWS if r[1]]  # numbered 1..255
 
 
 def build_master_register():
@@ -215,6 +215,10 @@ def build_risk_gaps():
     rows.append(["GAP-02", "Gap", "Tax", "Tax returns (item 147) authority forms — not drafted", "HIGH", "Trustees + tax adviser", "DEFERRED WITH REASON", "Procedure (item 24) prepared"])
     rows.append(["GAP-03", "Gap", "Name approval", "Trust name approval (item 19) is an authority function", "MEDIUM", "Trustees via counsel", "DEFERRED WITH REASON", "Process noted"])
     rows.append(["GAP-04", "Gap", "Evidence", "No document approved/executed/registered yet — full review cycle outstanding", "HIGH", "Founder + counsel", "OPEN", "This framework is draft-only"])
+    rows.append(["GAP-05", "Gap", "Enforceability", "Co-founder exit/forfeiture (item 239) and non-compete (item 244) enforceability unverified — Mainland case law not located; Zanzibar position unknown", "HIGH", "Founder + counsel", "OPEN — AWAITING COUNSEL", "M05 cl.7 review table blocks use until answered"])
+    rows.append(["GAP-06", "Gap", "Tax", "ESOP option-tax timing: sources conflict (vesting vs exercise) — Income Tax Act Cap. 332 interpretation unverified", "HIGH", "Tax adviser + TRA", "OPEN — AWAITING COUNSEL", "No grant permitted until confirmed (M08 cl.5)"])
+    rows.append(["GAP-07", "Gap", "Corporate", "Relationship between shareholders' agreements item 82 (E02) and item 240 (M06) undecided — neither may be signed", "HIGH", "Founder + counsel", "OPEN — FOUNDER DECISION", "Decision to be recorded in DECX"])
+    rows.append(["GAP-08", "Gap", "Data protection", "PDPC registration status PENDING before any processing — no claim made; Zanzibar employment text unconsolidated (2005 Act as reported)", "HIGH", "Data protection counsel + Zanzibar advocate", "OPEN — AWAITING COUNSEL", "M17 cl.8; M13 Part B caveat"])
     return rows
 
 
@@ -232,14 +236,17 @@ def build_version_register():
     rows = []
     for r in sorted(num_rows(), key=lambda x: x[1]):
         _id, n, title = r[0], r[1], r[2]
-        fmt = "XLSX" if r[6] == "XLSX" else "DOCX+PDF"
+        fmt = "XLSX" if r[6] == "XLSX" else ("PPTX+PDF" if r[6] == "PPTX" else "DOCX+PDF")
         rows.append([_id, n, title, "1.0", "2026-12-09", "Drafting framework (agent-assisted)", fmt,
                      "DRAFT", "Initial draft for legal review", "No prior version"])
     # supporting docs
     for sid, stitle in [("RES", "Legal Research Memorandum"), ("QA", "Completeness and QA Report"),
                         ("SOPX", "Family Office SOP Register"), ("RSK", "Institutional Risk and Control Register"),
                         ("RDM", "Legal Implementation Roadmap"), ("DECX", "Legal Information and Decision Register"),
-                        ("DOAX", "Family Office Delegation Matrix")]:
+                        ("DOAX", "Family Office Delegation Matrix"),
+                        ("CAPX", "Cap Table and Option Register"), ("CCX", "Capital Contribution Register"),
+                        ("LFX", "Loan and Financing Register"), ("IPX", "Intellectual Property and Trademark Register"),
+                        ("HRX", "Employee and HR Register"), ("PRX", "Privacy Processing Register")]:
         rows.append([sid, 0, stitle, "1.0", "2026-12-09", "Drafting framework (agent-assisted)",
                      "XLSX" if sid != "QA" else "DOCX+PDF", "DRAFT", "Initial draft", "No prior version"])
     return rows
@@ -252,7 +259,7 @@ def build_review_register():
                      "—", "—", "—", "Full review cycle pending; not yet submitted to counsel"])
     rows.append(["…", "", "(remaining documents listed in the Master Legal Document Register, item 221 — "
                  "all in the same state: AWAITING COUNSEL REVIEW)", "", "AWAITING COUNSEL REVIEW",
-                 "—", "—", "—", "Same status for all 234 items"])
+                 "—", "—", "—", f"Same status for all {len(num_rows())} numbered items"])
     return rows
 
 
@@ -278,13 +285,17 @@ def build_filing_register():
         ("FIL-18", "Sector licences (HEALTH/FINANCE/AGRICULTURE/UJENZI)", "Sector regulators [CONFIRM]", "Before activity", "Licence", "NOT STARTED", "E22", "No activity before licence"),
         ("FIL-19", "Zanzibar-specific filings (if Zanzibar operations)", "Zanzibar authorities [CONFIRM]", "As applicable", "Evidence", "NOT STARTED", "E21/Q-T-13", "Separate regime"),
         ("FIL-20", "Trust deed amendment filings (incorporated trustees)", "RITA", "On amendment — fee reported TZS 100,000", "Acknowledgement", "NOT STARTED", "A25", "Verify current fee"),
+        ("FIL-21", "Trademark filing — Mainland (BRELA, TMSA; 7-year initial term as reported)", "Registrar of Trademarks / BRELA", "On approved adoption + clearance search", "Filing receipt / registration certificate", "NOT STARTED", "M12/IPX", "Evidence-based claims only; fees per current GN schedule [VERIFY]"),
+        ("FIL-22", "Trademark filing — Zanzibar (BPRA, Zanzibar Industrial Property Act; 10-year initial term as reported)", "Registrar of Trademarks / BPRA", "On approved adoption + clearance search", "Filing receipt / registration certificate", "NOT STARTED", "M12/IPX", "Separate regime from Mainland [VERIFY]"),
+        ("FIL-23", "Zanzibar employment contract attestation (s.46 as reported)", "Zanzibar labour officer", "Before employment commences", "Attested contract", "NOT STARTED", "M13", "No Zanzibar start without attestation"),
+        ("FIL-24", "Share allotment / capital increase filings (return of allotments; Form 68 where authorised capital increases)", "BRELA", "On allotment / increase [window VERIFY]", "Filed return / form receipt", "NOT STARTED", "M06/M07/E03", "Companies Act Cap. 212 — verify current forms"),
     ]
     return [list(b) for b in base]
 
 
 def build_contract_register():
     rows = []
-    contract_items = [r for r in num_rows() if r[6] == "TEMPLATE" and r[0][0] in "ACDEFJH"]
+    contract_items = [r for r in num_rows() if r[6] == "TEMPLATE" and r[0][0] in "ACDEFJHM"]
     for r in contract_items:
         rows.append([r[0], r[1], r[2], iv.entity_name(r[3]), "—", "—", "—", "NOT YET ENTERED INTO",
                      "—", "Template drafted; execution only on trigger with counsel review",
@@ -307,6 +318,8 @@ def build_adviser_register():
         ("ADV-11", "Investment manager/custodian", "IPS implementation (items 64-67) — if appointed", "NOT ENGAGED", "Items 64-67", "Priority 3"),
         ("ADV-12", "Mediator/panel roster", "Family dispute ladder (item 42)", "NOT ENGAGED", "As needed", "Priority 3"),
         ("ADV-13", "Translation professional", "Kiswahili translation after counsel review (controlling English)", "NOT ENGAGED", "After legal review", "Post-review"),
+        ("ADV-14", "Capital markets counsel (Cap. 79)", "Fundraising exemption for pitch deck/term sheet (items 253/255); prospectus triggers", "NOT ENGAGED", "Item 117", "Before any investor approach"),
+        ("ADV-15", "Employee share plans / tax adviser", "ESOP design, PAYE timing on vesting/exercise (item 242) — TRA confirmation", "NOT ENGAGED", "Item 143 engagement", "Before any option grant"),
     ]
     return [list(a) for a in adv]
 
@@ -543,6 +556,10 @@ def build_obligations_matrix():
         ("OBL-28", "Annual policy review cycle completed", "Internal rule", "All owners", "Annual", "Various", "Policy owners", "Review minutes", "NOT STARTED", "Item 232"),
         ("OBL-29", "Training: compliance/AI/confidentiality delivered", "Internal rule", "All", "Annual", "H01/I01/H18", "Family Office", "Attendance records", "NOT STARTED", "Items 156/183/174"),
         ("OBL-30", "Beneficiary information rights administered per Deed", "Trust Deed (once executed)", "Trust", "Continuous", "B09/B10", "Trustees", "Deed-based log", "NOT STARTED", "Item 35"),
+        ("OBL-31", "Zanzibar employment contracts attested by a labour officer before start (s.46 as reported)", "Employment Act No. 11 of 2005 [VERIFY consolidated text]", "Zanzibar", "Per engagement", "M13", "HR lead", "Attested contract copy", "NOT STARTED", "M13 Part B"),
+        ("OBL-32", "Trademark renewal diary maintained (Mainland 10-year renewals as reported; Zanzibar 7-year as reported)", "TMSA / Zanzibar IPA [VERIFY]", "Mainland + Zanzibar", "Before each expiry", "M12/IPX", "IP owner", "Renewal receipt", "NOT STARTED", "M12 Part A"),
+        ("OBL-33", "Onboarding: NDA + IP assignment executed before access to confidential information", "Contractual internal rule", "All institutions", "Per engagement", "M09/M11/M13", "HR + hiring manager", "Signed instruments", "NOT STARTED", "M13 A5; M11"),
+        ("OBL-34", "No securities offer without confirmed lawful basis under Cap. 79", "Capital Markets and Securities Act Cap. 79 [CONFIRM exemption]", "Holding", "Before each approach", "M19/M21", "Board + counsel", "Counsel confirmation memo", "NOT STARTED", "M21 cl.4"),
     ]
     rows.extend([list(e) for e in extra])
     # annotate consolidation of L02
@@ -551,11 +568,233 @@ def build_obligations_matrix():
     return rows
 
 
+EXPANSION_BANNER = "DRAFT — SUBJECT TO LEGAL REVIEW, FOUNDER APPROVAL AND FORMAL EXECUTION — no data fabricated; inputs blank"
+
+
+def build_cap_table():
+    """M07 — live formulas + data validation, all ownership inputs BLANK."""
+    from openpyxl.worksheet.datavalidation import DataValidation
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Cap table"
+    ws.merge_cells("A1:K1")
+    ws.cell(1, 1, "BEYU Cap Table (item 241 / M07) — v1.0 (DRAFT) — " + EXPANSION_BANNER).font = TITLE_F
+    ws.merge_cells("A2:K2")
+    ws.cell(2, 1, "ALL INPUT CELLS ARE BLANK — no shareholder, share count, percentage or value is asserted. "
+                  "Percentages are live formulas. Formulas are tested ONLY on the separately labelled DUMMY TEST COPY "
+                  "(see docs/legal/implementation/FORMULA_VALIDATION_EVIDENCE.md).").font = STATUS_F
+    headers = ["Shareholder ref", "Shareholder (name)", "Capacity (personal/trustee)", "Share class",
+               "Shares [INPUT]", "Par value TZS [INPUT]", "Capital contributed TZS [INPUT]",
+               "Ownership % (formula)", "Capital % (formula)", "Evidence ref", "Status"]
+    for c, h in enumerate(headers, 1):
+        cell = ws.cell(3, c, h)
+        cell.font = HEAD_F
+        cell.fill = HEAD_FILL
+        cell.alignment = Alignment(wrap_text=True, vertical="center")
+        cell.border = BORDER
+    for r in range(4, 24):  # 20 blank input rows
+        ws.cell(r, 1, f"SH-{r-3:02d}")
+        ws.cell(r, 2, "[BLANK — NO HOLDER ASSERTED]")
+        ws.cell(r, 4, "[BLANK]")
+        ws.cell(r, 5, None)
+        ws.cell(r, 8, f'=IF(SUM($E$4:$E$23)=0,"",E{r}/SUM($E$4:$E$23))')
+        ws.cell(r, 9, f'=IF(SUM($G$4:$G$23)=0,"",G{r}/SUM($G$4:$G$23))')
+        ws.cell(r, 10, "[BLANK]")
+        ws.cell(r, 11, "NOT STARTED")
+        for c in range(1, 12):
+            ws.cell(r, c).border = BORDER
+            ws.cell(r, c).alignment = Alignment(wrap_text=True, vertical="top")
+            if c in (2, 4, 10):
+                ws.cell(r, c).fill = GREY_FILL
+    # totals
+    tr = 24
+    ws.cell(tr, 4, "TOTAL").font = HEAD_F
+    ws.cell(tr, 5, "=IF(SUM(E4:E23)=0,\"\",SUM(E4:E23))")
+    ws.cell(tr, 7, "=IF(SUM(G4:G23)=0,\"\",SUM(G4:G23))")
+    ws.cell(tr, 8, '=IF(SUM($E$4:$E$23)=0,"",1)')
+    ws.cell(tr, 9, '=IF(SUM($G$4:$G$23)=0,"",1)')
+    ws.cell(tr, 11, "BLANK — NO SHARES ISSUED")
+    for c in range(1, 12):
+        ws.cell(tr, c).border = BORDER
+    notes = [
+        "",
+        "Notes:",
+        "1. Share classes: Ordinary Shares. Preference Shares: [CLASS NOT YET CREATED — creation requires special resolution (≥75%) and Articles amendment under Companies Act Cap. 212 — M06 Annex].",
+        "2. Every issuance/transfer entered here must match an executed instrument, board/shareholder resolutions, the Shareholders' Register (item 85 / E05) and evidence references (return of allotments / Form 68 where applicable — FIL-24).",
+        "3. Ownership percentages recalculate automatically from the Shares column; they display blank while the model is empty.",
+        "4. This workbook is a DRAFT register, not a register of legal title; legal title follows the share certificates and statutory registers once the company exists.",
+    ]
+    for i, n in enumerate(notes):
+        ws.cell(26 + i, 1, n)
+    dv_shares = DataValidation(type="whole", operator="greaterThanOrEqual", formula1="0", allow_blank=True)
+    dv_shares.error = "Shares must be a whole number ≥ 0"
+    dv_shares.errorTitle = "Invalid share count"
+    ws.add_data_validation(dv_shares)
+    dv_shares.add("E4:E23")
+    dv_class = DataValidation(type="list", formula1='"Ordinary,Preference (not yet created)"', allow_blank=True)
+    ws.add_data_validation(dv_class)
+    dv_class.add("D4:D23")
+    dv_money = DataValidation(type="decimal", operator="greaterThanOrEqual", formula1="0", allow_blank=True)
+    dv_money.error = "Amounts must be ≥ 0"
+    ws.add_data_validation(dv_money)
+    dv_money.add("F4:G23")
+    for i, w in enumerate([12, 34, 24, 22, 12, 16, 20, 16, 14, 16, 26], 1):
+        ws.column_dimensions[get_column_letter(i)].width = w
+    ws.freeze_panes = "A4"
+    ws.auto_filter.ref = "A3:K23"
+    # second sheet: approvals trail
+    ws2 = wb.create_sheet("Approvals trail")
+    ws2.cell(1, 1, "BEYU Cap Table — approvals trail (every change needs identifiable human authority + evidence)").font = TITLE_F
+    hdr = ["Change ref", "What changed", "Authority (board/shareholders)", "Resolution ref", "Evidence ref", "Date", "Status"]
+    for c, h in enumerate(hdr, 1):
+        ws2.cell(3, c, h).font = HEAD_F
+        ws2.cell(3, c).fill = HEAD_FILL
+    ws2.cell(4, 1, "CH-01")
+    ws2.cell(4, 2, "[BLANK — NO CHANGE RECORDED]")
+    ws2.cell(4, 7, "NOT STARTED")
+    for i, w in enumerate([12, 40, 34, 20, 20, 14, 16], 1):
+        ws2.column_dimensions[get_column_letter(i)].width = w
+    ws2.freeze_panes = "A4"
+    ws2.auto_filter.ref = "A3:G4"
+    path = os.path.join(ROOT, "docs/legal/founders-and-equity", out("M07") + ".xlsx")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    wb.save(path)
+    return path
+
+
+def build_financial_model():
+    """M20 — live formulas, blank input cells, projections labelled, no actuals."""
+    from openpyxl.worksheet.datavalidation import DataValidation
+    wb = Workbook()
+    readme = wb.active
+    readme.title = "Read me"
+    readme.cell(1, 1, "BEYU Financial Model (item 254 / M20) — v1.0 (DRAFT) — " + EXPANSION_BANNER).font = TITLE_F
+    readme.cell(3, 1, "Guidance (read first)").font = HEAD_F
+    readme.cell(3, 1).fill = HEAD_FILL
+    lines = [
+        "ALL INPUT CELLS ARE BLANK. No revenue, cost, growth, valuation or actual figure is asserted anywhere in this workbook.",
+        "Every computed row is a projection and is labelled [PROJECTION — NOT ACTUAL].",
+        "Historical / actual cells read: [BLANK — PENDING VERIFIED FINANCIALS] and must only be filled from verified books (Finance OS is the system of record).",
+        "Formulas are tested ONLY on the separately labelled DUMMY TEST COPY (docs/legal/implementation/FORMULA_VALIDATION_EVIDENCE.md). Real model is never populated with dummy or invented data.",
+        "Tax rate, growth rates and unit economics are inputs pending adviser confirmation [UNVERIFIED – PROFESSIONAL LEGAL CONFIRMATION REQUIRED].",
+    ]
+    for i, l in enumerate(lines, 4):
+        readme.cell(i, 1, l)
+        readme.cell(i, 1).alignment = Alignment(wrap_text=True, vertical="top")
+        readme.cell(i, 1).border = BORDER
+    readme.column_dimensions["A"].width = 120
+    readme.freeze_panes = "A4"
+    readme.auto_filter.ref = f"A3:A{3 + len(lines)}"
+    # Inputs
+    inp = wb.create_sheet("Inputs")
+    inp.cell(1, 1, "Inputs — BLANK (yellow = input cell)").font = TITLE_F
+    hdr = ["Input", "Value [INPUT]", "Unit", "Notes"]
+    for c, h in enumerate(hdr, 1):
+        inp.cell(3, c, h).font = HEAD_F
+        inp.cell(3, c).fill = HEAD_FILL
+    input_rows = [
+        ("Base units sold per year", None, "units", "[BLANK — PENDING]"),
+        ("Average price per unit (TZS)", None, "TZS", "[BLANK — PENDING]"),
+        ("Annual growth rate (units)", None, "fraction 0–1", "[BLANK — PENDING]"),
+        ("COGS as fraction of revenue", None, "fraction 0–1", "[BLANK — PENDING]"),
+        ("Fixed opex per year (TZS)", None, "TZS", "[BLANK — PENDING]"),
+        ("Other opex as fraction of revenue", None, "fraction 0–1", "[BLANK — PENDING]"),
+        ("Tax rate", None, "fraction 0–1", "[BLANK — PENDING; default research CIT 30% NOT pre-filled]"),
+        ("Scenario: upside multiplier", None, "×", "[BLANK — PENDING]"),
+        ("Scenario: downside multiplier", None, "×", "[BLANK — PENDING]"),
+    ]
+    for r, (name, val, unit, note) in enumerate(input_rows, 4):
+        inp.cell(r, 1, name)
+        c = inp.cell(r, 2, val)
+        c.fill = AMBER_FILL
+        inp.cell(r, 3, unit)
+        inp.cell(r, 4, note)
+        for cc in range(1, 5):
+            inp.cell(r, cc).border = BORDER
+    dv = DataValidation(type="decimal", operator="greaterThanOrEqual", formula1="0", allow_blank=True)
+    dv.error = "Enter a number ≥ 0"
+    inp.add_data_validation(dv)
+    dv.add("B4:B12")
+    # Model
+    md = wb.create_sheet("Model")
+    md.cell(1, 1, "Model — all rows [PROJECTION — NOT ACTUAL]").font = TITLE_F
+    mh = ["Line item", "Year 1", "Year 2", "Year 3", "Basis"]
+    for c, h in enumerate(mh, 1):
+        md.cell(3, c, h).font = HEAD_F
+        md.cell(3, c).fill = HEAD_FILL
+    rows_def = [
+        ("Units sold", '=IF(Inputs!$B$4="","",Inputs!$B$4*(1+Inputs!$B$6))',
+                     '=IF(Inputs!$B$4="","",Inputs!$B$4*(1+Inputs!$B$6)^2)',
+                     '=IF(Inputs!$B$4="","",Inputs!$B$4*(1+Inputs!$B$6)^3)', "formula"),
+        ("Revenue (TZS)", '=IF(B4="","",B4*Inputs!$B$5)', '=IF(C4="","",C4*Inputs!$B$5)', '=IF(D4="","",D4*Inputs!$B$5)', "formula"),
+        ("COGS (TZS)", '=IF(B5="","",B5*Inputs!$B$7)', '=IF(C5="","",C5*Inputs!$B$7)', '=IF(D5="","",D5*Inputs!$B$7)', "formula"),
+        ("Gross profit (TZS)", '=IF(B5="","",B5-B6)', '=IF(C5="","",C5-C6)', '=IF(D5="","",D5-D6)', "formula"),
+        ("Fixed opex (TZS)", '=IF(Inputs!$B$8="","",Inputs!$B$8)', '=IF(Inputs!$B$8="","",Inputs!$B$8)', '=IF(Inputs!$B$8="","",Inputs!$B$8)', "formula"),
+        ("Other opex (TZS)", '=IF(B5="","",B5*Inputs!$B$9)', '=IF(C5="","",C5*Inputs!$B$9)', '=IF(D5="","",D5*Inputs!$B$9)', "formula"),
+        ("EBITDA (TZS)", '=IF(B7="","",B7-B8-B9)', '=IF(C7="","",C7-C8-C9)', '=IF(D7="","",D7-D8-D9)', "formula"),
+        ("Tax (TZS)", '=IF(B10="","",IF(Inputs!$B$10="","",MAX(0,B10*Inputs!$B$10)))',
+                    '=IF(C10="","",IF(Inputs!$B$10="","",MAX(0,C10*Inputs!$B$10)))',
+                    '=IF(D10="","",IF(Inputs!$B$10="","",MAX(0,D10*Inputs!$B$10)))', "formula"),
+        ("Net result (TZS)", '=IF(B10="","",B10-B11)', '=IF(C10="","",C10-C11)', '=IF(D10="","",D10-D11)', "formula"),
+        ("Historical actuals", "[BLANK — PENDING VERIFIED FINANCIALS]", "[BLANK — PENDING VERIFIED FINANCIALS]", "[BLANK — PENDING VERIFIED FINANCIALS]", "actuals — never projected"),
+    ]
+    for r, (name, y1, y2, y3, basis) in enumerate(rows_def, 4):
+        md.cell(r, 1, name)
+        md.cell(r, 2, y1)
+        md.cell(r, 3, y2)
+        md.cell(r, 4, y3)
+        md.cell(r, 5, "[PROJECTION — NOT ACTUAL]" if basis == "formula" else basis)
+        for cc in range(1, 6):
+            md.cell(r, cc).border = BORDER
+            if basis != "formula" and cc in (2, 3, 4):
+                md.cell(r, cc).fill = GREY_FILL
+    # Scenarios
+    sc = wb.create_sheet("Scenarios")
+    sc.cell(1, 1, "Scenarios — multipliers are blank inputs").font = TITLE_F
+    sh = ["Scenario", "Multiplier [INPUT]", "Year 3 net result (TZS)", "Basis"]
+    for c, h in enumerate(sh, 1):
+        sc.cell(3, c, h).font = HEAD_F
+        sc.cell(3, c).fill = HEAD_FILL
+    sc.cell(4, 1, "Base")
+    sc.cell(4, 2, 1)
+    sc.cell(4, 4, "[PROJECTION — NOT ACTUAL]")
+    sc.cell(5, 1, "Upside")
+    sc.cell(5, 2, None)
+    sc.cell(5, 2).fill = AMBER_FILL
+    sc.cell(5, 4, "[PROJECTION — NOT ACTUAL]")
+    sc.cell(6, 1, "Downside")
+    sc.cell(6, 2, None)
+    sc.cell(6, 2).fill = AMBER_FILL
+    sc.cell(6, 4, "[PROJECTION — NOT ACTUAL]")
+    sc.cell(4, 3, "=IF('Model'!D12=\"\",\"\",'Model'!D12*B4)")
+    sc.cell(5, 3, "=IF(OR(B5=\"\",'Model'!D12=\"\"),\"\",'Model'!D12*B5)")
+    sc.cell(6, 3, "=IF(OR(B6=\"\",'Model'!D12=\"\"),\"\",'Model'!D12*B6)")
+    dv2 = DataValidation(type="decimal", operator="greaterThanOrEqual", formula1="0", allow_blank=True)
+    sc.add_data_validation(dv2)
+    dv2.add("B4:B6")
+    for i, w in enumerate([34, 18, 26, 30], 1):
+        sc.column_dimensions[get_column_letter(i)].width = w
+    for i, w in enumerate([34, 18, 18, 18, 30], 1):
+        md.column_dimensions[get_column_letter(i)].width = w
+    for i, w in enumerate([34, 16, 16, 44], 1):
+        inp.column_dimensions[get_column_letter(i)].width = w
+    md.freeze_panes = "A4"
+    md.auto_filter.ref = "A3:E13"
+    inp.freeze_panes = "A4"
+    inp.auto_filter.ref = "A3:D12"
+    sc.freeze_panes = "A4"
+    sc.auto_filter.ref = "A3:D6"
+    path = os.path.join(ROOT, "docs/legal/financial-tax-and-accounting", out("M20") + ".xlsx")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    wb.save(path)
+    return path
+
+
 def main():
     written = []
 
     written.append(make_book(os.path.join("docs/legal/master-registers", out("L01") + ".xlsx"),
-                             "BEYU Master Legal Document Register (all 234 inventory items)",
+                             f"BEYU Master Legal Document Register (all {len(num_rows())} numbered inventory items)",
                              [("Master Register",
                                ["Doc ID", "Inventory #", "Title", "Entity", "Jurisdiction", "Legal class",
                                 "Priority", "Disposition", "Format", "Output file", "Completion status",
@@ -842,6 +1081,60 @@ def main():
                       ["ID", "Stage", "Work items", "Owner", "Depends on", "Gate/output", "Status"],
                       build_roadmap(), [9, 44, 60, 24, 22, 34, 14])])
     written.append(rdm)
+
+    # ---- Expansion registers (§14) ----------------------------------------
+    written.append(make_book(os.path.join("docs/legal/master-registers", out("CAPX") + ".xlsx"),
+                             "BEYU Cap Table and Option Register (no ownership, no options issued)",
+                             [("Cap table versions",
+                               ["Version", "Cap table file", "As-of date", "Prepared by", "Approved by", "Evidence ref", "Status"],
+                               [["v0", out("M07") + ".xlsx", "[BLANK — NOT APPROVED]", "[BLANK]", "[BLANK — NOT APPROVED]", "[BLANK]", "DRAFT — REVIEW REQUIRED"]],
+                               [10, 34, 22, 22, 26, 18, 24]),
+                              ("Option register",
+                               ["Grant ID", "Participant", "Options", "Exercise price", "Grant date", "Vesting commencement", "Vested to date", "Status", "Evidence ref"],
+                               [["—", "[BLANK — NO GRANTS]", "—", "—", "—", "—", "—", "NO GRANTS ISSUED", "—"]],
+                               [10, 30, 12, 16, 14, 22, 14, 22, 16])]))
+    written.append(make_book(os.path.join("docs/legal/master-registers", out("CCX") + ".xlsx"),
+                             "BEYU Capital Contribution Register (evidence-based; classification explicit)",
+                             [("Contributions",
+                               ["Ref", "Contributor", "Recipient institution", "Classification (contribution/loan/gift/grant/donation/distribution)",
+                                "Amount TZS [PLACEHOLDER]", "Agreement ref", "Transfer date", "Evidence ref", "Approving authority", "Status"],
+                               [["CC-01", "[BLANK — NO CONTRIBUTION RECORDED]", "[BLANK]",
+                                 "[BLANK — CLASSIFICATION PENDING]", "[BLANK]", "M01", "[BLANK]", "[BLANK]", "[BLANK]", "NOT STARTED"]],
+                               [10, 30, 30, 40, 22, 12, 16, 16, 26, 16])]))
+    written.append(make_book(os.path.join("docs/legal/master-registers", out("LFX") + ".xlsx"),
+                             "BEYU Loan and Financing Register",
+                             [("Loans",
+                               ["Ref", "Lender", "Borrower", "Principal TZS [PLACEHOLDER]", "Rate %", "Maturity", "Security",
+                                "Agreement ref", "Approval ref (G06)", "Evidence ref", "Status"],
+                               [["LN-01", "[BLANK — NO LOAN RECORDED]", "[BLANK]", "[BLANK]", "[BLANK]", "[BLANK]", "[BLANK]",
+                                 "M02/E16", "[BLANK]", "[BLANK]", "NOT STARTED"]],
+                               [10, 26, 26, 24, 12, 16, 20, 16, 20, 16, 16])]))
+    written.append(make_book(os.path.join(iv.DIRS["ip"], out("IPX") + ".xlsx"),
+                             "BEYU Intellectual Property and Trademark Register (claims require evidence)",
+                             [("IP assets",
+                               ["Ref", "Asset type", "Name / description", "Owner claimed", "Jurisdiction",
+                                "Filing / registration no.", "Filing date", "Evidence ref", "Renewal due", "Status"],
+                               [["IP-01", "[BLANK]", "[BLANK — NO ASSET CLAIMED]", "[BLANK]", "[BLANK — Mainland/Zanzibar/ARIPO/foreign]",
+                                 "[BLANK — NO NUMBER CLAIMED]", "[BLANK]", "[BLANK]", "[BLANK]", "NOT CLAIMED — NO EVIDENCE"]],
+                               [10, 16, 34, 24, 30, 26, 14, 16, 16, 26])]))
+    written.append(make_book(os.path.join(iv.DIRS["emp"], out("HRX") + ".xlsx"),
+                             "BEYU Employee and HR Register (no personal identifiers recorded here)",
+                             [("People records",
+                               ["Ref", "Participant ref (non-identifying)", "Institution", "Jurisdiction", "Contract type",
+                                "Start date", "Attestation (Zanzibar)", "Contract evidence", "Policy ack. (M15)", "Status"],
+                               [["HR-01", "[BLANK — NO PERSON ENGAGED]", "[BLANK]", "[BLANK — Mainland/Zanzibar]", "[BLANK]",
+                                 "[BLANK]", "[BLANK — N/A/PENDING]", "[BLANK]", "[BLANK]", "NOT STARTED"]],
+                               [10, 30, 24, 24, 26, 14, 22, 18, 20, 16])]))
+    written.append(make_book(os.path.join(iv.DIRS["priv"], out("PRX") + ".xlsx"),
+                             "BEYU Privacy Processing Register (no PDPC registration claimed)",
+                             [("Processing activities",
+                               ["Ref", "Processing activity", "Purpose", "Lawful basis (PDPA)", "Data categories",
+                                "Recipients", "Retention", "Cross-border transfer", "PDPC registration", "Evidence ref", "Status"],
+                               [["PR-01", "[BLANK — NO ACTIVITY RECORDED]", "[BLANK]", "[BLANK]", "[BLANK]", "[BLANK]",
+                                 "[BLANK]", "[BLANK — NONE]", "PENDING — NO CLAIM MADE", "[BLANK]", "NOT STARTED"]],
+                               [10, 34, 26, 24, 24, 24, 18, 24, 26, 16, 16])]))
+    written.append(build_cap_table())
+    written.append(build_financial_model())
 
     print(f"wrote {len(written)} workbooks:")
     for p in written:

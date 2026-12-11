@@ -263,8 +263,177 @@ def legis_for(row) -> str:
         "G15": "Income Tax Act Cap. 332; Tax Administration Act Cap. 438",
         "G17": "Income Tax Act Cap. 332 and Tax Administration Act Cap. 438 — official TRA forms used as issued",
         "RES": "See source register inside the memorandum (36 sources, accessed 2026-12-09)",
+        # ---- Expansion 235–255 (category M) — jurisdictional sources recorded 2026-12-09 ----
+        "M01": "Companies Act Cap. 212 (share capital); Income Tax Act Cap. 332 (contribution vs loan vs gift vs grant classification [COUNSEL TO CONFIRM])",
+        "M02": "Companies Act Cap. 212 (borrowing powers; financial assistance s.57 [COUNSEL TO CONFIRM]); Income Tax Act Cap. 332 (interest deductibility / transfer pricing [COUNSEL TO CONFIRM])",
+        "M03": "Companies Act Cap. 212; Law of Contract Act Cap. 345; general contract law [COUNSEL TO CONFIRM]",
+        "M04": "Companies Act Cap. 212 and BRELA incorporation requirements (Forms as issued); Zanzibar companies legislation [COUNSEL TO CONFIRM]; Companies (Beneficial Ownership) Regulations 2023 (G.N. No. 714 of 2023)",
+        "M05": "Companies Act Cap. 212 (transfer restrictions); Law of Contract Act Cap. 345 — enforceability of leaver/forfeiture mechanics [UNVERIFIED – PROFESSIONAL LEGAL CONFIRMATION REQUIRED]",
+        "M06": "Companies Act Cap. 212 (memorandum and Articles; special resolutions ≥75%; private-company transfer restrictions; Tables B–E); Law of Contract Act Cap. 345",
+        "M08": "Companies Act Cap. 212 (share issues and approvals); Income Tax Act Cap. 332 ss.7(2)(f), 9(2)(b), 39 — timing of option taxation [UNVERIFIED – TRA/counsel confirmation required]",
+        "M09": "Law of Contract Act Cap. 345; Copyright and Neighbouring Rights Act (Cap. 332) [COUNSEL TO CONFIRM]; Evidence Act Cap. 6 [COUNSEL TO CONFIRM]",
+        "M10": "Law of Contract Act Cap. 345 (restraint of trade — reasonableness test); Employment and Labour Relations Act Cap. 366; Zanzibar Employment Act No. 11 of 2005 — enforceability [UNVERIFIED]",
+        "M11": "Patents (Registration) Act s.16 (employee inventions — employer default + employee equitable remuneration); Copyright and Neighbouring Rights Act; Trade and Service Marks Act (assignment recordal); Law of Contract Act Cap. 345",
+        "M12": "Trade and Service Marks Act (Mainland — BRELA); Zanzibar Industrial Property Act (BPRA); Patents (Registration) Act; Copyright and Neighbouring Rights Act (COSOTA); ARIPO/Harare Protocol as applicable [COUNSEL TO CONFIRM]",
+        "M13": "Employment and Labour Relations Act Cap. 366 (s.14 contract types as amended by Labour Laws (Amendments) Act No. 4 of 2025; s.15 written particulars); Employment and Labour Relations (General) Regulations 2017; Zanzibar Employment Act No. 11 of 2005 (ss.44–46, 52, 54 as reported)",
+        "M14": "Employment and Labour Relations Act Cap. 366 s.15 (written particulars); Zanzibar Employment Act No. 11 of 2005 s.46 (written contracts attested by a labour officer, as reported)",
+        "M15": "Employment and Labour Relations Act Cap. 366; Zanzibar Employment Act No. 11 of 2005; Personal Data Protection Act No. 11 of 2022",
+        "M16": "Electronic Transactions Act ss.22, 29–31 (contract formation and consumer safeguards, as researched); Consumer Protection Act 2019 e-commerce provisions [COUNSEL TO CONFIRM section numbering]; Personal Data Protection Act No. 11 of 2022",
+        "M17": "Personal Data Protection Act No. 11 of 2022 (in force 1 May 2023) and G.N. No. 449C of 2023 (registration, DPO, cross-border); Electronic Transactions Act",
+        "M18": "As applicable per institution — Anti-Money Laundering Act Cap. 423; Companies Act Cap. 212 s.459A beneficial ownership; Personal Data Protection Act No. 11 of 2022; Tax Administration Act Cap. 438 — see Legal Obligations and Compliance Matrix (item 157)",
+        "M19": "Capital Markets and Securities Act Cap. 79 (no public offer; any exemption [COUNSEL TO CONFIRM]); Companies Act Cap. 212",
+        "M20": "Companies Act Cap. 212 (accounting records); Income Tax Act Cap. 332; reporting framework choice [PLACEHOLDER]",
+        "M21": "Capital Markets and Securities Act Cap. 79 (private placement / sophisticated-investor exemption [COUNSEL TO CONFIRM]); Law of Contract Act Cap. 345 (binding vs non-binding clauses)",
     }
     return overrides.get(_id, base)
+
+
+DECK_BANNER = "DRAFT — SUBJECT TO LEGAL REVIEW, FOUNDER APPROVAL AND FORMAL EXECUTION"
+
+
+def deck_slides() -> list[tuple[str, list[str]]]:
+    """M19 content — every unverifiable figure stays a labelled placeholder."""
+    return [
+        ("BEYU — Investor Discussion Deck", [
+            "DRAFT — SUBJECT TO LEGAL REVIEW, FOUNDER APPROVAL AND FORMAL EXECUTION",
+            "Inventory item 253 (M19) · v1.0 (DRAFT) · 2026-12-09",
+            "NOT AN OFFER TO SELL SECURITIES · NOT A SOLICITATION · NOT A COMMITMENT TO FUND",
+            "Prepared for discussion purposes only. No investor has been approached or engaged.",
+        ]),
+        ("Purpose and status of this deck", [
+            "Introduces the BEYU institutional governance environment for discussion with prospective investors.",
+            "Every figure in this deck is either a clearly-labelled [PROJECTION — NOT ACTUAL] or a [PLACEHOLDER — PENDING].",
+            "No traction, revenue, user, growth, valuation or investor figures are asserted — none are verified.",
+            "Any raise would occur only after counsel confirms an applicable exemption under the Capital Markets and Securities Act Cap. 79 [COUNSEL TO CONFIRM].",
+        ]),
+        ("Institutional architecture", [
+            "Trust → Holding Company → Country Holdings → Sector Operating Systems.",
+            "BEYU Foundation is a separate, non-profit institution (not a family asset vehicle).",
+            "Family Office provides shared services only — it is not an ownership or approval layer.",
+            "NOELIA and HIVE are advisory capabilities — never legal persons, never signatories.",
+            "Finance OS is the system of record for financial data; every material action requires an identifiable human authority and retained evidence.",
+        ]),
+        ("Context and problem", [
+            "Family and institutional governance is often fragmented across paper, email and unverified records.",
+            "The BEYU environment is designed so that every legal document, approval and lifecycle transition is traceable to evidence.",
+            "Market sizing: [PLACEHOLDER — EVIDENCE REQUIRED; no market statistic is asserted in this draft].",
+        ]),
+        ("Approach — the BEYU operating environment", [
+            "Authoritative document registry with lifecycle states and evidence requirements.",
+            "Approval, delegation and authority matrices with segregation of duties.",
+            "Privacy-by-design handling under the Personal Data Protection Act No. 11 of 2022.",
+            "Automated consistency and completeness checks across the legal framework.",
+            "Everything is a reviewable draft until human approval and formal execution.",
+        ]),
+        ("Business model", [
+            "[PLACEHOLDER — BUSINESS MODEL AND PRICING TO BE SET BY THE FOUNDERS].",
+            "No pricing, revenue model or unit economics are asserted in this draft.",
+            "Related planning artefact: Financial Model (item 254, M20) — inputs blank until verified.",
+        ]),
+        ("Traction and financials", [
+            "NO TRACTION OR REVENUE FIGURES ARE CLAIMED. Verified historicals: [BLANK — PENDING VERIFIED FINANCIALS].",
+            "Forward-looking figures, if added later, must be labelled [PROJECTION — NOT ACTUAL] and traced to the Financial Model (M20).",
+            "No customer, partnership, licence or registration is claimed without documentary evidence.",
+        ]),
+        ("Funding ask", [
+            "[PLACEHOLDER — AMOUNT, INSTRUMENT AND USE OF FUNDS: FOUNDERS TO DETERMINE].",
+            "Structure options (equity, convertible, debt) to be modelled in M20/M21 before any approach.",
+            "Any securities offering requires a lawful basis under Cap. 79 [COUNSEL TO CONFIRM]; public offers require a CMSA-approved prospectus.",
+        ]),
+        ("Team", [
+            "[PLACEHOLDER — NO FOUNDER NAMES, BIOGRAPHIES OR CREDENTIALS ARE ASSERTED IN THIS DRAFT].",
+            "Founding roles and equity to be recorded in the Founders Agreement (item 237, M03) and Cap Table (item 241, M07).",
+        ]),
+        ("Risks and compliance posture", [
+            "Regulatory: capital-markets exemption confirmation (Cap. 79); beneficial-ownership filing (s.459A / G.N. 714 of 2023); PDPA registration before processing [STATUS — PENDING, NO CLAIM MADE].",
+            "Legal: all templates are drafts for counsel review — none are legal opinions.",
+            "Operational: no filings, payments, issuances or transfers have been made in connection with this deck.",
+        ]),
+        ("Next steps", [
+            "Founder review of placeholders → counsel review → approval → only then external discussion.",
+            "Conditional Term Sheet (item 255, M21) to be used for structuring talks, marked CONDITIONAL.",
+            "Contact: [PLACEHOLDER — POINT OF CONTACT TO BE DESIGNATED].",
+        ]),
+        ("Disclaimer", [
+            "This deck is not an offer to sell, or a solicitation of an offer to buy, any security or investment product.",
+            "It is not an investment prospectus, and it creates no commitment, reliance or fiduciary duty.",
+            "Forward-looking statements are speculative and depend on assumptions that may not materialise.",
+            "Governing law: United Republic of Tanzania (Mainland); Zanzibar and foreign elements per the relevant documents [COUNSEL TO CONFIRM].",
+            "DRAFT — SUBJECT TO LEGAL REVIEW, FOUNDER APPROVAL AND FORMAL EXECUTION. No signature, adoption or filing exists.",
+        ]),
+    ]
+
+
+def build_deck(row, outdir: str, base: str) -> None:
+    """Render M19 as PPTX (python-pptx) + a matching page-per-slide PDF (reportlab)."""
+    from pptx import Presentation
+    from pptx.util import Inches, Pt
+    from reportlab.lib.pagesizes import landscape, A4
+    from reportlab.lib.units import mm
+    from reportlab.pdfgen import canvas as rl_canvas
+
+    slides = deck_slides()
+
+    prs = Presentation()
+    prs.slide_width = Inches(13.333)
+    prs.slide_height = Inches(7.5)
+    blank = prs.slide_layouts[6]
+    for idx, (title, bullets) in enumerate(slides, 1):
+        s = prs.slides.add_slide(blank)
+        tb = s.shapes.add_textbox(Inches(0.6), Inches(0.4), Inches(12.1), Inches(6.6))
+        tf = tb.text_frame
+        tf.word_wrap = True
+        p = tf.paragraphs[0]
+        p.text = title
+        p.font.size = Pt(30)
+        p.font.bold = True
+        p.font.color.rgb = __import__("pptx.dml.color", fromlist=["RGBColor"]).RGBColor(0x0B, 0x1D, 0x3A)
+        for b in bullets:
+            para = tf.add_paragraph()
+            para.text = "• " + b
+            para.font.size = Pt(16)
+            para.space_before = Pt(8)
+        foot = s.shapes.add_textbox(Inches(0.6), Inches(7.0), Inches(12.1), Inches(0.4))
+        fp = foot.text_frame.paragraphs[0]
+        fp.text = f"{DECK_BANNER} · M19 (item 253) · slide {idx}/{len(slides)}"
+        fp.font.size = Pt(10)
+        fp.font.color.rgb = __import__("pptx.dml.color", fromlist=["RGBColor"]).RGBColor(0x88, 0x88, 0x88)
+    pptx_path = os.path.join(outdir, base + ".pptx")
+    prs.save(pptx_path)
+
+    pdf_path = os.path.join(outdir, base + ".pdf")
+    page = landscape(A4)
+    c = rl_canvas.Canvas(pdf_path, pagesize=page)
+    w, h = page
+    for idx, (title, bullets) in enumerate(slides, 1):
+        c.setFont("Helvetica-Bold", 18)
+        c.drawString(15 * mm, h - 20 * mm, title)
+        y = h - 30 * mm
+        c.setFont("Helvetica", 10.5)
+        for b in bullets:
+            for line in _wrap_text(b, 118):
+                c.drawString(15 * mm, y, "• " + line if line == b else "  " + line)
+                y -= 5.2 * mm
+            y -= 2 * mm
+        c.setFont("Helvetica-Oblique", 8)
+        c.drawString(15 * mm, 10 * mm, f"{DECK_BANNER} · M19 (item 253) · slide {idx}/{len(slides)}")
+        c.showPage()
+    c.save()
+
+
+def _wrap_text(text: str, width: int) -> list[str]:
+    words, lines, cur = text.split(), [], ""
+    for w in words:
+        t = (cur + " " + w).strip()
+        if len(t) <= width:
+            cur = t
+        else:
+            if cur:
+                lines.append(cur)
+            cur = w
+    if cur:
+        lines.append(cur)
+    return lines or [""]
 
 
 def main():
@@ -286,6 +455,19 @@ def main():
             continue
         outdir = os.path.join(ROOT, iv.DIRS[dkey])
         base = iv.out_name(_id, title)
+
+        if disp == "PPTX":
+            if dry:
+                print(f"DRY {_id} -> {outdir}/{base} (pptx+pdf)")
+                stats["rendered"] += 1
+                continue
+            os.makedirs(outdir, exist_ok=True)
+            try:
+                build_deck(row, outdir, base)
+                stats["rendered"] += 1
+            except Exception as e:  # noqa: BLE001
+                missing.append(f"{_id}:ERROR:{e}")
+            continue
 
         if disp == "XLSX" or _id == "QA":
             stats["xlsx"] += 1

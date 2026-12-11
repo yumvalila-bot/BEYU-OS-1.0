@@ -41,6 +41,12 @@ DIRS = {
     "res": "docs/legal/legal-research",
     "tmpl": "docs/legal/templates",
     "impl": "docs/legal/implementation",
+    # Expansion 235–255 (category M) — new subdirectories per §13 conventions
+    "eq": "docs/legal/founders-and-equity",
+    "ip": "docs/legal/intellectual-property",
+    "emp": "docs/legal/employment-and-people",
+    "web": "docs/legal/website-and-digital",
+    "inv": "docs/legal/investment-and-fundraising",
 }
 
 # Mandatory master outputs (exact filenames required by the brief)
@@ -590,6 +596,69 @@ ROWS += [
      "Mandatory master output; automated + manual QA evidence."),
 ]
 
+# ---- Expansion 235–255 (category M) + new §14 register rows -----------------
+# Added by the autonomous documentation-expansion mandate. Numbering continues
+# from 234; supporting rows keep num = 0. No existing ID or number is changed.
+ROWS += [
+    # ---------------- CATEGORY M — FOUNDERS, PEOPLE, IP, DIGITAL, FUNDRAISING (235-255) ----------------
+    ("M01", 235, "Capital Contribution Agreement", "MULTI", "C", 2, "TEMPLATE", "eq", "M02,M03,M06,E03",
+     "Records a contribution of cash/assets to an institution; distinguishes capital contribution vs loan vs gift vs grant vs donation vs distribution [INSTITUTIONAL ARCHITECTURE §10]; contributor may be the Trust, the Company or a founder personally — classification confirmed before execution [COUNSEL TO CONFIRM]."),
+    ("M02", 236, "LLC Loan Agreement", "HOLDING", "C", 2, "TEMPLATE", "c4", "M01,E16,G06",
+     "Debt instrument for a limited-liability-company borrower (in Tanzania the equivalent vehicles are a company limited by shares or a single-shareholder company; the 'LLC' label is used generically [COUNSEL TO CONFIRM]); interest, security, arms-length and tax terms [UNVERIFIED – PROFESSIONAL LEGAL CONFIRMATION REQUIRED]; distinct from equity contribution (M01) and intercompany loans (item 96 E16)."),
+    ("M03", 237, "Founders Agreement", "HOLDING", "D", 1, "FULL", "eq", "M04,M05,M06,M11",
+     "Founding terms: roles and decision rights, IP assignment hooks, vesting/exit hooks, confidentiality; founder names, equity splits and contributions are [PLACEHOLDER] — no founder identities are invented."),
+    ("M04", 238, "Incorporation Documents Package (Jurisdiction Checklist)", "HOLDING", "B", 1, "TEMPLATE", "c1", "M03,E01,H06",
+     "Checklist and cover instruments for incorporation in Tanzania Mainland (BRELA) and Zanzibar, plus foreign jurisdictions as required; official forms are used exactly as issued — certificates, registrations and numbers are NEVER fabricated; missing items stay [PLACEHOLDER — PENDING]."),
+    ("M05", 239, "Co-founder Exit Clause and Framework", "HOLDING", "D", 2, "FULL", "eq", "M03,M06,M07",
+     "Good-leaver/bad-leaver framework, valuation mechanism, staged transfer restrictions and dispute path; NO automatic forfeiture of equity without an enforceability review [UNVERIFIED – PROFESSIONAL LEGAL CONFIRMATION REQUIRED]."),
+    ("M06", 240, "Shareholders' Agreement", "HOLDING", "D", 1, "TEMPLATE", "eq", "E02,E06,M04,M07,M05",
+     "Full shareholders' agreement that identifies the provisions required to be reflected in the Articles of Association (Companies Act Cap. 212 — see research annex); relationship to the existing inventory entry 82 (E02) is an explicit open decision [PLACEHOLDER — FOUNDER/COUNSEL TO DECIDE whether M06 supersedes, amends or complements E02]; not executed."),
+    ("M07", 241, "BEYU Cap Table", "HOLDING", "D", 1, "XLSX", "eq", "M06,M08,E05",
+     "XLSX with live formulas and data validation; ALL ownership inputs are BLANK — no fabricated ownership, valuations or percentages; formulas are tested only on a clearly-labelled DUMMY TEST COPY kept separately."),
+    ("M08", 242, "Employee Share Option Plan (ESOP)", "HOLDING", "G", 2, "TEMPLATE", "eq", "M07,M06,M13,CAPX",
+     "Draft ESOP rules with vesting/leaver/tax placeholders; the companion XLSX option register is the Cap Table and Option Register (CAPX); NO options are granted, issued or exercised; tax treatment [UNVERIFIED – PROFESSIONAL LEGAL CONFIRMATION REQUIRED — TRA/counsel]."),
+    ("M09", 243, "Non-Disclosure Agreement (Mutual and One-Way)", "MULTI", "C", 2, "TEMPLATE", "ip", "M11,M12,H20,F12",
+     "Mutual and one-way variants with use-case schedules (investor, employee, vendor, partner); distinct in scope from the Family Office NDAs (item 116 F12) — relationship recorded, neither replaces the other."),
+    ("M10", 244, "Non-Compete and Restrictive Covenants", "MULTI", "C", 3, "TEMPLATE", "emp", "M13,M09,F10",
+     "Narrow, tailored restraints (non-compete, non-solicit, non-deal) with jurisdictional enforceability research annex for Tanzania Mainland, Zanzibar and relevant foreign law; broad defaults are avoided; enforceability [UNVERIFIED – PROFESSIONAL LEGAL CONFIRMATION REQUIRED]."),
+    ("M11", 245, "Intellectual Property Assignment Agreement", "MULTI", "D", 2, "TEMPLATE", "ip", "M12,M13,D14",
+     "Assignment of present and future IP with a blank Schedule of Existing IP (pre-existing IP carved out); employee-invention default under the Patents (Registration) Act s.16 researched; distinct in scope from item 73 (D14)."),
+    ("M12", 246, "Trademark and IP Protection Package", "MULTI", "B", 2, "TEMPLATE", "ip", "M11,IPX,J09",
+     "Filing strategy and instruction pack for Tanzania Mainland (BRELA — Trade and Service Marks Act) and Zanzibar (BPRA — Zanzibar Industrial Property Act), with classes and evidence requirements; the companion register is IPX; ONLY marks/works the evidence supports are claimed — no registration numbers are asserted."),
+    ("M13", 247, "Employment Contracts (Mainland Tanzania and Zanzibar)", "MULTI", "C", 1, "TEMPLATE", "emp", "M14,M15,M10",
+     "Separate Part A (Tanzania Mainland — ELRA Cap. 366 as amended) and Part B (Zanzibar — Employment Act No. 11 of 2005) templates, plus a contractor-vs-employee classification checklist (contractor status is never used to disguise employment); distinct in scope from item 114 (F10, Family Office staff)."),
+    ("M14", 248, "Offer Letters (English and Kiswahili)", "MULTI", "C", 2, "TEMPLATE", "emp", "M13,M15",
+     "Bilingual offer letter: Part I English (controlling) and Part II Kiswahili (faithful translation with identical legal meaning); conditions precedent and s.15 particulars cross-reference; no offer is signed or issued."),
+    ("M15", 249, "Human Resources Policies Manual", "MULTI", "F", 3, "FULL", "emp", "M13,M14,B13",
+     "Employee handbook covering recruitment, conduct, leave, discipline, grievance, privacy and data duties; distinct from the Family Employment Policy (item 39 B13, family members in the Family Office)."),
+    ("M16", 250, "Terms of Service (Sector Schedules)", "MULTI", "C", 2, "TEMPLATE", "web", "M17,H12",
+     "User terms for BEYU digital/services touchpoints with sector schedules (Trust information, Holding, Family Office, NOELIA/HIVE capability interfaces); grounded in the Electronic Transactions Act and Consumer Protection Act; expressly NOT a replacement for any licence, prospectus or statutory consent."),
+    ("M17", 251, "Website Privacy Policy (English and Kiswahili)", "MULTI", "F", 2, "TEMPLATE", "priv", "M16,H12,H13",
+     "Bilingual public-facing privacy policy researched against the Personal Data Protection Act No. 11 of 2022 and G.N. No. 449C of 2023; NO claim of PDPC registration or certification is made; distinct from the internal Data Protection and Privacy Policy (item 167 H12)."),
+    ("M18", 252, "Legal Compliance Package", "MULTI", "F", 2, "FULL", "comp", "H01,H02,H03,L11",
+     "Compliance programme package (policies, procedures, evidence checklist) for the BEYU institutions; the companion XLSX register is the Legal Obligations and Compliance Matrix (item 157 H02) with 11 fields per obligation."),
+    ("M19", 253, "Investor Pitch Deck", "HOLDING", "G", 3, "PPTX", "inv", "M20,M21,M06",
+     "PPTX + PDF deck for discussion with prospective investors; NO invented traction, revenue, users, investors or valuations; forward-looking figures are labelled [PROJECTION — NOT ACTUAL] and blank where unevidenced."),
+    ("M20", 254, "Financial Model", "HOLDING", "G", 3, "XLSX", "fin", "M19,M07",
+     "XLSX model with live formulas and BLANK input cells; no fabricated actuals — historical cells are [BLANK — PENDING VERIFIED FINANCIALS]; formulas tested only on a clearly-labelled DUMMY TEST COPY."),
+    ("M21", 255, "Conditional Term Sheet", "HOLDING", "G", 3, "TEMPLATE", "inv", "M19,M20,M06",
+     "Marked 'CONDITIONAL TEMPLATE — NOT AN OFFER TO SELL, NOT AN OFFER OF SECURITIES, NOT A COMMITMENT TO FUND'; binding vs non-binding clauses are identified clause-by-clause; fundraising exemptions (CMSA Cap. 79) [COUNSEL TO CONFIRM]."),
+
+    # ---------------- SUPPORTING — §14 registers added by the expansion ----------------
+    ("CAPX", 0, "BEYU Cap Table and Option Register", "MULTI", "F", 2, "XLSX", "reg", "M07,M08,E05",
+     "Section 14 register: cap-table versions and option-grant status across entities; NO options issued and no ownership fabricated."),
+    ("CCX", 0, "BEYU Capital Contribution Register", "MULTI", "F", 2, "XLSX", "reg", "M01",
+     "Section 14 register: capital contributions recorded only when supported by executed agreement and proof of transfer; classification (contribution vs loan vs gift) kept explicit."),
+    ("LFX", 0, "BEYU Loan and Financing Register", "MULTI", "F", 2, "XLSX", "reg", "M02,E16,G06",
+     "Section 14 register: loans and financing (incl. intercompany) with principal, rate, maturity, security and approval references."),
+    ("IPX", 0, "BEYU Intellectual Property and Trademark Register", "MULTI", "F", 2, "XLSX", "ip", "M11,M12",
+     "Section 14 register: marks, works, patents and interfaces with evidence references; a row is claimed only where evidence exists, otherwise [NO EVIDENCE — NOT CLAIMED]."),
+    ("HRX", 0, "BEYU Employee and HR Register", "MULTI", "F", 2, "XLSX", "emp", "M13,M14,M15",
+     "Section 14 register: contracts, classifications, permits, training and policy acknowledgements; no personal identifiers recorded here."),
+    ("PRX", 0, "BEYU Privacy Processing Register", "MULTI", "F", 2, "XLSX", "priv", "M17,H12,H13",
+     "Section 14 register: processing activities, lawful bases, recipients, transfers and retention; registration status recorded only with evidence (no assumed PDPC registration)."),
+]
+
 # ---- derived helpers -------------------------------------------------------
 
 def entity_name(code: str) -> str:
@@ -609,7 +678,7 @@ def default_jurisdiction(row) -> str:
         return "Tanzania (Mainland); Zanzibar and foreign law where the asset/person so requires"
     if row[0].startswith("J"):
         return "Cross-border — per jurisdiction (see document)"
-    if row[0] in ("E21",):
+    if row[0] in ("E21", "M04", "M13", "M14", "M17"):
         return "Per country (Mainland Tanzania and Zanzibar treated separately)"
     return "Tanzania (Mainland); Zanzibar matters are non-union unless stated"
 

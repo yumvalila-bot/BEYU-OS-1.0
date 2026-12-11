@@ -1,9 +1,9 @@
 {
   "checks": [
     {
-      "check": "C1 inventory: 234 numbered rows, unique IDs",
+      "check": "C1 inventory: 255 numbered rows, unique IDs, contiguous",
       "status": "PASS",
-      "detail": "dupes=[]"
+      "detail": "dupes=[], contiguous=True, numbered=255"
     },
     {
       "check": "C2 every inventory item dispositioned (allowed vocabulary)",
@@ -51,7 +51,7 @@
       "detail": "[]"
     },
     {
-      "check": "C11 master register contains all 234 items",
+      "check": "C11 master register contains all 255 numbered items",
       "status": "PASS",
       "detail": "[]"
     },
@@ -98,15 +98,50 @@
     {
       "check": "C20 machine-checkable cross-reference matrix produced",
       "status": "PASS",
-      "detail": "196 rows -> docs/legal/implementation/BEYU_CROSS_REFERENCE_MATRIX.csv"
+      "detail": "214 rows -> docs/legal/implementation/BEYU_CROSS_REFERENCE_MATRIX.csv"
+    },
+    {
+      "check": "C21 pitch deck (PPTX): \u226510 slides, DRAFT banner, no-offer disclaimer, placeholders",
+      "status": "PASS",
+      "detail": "decks=1 bad=[]"
+    },
+    {
+      "check": "C22 cap table & financial model: live formulas + data validation present",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "C23 formulas tested only on labelled DUMMY test copies; evidence recorded",
+      "status": "PASS",
+      "detail": "dummies=['BEYU_CAP_TABLE_DUMMY_TEST_COPY.xlsx', 'BEYU_FINANCIAL_MODEL_DUMMY_TEST_COPY.xlsx'] evidence=True pass_marker=True"
+    },
+    {
+      "check": "C24 cross-document consistency checks run and recorded (\u00a712)",
+      "status": "PASS",
+      "detail": "report=True pass=True"
+    },
+    {
+      "check": "C25 research addendum: sources, access dates, obligation classifications (\u00a711)",
+      "status": "PASS",
+      "detail": "exists=True sources~=29 date=True classes=True"
+    },
+    {
+      "check": "C26 offer letter & privacy policy: English (controlling) + Kiswahili both present",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "C27 section 14 register set present (19 files across 17 register families)",
+      "status": "PASS",
+      "detail": "[]"
     }
   ],
   "failures": 0,
   "totals": {
-    "documents_docx": 208,
-    "workbooks_xlsx": 33,
-    "inventory_items": 241,
-    "numbered_items": 234,
-    "content_docs": 196
+    "documents_docx": 226,
+    "workbooks_xlsx": 43,
+    "inventory_items": 268,
+    "numbered_items": 255,
+    "content_docs": 214
   }
 }

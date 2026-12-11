@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""final_report.py — produces the FINAL REPORT (28 sections + full 234-row status table)."""
+"""final_report.py — produces the FINAL REPORT (28 sections + full numbered-item status table)."""
 from __future__ import annotations
 
 import json
@@ -95,7 +95,7 @@ def main():
     A(f"> **{STATUS_TAG}**")
     A("")
     A("**Deliverable:** BEYU Family Trust, Family Governance and Family Office — Complete Legal "
-      "Documentation Framework (234-document master inventory)")
+      "Documentation Framework (255-document master inventory)")
     A("")
     A("**Repository:** `yumvalila-bot/BEYU-OS-1.0` · **Branch:** `arena/6587d062-beyu-os-1.0` · "
       "**Location:** `docs/legal/` · **Date:** 2026-12-09 · **Language:** English (controlling "
@@ -108,7 +108,7 @@ def main():
     # ---- 1 ----
     A("## 1. Purpose, scope and honest status of this report")
     A("")
-    A("This report accompanies the complete 234-document legal documentation framework "
+    A("This report accompanies the complete 255-document legal documentation framework "
       "autonomously researched, designed, drafted, validated and organised under `docs/legal/`. "
       "It records what exists, what state it is in, what was deferred or consolidated and why, "
       "what the automated checks found, and what must happen next.")
@@ -117,7 +117,7 @@ def main():
       "approved, signed, witnessed, adopted, executed, filed or registered. No external filing, "
       "payment, deployment, transfer, registration or merge was performed. Effect dates are "
       "blank. Signature blocks are blank. Placeholders mark every value that requires a real "
-      "decision or real data. This report does **not** claim that all 234 documents are "
+      "decision or real data. This report does **not** claim that all 255 documents are "
       "complete in the legal sense — it claims they are *dispositioned and drafted to the level "
       "stated in section 28*.")
     A("")
@@ -128,7 +128,7 @@ def main():
     A("1. **Research** — statutory and regulatory sources collected and recorded (36-source "
       "register inside the Legal Research Memorandum; practitioner sources marked UNVERIFIED "
       "where primary text was not accessed).")
-    A("2. **Design** — master inventory of 234 numbered items (Categories A–L) plus seven "
+    A("2. **Design** — master inventory of 255 numbered items (Categories A–M) plus thirteen "
       "supporting outputs, each with ID, title, entity, jurisdiction, classification (A–G), "
       "priority (1–8), disposition, format and directory.")
     A("3. **Draft** — content authored per item under the shared document-control header "
@@ -198,7 +198,7 @@ def main():
     # ---- 6 ----
     A("## 6. Master inventory summary")
     A("")
-    A(f"- Numbered inventory items: **{len(numbered)}** (1–234, contiguous — verified)")
+    A(f"- Numbered inventory items: **{len(numbered)}** (1–255, contiguous — verified)")
     A(f"- Supporting outputs (research, QA, master registers without inventory numbers): "
       f"**{len(supporting)}** ({', '.join(r[0] for r in supporting)})")
     A(f"- Total distinct output files: **{len(iv.ROWS)}** entries; "
@@ -245,7 +245,7 @@ def main():
       "BEYU_DOCUMENT_COMPLETENESS_AND_QA_REPORT (DOCX+PDF).")
     A("")
     A("**Registers (XLSX):** BEYU_LEGAL_INFORMATION_AND_DECISION_REGISTER, "
-      "BEYU_MASTER_LEGAL_DOCUMENT_REGISTER (all 234 rows), "
+      "BEYU_MASTER_LEGAL_DOCUMENT_REGISTER (all numbered rows), "
       "BEYU_LEGAL_OBLIGATIONS_AND_COMPLIANCE_MATRIX, "
       "BEYU_LEGAL_ENTITY_DOCUMENT_OWNERSHIP_MATRIX, BEYU_LEGAL_DOCUMENT_DEPENDENCY_MATRIX, "
       "BEYU_DOCUMENT_PRIORITY_AND_IMPLEMENTATION_ROADMAP, BEYU_LEGAL_RISK_AND_GAPS_REGISTER, "
@@ -340,7 +340,7 @@ def main():
                      "All eleven items drafted; testing not yet performed."]
         if code == "L":
             notes = ["Items 222 and 228 consolidated (into items 157 and 60 respectively) with "
-                     "transparency notes; item 221 is the 234-row master register.",
+                     "transparency notes; item 221 is the master register of all numbered items.",
                      "All registers share IDs, header row 3, frozen rows, autofilters, "
                      "validation-friendly status values and amber placeholders."]
         for n in notes:
@@ -435,7 +435,7 @@ def main():
     A("")
     A("1. Valid DOCX and PDF exist for every document item; valid XLSX for every register item.")
     A("2. Every document non-empty (≥15 paragraphs); PDF headings match DOCX headings.")
-    A("3. Every one of the 234 inventory items dispositioned (no orphans, no duplicates).")
+    A("3. Every one of the 255 inventory items dispositioned (no orphans, no duplicates).")
     A("4. Cross-references resolve to real inventory numbers.")
     A("5. No placeholder leaks of sensitive kinds: no emails, dates-of-birth, ID numbers or "
       "account numbers in outputs (required `[PLACEHOLDER]` markers are intentional and "
@@ -450,7 +450,7 @@ def main():
     A("11. Status label present in every document; effective-date-blank marker present; "
       "execution blocks present with blank fields.")
     A("12. XLSX structure: title, header row 3, frozen panes, autofilters, data rows.")
-    A("13. Master register contains all 234 items; deferrals and consolidations explicitly "
+    A("13. Master register contains all 255 items; deferrals and consolidations explicitly "
       "recorded; completion statuses within the allowed vocabulary.")
     A("")
 
@@ -477,7 +477,7 @@ def main():
     A("")
 
     # ---- 28 status table ----
-    A("## 28. Full 234-row status table")
+    A("## 28. Full numbered-item status table")
     A("")
     A("Columns: Doc ID · Title · Entity · Jurisdiction · Classification · Priority · Format · "
       "Completion status · Legal review status · Outstanding decisions · Evidence path.")

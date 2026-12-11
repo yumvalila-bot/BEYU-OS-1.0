@@ -84,6 +84,15 @@ def check_files_exist():
             rows_out.append((_id, "xlsx", os.path.relpath(f, ROOT), ok))
             if not ok:
                 missing.append(f)
+        elif disp == "PPTX":
+            f1 = os.path.join(d, base + ".pptx")
+            f2 = os.path.join(d, base + ".pdf")
+            ok = os.path.exists(f1) and os.path.exists(f2)
+            rows_out.append((_id, "pptx+pdf", os.path.relpath(f1, ROOT), ok))
+            if not os.path.exists(f1):
+                missing.append(f1)
+            if not os.path.exists(f2):
+                missing.append(f2)
         elif disp == "CONSOLIDATED":
             rows_out.append((_id, "consolidated", "(no separate file — see master register)", True))
         else:
@@ -155,7 +164,7 @@ def check_item_refs(content, nums_set):
             for v in range(a, b + 1):
                 refs[v] += 1
                 if v not in nums_set:
-                    bad.append((_id, f"item {v} does not exist in inventory (1..234)"))
+                    bad.append((_id, f"item {v} does not exist in inventory (1..{max(r[1] for r in iv.ROWS)})"))
     return bad, refs
 
 
@@ -214,7 +223,7 @@ def check_master_register():
     for row in ws.iter_rows(min_row=4, values_only=True):
         if row and row[1] is not None:
             nums.add(int(row[1]))
-    missing = [n for n in range(1, 235) if n not in nums]
+    missing = [n for n in range(1, max(r[1] for r in iv.ROWS) + 1) if n not in nums]
     return missing
 
 
@@ -295,10 +304,17 @@ def check_prohibited_names(content):
     return bad
 
 
+def out_name_of(doc_id: str) -> str:
+    for r in iv.ROWS:
+        if r[0] == doc_id:
+            return iv.out_name(doc_id, r[2])
+    raise KeyError(doc_id)
+
+
 def build_crossref_matrix(content, refs):
     """Machine-checkable CSV: doc -> referenced item numbers."""
     rows = []
-    nums_set = set(n for n in range(1, 235))
+    nums_set = set(range(1, max(r[1] for r in iv.ROWS) + 1))
     for _id, text in sorted(content.items()):
         found = set()
         for m in ITEMREF_RE.finditer(text):
@@ -319,7 +335,8 @@ def build_crossref_matrix(content, refs):
 
 def main():
     results = {"checks": [], "failures": 0}
-    nums_set = set(range(1, 235))
+    max_num = max(r[1] for r in iv.ROWS)
+    nums_set = set(range(1, max_num + 1))
 
     # collect files
     docx_paths = sorted(glob.glob(os.path.join(LEGAL, "**", "*.docx"), recursive=True))
@@ -334,13 +351,15 @@ def main():
     # C1 inventory integrity
     ids = [r[0] for r in iv.ROWS]
     dup = [i for i, c in Counter(ids).items() if c > 1]
-    add("C1 inventory: 234 numbered rows, unique IDs",
-        "PASS" if not dup and len([r for r in iv.ROWS if r[1]]) == 234 else "FAIL",
-        f"dupes={dup}")
+    numbered = sorted(r[1] for r in iv.ROWS if r[1])
+    contiguous = numbered == list(range(1, max_num + 1))
+    add(f"C1 inventory: {max_num} numbered rows, unique IDs, contiguous",
+        "PASS" if not dup and contiguous else "FAIL",
+        f"dupes={dup}, contiguous={contiguous}, numbered={len(numbered)}")
 
     # C2 every item dispositioned
     bad_disp = [(r[0], r[6]) for r in iv.ROWS if r[6] not in
-                ("FULL", "TEMPLATE", "XLSX", "DEFERRAL", "CONSOLIDATED")]
+                ("FULL", "TEMPLATE", "XLSX", "DEFERRAL", "CONSOLIDATED", "PPTX")]
     add("C2 every inventory item dispositioned (allowed vocabulary)",
         "PASS" if not bad_disp else "FAIL", str(bad_disp[:5]))
 
@@ -385,7 +404,7 @@ def main():
 
     # C11 master register completeness
     missing_nums = check_master_register()
-    add("C11 master register contains all 234 items", "PASS" if not missing_nums else "FAIL",
+    add(f"C11 master register contains all {max_num} numbered items", "PASS" if not missing_nums else "FAIL",
         str(missing_nums[:10]))
 
     # C12 execution blocks present
@@ -436,6 +455,128 @@ def main():
     add("C20 machine-checkable cross-reference matrix produced", "PASS",
         f"{n_rows} rows -> {os.path.relpath(mx, ROOT)}")
 
+    # C21 PPTX deck structure (item 253)
+    from pptx import Presentation as _PptxPresentation
+    deck_paths = sorted(glob.glob(os.path.join(LEGAL, "**", "*.pptx"), recursive=True))
+    deck_bad = []
+    for dp in deck_paths:
+        try:
+            prs = _PptxPresentation(dp)
+            n_slides = len(prs.slides)
+            texts = " ".join(
+                sh.text_frame.text for sl in prs.slides for sh in sl.shapes if sh.has_text_frame)
+            if n_slides < 10:
+                deck_bad.append((os.path.relpath(dp, ROOT), f"only {n_slides} slides"))
+            if "NOT AN OFFER" not in texts:
+                deck_bad.append((os.path.relpath(dp, ROOT), "missing NOT AN OFFER disclaimer"))
+            if "DRAFT — SUBJECT TO LEGAL REVIEW" not in texts:
+                deck_bad.append((os.path.relpath(dp, ROOT), "missing DRAFT banner"))
+            if "PLACEHOLDER" not in texts:
+                deck_bad.append((os.path.relpath(dp, ROOT), "no placeholders — unexpected completeness"))
+        except Exception as e:  # noqa: BLE001
+            deck_bad.append((os.path.relpath(dp, ROOT), str(e)))
+    add("C21 pitch deck (PPTX): ≥10 slides, DRAFT banner, no-offer disclaimer, placeholders",
+        "PASS" if deck_paths and not deck_bad else "FAIL",
+        f"decks={len(deck_paths)} bad={deck_bad[:3]}")
+
+    # C22 formula integrity + data validation in cap table and financial model
+    from openpyxl import load_workbook as _lw
+    formula_bad = []
+    for fname, min_formulas in ((out_name_of("M07"), 40), (out_name_of("M20"), 30)):
+        hits = [x for x in xlsx_paths if os.path.basename(x) == fname + ".xlsx"]
+        if not hits:
+            formula_bad.append((fname, "file missing"))
+            continue
+        wb = _lw(hits[0])
+        n_form = n_dv = n_blank_inputs = 0
+        for ws in wb.worksheets:
+            for row in ws.iter_rows():
+                for c in row:
+                    if isinstance(c.value, str) and c.value.startswith("="):
+                        n_form += 1
+            n_dv += len(ws.data_validations.dataValidation)
+        if n_form < min_formulas:
+            formula_bad.append((fname, f"only {n_form} formula cells (<{min_formulas})"))
+        if n_dv < 1:
+            formula_bad.append((fname, "no data validation"))
+    add("C22 cap table & financial model: live formulas + data validation present",
+        "PASS" if not formula_bad else "FAIL", str(formula_bad[:4]))
+
+    # C23 dummy test copies clearly labelled + validation evidence recorded
+    dummy_paths = [x for x in xlsx_paths if "DUMMY_TEST_COPY" in os.path.basename(x)]
+    evidence = os.path.join(LEGAL, "implementation", "FORMULA_VALIDATION_EVIDENCE.md")
+    ev_ok = os.path.exists(evidence)
+    ev_text = open(evidence, encoding="utf-8").read() if ev_ok else ""
+    labelled = all("DUMMY" in os.path.basename(d).upper() for d in dummy_paths)
+    pass_marker = "VALIDATION RESULT: PASS" in ev_text
+    add("C23 formulas tested only on labelled DUMMY test copies; evidence recorded",
+        "PASS" if len(dummy_paths) >= 2 and labelled and ev_ok and pass_marker else "FAIL",
+        f"dummies={[os.path.basename(d) for d in dummy_paths]} evidence={ev_ok} pass_marker={pass_marker}")
+
+    # C24 cross-document consistency report (§12)
+    xrep = os.path.join(LEGAL, "implementation", "CROSS_DOCUMENT_CONSISTENCY_REPORT.md")
+    xr_ok = os.path.exists(xrep)
+    xr_text = open(xrep, encoding="utf-8").read() if xr_ok else ""
+    xr_pass = "CONSISTENCY RESULT: PASS" in xr_text
+    add("C24 cross-document consistency checks run and recorded (§12)",
+        "PASS" if xr_ok and xr_pass else "FAIL", f"report={xr_ok} pass={xr_pass}")
+
+    # C25 jurisdictional research addendum with sources and access dates (§11)
+    research = os.path.join(LEGAL, "legal-research", "BEYU_JURISDICTIONAL_RESEARCH_ADDENDUM_235_255.md")
+    r_ok = os.path.exists(research)
+    r_text = open(research, encoding="utf-8").read() if r_ok else ""
+    n_sources = r_text.count("http")
+    has_date = "2026-12-09" in r_text
+    has_classes = all(k in r_text for k in ("Mandatory", "Regulatory", "Contractual", "Recommended", "Internal", "Conditional"))
+    add("C25 research addendum: sources, access dates, obligation classifications (§11)",
+        "PASS" if r_ok and n_sources >= 10 and has_date and has_classes else "FAIL",
+        f"exists={r_ok} sources~={n_sources} date={has_date} classes={has_classes}")
+
+    # C26 bilingual documents carry both languages with English controlling (248, 251)
+    bilingual_bad = []
+    for token, marker_sw, marker_en in (
+        ("M14_OFFER", "Barua ya Kutoa Kazi", "Dear"),
+        ("M17_PRIVACY", "Sisi ni nani", "Who we are"),
+    ):
+        hits = [x for x in docx_paths if token.split("_")[0] in os.path.basename(x)]
+        if not hits:
+            bilingual_bad.append((token, "file missing"))
+            continue
+        from docx import Document as _Doc
+        t = " ".join(par.text for par in _Doc(hits[0]).paragraphs)
+        if marker_sw not in t or marker_en not in t:
+            bilingual_bad.append((token, "missing EN or Kiswahili marker"))
+        if "controlling" not in t.lower():
+            bilingual_bad.append((token, "missing controlling-language clause"))
+    add("C26 offer letter & privacy policy: English (controlling) + Kiswahili both present",
+        "PASS" if not bilingual_bad else "FAIL", str(bilingual_bad[:4]))
+
+    # C27 §14 register set present (17 registers)
+    reg_files = [
+        ("master", "master-registers", "BEYU_MASTER_LEGAL_DOCUMENT_REGISTER.xlsx"),
+        ("entity-ownership", "master-registers", "BEYU_LEGAL_ENTITY_DOCUMENT_OWNERSHIP_MATRIX.xlsx"),
+        ("founder-director", "master-registers", "BEYU_TRUSTEE_AND_DIRECTOR_APPOINTMENT_REGISTER.xlsx"),
+        ("shareholder", "beyu-holding-company/02-shareholding", "E05_SHAREHOLDERS_REGISTER.xlsx"),
+        ("cap-table-option", "master-registers", "CAPX_BEYU_CAP_TABLE_AND_OPTION_REGISTER.xlsx"),
+        ("capital-contribution", "master-registers", "CCX_BEYU_CAPITAL_CONTRIBUTION_REGISTER.xlsx"),
+        ("loan-financing", "master-registers", "LFX_BEYU_LOAN_AND_FINANCING_REGISTER.xlsx"),
+        ("contract", "master-registers", "BEYU_CONTRACT_AND_AGREEMENT_REGISTER.xlsx"),
+        ("ip-trademark", "intellectual-property", "IPX_BEYU_INTELLECTUAL_PROPERTY_AND_TRADEMARK_REGISTER.xlsx"),
+        ("employee-hr", "employment-and-people", "HRX_BEYU_EMPLOYEE_AND_HR_REGISTER.xlsx"),
+        ("privacy-processing", "privacy-and-cybersecurity", "PRX_BEYU_PRIVACY_PROCESSING_REGISTER.xlsx"),
+        ("compliance", "compliance-and-regulatory", "BEYU_LEGAL_OBLIGATIONS_AND_COMPLIANCE_MATRIX.xlsx"),
+        ("approval-execution", "master-registers", "BEYU_DOCUMENT_APPROVAL_AND_EXECUTION_REGISTER.xlsx"),
+        ("legal-review", "master-registers", "BEYU_LEGAL_REVIEW_AND_AMENDMENT_REGISTER.xlsx"),
+        ("adviser", "master-registers", "BEYU_PROFESSIONAL_ADVISER_AND_LEGAL_OPINION_REGISTER.xlsx"),
+        ("filing-renewal", "master-registers", "BEYU_REGULATORY_FILING_AND_RENEWAL_REGISTER.xlsx"),
+        ("risk", "master-registers", "BEYU_LEGAL_RISK_AND_GAPS_REGISTER.xlsx"),
+        ("dependency", "master-registers", "BEYU_LEGAL_DOCUMENT_DEPENDENCY_MATRIX.xlsx"),
+        ("version-change", "master-registers", "BEYU_DOCUMENT_VERSION_CONTROL_REGISTER.xlsx"),
+    ]
+    missing_regs = [(n, f) for n, d, f in reg_files if not os.path.exists(os.path.join(LEGAL, d, f))]
+    add(f"C27 section 14 register set present ({len(reg_files)} files across 17 register families)",
+        "PASS" if not missing_regs else "FAIL", str(missing_regs[:5]))
+
     results["totals"] = {
         "documents_docx": len(docx_paths),
         "workbooks_xlsx": len(xlsx_paths),
@@ -477,7 +618,7 @@ def render_qa_report(results, rows_out, refs):
     lines.append("%LEGAL REVIEW AUTHORITY: Qualified Tanzanian advocate")
     lines.append("%EFFECTIVE DATE: [EFFECTIVE DATE — BLANK: NOT APPROVED]")
     lines.append("%REVIEW DATE: On counsel markup; then annually")
-    lines.append("%RELATED DOCUMENTS: All 234 inventory items; master registers")
+    lines.append(f"%RELATED DOCUMENTS: All {max(r[1] for r in iv.ROWS)} numbered inventory items; master registers")
     lines.append("%APPLICABLE LEGISLATION / SOURCES: Internal QA record — not a legal instrument")
     lines.append("%DISPOSITION: QA report")
     lines.append("")
@@ -517,8 +658,9 @@ def render_qa_report(results, rows_out, refs):
     lines.append(f"| XLSX register | {disp_counts['XLSX']} | Workbook register rendered |")
     lines.append(f"| DEFERRAL | {disp_counts['DEFERRAL']} | Authority-issued document; deferral notice with reason |")
     lines.append(f"| CONSOLIDATED | {disp_counts['CONSOLIDATED']} | Merged into a named register; both IDs retained |")
+    lines.append(f"| PPTX deck | {disp_counts.get('PPTX', 0)} | Slide deck rendered to PPTX+PDF (item 253) |")
     lines.append("")
-    lines.append("Every numbered inventory item (1–234) has exactly one disposition above and a "
+    lines.append(f"Every numbered inventory item (1–{max(r[1] for r in iv.ROWS)}) has exactly one disposition above and a "
                  "corresponding output or consolidation entry in the Master Legal Document Register.")
     lines.append("")
     lines.append("## 4. Honest limitations")

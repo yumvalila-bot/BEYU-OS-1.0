@@ -4,7 +4,7 @@ export_registry_json.py — export the institutional legal inventory to JSON for
 the enterprise legal-document registry seed (src/lib/legal/registry.ts).
 
 Reads scripts/legalgen/inventory.py (the single source of truth for the
-234 numbered documents + 7 supporting outputs) and writes
+255 numbered documents + 13 supporting outputs) and writes
 src/lib/legal/framework-inventory.json. Ids and numbering are carried through
 verbatim — never renumbered, never renumbered, never reordered.
 
@@ -49,7 +49,7 @@ def main() -> None:
 
     numbered = [r for r in rows if r["num"] is not None]
     supporting = [r for r in rows if r["num"] is None]
-    assert len(numbered) == 234, f"expected 234 numbered rows, got {len(numbered)}"
+    assert len(numbered) == 255, f"expected 255 numbered rows, got {len(numbered)}"
     ids = [r["inventoryId"] for r in rows]
     assert len(ids) == len(set(ids)), "duplicate inventory ids"
 

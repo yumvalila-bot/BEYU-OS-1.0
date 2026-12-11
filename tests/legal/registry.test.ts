@@ -3,7 +3,7 @@
  *
  * Real service, real PostgreSQL, real RBAC/ABAC/tenant scope: no mocks.
  * What has to be proven HERE:
- *   - the 241-row institutional framework (234 numbered + 7 supporting)
+ *   - the 268-row institutional framework (255 numbered + 13 supporting)
  *     seeds idempotently with no renumbering and reports missing rows honestly;
  *   - registration starts at IDENTIFIED and never claims approval;
  *   - transitions are gated: reason required, evidence where mandated,
@@ -95,16 +95,16 @@ afterAll(async () => {
   }
 });
 
-describe("framework seed (234 numbered + 7 supporting)", () => {
+describe("framework seed (255 numbered + 13 supporting)", () => {
   it("seeds every inventory row exactly once, idempotently, all at IDENTIFIED", async () => {
     const first = await seedFrameworkRegistry(cgo);
     expect(first.failed).toEqual([]);
-    expect(first.inserted).toBe(241);
+    expect(first.inserted).toBe(268);
     expect(first.skipped).toBe(0);
 
     const second = await seedFrameworkRegistry(cgo);
     expect(second.inserted).toBe(0);
-    expect(second.skipped).toBe(241);
+    expect(second.skipped).toBe(268);
     expect(second.failed).toEqual([]);
 
     const rows = await db
@@ -112,7 +112,7 @@ describe("framework seed (234 numbered + 7 supporting)", () => {
       .from(legalDocumentRegistry)
       .where(eq(legalDocumentRegistry.tenantId, cgo.tenantId));
     const frameworkRows = rows.filter((r) => r.inv !== null);
-    expect(frameworkRows).toHaveLength(241);
+    expect(frameworkRows).toHaveLength(268);
     // Nothing may claim approval at registration time.
     expect(new Set(frameworkRows.map((r) => r.state))).toEqual(new Set(["IDENTIFIED"]));
     // Registry codes are derived from the inventory id — no renumbering.
@@ -123,7 +123,7 @@ describe("framework seed (234 numbered + 7 supporting)", () => {
 
   it("reconciliation reports missing inventory rows by id, never silently", async () => {
     const before = await legalRegistrySummary(cgo, day);
-    expect(before.framework).toEqual({ expected: 241, present: 241, missing: [] });
+    expect(before.framework).toEqual({ expected: 268, present: 268, missing: [] });
 
     // Remove one framework row (superuser test connection) and prove the
     // summary names it; then restore through the seed.
@@ -136,7 +136,7 @@ describe("framework seed (234 numbered + 7 supporting)", () => {
     await db.delete(legalDocumentRegistry).where(eq(legalDocumentRegistry.id, a01.id));
 
     const during = await legalRegistrySummary(cgo, day);
-    expect(during.framework.present).toBe(240);
+    expect(during.framework.present).toBe(267);
     expect(during.framework.missing).toEqual(["A01"]);
 
     const restore = await seedFrameworkRegistry(cgo);
@@ -147,8 +147,8 @@ describe("framework seed (234 numbered + 7 supporting)", () => {
 
   it("summary exposes state, entity and jurisdiction facets", async () => {
     const s = await legalRegistrySummary(cgo, day);
-    expect(s.total).toBeGreaterThanOrEqual(241);
-    expect(s.byState.IDENTIFIED).toBeGreaterThanOrEqual(241);
+    expect(s.total).toBeGreaterThanOrEqual(268);
+    expect(s.byState.IDENTIFIED).toBeGreaterThanOrEqual(268);
     expect(s.byEntity.BEYU_FAMILY_TRUST).toBeGreaterThanOrEqual(1);
     expect(s.byEntity.MULTI_INSTITUTION).toBeGreaterThanOrEqual(1);
     expect(s.byJurisdiction.TZA).toBeGreaterThanOrEqual(1);
