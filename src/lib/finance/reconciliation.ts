@@ -14,6 +14,7 @@
  */
 import { eq, sql } from "drizzle-orm";
 import { db } from "@/db";
+import { isZeroMoney, parseNumericString, subMoney, toNumericString } from "./exact-money";
 import {
   journalEntries,
   journalLines,
@@ -96,8 +97,9 @@ export async function reconcileTreasuryToLedger(tenantId: string): Promise<Recon
     };
   }
 
-  const diff = (Number(treasury?.total ?? 0) - Number(ledger?.total ?? 0)).toFixed(2);
-  const reconciled = Number(diff) === 0;
+  const diffValue = subMoney(parseNumericString(treasury?.total ?? "0", "treasury total"), parseNumericString(ledger?.total ?? "0", "ledger total"));
+  const diff = toNumericString(diffValue);
+  const reconciled = isZeroMoney(diffValue);
 
   return {
     ...base,

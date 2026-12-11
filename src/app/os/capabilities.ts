@@ -554,6 +554,26 @@ export const CAPABILITY_IA: CapabilityGroup[] = [
         icon: "payments",
         visibility: { kind: "permission", permission: "finance:payments.read" },
       },
+      {
+        href: "/os/finance/waterfalls",
+        label: "Cash & Distribution Waterfalls",
+        description: "Enterprise cash waterfall and investment/distribution waterfall runs over governed registers — calculation is never payment authorization.",
+        icon: "waterfall",
+        visibility: {
+          kind: "permission",
+          permission: "finance:cash.read",
+        },
+      },
+      {
+        href: "/os/finance/banking",
+        label: "Banking & Account Registry",
+        description: "Bank account registry, account-opening pipeline and bank transactions — submission is never an open account, sandbox is never production.",
+        icon: "payments",
+        visibility: {
+          kind: "permission",
+          permission: "finance:treasury.read",
+        },
+      },
     ],
   },
   {
@@ -598,6 +618,17 @@ export const CAPABILITY_IA: CapabilityGroup[] = [
         visibility: {
           kind: "permission",
           permission: "familyoffice:protection.read",
+        },
+        classification: "HIGHLY_RESTRICTED",
+      },
+      {
+        href: "/os/family/trust-finance",
+        label: "Trust Finance",
+        description: "The Family Trust's own books: savings and wealth preservation, investment portfolio, income/capital classification and beneficiary distributions — separate from company and Foundation money.",
+        icon: "capital",
+        visibility: {
+          kind: "permission",
+          permission: "familyoffice:trust.read",
         },
         classification: "HIGHLY_RESTRICTED",
       },
@@ -659,6 +690,7 @@ const NAVIGATION_CATEGORY_BY_HREF: Record<string, NavigationCategoryId> = {
   "/os/family/trustee-command": "enterprise",
   "/os/family/capital": "enterprise",
   "/os/family/protection": "enterprise",
+  "/os/family/trust-finance": "enterprise",
   "/os/administration/tenants": "enterprise",
   "/os/administration/memberships": "enterprise",
 
@@ -709,6 +741,8 @@ const NAVIGATION_CATEGORY_BY_HREF: Record<string, NavigationCategoryId> = {
   "/os/waterfall": "sector-operating-systems",
   "/os/tax": "sector-operating-systems",
   "/os/finance/payments": "sector-operating-systems",
+  "/os/finance/waterfalls": "sector-operating-systems",
+  "/os/finance/banking": "sector-operating-systems",
 
   "/os/administration/audit": "administration",
   "/os/settings": "administration",

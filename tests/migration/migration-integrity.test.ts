@@ -160,7 +160,7 @@ describe("P2 — reconciliation against the canonical source", () => {
   it("the 0038/0039 snapshot collision was REPAIRED and no collision remains", () => {
     // Documented, not silently green: this collision used to make
     // `drizzle-kit generate` abort with exit 0, which blinded the old gate.
-    // It was repaired as a metadata-only fix during 0089 authoring (fresh
+    // It was repaired as a metadata-only fix during 0104 authoring (fresh
     // unique id for 0039 with prevId=0038; 0048.prevId repointed) — no SQL
     // rewritten. What must hold now: zero collisions detected, an empty
     // acknowledgment register (a re-introduced collision would therefore be

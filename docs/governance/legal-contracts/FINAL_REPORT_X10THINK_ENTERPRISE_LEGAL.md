@@ -98,7 +98,7 @@ the framework inventory (`docs/legal/` + `src/lib/legal/framework-inventory.json
   `legal_document_transitions` (append-only evidence ledger),
   `smart_contract_legal_links`, `blockchain_network_governance`;
   `LEGAL_ENTITY_CODES` (19 codes); categories A–L + `SUPPORTING`.
-- **Migration:** `drizzle/0089_enterprise_legal_registry.sql` (hand-authored SQL +
+- **Migration:** `drizzle/0104_enterprise_legal_registry.sql` (hand-authored SQL +
   journal entry idx 89; RLS + policies + 6 network rows;
   `network_key` UNIQUE; **FROZEN — further DDL requires a new 0090 file**).
 - **Inventory integration:** 234 numbered documents + **7 supporting rows**
@@ -214,7 +214,7 @@ fail-closed registry machinery (Phase 0: EXISTS_AND_VERIFIED) is unchanged.
 
 Test-integrity statements (no test was weakened):
 - Three head-tag assertions were updated `0088_standards_catalogue_read_only` →
-  `0089_enterprise_legal_registry` — each test's own comment designates head
+  `0104_enterprise_legal_registry` — each test's own comment designates head
   assertions as deliberate updates.
 - `migration-integrity` collision assertions now assert the **repair** (zero
   collisions, empty acknowledgment register, structurally sound chain).
@@ -222,7 +222,7 @@ Test-integrity statements (no test was weakened):
   chain structure AND that an error reported with exit 0 still fails the gate
   (rule asserted directly against `assessToolOutcome`, so the harness can never
   write a probe migration into `drizzle/`).
-- `KNOWN_METADATA_DEBT.missingSnapshot` gained an explicit `"0089"` entry with
+- `KNOWN_METADATA_DEBT.missingSnapshot` gained an explicit `"0104"` entry with
   a comment — the same reviewable register policy as 0063–0088 (the register
   exists so metadata debt cannot GROW unnoticed).
 - `FROZEN_TOOL_NAMES` extended with the four legal tools (comment: no transition
@@ -230,7 +230,7 @@ Test-integrity statements (no test was weakened):
 
 Failure history (transparent, all root-caused; final run above is green):
 - Pre-triage full run: 12 failed files / 35 failed tests — head-tag pins, frozen-tool
-  list, 0089 register entry, collision assertions, missing governance DB role.
+  list, 0104 register entry, collision assertions, missing governance DB role.
 - Server started without `AUTH_SECRET`/`MFA_ENCRYPTION_KEY` in `.env`: every login
   500'd (`could not authenticate`) → 44 failed files. Keys added to gitignored `.env`
   (CI sets them explicitly), a leftover disposable test trigger/function
@@ -245,17 +245,17 @@ Failure history (transparent, all root-caused; final run above is green):
 - All DDL was developed and tested **only on the disposable local PG16**
   (`pgdata/`, four full fresh rebuilds during this work). **No production
   migration or production DB change was ever performed.**
-- `drizzle/0089_enterprise_legal_registry.sql` is additive (4 tables, enums,
+- `drizzle/0104_enterprise_legal_registry.sql` is additive (4 tables, enums,
   policies, seed rows) with explicit policies; the historical destructive
   migration registry (0001) was not touched.
-- Journal integrity: 90 entries (idx 0–89), contiguous, tags match SQL files.
+- Journal integrity: 105 entries (idx 0–104) after merging main (PR #145 added migrations 0089–0103); the enterprise legal registry was renumbered 0089 → 0104 to clear the migration-number collision; contiguous, tags match SQL files.
 - The historical **0038/0039 snapshot collision was repaired metadata-only**
   (fresh unique id for 0039, `prevId` chain repointed, 0048 `prevId` updated).
   No SQL file was rewritten. The `chainCollision` acknowledgment register is now
   **empty** — a re-introduced collision fails the gate (fail-closed).
 - `scripts/runtime-privilege-allowlist.ts` classifies the four new tables:
   registry/links NO_DELETE, transitions INSERT_ONLY, network governance READ_ONLY.
-- CI migration range labels updated to `0000-0089`.
+- CI migration range labels updated to `0000-0104` (post-merge).
 
 ## L. Boundaries observed (human-controlled stops)
 
@@ -289,7 +289,7 @@ notice · secrets in code/logs/commits.
 | 5 | Gap G-14 key custody/HSM | BLOCKED_BY_HUMAN_AUTHORITY — architecture doc only (§G) |
 | 6 | Kiswahili translation of documents | Planned later, identical legal meaning (standing instruction) |
 | 7 | 234-document completion claim | NOT claimed as fully executed: dispositions remain FULL 130 / TEMPLATE 72 / XLSX 31 / DEFERRAL 3 (items 9, 19, 147) / CONSOLIDATED 3 (159→221, 222→157, 228→60) per the framework report |
-| 8 | Historical snapshot debt (0063–0089) | Registered, reviewable, never silently accepted — register comments explain each |
+| 8 | Historical snapshot debt (0063–0104) | Registered, reviewable, never silently accepted — register comments explain each |
 | 9 | Local test environment fixes (not repo changes) | `BEYU_GOVERNANCE_DB_PASSWORD` role re-created on the disposable cluster; local `MFA_ENCRYPTION_KEY`/`AUTH_SECRET` written to gitignored `.env` (seed + server + tests consistent, CI-parity); these touch no tracked file |
 
 ## N. Verification commands and artifact index
@@ -328,7 +328,7 @@ BEYU_TEST_PUBLIC_DOMAIN=beyu.co.tz npm test
 | Implementation spec | `docs/governance/legal-contracts/ENTERPRISE_LEGAL_REGISTRY_SPEC.md` |
 | Workstream E architecture | `docs/governance/legal-contracts/AUTHORIZATION_KEY_CUSTODY_ARCHITECTURE.md` |
 | This final report | `docs/governance/legal-contracts/FINAL_REPORT_X10THINK_ENTERPRISE_LEGAL.md` |
-| Migration (frozen) | `drizzle/0089_enterprise_legal_registry.sql` |
+| Migration (frozen) | `drizzle/0104_enterprise_legal_registry.sql` |
 | Schema | `src/db/schema/legal.ts`, `src/db/schema/enums.ts` |
 | Engine/services | `src/lib/legal/{lifecycle,registry,consistency,applicability,errors}.ts` |
 | NOELIA tools | `src/lib/noelia/legal-intelligence-tools.ts` |

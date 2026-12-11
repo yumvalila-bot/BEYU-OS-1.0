@@ -447,6 +447,15 @@ describe("forecast engines — reproducible version identity", () => {
         -- Excluded by exact name so this guard still fails if the forecast engine ever persists
         -- anything of its own.
           and table_name not in ('valuation_assumption_sets', 'valuation_runs')
+        -- cash_forecasts and cash_forecast_lines (drizzle/0095, Enterprise Cash
+        -- Waterfall) are the waterfall domain's FORECAST-ONLY register, kept
+        -- strictly separate from the actuals-only ledger (cash_flow_events) by
+        -- the enforced actual/forecast separation of the waterfall schema. They
+        -- are governed waterfall planning records written by Finance OS services,
+        -- not persistence by the specialist forecast engines (which remain
+        -- pure); excluded by exact name so this guard still fails if the
+        -- forecast engine ever persists anything of its own.
+          and table_name not in ('cash_forecasts', 'cash_forecast_lines')
         order by table_name
       `)
     ).map((r) => r.table_name);
@@ -1102,6 +1111,11 @@ describe("forecast service — hostile inputs", () => {
         -- dilution_scenarios (drizzle/0040, X10THINK Phase 2) is the equity domain's
         -- execution-prohibited scenario analysis, not forecast-engine persistence.
           and table_name <> 'dilution_scenarios'
+        -- cash_forecasts / cash_forecast_lines (drizzle/0095, Enterprise Cash
+        -- Waterfall) are the waterfall domain's forecast-only planning register,
+        -- kept strictly separate from its actuals-only ledger — written by
+        -- Finance OS services, never by the specialist forecast engines.
+          and table_name not in ('cash_forecasts', 'cash_forecast_lines')
         order by table_name
       `)
     ).map((r) => r.table_name)).toEqual(["structure_scenarios"]);

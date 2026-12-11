@@ -59,6 +59,7 @@ export * from "./schema/legal";
 /*
  * Family Office CAPITAL & WEALTH domain — materialized.
  */
+export * from "./schema/family-office";
 export * from "./schema/family-office-capital";
 
 /*
@@ -191,3 +192,36 @@ export * from "./schema/noelia-cognitive";
  * verified evidence enforced at the database boundary.
  */
 export * from "./schema/standards";
+
+/*
+ * BIEG-FMT INTERNATIONAL FOUNDATIONS (additive, migrations 0089-0093).
+ *
+ * The international governance and financial-control foundation every future
+ * module inherits: standards applicability and control mapping, IFRS 10
+ * control assessments and consolidation scope, source-backed tax knowledge and
+ * determinations, workforce assignments and payroll controls, and the
+ * Single-Entry Multi-Register automation plane. Each module is additive to the
+ * existing kernel (governance, MCM, Finance OS, HCM); none replaces or forks
+ * an existing identity, ledger or authority model.
+ */
+export * from "./schema/international-standards";
+export * from "./schema/ifrs10";
+export * from "./schema/tax-knowledge";
+export * from "./schema/workforce";
+export * from "./schema/automation";
+export * from "./schema/business-events";
+
+/**
+ * PR #145 continuation — the two outstanding financial engines of the
+ * X10THINK mandate: the Enterprise Cash Waterfall (liquidity, obligations,
+ * reserves, authorized allocations, strict actual/forecast separation) and
+ * the Investment & Distribution Waterfall (contract-governed allocation of
+ * realized proceeds over investor capital accounts). Both extend Finance OS
+ * and the private-capital substrate; neither creates a parallel ledger,
+ * investor master or approval system.
+ */
+export * from "./schema/cash-waterfall";
+export * from "./schema/investment-waterfall";
+export * from "./schema/trust-finance";
+export * from "./schema/trust-beneficiary";
+export * from "./schema/banking";

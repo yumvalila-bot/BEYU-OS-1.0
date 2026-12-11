@@ -30,7 +30,7 @@
  *
  * Case 7 originally reproduced the live 0038/0039 collision (`drizzle-kit
  * generate` printed `Error: … which is a collision.` and exited 0, which the
- * old count-based gate PASSED). During 0089 authoring that collision was
+ * old count-based gate PASSED). During 0104 authoring that collision was
  * REPAIRED as a metadata-only fix (fresh unique id for 0039, prevId chain
  * repointed; no SQL rewritten). Case 7 therefore now asserts BOTH halves of
  * the original lesson: the live chain is structurally sound, and the

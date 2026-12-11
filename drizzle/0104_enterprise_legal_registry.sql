@@ -1,5 +1,5 @@
 -- ============================================================================
--- 0089_enterprise_legal_registry.sql
+-- 0104_enterprise_legal_registry.sql
 --
 -- ADDITIVE. Creates the enterprise legal-document registry, its append-only
 -- transition evidence, the legal-to-code consistency register and the governed

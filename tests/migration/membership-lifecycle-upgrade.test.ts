@@ -25,7 +25,7 @@ it.skipIf(!adminUrl)("0057 preserves original membership and decision history an
   // 'relation "standards_catalogue" does not exist'. This is the same reason
   // 0066/0071/0073/0080 are already here.
 
-for(const f of readdirSync(join(root,"drizzle")).filter(f=>/^\d+.*\.sql$/.test(f)&&(Number(f.slice(0,4))<=56||f==="0066_shared_search_fulltext.sql"||f==="0071_federation_trust.sql"||f==="0073_canonical_family_registry.sql"||f==="0080_tax_legal_authority_metadata.sql"||f==="0087_standards_accreditation_framework.sql")))copyFileSync(join(root,"drizzle",f),join(dir,"drizzle",f));
+for(const f of readdirSync(join(root,"drizzle")).filter(f=>/^\d+.*\.sql$/.test(f)&&(Number(f.slice(0,4))<=56||f==="0066_shared_search_fulltext.sql"||f==="0071_federation_trust.sql"||f==="0073_canonical_family_registry.sql"||f==="0080_tax_legal_authority_metadata.sql"||f==="0087_standards_accreditation_framework.sql"||f==="0089_international_standards_foundation.sql")))copyFileSync(join(root,"drizzle",f),join(dir,"drizzle",f));
  const run=(script:string,cwd:string,label:string)=>{const r=spawnSync(process.execPath,[join(root,"node_modules/tsx/dist/cli.mjs"),script],{cwd,env,encoding:"utf8",timeout:90000});writeFileSync(join(dir,`${label}.log`),(r.stdout??"")+(r.stderr??""));expect(r.status,`see ${join(dir,`${label}.log`)}`).toBe(0);};
  const client=new Client({connectionString:admin.href});let created=false;
  try{
@@ -44,8 +44,9 @@ for(const f of readdirSync(join(root,"drizzle")).filter(f=>/^\d+.*\.sql$/.test(f
   after.governance_members=members.map(({lifecycle_status,lifecycle_revision,...original})=>{expect(lifecycle_status).toBe("ACTIVE");expect(lifecycle_revision).toBe(0);return original;});
   expect(after).toEqual(before);
   expect((await client.query("select id from governance_membership_changes")).rowCount).toBe(0);
-  // 63 = 0000-0056 (57) + 0066 shared-search baseline (1) + 0071 federation-trust baseline (1) + 0073 canonical-family-registry baseline (1, additive on people/family tables — same independent-baseline pattern as 0066/0071; the current seed targets the current drizzle schema) + 0080 tax-legal-authority metadata baseline (1, additive on knowledge_sources only — the current seed writes the tax/legal knowledge columns; same independent-baseline pattern as 0066/0071/0073) + 0057 under test (1). + 0087 standards-accreditation baseline (1, additive: four tables + RLS + reference seeds — the current seed writes standards_catalogue; same independent-baseline pattern as 0066/0071/0073/0080)
-  expect(Number((await client.query("select count(*) as n from beyu_migrations where mode='APPLIED'")).rows[0].n)).toBe(63);
+  // 64 = 0000-0056 (57) + 0066 shared-search baseline (1) + 0071 federation-trust baseline (1) + 0073 canonical-family-registry baseline (1, additive on people/family tables — same independent-baseline pattern as 0066/0071; the current seed targets the current drizzle schema) + 0080 tax-legal-authority metadata baseline (1, additive on knowledge_sources only — the current seed writes the tax/legal knowledge columns; same independent-baseline pattern as 0066/0071/0073) + 0057 under test (1). + 0087 standards-accreditation baseline (1, additive: four tables + RLS + reference seeds — the current seed writes standards_catalogue; same independent-baseline pattern as 0066/0071/0073/0080)
+  // + 0089 international-standards baseline (additive on standards_catalogue: effective_from/effective_to/jurisdiction_scope/superseded_edition — the current drizzle schema and seed write these; same independent-baseline pattern as 0066/0071/0073/0080/0087).
+  expect(Number((await client.query("select count(*) as n from beyu_migrations where mode='APPLIED'")).rows[0].n)).toBe(64);
   await client.query("begin");await client.query("set local role beyu_runtime");
   expect((await client.query("select rolsuper,rolbypassrls from pg_roles where rolname=current_user")).rows[0]).toEqual({rolsuper:false,rolbypassrls:false});
   expect((await client.query("select id from governance_membership_changes")).rowCount).toBe(0);

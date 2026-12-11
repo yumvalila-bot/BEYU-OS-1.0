@@ -1131,6 +1131,14 @@ describe("compliance module — creates no second truth", () => {
     expect(names).toEqual([
       "agriculture_export_compliance_checks",
       "agriculture_export_compliance_requirements",
+      // cash_obligations (drizzle/0095, Enterprise Cash Waterfall) is the
+      // waterfall domain's dated obligation register (who must pay what, when,
+      // under which policy stage). It is a Finance OS cash-domain register: the
+      // authoritative owner of any amount is FINANCE_OS and it neither reads nor
+      // writes compliance_assessments/compliance_obligations. Its name matches
+      // '%obligation%'. Attributed by exact name so this guard still fails if
+      // the compliance module itself ever defines a table.
+      "cash_obligations",
       "compliance_assessments",
       "compliance_obligations",
       // 0087: standards-accreditation framework. `compliance_standards_records`
@@ -1159,6 +1167,13 @@ describe("compliance module — creates no second truth", () => {
       // 0049: shared governed-task evidence references, not specialist compliance truth.
       "governance_action_evidence",
       "noelia_evidence",
+      // tax_obligations (drizzle/0091, Tax Knowledge Engine) is the statutory
+      // filing/payment obligation register derived from source-backed tax
+      // knowledge — a Tax Knowledge Engine reference register, never a
+      // compliance-module truth and never an autonomous filing authority. Its
+      // name matches '%obligation%'. Attributed by exact name so this guard
+      // still fails if the compliance module itself ever defines a table.
+      "tax_obligations",
     ]);
   });
 

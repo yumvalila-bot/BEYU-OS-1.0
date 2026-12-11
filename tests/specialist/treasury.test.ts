@@ -885,6 +885,19 @@ describe("treasury module — creates no second truth", () => {
       -- (0076 read-only policy + 0077 hardening); excluded by exact name so this
       -- guard still fails if the treasury module itself ever defines a table.
         and table_name <> 'fx_rates'
+      -- The Enterprise Cash Waterfall domain (drizzle/0095) registers the
+      -- governed allocation machinery: policy stages and reserve floors
+      -- (cash_allocation_policies/cash_allocation_stages), the actuals-only event
+      -- ledger and dated obligation register (cash_flow_events, cash_obligations),
+      -- the forecast-only register kept strictly separate from actuals
+      -- (cash_forecasts, cash_forecast_lines), per-entity cash-position snapshots
+      -- (cash_positions), and run/line execution records with conservation
+      -- proofs (cash_waterfall_runs, cash_waterfall_run_lines). These are Finance
+      -- OS cash-domain registers of the waterfall module — not treasury position
+      -- registers, and the treasury module writes none of them; excluded by
+      -- exact name so this guard still fails if the treasury module itself ever
+      -- defines a table.
+        and table_name not in ('cash_allocation_policies', 'cash_allocation_stages', 'cash_flow_events', 'cash_forecast_lines', 'cash_forecasts', 'cash_obligations', 'cash_positions', 'cash_waterfall_run_lines', 'cash_waterfall_runs')
       order by table_name
     `)).map((r) => r.table_name);
     expect(names).toEqual(["treasury_positions"]);

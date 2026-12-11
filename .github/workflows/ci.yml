@@ -324,6 +324,15 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          # The credential-history scan is a HISTORY scan and must see the
+          # reviewed history (HEAD ancestry incl. the merge-base fixtures).
+          # A depth-1 checkout grafts the parents and the synthetic PR merge
+          # diff then re-attributes base-commit fixture lines to the merge
+          # commit — false positives on immutable history. fetch-depth: 0
+          # restores the history the exact (commit, path, line-hash)
+          # exceptions are keyed to. No check is weakened.
+          fetch-depth: 0
 
       - name: Use Node.js 22
         # actions/setup-node v4 — pinned to an immutable commit SHA.
@@ -391,7 +400,7 @@ jobs:
         # approval, NOT a certification, and it authorizes nothing.
         run: npm run verify:scg
 
-      - name: Apply canonical root migrations 0000-0089
+      - name: Apply canonical root migrations 0000-0104
         # scripts/migrate.ts is the only migration runner. It records every
         # applied version plus a sha256 checksum in beyu_migrations and prints a
         # schema drift fingerprint before and after. drizzle-kit push is never
@@ -401,7 +410,7 @@ jobs:
           set -euo pipefail
           npm run migrate 2>&1 | tee /tmp/root-migrate.log
 
-      - name: Verify migrations 0000-0089 are all recorded
+      - name: Verify migrations 0000-0104 are all recorded
         shell: bash
         run: |
           set -euo pipefail

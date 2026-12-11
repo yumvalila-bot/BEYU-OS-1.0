@@ -551,13 +551,76 @@ export const RUNTIME_TABLE_ALLOWLIST = [
   "valuation_assumption_sets",
   "valuation_models",
   "valuation_runs",
+  // ------------------------------------------------------------------
+  // BIEG-FMT international foundations (migrations 0089-0093).
+  // Classification philosophy matches the MCM/standards precedent:
+  // governance evidence and governed registers are NO_DELETE (supersede,
+  // never erase); working configuration is mutable; global reference data
+  // is read-only below.
+  // ------------------------------------------------------------------
+  "account_mappings",
+  "accounting_policy_register",
+  "automation_deliveries",
+  "consolidation_scope_register",
+  "control_assessment_factors",
+  "control_assessments",
+  "control_change_events",
+  "data_dictionary_entries",
+  "entity_reporting_profiles",
+  "group_chart_of_accounts",
+  "integration_mappings",
+  "non_controlling_interests",
+  "payroll_run_lines",
+  "payroll_runs",
+  "reconciliation_exceptions",
+  "register_mappings",
+  "standards_applicability",
+  "standards_control_mappings",
+  "tax_determination_rules",
+  "tax_determinations",
+  // Single-Entry business-event register and unified tax-integrity registers
+  // (migration 0102). Append-only immutability for business_events and
+  // tax_events is enforced by database triggers (superseding rows, never
+  // edits); tax_credit_claims refuses deletion outright. Runtime DML here is
+  // the ordinary operational surface — the triggers are the lineage guard.
+  "business_events",
+  "tax_events",
+  "tax_credit_claims",
+  "duplicate_tax_reviews",
+  "event_status_history",
+  "tax_knowledge_sources",
+  "tax_obligations",
+  "workforce_assignments",
+  // ------------------------------------------------------------------
+  // PR #145 continuation (migrations 0095/0096): the two outstanding
+  // financial engines. Cash Waterfall registers:
+  // ------------------------------------------------------------------
+  "cash_positions",
+  "cash_flow_events",
+  "cash_obligations",
+  "cash_allocation_policies",
+  "cash_allocation_stages",
+  "cash_forecasts",
+  "cash_forecast_lines",
+  "cash_waterfall_runs",
+  "cash_waterfall_run_lines",
+  // Investment & Distribution Waterfall registers:
+  "investment_agreement_terms",
+  "investment_waterfall_tiers",
+  "investment_realized_proceeds",
+  "investor_capital_account_movements",
+  "investment_distribution_runs",
+  "investment_distribution_allocations",
+  "distribution_run_approvals",
+  "investment_escrow_holds",
+  "investment_clawbacks",
 ] as const;
 
 export const RUNTIME_READ_ONLY_TABLES = [
   // MCM reference/configuration: readable, never runtime-mutable (0076 restrictive
   // policies enforce the same fact in the database).
   "fx_rates",
-  // Global network catalogue (0089): reference facts for the deploy gate.
+  // Global network catalogue (0104): reference facts for the deploy gate.
   // Restrictive policies in the migration already forbid runtime writes;
   // status changes are governed admin migrations after human review.
   "blockchain_network_governance",
@@ -612,6 +675,14 @@ export const RUNTIME_READ_ONLY_TABLES = [
   "service_principals",
   "source_of_truth",
   "tenant_domains",
+  // Global reference configuration added by the BIEG-FMT foundations
+  // (migrations 0091/0093): the group chart of accounts and the workbook
+  // register crosswalk. Both are governed configuration identical for every
+  // tenant; runtime writes would let the application rewrite its own
+  // consolidation account structure or register map. Read-only, matching the
+  // standards_catalogue disposition.
+  "group_chart_of_accounts",
+  "register_mappings",
   // Benchmark definitions and adversarial probes. Read-only to the runtime role
   // so the system under test cannot edit its own tests.
   "noelia_golden_cases",
@@ -655,7 +726,7 @@ export const RUNTIME_NO_DELETE_TABLES = [
   "compliance_standards_records",
   "standards_crosswalk",
   "standards_change_monitor",
-  // Enterprise legal registry (0089). Registry rows move by state transition
+  // Enterprise legal registry (0104). Registry rows move by state transition
   // (UPDATE), never by deletion — VOIDED/ARCHIVED/DISPOSED are states; the
   // legal-to-code consistency links are re-verified in place, never dropped:
   "legal_document_registry",
@@ -807,6 +878,59 @@ export const RUNTIME_NO_DELETE_TABLES = [
   "noelia_council_sessions",
   "noelia_council_findings",
   "noelia_learning_records",
+  // ------------------------------------------------------------------
+  // BIEG-FMT international foundations (migrations 0089-0093). Governed
+  // registers and evidence: a control assessment, a scope decision, a tax
+  // determination, a payroll run or an automation delivery is superseded or
+  // reversed by state transition — never erased. Draft corrections are new
+  // rows with supersession links, exactly like the standards framework above.
+  // ------------------------------------------------------------------
+  "account_mappings",
+  "accounting_policy_register",
+  "automation_deliveries",
+  "consolidation_scope_register",
+  "control_assessment_factors",
+  "control_assessments",
+  "control_change_events",
+  "data_dictionary_entries",
+  "entity_reporting_profiles",
+  "integration_mappings",
+  "non_controlling_interests",
+  "payroll_run_lines",
+  "payroll_runs",
+  "reconciliation_exceptions",
+  "standards_applicability",
+  "standards_control_mappings",
+  "tax_determination_rules",
+  "tax_determinations",
+  "tax_knowledge_sources",
+  "tax_obligations",
+  "workforce_assignments",
+  // ------------------------------------------------------------------
+  // PR #145 continuation (migrations 0095/0096): financial evidence is
+  // amended by state transition, never withdrawn by deletion. Allocation
+  // policies carry approval evidence; runs carry reproducibility hashes;
+  // proceeds/capital-account movements/distributions are financial history;
+  // approvals and escrow/clawback records are governance proof.
+  // ------------------------------------------------------------------
+  "cash_positions",
+  "cash_flow_events",
+  "cash_obligations",
+  "cash_allocation_policies",
+  "cash_allocation_stages",
+  "cash_forecasts",
+  "cash_forecast_lines",
+  "cash_waterfall_runs",
+  "cash_waterfall_run_lines",
+  "investment_agreement_terms",
+  "investment_waterfall_tiers",
+  "investment_realized_proceeds",
+  "investor_capital_account_movements",
+  "investment_distribution_runs",
+  "investment_distribution_allocations",
+  "distribution_run_approvals",
+  "investment_escrow_holds",
+  "investment_clawbacks",
 ] as const;
 
 export const RUNTIME_INSERT_ONLY_TABLES = [
@@ -820,7 +944,7 @@ export const RUNTIME_INSERT_ONLY_TABLES = [
   // A simulation is recorded once and then read. It is never updated: a past
   // scenario must not be silently revised to match a present narrative.
   "noelia_simulations",
-  // Legal transition evidence (0089): append-only. A transition row records
+  // Legal transition evidence (0104): append-only. A transition row records
   // what happened; history is never rewritten — refusals live in audit_log.
   "legal_document_transitions",
 ] as const;

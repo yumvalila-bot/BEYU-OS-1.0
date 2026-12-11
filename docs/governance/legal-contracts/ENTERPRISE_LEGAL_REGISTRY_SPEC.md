@@ -32,7 +32,7 @@ Hard scope rules honoured by this implementation:
   `UNVERIFIED – PROFESSIONAL LEGAL CONFIRMATION REQUIRED`. Nothing is marked
   signed/adopted/executed/registered without real evidence.
 
-## 2. Data model (`src/db/schema/legal.ts`, migration `drizzle/0089_enterprise_legal_registry.sql`)
+## 2. Data model (`src/db/schema/legal.ts`, migration `drizzle/0104_enterprise_legal_registry.sql`)
 
 Four tables plus enum support, all tenant-scoped:
 
@@ -52,7 +52,7 @@ Four tables plus enum support, all tenant-scoped:
 - RLS: `tenant_id`-scoped policies on all four tables; the runtime role
   (`beyu_runtime`, non-superuser, non-bypassrls) receives only the finite
   privileges classified in `scripts/runtime-privilege-allowlist.ts`.
-- Migration policy: 0089 is hand-authored SQL + journal entry (no fabricated
+- Migration policy: 0104 (renumbered from 0089 when main's migrations 0089–0103 merged) is hand-authored SQL + journal entry (no fabricated
   snapshot), registered in `KNOWN_METADATA_DEBT.missingSnapshot` — the same
   reviewable policy as 0063–0088. The applied DDL is verified against the Drizzle
   schema by `scripts/migration/schema-drift.ts` (PASSED).
@@ -190,8 +190,8 @@ transitions, or records a consistency verdict. The frozen tool-name guard
 
 ## 10. Migration, gates and repairs
 
-- `drizzle/0089_enterprise_legal_registry.sql` — FROZEN. Further DDL requires a
-  NEW 0090 file. Journal: 90 entries (idx 0–89).
+- `drizzle/0104_enterprise_legal_registry.sql` — FROZEN. Further DDL requires a
+  NEW 0105 file. Journal: 105 entries (idx 0–104).
 - **Snapshot collision repair (metadata-only):** the historical 0038/0039
   collision (identical snapshot ids; 0039.prevId → 0037) was repaired: 0039 got
   a fresh unique id with prevId=0038, and 0048.prevId was repointed. No SQL file
@@ -201,7 +201,7 @@ transitions, or records a consistency verdict. The frozen tool-name guard
   plus the fail-closed rule (an error reported with exit 0 never passes).
 - Gates run green: `scripts/migration/schema-drift.ts` → `SCHEMA DRIFT PASSED`;
   migration-integrity reconcile → no unacknowledged issues.
-- CI labels (`.github/workflows/ci.yml`) updated to range `0000-0089`.
+- CI labels (` (post-merge).github/workflows/ci.yml`) updated to range `0000-0104` (post-merge).
 
 ## 11. Testing
 
@@ -213,7 +213,7 @@ transitions, or records a consistency verdict. The frozen tool-name guard
 | Applicability unit (gap G-12) | `tests/legal/applicability.test.ts` | 22/22 green |
 | **Total `tests/legal`** | | **65/65 PASS** |
 | Contract/authority regression | `tests/contracts tests/smart-contracts tests/blockchain tests/authority` | 6 files, 251 passed, 0 failed |
-| Migration gates + head labels | `tests/migration`, `tests/compliance/standards-framework`, sector head-tag tests | green after deliberate 0089 updates |
+| Migration gates + head labels | `tests/migration`, `tests/compliance/standards-framework`, sector head-tag tests | green after deliberate 0104 updates |
 | Full CI-equivalent regression | `npm test` with production server (`BEYU_TEST_BASE_URL`, canonical domain env) | **424 files: 420 passed, 4 skipped, 0 failed · 6776 tests: 6728 passed, 0 failed** |
 
 No test was weakened to achieve green: the three head-tag assertions were updated
