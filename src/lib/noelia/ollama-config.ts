@@ -45,29 +45,32 @@ export const ENV_OLLAMA_MAX_ATTEMPTS = "NOELIA_OLLAMA_MAX_ATTEMPTS";
 export const ENV_OLLAMA_MAX_CLASSIFICATION = "NOELIA_OLLAMA_MAX_CLASSIFICATION";
 export const ENV_OLLAMA_ALLOWED_HOSTS = "NOELIA_OLLAMA_ALLOWED_HOSTS";
 /**
- * Credential for a NON-LOOPBACK Ollama endpoint (Ollama Cloud or an
- * operator-controlled remote host).
+ * Legacy credential for an operator-controlled, non-loopback self-hosted
+ * endpoint. Official Cloud uses the distinct OLLAMA_API_KEY name below.
  *
- * NOELIA_OLLAMA_API_KEY must NEVER be set for a loopback endpoint: a local
- * Ollama has no credential, and a stray key in the environment would otherwise
- * be attached to a local request. The value is read at the single call site
- * (`readOllamaCredential`) and is deliberately NOT stored on the configuration
- * object, so no diagnostic/log dump of configuration can ever contain it.
+ * NOELIA_OLLAMA_API_KEY must NEVER be set for a loopback endpoint: local Ollama
+ * has no credential. The value is read only at the request-header call site and
+ * is deliberately NOT stored on the configuration object.
  */
 export const ENV_OLLAMA_API_KEY = "NOELIA_OLLAMA_API_KEY";
+/** Official Ollama Cloud credential name. Read server-side only for ollama.com. */
+export const ENV_OLLAMA_CLOUD_API_KEY = "OLLAMA_API_KEY";
 /**
  * Explicit opt-in for the Ollama Cloud host. Cloud inference is DISABLED unless
- * this is exactly "1" AND the host is explicitly allowlisted AND a key exists.
- * There is no automatic activation and no cloud fallback after a local failure.
+ * this is exactly "1", the global cloud kill switch is enabled, the host is
+ * exactly allowlisted and the official API key exists. Inference remains denied
+ * while cost eligibility/quota reservation is unavailable.
  */
 export const ENV_OLLAMA_CLOUD_OPT_IN = "NOELIA_OLLAMA_CLOUD_OPT_IN";
-/** The only host treated as Ollama Cloud (and the only one with a cost note). */
+/** The only official Ollama Cloud API host. */
 export const OLLAMA_CLOUD_HOST = "ollama.com";
 /** Minimum plausible length of an Ollama API key (value is never inspected/sent elsewhere). */
 const MIN_API_KEY_LENGTH = 16;
 
 export const OLLAMA_RUNTIME_PROVIDER_ID = "PROV_OLLAMA_LOCAL";
+export const OLLAMA_CLOUD_PROVIDER_ID = "PROV_OLLAMA_CLOUD";
 export const OLLAMA_RUNTIME_PROVIDER_NAME = "ollama-self-hosted-runtime";
+export const OLLAMA_CLOUD_PROVIDER_NAME = "Ollama Cloud";
 export const OLLAMA_DEFAULT_BASE_URL = "http://localhost:11434";
 /** The operator's locally verified DEVELOPMENT model. Configurable. */
 export const OLLAMA_DEFAULT_MODEL = "qwen2.5:0.5b";
@@ -189,8 +192,7 @@ function normalizeHost(hostname: string): string {
 
 /** True when a host is the Ollama Cloud service (or one of its subdomains). */
 export function isOllamaCloudHost(host: string): boolean {
-  const normalized = normalizeHost(host);
-  return normalized === OLLAMA_CLOUD_HOST || normalized.endsWith(`.${OLLAMA_CLOUD_HOST}`);
+  return normalizeHost(host) === OLLAMA_CLOUD_HOST;
 }
 
 /**
@@ -203,6 +205,11 @@ export function isOllamaCloudHost(host: string): boolean {
  */
 export function readOllamaCredential(env: NodeJS.ProcessEnv = process.env): string | null {
   return readEnv(env, ENV_OLLAMA_API_KEY);
+}
+
+/** Read the official cloud key only at the authorized server-side call site. */
+export function readOllamaCloudCredential(env: NodeJS.ProcessEnv = process.env): string | null {
+  return readEnv(env, ENV_OLLAMA_CLOUD_API_KEY);
 }
 
 /** Cheap plausibility check. The value itself is never echoed anywhere. */
@@ -272,7 +279,7 @@ export function resolveOllamaRuntimeConfig(env: NodeJS.ProcessEnv = process.env)
 
   if (host && !isLoopbackHost(host) && !allowedHosts.includes(host)) {
     const cloudHint = isOllamaCloudHost(host)
-      ? ` An Ollama Cloud endpoint additionally requires ${ENV_OLLAMA_CLOUD_OPT_IN}=1 and ${ENV_OLLAMA_API_KEY}; cloud inference is disabled by default.`
+      ? ` An Ollama Cloud endpoint additionally requires ${ENV_OLLAMA_CLOUD_OPT_IN}=1 and ${ENV_OLLAMA_CLOUD_API_KEY}; cloud inference is disabled by default.`
       : "";
     invalidReasons.push(
       `Non-loopback Ollama host is not allowlisted: add it to ${ENV_OLLAMA_ALLOWED_HOSTS} to authorise it explicitly.${cloudHint}`,
@@ -286,9 +293,21 @@ export function resolveOllamaRuntimeConfig(env: NodeJS.ProcessEnv = process.env)
   // opt-in (cost surface) and a credential, and is never reached implicitly.
   const loopback = host !== "" && isLoopbackHost(host);
   const cloudMode = host !== "" && isOllamaCloudHost(host);
-  const credential = readOllamaCredential(env);
+  const legacyCredential = readOllamaCredential(env);
+  const cloudCredential = readOllamaCloudCredential(env);
+  const credential = cloudMode ? cloudCredential : legacyCredential;
   const hostAuthorised = host !== "" && !loopback && allowedHosts.includes(host);
   const schemeIsHttps = baseUrl.startsWith("https://");
+
+  if (cloudMode && baseUrl !== `https://${OLLAMA_CLOUD_HOST}`) {
+    invalidReasons.push(`${ENV_OLLAMA_BASE_URL} must be exactly https://${OLLAMA_CLOUD_HOST} for the official Ollama Cloud API.`);
+  }
+  if (cloudMode && legacyCredential !== null) {
+    invalidReasons.push(`${ENV_OLLAMA_API_KEY} is not the official Ollama Cloud credential; use ${ENV_OLLAMA_CLOUD_API_KEY} server-side.`);
+  }
+  if (!cloudMode && cloudCredential !== null) {
+    invalidReasons.push(`${ENV_OLLAMA_CLOUD_API_KEY} may only be configured for the official ${OLLAMA_CLOUD_HOST} endpoint; it was not sent.`);
+  }
 
   if (loopback) {
     if (!baseUrl.startsWith("http://")) {
@@ -310,9 +329,7 @@ export function resolveOllamaRuntimeConfig(env: NodeJS.ProcessEnv = process.env)
         );
       }
       if (credential === null) {
-        invalidReasons.push(`${ENV_OLLAMA_API_KEY} is required for the Ollama Cloud endpoint.`);
-      } else if (!isPlausibleApiKey(credential)) {
-        invalidReasons.push(`${ENV_OLLAMA_API_KEY} is not a plausible Ollama API key.`);
+        invalidReasons.push(`${ENV_OLLAMA_CLOUD_API_KEY} is required for the Ollama Cloud endpoint.`);
       }
     }
   }
@@ -325,40 +342,49 @@ export function resolveOllamaRuntimeConfig(env: NodeJS.ProcessEnv = process.env)
     );
   }
 
-  const model = readEnv(env, ENV_OLLAMA_MODEL) ?? OLLAMA_DEFAULT_MODEL;
+  const model = readEnv(env, ENV_OLLAMA_MODEL) ?? (cloudMode ? "" : OLLAMA_DEFAULT_MODEL);
   if (!isValidModelId(model)) {
     invalidReasons.push(`${ENV_OLLAMA_MODEL} is not a valid Ollama model identifier.`);
   }
 
-  const timeoutMs = parsePositiveInt(
+  const requestedTimeoutMs = parsePositiveInt(
     readEnv(env, ENV_OLLAMA_TIMEOUT_MS),
-    OLLAMA_LIMITS.defaultTimeoutMs,
+    cloudMode ? 20_000 : OLLAMA_LIMITS.defaultTimeoutMs,
     OLLAMA_LIMITS.minTimeoutMs,
     OLLAMA_LIMITS.maxTimeoutMs,
     ENV_OLLAMA_TIMEOUT_MS,
     invalidReasons,
   );
-  const maxAttempts = parsePositiveInt(
+  const requestedMaxAttempts = parsePositiveInt(
     readEnv(env, ENV_OLLAMA_MAX_ATTEMPTS),
-    OLLAMA_LIMITS.defaultAttempts,
+    cloudMode ? 1 : OLLAMA_LIMITS.defaultAttempts,
     OLLAMA_LIMITS.minAttempts,
     OLLAMA_LIMITS.maxAttempts,
     ENV_OLLAMA_MAX_ATTEMPTS,
     invalidReasons,
   );
 
-  const rawMaxClassification = readEnv(env, ENV_OLLAMA_MAX_CLASSIFICATION) ?? "INTERNAL";
-  let maxClassification: Classification = "INTERNAL";
+  const rawMaxClassification = readEnv(env, ENV_OLLAMA_MAX_CLASSIFICATION) ?? (cloudMode ? "PUBLIC" : "INTERNAL");
+  let maxClassification: Classification = cloudMode ? "PUBLIC" : "INTERNAL";
   if (!isKnownClassification(rawMaxClassification)) {
     invalidReasons.push(`${ENV_OLLAMA_MAX_CLASSIFICATION} must be a known data classification.`);
+  } else if (cloudMode && rawMaxClassification !== "PUBLIC") {
+    invalidReasons.push(`${ENV_OLLAMA_MAX_CLASSIFICATION} must be PUBLIC for external Ollama Cloud; sensitive data is not eligible.`);
   } else {
     maxClassification = rawMaxClassification;
   }
 
+  if (cloudMode && requestedMaxAttempts !== 1) {
+    invalidReasons.push(`${ENV_OLLAMA_MAX_ATTEMPTS} must be 1 for cloud to prevent duplicate paid requests.`);
+  }
+  if (cloudMode && requestedTimeoutMs > 30_000) {
+    invalidReasons.push(`${ENV_OLLAMA_TIMEOUT_MS} must not exceed 30000 for cloud inference.`);
+  }
+
   return {
     enabled,
-    providerId: OLLAMA_RUNTIME_PROVIDER_ID,
-    providerName: OLLAMA_RUNTIME_PROVIDER_NAME,
+    providerId: cloudMode ? OLLAMA_CLOUD_PROVIDER_ID : OLLAMA_RUNTIME_PROVIDER_ID,
+    providerName: cloudMode ? OLLAMA_CLOUD_PROVIDER_NAME : OLLAMA_RUNTIME_PROVIDER_NAME,
     baseUrl,
     host,
     endpointScope: loopback ? "LOCAL_PROCESS" : "CONFIGURED_REMOTE_HOST",
@@ -367,8 +393,8 @@ export function resolveOllamaRuntimeConfig(env: NodeJS.ProcessEnv = process.env)
     cloudMode,
     model,
     modelVersion: modelVersionFromTag(model),
-    timeoutMs,
-    maxAttempts,
+    timeoutMs: requestedTimeoutMs,
+    maxAttempts: requestedMaxAttempts,
     maxClassification,
     promptCharLimit: OLLAMA_LIMITS.defaultPromptCharLimit,
     responseByteLimit: OLLAMA_LIMITS.defaultResponseByteLimit,

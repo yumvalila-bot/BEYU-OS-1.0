@@ -33,6 +33,12 @@ beforeAll(async () => {
   server = createServer(async (request: IncomingMessage, response: ServerResponse) => {
     const url = request.url ?? "/";
 
+    if (url === "/redirect/api/tags") {
+      response.writeHead(302, { location: "/api/tags" });
+      response.end();
+      return;
+    }
+
     if (url === "/api/tags") {
       response.writeHead(200, { "content-type": "application/json" });
       response.end(JSON.stringify({ models: installedModels.map((name) => ({ name, model: name })) }));
@@ -153,6 +159,12 @@ describe("Ollama adapter over real HTTP (loopback)", () => {
     expect(response.status).toBe("FAIL_CLOSED");
     expect(response.error).toMatch(/OLLAMA_OVERSIZED_RESPONSE/);
   }, 15_000);
+
+  it("never follows an HTTP redirect during a configured request", async () => {
+    const health = await provider({ NOELIA_OLLAMA_BASE_URL: `${baseUrl}/redirect` }).health({} as never);
+    expect(health.status).toBe("FAILED");
+    expect(health.reachable).toBe(false);
+  });
 
   it("never surfaces the upstream error body", async () => {
     const response = await provider().run(request("HTTP500 please"));

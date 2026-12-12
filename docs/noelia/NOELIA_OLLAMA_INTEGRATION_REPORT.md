@@ -13,6 +13,12 @@ production-quality one.
 **Companion document:** `docs/noelia/NOELIA_OLLAMA_LOCAL_DEVELOPMENT.md` — the
 PowerShell operator guide (setup, keys, statuses, diagnostics, limitations).
 
+> **Current Cloud status:** This is a historical report for the local/self-hosted
+> Ollama work. Its earlier optional-cloud notes are superseded by
+> [NOELIA_OLLAMA_CLOUD_INTEGRATION.md](./NOELIA_OLLAMA_CLOUD_INTEGRATION.md).
+> The official Cloud key is `OLLAMA_API_KEY`; Cloud inference is currently hard-
+> blocked because pricing is token-metered and the $0.00/quota gates are unmet.
+
 ---
 
 ## 1. Baseline audit (Phase 0) and files inspected
