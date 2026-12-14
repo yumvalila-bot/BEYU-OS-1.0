@@ -914,7 +914,7 @@ export class BeyuNoeliaWorkflowService {
         }
         const saved = step.output as { records?: Array<{ id?: unknown }> };
         const ids = (saved.records ?? []).map((record) => record.id).filter((id): id is string => typeof id === "string");
-        const purpose = (step.input as { purpose?: unknown } | null)?.purpose;
+        const purpose = workflow.plan.find((planned) => planned.step === step.stepIndex)?.input.purpose;
         const records = await memory.readByIds(context, ids, typeof purpose === "string" ? purpose : undefined);
         resolved.push({ ...step, output: { records }, observations: null });
       }

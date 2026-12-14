@@ -23,9 +23,10 @@ export function persistedStepEvidence(
   };
 }
 
-export function redactMemoryStep<T extends { toolName: string; input?: unknown; output?: unknown; observations?: unknown }>(step: T): T {
+/** Step rows hold no input; inputs live in the plan (see redactMemoryPlan). */
+export function redactMemoryStep<T extends { toolName: string; output?: unknown; observations?: unknown }>(step: T): T {
   if (!isMemoryTool(step.toolName)) return step;
-  return { ...step, input: {}, output: null, observations: null };
+  return { ...step, output: null, observations: null };
 }
 
 export function redactMemoryPlan<T extends { toolName: string; input: Record<string, unknown> }>(plan: T[]): T[] {

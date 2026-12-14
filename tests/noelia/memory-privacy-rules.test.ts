@@ -64,7 +64,7 @@ describe("saved workflow evidence for memory steps", () => {
   });
 
   it("removes memory inputs and results for anyone but the requester", () => {
-    const step = { toolName: "memory.write", input: { content: "private text" }, output: { memoryId: "M1" }, observations: {} };
+    const step = { toolName: "memory.write", output: { memoryId: "M1" }, observations: { note: "private text" } };
     expect(JSON.stringify(redactMemoryStep(step))).not.toContain("private text");
     const plan = [
       { toolName: "memory.read", input: { query: "private text" } },
