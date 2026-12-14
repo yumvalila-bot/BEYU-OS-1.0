@@ -1,4 +1,4 @@
-import { and, eq, gt, inArray, isNull, or } from "drizzle-orm";
+import { and, eq, gt, isNull } from "drizzle-orm";
 import { db, hasDatabaseTransactionContext } from "@/db";
 import { noeliaAiIdentity, noeliaKillSwitch, parties, sessions, users } from "@/db/schema";
 import {
@@ -15,6 +15,7 @@ import { recordAuditTx, type Tx } from "@/lib/audit";
 import { ID_PREFIX, newId } from "@/lib/ids";
 import type { NoeliaTargetContext } from "./types";
 import { verifyHumanControlCommand } from "./human-approval";
+import { loadActiveStops, stopApplies } from "./active-stops";
 
 export type NoeliaControlTargetType = "ALL" | "MODEL" | "PROVIDER" | "TOOL" | "OS" | "TENANT" | "CAPABILITY" | "AI_IDENTITY";
 
@@ -86,25 +87,14 @@ export async function assertNoeliaExecutionAllowed(input: {
   if (identity && identity.status !== "ACTIVE") {
     throw new ExecutionStoppedError("AI_IDENTITY_SUSPENDED", "Canonical NOELIA_AI identity is suspended or retired.");
   }
-  const switches = await db.select().from(noeliaKillSwitch).where(and(
-    eq(noeliaKillSwitch.enabled, true),
-    or(isNull(noeliaKillSwitch.expiresAt), gt(noeliaKillSwitch.expiresAt, new Date())),
-    or(isNull(noeliaKillSwitch.tenantId), eq(noeliaKillSwitch.tenantId, input.target.tenantId)),
-    inArray(noeliaKillSwitch.targetType, ["ALL", "MODEL", "PROVIDER", "TOOL", "OS", "TENANT", "CAPABILITY", "AI_IDENTITY"]),
-  ));
-  const stopped = switches.find((row) => {
-    switch (row.targetType) {
-      case "ALL": return row.targetRef === "*" || row.targetRef === NOELIA_IDENTITY;
-      case "AI_IDENTITY": return row.targetRef === NOELIA_IDENTITY;
-      case "TENANT": return row.targetRef === input.target.tenantId;
-      case "TOOL": return row.targetRef === input.toolName;
-      case "CAPABILITY": return row.targetRef === input.capability || row.targetRef === input.permission;
-      case "MODEL": return Boolean(input.modelId && row.targetRef === input.modelId);
-      case "PROVIDER": return Boolean(input.providerId && row.targetRef === input.providerId);
-      case "OS": return Boolean(input.osId && row.targetRef === input.osId);
-      default: return false;
-    }
-  });
+  const stopped = (await loadActiveStops([input.target.tenantId])).find((stop) => stopApplies(stop, {
+    tenantIds: [input.target.tenantId],
+    toolName: input.toolName,
+    capabilities: [input.capability, input.permission],
+    modelId: input.modelId,
+    providerId: input.providerId,
+    osId: input.osId,
+  }));
   if (stopped) {
     throw new ExecutionStoppedError("HUMAN_STOP_ACTIVE", `Human stop is active for ${stopped.targetType}:${stopped.targetRef}; execution is fail-closed.`);
   }
@@ -121,16 +111,27 @@ export async function setNoeliaExecutionControl(input: {
   expiresAt?: Date | null;
 }): Promise<{ id: string; enabled: boolean }> {
   requireContext();
+  // A TENANT stop is owned by the tenant it stops; owned by anyone else it would
+  // never be loaded for that tenant. An explicit null means platform-wide.
+  if (input.targetType === "TENANT" && input.targetTenantId !== undefined && input.targetTenantId !== input.targetRef) {
+    throw new ExecutionStoppedError("STOP_TARGET_MISMATCH", "A tenant stop must be owned by the tenant it stops.");
+  }
+  const defaultTenantId = input.targetType === "ALL" || input.targetType === "AI_IDENTITY" ? null : input.principal.tenantId;
   const authorityTarget = {
-    tenantId: input.targetTenantId ?? (input.targetType === "ALL" || input.targetType === "AI_IDENTITY" ? null : input.principal.tenantId),
+    tenantId: input.targetType === "TENANT"
+      ? input.targetRef
+      : input.targetTenantId === undefined ? defaultTenantId : input.targetTenantId,
     legalEntityId: null,
     countryCode: null,
   };
   await verifyHumanControlCommand(input.principal, "ai:killswitch.manage", authorityTarget);
   const tenantId = authorityTarget.tenantId;
+  // Only the row owned by the authorized tenant (or the platform row when the
+  // authority target is platform-wide) can be changed.
   const [existing] = await db.select().from(noeliaKillSwitch).where(and(
     eq(noeliaKillSwitch.targetType, input.targetType),
     eq(noeliaKillSwitch.targetRef, input.targetRef),
+    tenantId === null ? isNull(noeliaKillSwitch.tenantId) : eq(noeliaKillSwitch.tenantId, tenantId),
   )).limit(1);
   const id = existing?.id ?? newId(ID_PREFIX.killSwitch);
   if (input.command === "STOP") {
@@ -142,10 +143,9 @@ export async function setNoeliaExecutionControl(input: {
       expiresAt: input.expiresAt ?? null,
       deactivatedAt: null,
       deactivatedBy: null,
-      tenantId,
     };
     if (existing) await db.update(noeliaKillSwitch).set(values).where(eq(noeliaKillSwitch.id, existing.id));
-    else await db.insert(noeliaKillSwitch).values({ id, targetType: input.targetType, targetRef: input.targetRef, ...values });
+    else await db.insert(noeliaKillSwitch).values({ id, targetType: input.targetType, targetRef: input.targetRef, tenantId, ...values });
   } else {
     if (!existing?.enabled) throw new ExecutionStoppedError("STOP_NOT_ACTIVE", "No active stop exists for this exact target.");
     await db.update(noeliaKillSwitch).set({

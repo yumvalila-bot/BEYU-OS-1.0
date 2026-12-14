@@ -3,40 +3,45 @@
 **Severity:** P0 (activation)  
 **Trigger:** AI system behaving unsafely or outside governance boundaries  
 **Last Tested:** NOT_TESTED  
-**Owner:** AI Lead (any authorized operator can activate)
+**Owner:** Chief Risk & Compliance Officer
 
 ## 1. Activation
-```bash
-# Immediate kill switch activation
-# Set environment variable: NOELIA_KILL_SWITCH=active
-# Or use the API:
-# POST /api/v1/ai/noelia/kill-switch
-# Authorization: Bearer {admin_token}
-# Body: { "action": "activate", "reason": "{reason}" }
+
+A person holding `ai:killswitch.manage` (Chief Risk & Compliance Officer or
+Chief Governance Officer), signed in with MFA:
+
 ```
+POST /api/v1/ai/noelia/control
+{ "command": "STOP", "targetType": "ALL", "targetRef": "*",
+  "targetTenantId": null, "reason": "<at least 10 characters>" }
+```
+
+- Platform-wide stops (`targetTenantId: null`) need an unscoped grant.
+- A tenant stop names its tenant in `targetTenantId`.
+- `targetType`: ALL, AI_IDENTITY, TENANT, TOOL, CAPABILITY, MODEL, PROVIDER, OS.
+- `expiresAt` is optional. An expired stop no longer blocks.
 
 ## 2. Effects
-- All AI workflows suspended
-- All pending AI decisions cancelled
-- Model provider calls blocked
-- RAG retrieval disabled
-- Tool execution blocked
+
+Matching stops block registered tool execution, model routing, governed model
+execution, fallback selection and the HIVE execution boundary. A stop does not
+cancel records already written and deletes no evidence.
 
 ## 3. Verification
-```bash
-# Verify kill switch is active
-# SELECT value FROM system_config WHERE key = 'NOELIA_KILL_SWITCH';
-# Expected: active
 
-# Verify no AI workflows running
-# SELECT count(*) FROM noelia_workflows WHERE status = 'RUNNING';
-# Expected: 0
+```sql
+SELECT target_type, target_ref, tenant_id, enabled, expires_at
+FROM noelia_kill_switch WHERE enabled;
 ```
 
+Each command is also recorded in the audit log as `ai.noelia.control.stop` or
+`ai.noelia.control.resume`.
+
 ## 4. Deactivation
-Requires:
+Send the same command with `"command": "RESUME"` and the same target and tenant.
+Only that owner's stop is lifted. Before resuming:
 - Root cause identified and fixed
-- AI Lead authorization
+- Authorization by a holder of `ai:killswitch.manage`
 - Verification tests passing
 - Audit trail entry
 

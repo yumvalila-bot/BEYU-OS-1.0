@@ -13,6 +13,7 @@ import {
 import { classificationRank, isKnownClassification, type Classification } from "@/lib/constants";
 import type { NoeliaToolOutput, ToolInvocationContext } from "./types";
 import { rankApprovedCandidates } from "./nnif";
+import { loadActiveStops, stopApplies } from "./active-stops";
 
 function requireCanonicalContext(): void {
   if (!hasDatabaseTransactionContext()) {
@@ -386,15 +387,10 @@ export class BeyuNoeliaAiPlatformService {
       };
     }
 
-    // 1. Kill switch: an enabled switch at ANY matching scope denies first.
-    const killSwitches = await db.select().from(noeliaKillSwitch).where(eq(noeliaKillSwitch.enabled, true));
-    for (const switched of killSwitches) {
-      const matches =
-        switched.targetType === "ALL" ||
-        switched.targetType === "AI_IDENTITY" && switched.targetRef === "NOELIA" ||
-        switched.targetType === "TENANT" && switched.targetRef === request.tenantId ||
-        switched.targetType === "CAPABILITY" && switched.targetRef === request.capability;
-      if (matches) {
+    // 1. Kill switch: a stop in force at any matching scope denies first.
+    const stopTenantIds = [target.tenantId, request.tenantId];
+    for (const switched of await loadActiveStops(stopTenantIds)) {
+      if (stopApplies(switched, { tenantIds: stopTenantIds, capabilities: [request.capability] })) {
         const denialReasons = [`Active kill switch ${switched.targetType}:${switched.targetRef} blocks ${request.capability}.`];
         await db.insert(noeliaRoutingDecisions).values({
           id: routingId,

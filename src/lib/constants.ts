@@ -699,6 +699,7 @@ export const UJENZI_OS_TENANT_CODE = "BEYU-UJENZI";
 export const HIGH_RISK_PERMISSIONS: PermissionCode[] = [
   "identity:emergency.activate",
   "identity:role.grant",
+  "ai:killswitch.manage",
   "organization:ownership.manage",
   "finance:ledger.post",
   "finance:payments.authorize",
@@ -1396,6 +1397,8 @@ export const ROLES: Record<
     scope: "ENTERPRISE",
     privileged: true,
     permissions: [
+      // Human stop control over NOELIA (platform-wide or tenant). MFA step-up.
+      "ai:killswitch.manage",
       "platform:dashboard.read",
       // Shared Search: read-only; each source remains behind its own permission.
       "platform:search.read",
@@ -1523,6 +1526,8 @@ export const ROLES: Record<
       "finance:intelligence.read",
       "finance:capitalformation.read",
       "cockpit:read",
+      // Human stop control over NOELIA (platform-wide or tenant). MFA step-up.
+      "ai:killswitch.manage",
       "platform:dashboard.read",
       // Shared Search: read-only; each source remains behind its own permission.
       "platform:search.read",
