@@ -21,6 +21,7 @@ import {
   timestamp,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import { classificationEnum } from "./enums";
 import { countries, legalEntities, tenants } from "./core";
 import { modelRegistry } from "./platform";
@@ -338,7 +339,11 @@ export const noeliaKillSwitch = pgTable(
     tenantId: text("tenant_id").references(() => tenants.id),
   },
   (t) => [
-    uniqueIndex("noelia_kill_switch_target_uidx").on(t.targetType, t.targetRef),
+    // One row per target per owning tenant, and one platform-wide row per target.
+    uniqueIndex("noelia_kill_switch_target_uidx").on(t.targetType, t.targetRef, t.tenantId),
+    uniqueIndex("noelia_kill_switch_platform_target_uidx")
+      .on(t.targetType, t.targetRef)
+      .where(sql`"tenant_id" is null`),
     index("noelia_kill_switch_enabled_idx").on(t.enabled),
   ],
 );

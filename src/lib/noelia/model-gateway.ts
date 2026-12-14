@@ -1,6 +1,6 @@
 import { asc, eq } from "drizzle-orm";
 import { db, hasDatabaseTransactionContext } from "@/db";
-import { modelRegistry, noeliaKillSwitch } from "@/db/schema";
+import { modelRegistry } from "@/db/schema";
 import { classificationRank } from "@/lib/constants";
 import {
   BeyuDeterministicAnalystProvider,
@@ -11,6 +11,7 @@ import {
   type ModelExecutionResult,
 } from "./model-provider";
 import { BeyuOllamaProvider } from "./ollama-provider";
+import { loadActiveStops, stopApplies } from "./active-stops";
 import { resolveOllamaRuntimeConfig, type OllamaRuntimeConfig } from "./ollama-config";
 import { evaluateZeroCost, resolveZeroCostPolicyConfig, type ProviderCostDeclaration } from "./zero-cost-policy";
 import type { NoeliaRouteRequest } from "./ai-platform";
@@ -308,26 +309,19 @@ export class BeyuNoeliaModelGateway {
 
     // ---- Governed generative surface -------------------------------------
     // Kill switch: an inference runtime that is switched off is never called.
-    // `ai-platform.route()` honours ALL/AI_IDENTITY/TENANT/CAPABILITY switches;
-    // the generative path additionally honours MODEL/PROVIDER/TASK switches at
-    // this boundary, using the established blocking semantics of
-    // model-operations.resolveGovernedFallback(). A kill switch stops
-    // capability; it never deletes or rewrites evidence.
-    const killSwitches = await db.select().from(noeliaKillSwitch).where(eq(noeliaKillSwitch.enabled, true));
-    const blockedRefs = new Set(killSwitches.map((entry) => `${entry.targetType}:${entry.targetRef}`));
-    const killSwitchHits: string[] = [];
-    const refs: Array<[string, string | null | undefined]> = [
-      ["MODEL", route.selectedModelId],
-      ["PROVIDER", providerId],
-      ["CAPABILITY", request.capability],
-      ["TASK", request.task],
-    ];
-    for (const [type, ref] of refs) {
-      if (!ref) continue;
-      if (blockedRefs.has(`ALL:*`) || blockedRefs.has(`ALL:${ref}`) || blockedRefs.has(`${type}:${ref}`) || blockedRefs.has(`${type}:*`)) {
-        killSwitchHits.push(`${type}:${ref}`);
-      }
-    }
+    // The stops in force and what they block come from active-stops.ts. A stop
+    // halts capability; it never deletes or rewrites evidence.
+    const stopTenantIds = [context.target.tenantId];
+    const killSwitchHits = (await loadActiveStops(stopTenantIds))
+      .filter((stop) => stopApplies(stop, {
+        tenantIds: stopTenantIds,
+        modelId: route.selectedModelId,
+        providerId,
+        capabilities: [request.capability],
+        task: request.task,
+        osId: request.osId,
+      }))
+      .map((stop) => `${stop.targetType}:${stop.targetRef}`);
     if (killSwitchHits.length > 0) {
       return {
         requestId: request.requestId,

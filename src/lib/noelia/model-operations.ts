@@ -1,8 +1,7 @@
-import { and, eq, inArray, or, sql } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db, hasDatabaseTransactionContext } from "@/db";
 import {
   modelRegistry,
-  noeliaKillSwitch,
   noeliaModelArtifacts,
   noeliaModelProvenance,
   noeliaProviders,
@@ -11,6 +10,7 @@ import type { Principal } from "@/lib/authz";
 import { can } from "@/lib/authz";
 import { classificationRank, type Classification } from "@/lib/constants";
 import { recordAuditTx, type Tx } from "@/lib/audit";
+import { loadActiveStops, stopApplies } from "@/lib/noelia/active-stops";
 
 /**
  * Phase 5 model operations: supply-chain integrity verification and governed
@@ -182,28 +182,13 @@ export class BeyuNoeliaModelOperations {
     requireContext();
     requireModelRead(input.principal);
 
-    const killSwitches = await db
-      .select()
-      .from(noeliaKillSwitch)
-      .where(
-        and(
-          eq(noeliaKillSwitch.enabled, true),
-          inArray(noeliaKillSwitch.targetType, ["ALL", "MODEL", "PROVIDER", "CAPABILITY", "TASK", "OS", "TENANT", "AI_IDENTITY"]),
-        ),
-      );
-
-    const blockedRefs = new Set(killSwitches.map((k) => `${k.targetType}:${k.targetRef}`));
-    const blocked = (type: string, ref: string | null | undefined): boolean => {
-      if (!ref) return false;
-      return (
-        blockedRefs.has(`ALL:*`) ||
-        blockedRefs.has(`ALL:${ref}`) ||
-        blockedRefs.has(`${type}:${ref}`) ||
-        blockedRefs.has(`${type}:*`) ||
-        (type === "MODEL" && blockedRefs.has(`CAPABILITY:${input.capability}`)) ||
-        (type === "MODEL" && blockedRefs.has(`TASK:${input.task}`))
-      );
-    };
+    const stopTenantIds = [input.tenantId];
+    const stops = await loadActiveStops(stopTenantIds);
+    const blocked = (type: "MODEL" | "PROVIDER", ref: string): boolean => stops.some((stop) => stopApplies(stop, {
+      tenantIds: stopTenantIds,
+      osId: input.osId,
+      ...(type === "MODEL" ? { modelId: ref, capabilities: [input.capability], task: input.task } : { providerId: ref }),
+    }));
 
     for (const candidate of input.candidates) {
       const reasons: string[] = [];

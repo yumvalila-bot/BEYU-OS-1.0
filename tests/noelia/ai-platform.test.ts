@@ -120,7 +120,7 @@ describe("Noelia AI platform routing (migration 0023)", () => {
         enabled: true,
         reason: "Test containment: governed-analysis suspended.",
         activatedBy: "USR_TEST",
-      }).onConflictDoNothing({ target: [noeliaKillSwitch.targetType, noeliaKillSwitch.targetRef] });
+      }).onConflictDoNothing();
 
       const output = await service.routeOutput(context, {
         tenantId: tenant,

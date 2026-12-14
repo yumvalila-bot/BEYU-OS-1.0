@@ -116,7 +116,7 @@ describe("Phase 2 deterministic governed model execution", () => {
         enabled: true,
         reason: "Phase 2 test containment.",
         activatedBy: "USR_TEST",
-      }).onConflictDoNothing({ target: [noeliaKillSwitch.targetType, noeliaKillSwitch.targetRef] });
+      }).onConflictDoNothing();
 
       const answer = await askNoelia({
         principal: p,

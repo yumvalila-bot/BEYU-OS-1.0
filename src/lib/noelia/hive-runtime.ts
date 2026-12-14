@@ -1,11 +1,10 @@
-import { and, eq, inArray, or, sql } from "drizzle-orm";
-import { db, hasDatabaseTransactionContext } from "@/db";
-import { noeliaKillSwitch } from "@/db/schema";
+import { hasDatabaseTransactionContext } from "@/db";
 import type { Principal } from "@/lib/authz";
 import { can } from "@/lib/authz";
 import { isKnownClassification, classificationRank, type Classification } from "@/lib/constants";
 import type { NoeliaAuthorizedScope, NoeliaTargetContext } from "./types";
 import { BeyuNoeliaObservabilityService, type TelemetryInput } from "./observability";
+import { loadActiveStops, stopApplies } from "./active-stops";
 
 /**
  * Phase 5 HIVE production runtime boundary.
@@ -93,23 +92,15 @@ export async function resolveHiveExecutionContext(input: HiveRunInput): Promise<
   const classification = classificationRank(requestedClassification) > classificationRank(principal.clearance)
     ? principal.clearance
     : requestedClassification;
-  const killSwitches = await db
-    .select()
-    .from(noeliaKillSwitch)
-    .where(
-      and(
-        eq(noeliaKillSwitch.enabled, true),
-        inArray(noeliaKillSwitch.targetType, ["ALL", "MODEL", "PROVIDER", "CAPABILITY", "TASK", "OS", "TENANT", "AI_IDENTITY"]),
-        or(
-          eq(noeliaKillSwitch.targetRef, input.modelId),
-          eq(noeliaKillSwitch.targetRef, input.capability),
-          eq(noeliaKillSwitch.targetRef, input.task),
-          eq(noeliaKillSwitch.targetRef, "*"),
-          input.providerId ? eq(noeliaKillSwitch.targetRef, input.providerId) : sql`false`,
-          input.osId ? eq(noeliaKillSwitch.targetRef, input.osId) : sql`false`,
-        ),
-      ),
-    );
+  const stopTenantIds = [input.target.tenantId];
+  const killSwitches = (await loadActiveStops(stopTenantIds)).filter((stop) => stopApplies(stop, {
+    tenantIds: stopTenantIds,
+    modelId: input.modelId,
+    providerId: input.providerId,
+    capabilities: [input.capability],
+    task: input.task,
+    osId: input.osId,
+  }));
   const killSwitchOk = killSwitches.length === 0;
   return {
     requestId: input.requestId,
@@ -152,6 +143,9 @@ export class HiveRuntimeBoundary {
     requireContext();
     const startedAt = Date.now();
     try {
+      if (!context.killSwitchOk) {
+        throw new Error("HIVE kill-switch boundary: a human stop is active; execution is fail-closed.");
+      }
       const result = await producer(context);
       await this.observability
         .recordTelemetry({
