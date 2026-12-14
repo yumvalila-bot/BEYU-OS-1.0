@@ -29,7 +29,7 @@ describe("0086 file discipline", () => {
     // or constraint; 0106 adds private-memory isolation; 0105 only tightens kill-switch indexes/policies; 0104 adds the enterprise legal registry tables (fully
     // classified in runtime-privilege-allowlist.ts). Neither touches the
     // zero-cost policy/embedding contract asserted on 0086.
-    expect(journal.entries.at(-1)?.idx).toBe(105);
+    expect(journal.entries.at(-1)?.idx).toBe(106);
     expect(journal.entries.at(-1)?.tag).toBe("0106_noelia_private_memory_isolation");
   });
 
