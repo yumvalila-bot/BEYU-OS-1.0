@@ -19,6 +19,8 @@
  *
  * Anti-sycophancy rules enforced in synthesis:
  *   • A finding with no evidence reference is NEUTRAL/INSUFFICIENT, never support.
+ *   • Text supplied by a caller is an unverified assertion whatever it claims to
+ *     be. It is never a FACT and adds nothing to consensus or confidence.
  *   • Specialists that merely restate the same statement are collapsed and the
  *     duplicated opinion is discounted, not counted as independent agreement.
  *   • Contradictory FACTs are recorded as dissent with both sides preserved.
@@ -167,6 +169,11 @@ export type CouncilFindingInput = {
   evidenceRefs: string[];
   assumptions?: string[];
   confidence?: number | null;
+  /**
+   * Who produced the finding. Only server code that collected the evidence under
+   * the caller's authorization may set SERVER_EVIDENCE. Absent means caller.
+   */
+  origin?: "SERVER_EVIDENCE" | "CALLER_ASSERTED";
 };
 
 export type CouncilFinding = CouncilFindingInput & {
@@ -198,8 +205,19 @@ function normalise(statement: string): string {
   return statement.trim().toLowerCase().replace(/\s+/g, " ").replace(/[.,;:]+$/, "");
 }
 
-/** An unsupported assertion is not evidence. */
+/** An unsupported assertion is not evidence, and neither is a caller's own claim. */
 export function classifyFinding(finding: CouncilFindingInput): CouncilFinding {
+  if (finding.origin !== "SERVER_EVIDENCE") {
+    return {
+      ...finding,
+      origin: "CALLER_ASSERTED",
+      claimKind: "ASSUMPTION",
+      evidenceRefs: finding.evidenceRefs.map((ref) => `unverified:${ref}`),
+      confidence: null,
+      position: "INSUFFICIENT_EVIDENCE",
+      positionReason: "Caller-asserted and not verified; the claim cannot support a conclusion.",
+    };
+  }
   if (finding.evidenceRefs.length === 0) {
     return {
       ...finding,
@@ -235,7 +253,9 @@ export function synthesiseCouncil(input: {
 
   const duplicatedOpinions: CouncilSynthesis["duplicatedOpinions"] = [];
   const distinctStatements: CouncilFinding[] = [];
-  for (const [, list] of buckets) {
+  for (const [, bucket] of buckets) {
+    // A caller restating a server finding must never displace it.
+    const list = [...bucket].sort((a, b) => Number(b.origin === "SERVER_EVIDENCE") - Number(a.origin === "SERVER_EVIDENCE"));
     const brains = [...new Set(list.map((f) => f.brain))];
     if (brains.length > 1) {
       duplicatedOpinions.push({ statement: list[0].statement, brains });
@@ -263,10 +283,12 @@ export function synthesiseCouncil(input: {
   for (const [task, list] of byTask) {
     const statements = [...new Set(list.map((f) => normalise(f.statement)))];
     if (statements.length > 1) {
+      // One side holds the first statement; the other holds everything else.
+      const line = (f: CouncilFinding) => `${f.brain}: ${f.statement} [${f.evidenceRefs.join(", ")}]`;
       disagreements.push({
         subject: task,
-        supporting: list.map((f) => `${f.brain}: ${f.statement} [${f.evidenceRefs.join(", ")}]`),
-        opposing: list.map((f) => `${f.brain}: ${f.statement} [${f.evidenceRefs.join(", ")}]`),
+        supporting: list.filter((f) => normalise(f.statement) === statements[0]).map(line),
+        opposing: list.filter((f) => normalise(f.statement) !== statements[0]).map(line),
       });
     }
   }
@@ -278,11 +300,15 @@ export function synthesiseCouncil(input: {
   const dissent = distinctStatements
     .filter((f) => f.position === "INSUFFICIENT_EVIDENCE")
     .map((f) => `${f.brain}: INSUFFICIENT_EVIDENCE — ${f.statement}`);
+  const verified = findings.filter((f) => f.origin === "SERVER_EVIDENCE");
 
   const missing: string[] = [];
   for (const specialist of input.plan.specialists) {
-    const hasFinding = findings.some((f) => f.brain === specialist.brain);
+    const hasFinding = verified.some((f) => f.brain === specialist.brain);
     if (!hasFinding) missing.push(`${specialist.brain}: no finding returned for '${specialist.brief}'`);
+  }
+  if (verified.length === 0) {
+    missing.push("Insufficient evidence: no server-verified finding was available to this council.");
   }
   for (const excluded of input.plan.excluded) {
     missing.push(`${excluded.brain}: excluded — ${excluded.reason}`);
@@ -291,15 +317,16 @@ export function synthesiseCouncil(input: {
   const assumptions = [...new Set(findings.flatMap((f) => f.assumptions ?? []))];
   const uncertainties = distinctStatements
     .filter((f) => f.claimKind === "UNKNOWN" || f.claimKind === "ASSUMPTION")
-    .map((f) => `${f.brain}: ${f.statement}`);
+    .map((f) => `${f.brain}: ${f.statement}${f.origin === "CALLER_ASSERTED" ? " (caller-asserted, unverified)" : ""}`);
 
-  // Evidence coverage: share of findings that cite evidence.
-  const supported = findings.filter((f) => f.evidenceRefs.length > 0).length;
-  const coverage = findings.length === 0 ? 0 : supported / findings.length;
+  // Evidence coverage: share of server-verified findings that cite evidence.
+  const supported = verified.filter((f) => f.evidenceRefs.length > 0).length;
+  const coverage = verified.length === 0 ? 0 : supported / verified.length;
   const penalty = disagreements.length > 0 ? 0.15 : 0;
-  const confidence = findings.length === 0
+  const distinctVerified = distinctStatements.filter((f) => f.origin === "SERVER_EVIDENCE").length;
+  const confidence = verified.length === 0
     ? 0
-    : Math.round(Math.max(0, Math.min(0.9, coverage - penalty + (distinctStatements.length > 1 ? 0.1 : 0))) * 1000) / 1000;
+    : Math.round(Math.max(0, Math.min(0.9, coverage - penalty + (distinctVerified > 1 ? 0.1 : 0))) * 1000) / 1000;
 
   const claims: NoeliaClaim[] = distinctStatements.map((finding, index) =>
     ({
@@ -353,6 +380,11 @@ export function councilFindingsForOutput(
         : claim.kind === "RECOMMENDATION"
           ? "RECOMMENDATION"
           : "INFERENCE";
-    return { label: `${claim.brain} · ${claim.kind}`, value: claim.statement, kind };
+    const unverified = claim.evidence?.some((ref) => ref.startsWith("unverified:"));
+    return {
+      label: `${claim.brain} · ${claim.kind}`,
+      value: unverified ? `Unverified caller assertion: ${claim.statement}` : claim.statement,
+      kind,
+    };
   });
 }
