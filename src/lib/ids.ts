@@ -139,6 +139,7 @@ export const ID_PREFIX = {
   /** Chunk-level embedding row (migration 0086). */
   noeliaEmbedding: "NKE",
   knowledge: "KNW",
+  memoryException: "NMX",
   notification: "NTF",
   integration: "INT",
   dataAsset: "DAT",

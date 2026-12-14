@@ -484,6 +484,10 @@ export const KNOWN_METADATA_DEBT = {
     // src/db/schema by scripts/migration/schema-drift.ts and against the live
     // database by tests/noelia/kill-switch-isolation.test.ts.
     "0105",
+    // 0106 is the NOELIA private-memory isolation correction: one column, one
+    // table and row-level policies. Same hand-authored policy; verified by
+    // schema-drift.ts and tests/noelia/memory-privacy.test.ts.
+    "0106",
   ] as string[],
   /** Journal inventory reconciled through 0048 on 2026-09-20.
    * Historical snapshots remain absent; no fabricated backdated snapshots. */

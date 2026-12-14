@@ -743,6 +743,13 @@
       "when": 1797195600000,
       "tag": "0105_noelia_kill_switch_tenant_isolation",
       "breakpoints": true
+    },
+    {
+      "idx": 106,
+      "version": "7",
+      "when": 1797282000000,
+      "tag": "0106_noelia_private_memory_isolation",
+      "breakpoints": true
     }
   ]
 }

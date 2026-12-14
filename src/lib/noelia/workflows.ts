@@ -11,6 +11,8 @@ import { withTenantDatabaseContext } from "@/lib/tenant-scope";
 import { requestedNoeliaTarget, resolveNoeliaAuthorizedScope } from "./scope-service";
 import { NoeliaToolRegistry } from "./tool-registry";
 import { verifyHumanApproval, verifyHumanControlCommand, verifyRecordedHumanApproval } from "./human-approval";
+import { BeyuNoeliaMemoryService } from "./enterprise-memory";
+import { redactMemoryStep, redactMemoryPlan, persistedStepEvidence } from "./memory-evidence";
 import type { NoeliaTargetContext, ToolInvocationContext } from "./types";
 
 export const WORKFLOW_STATUS = [
@@ -800,8 +802,7 @@ export class BeyuNoeliaWorkflowService {
       await tx2.update(noeliaWorkflowSteps).set({
         status: stepStatus,
         denialCode: invocation.allowed ? null : invocation.decision.code,
-        output: invocation.allowed ? (invocation.output.metadata ?? {}) : null,
-        observations: invocation.allowed ? { findings: invocation.output.findings ?? [] } : null,
+        ...persistedStepEvidence(step.toolName, invocation.allowed ? invocation.output : null),
         policyDecision: invocation.allowed ? "ALLOWED" : "DENIED",
         executedAt,
         durationMs: 1,
@@ -871,13 +872,18 @@ export class BeyuNoeliaWorkflowService {
     });
   }
 
-  /** Read a workflow with its steps (scoped). */
-  async get(input: { principal: Principal; workflowId: string }): Promise<{
+  /**
+   * Read a workflow with its steps (scoped). Memory inputs and results belong
+   * to the requester: others see that the step ran, not what it held. Saved
+   * memory results keep record ids only, and the requester's view is resolved
+   * again under their current access.
+   */
+  async get(input: { principal: Principal; workflowId: string; traceId?: string }): Promise<{
     workflow: typeof noeliaWorkflows.$inferSelect;
     steps: Array<typeof noeliaWorkflowSteps.$inferSelect>;
   } | null> {
     return withTenantDatabaseContext(input.principal, async () => {
-      const { scope } = await this.scopeFor(input.principal);
+      const { scope, target } = await this.scopeFor(input.principal);
       const [workflow] = await db.select().from(noeliaWorkflows).where(and(
         eq(noeliaWorkflows.id, input.workflowId),
         inArray(noeliaWorkflows.tenantId, scope.tenantIds),
@@ -886,7 +892,33 @@ export class BeyuNoeliaWorkflowService {
       const steps = await db.select().from(noeliaWorkflowSteps)
         .where(eq(noeliaWorkflowSteps.workflowId, workflow.id))
         .orderBy(noeliaWorkflowSteps.stepIndex);
-      return { workflow, steps };
+      if (workflow.requestedBy !== input.principal.userId) {
+        return {
+          workflow: { ...workflow, plan: redactMemoryPlan(workflow.plan) },
+          steps: steps.map(redactMemoryStep),
+        };
+      }
+      const memory = new BeyuNoeliaMemoryService();
+      const context: ToolInvocationContext = {
+        principal: input.principal,
+        traceId: input.traceId ?? workflow.traceId,
+        target,
+        scope,
+        approval: null,
+      };
+      const resolved = [];
+      for (const step of steps) {
+        if (step.toolName !== "memory.read" || !step.output) {
+          resolved.push(step);
+          continue;
+        }
+        const saved = step.output as { records?: Array<{ id?: unknown }> };
+        const ids = (saved.records ?? []).map((record) => record.id).filter((id): id is string => typeof id === "string");
+        const purpose = (step.input as { purpose?: unknown } | null)?.purpose;
+        const records = await memory.readByIds(context, ids, typeof purpose === "string" ? purpose : undefined);
+        resolved.push({ ...step, output: { records }, observations: null });
+      }
+      return { workflow, steps: resolved };
     });
   }
 }

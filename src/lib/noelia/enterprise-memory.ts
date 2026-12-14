@@ -1,10 +1,11 @@
-import { and, desc, eq, gte, inArray, lte, or, sql } from "drizzle-orm";
+import { and, desc, eq, gt, gte, inArray, isNull, lte, notInArray, or, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { db, hasDatabaseTransactionContext } from "@/db";
 import {
   documents,
   enterpriseMemory,
   knowledgeSources,
+  noeliaMemoryExceptions,
 } from "@/db/schema";
 import { recordAuditTx, publishEventTx } from "@/lib/audit";
 import { can } from "@/lib/authz";
@@ -35,6 +36,14 @@ export const MEMORY_CLASSES = [
   "LONG_TERM_CONTINUITY",
 ] as const;
 export type MemoryClass = (typeof MEMORY_CLASSES)[number];
+
+/** Classes private to their owner. Mirrors the RLS policy in migration 0106. */
+export const PRIVATE_MEMORY_CLASSES: readonly string[] = ["USER", "SESSION", "WORKING", "TASK"];
+
+/** Key for one owner's active access exception inside one tenant. */
+export function memoryExceptionKey(tenantId: string, ownerUserId: string): string {
+  return `${tenantId}:${ownerUserId}`;
+}
 
 const MEMORY_SCOPE_TYPES = ["GLOBAL", "ENTERPRISE", "TENANT", "ENTITY", "COUNTRY"] as const;
 
@@ -83,9 +92,11 @@ export function decideMemoryClassVisibility(
     expiresAt: string | null;
     ownerUserId: string | null;
     memoryClass: string;
+    memorySpace?: string;
   },
   asOf: string,
   viewerUserId: string,
+  exceptionKeys: ReadonlySet<string> = new Set(),
 ): { allowed: boolean; code: string; reason: string } {
   if (record.status !== "ACTIVE") {
     return { allowed: false, code: "MEMORY_NOT_ACTIVE", reason: "Only ACTIVE memory is retrievable." };
@@ -100,11 +111,15 @@ export function decideMemoryClassVisibility(
   ) {
     return { allowed: false, code: "CLASSIFICATION_DENIED", reason: "Memory exceeds the principal's clearance." };
   }
-  // USER memory is private to its owner unless the viewer is the owner or has
-  // enterprise governance scope.
-  if (record.memoryClass === "USER" && record.ownerUserId && record.ownerUserId !== viewerUserId) {
-    if (!scope.enterprise) {
-      return { allowed: false, code: "OWNER_DENIED", reason: "USER memory is visible only to its owner." };
+  if (record.memorySpace === "PERSONAL") {
+    return { allowed: false, code: "PERSONAL_SPACE_DENIED", reason: "Personal memory is not retrievable from an organizational surface." };
+  }
+  // Private memory belongs to its owner. Administrative or enterprise scope
+  // does not override this; only an exception created by the owner does. A
+  // private record with no owner is readable by nobody.
+  if (PRIVATE_MEMORY_CLASSES.includes(record.memoryClass) && record.ownerUserId !== viewerUserId) {
+    if (!record.ownerUserId || !exceptionKeys.has(memoryExceptionKey(record.tenantId, record.ownerUserId))) {
+      return { allowed: false, code: "OWNER_DENIED", reason: "Private memory is visible only to its owner." };
     }
   }
   if (!scope.tenantIds.includes(record.tenantId)) {
@@ -662,17 +677,32 @@ export class BeyuNoeliaMemoryService {
       query: z.string().min(1).max(500),
       memoryClass: z.string().max(60).optional(),
       limit: z.number().int().min(1).max(50).default(10),
+      purpose: z.string().min(10).max(500).optional(),
     }).strict().parse(input ?? {});
     const today = new Date().toISOString().slice(0, 10);
     const classifications = CLASSIFICATION_ORDER.filter(
       (classification) => classificationRank(classification) <= classificationRank(context.principal.clearance),
     );
     const terms = parsed.query.toLowerCase().split(/[^a-z0-9]+/).filter((t) => t.length > 3);
+    const viewer = context.principal.userId;
+    const exceptions = await this.activeExceptions(viewer, context.scope.tenantIds, parsed.purpose);
+    const exceptionKeys = new Set(exceptions.map((row) => memoryExceptionKey(row.tenantId, row.ownerUserId)));
+    // Ownership is applied in the query, so LIMIT counts only retrievable rows.
+    const readable: SQL[] = [
+      notInArray(enterpriseMemory.memoryClass, [...PRIVATE_MEMORY_CLASSES]),
+      eq(enterpriseMemory.ownerUserId, viewer),
+      ...exceptions.map((row) => and(
+        eq(enterpriseMemory.tenantId, row.tenantId),
+        eq(enterpriseMemory.ownerUserId, row.ownerUserId),
+      )!),
+    ];
     const rows = await db
       .select()
       .from(enterpriseMemory)
       .where(and(
         eq(enterpriseMemory.status, "ACTIVE"),
+        eq(enterpriseMemory.memorySpace, "ORGANIZATIONAL"),
+        or(...readable),
         inArray(enterpriseMemory.tenantId, context.scope.tenantIds),
         inArray(enterpriseMemory.classification, classifications),
         lte(enterpriseMemory.effectiveFrom, today),
@@ -683,24 +713,8 @@ export class BeyuNoeliaMemoryService {
       .orderBy(desc(enterpriseMemory.createdAt))
       .limit(parsed.limit);
 
-    const visible = rows.filter((row) =>
-      decideMemoryClassVisibility(
-        { clearance: context.principal.clearance },
-        context.scope,
-        {
-          tenantId: row.tenantId,
-          legalEntityId: row.legalEntityId,
-          countryCode: row.countryCode,
-          classification: row.classification,
-          status: row.status,
-          effectiveFrom: String(row.effectiveFrom),
-          expiresAt: row.expiresAt ? String(row.expiresAt) : null,
-          ownerUserId: row.ownerUserId,
-          memoryClass: row.memoryClass,
-        },
-        today,
-        context.principal.userId,
-      ).allowed);
+    const visible = rows.filter((row) => isVisible(context, row, today, exceptionKeys));
+    await this.auditPrivateRead(context, visible, parsed.purpose);
 
     if (visible.length === 0) {
       return {
@@ -723,18 +737,112 @@ export class BeyuNoeliaMemoryService {
         status: "OBSERVED",
         provenance: `ENTERPRISE_MEMORY:${row.id}`,
       })),
-      metadata: {
-        records: visible.map((row) => ({
-          id: row.id,
-          memoryClass: row.memoryClass,
-          classification: row.classification,
-          content: row.content.slice(0, 500),
-          createdAt: row.createdAt.toISOString(),
-          legalHold: row.legalHold,
-        })),
-      },
+      metadata: { records: visible.map(toMemoryRecord) },
       narrative: "Memory is NOT authority: it cannot override current authoritative data or policy, and stale or superseded memory is never retrieved as current.",
       confidence: 0.7,
     };
   }
+
+  /**
+   * Re-resolve memory records that a saved result refers to by id. Every
+   * current rule applies again, including exception expiry and revocation.
+   */
+  async readByIds(context: ToolInvocationContext, ids: string[], purpose?: string) {
+    requireCanonicalContext();
+    if (ids.length === 0) return [];
+    const today = new Date().toISOString().slice(0, 10);
+    const exceptions = await this.activeExceptions(context.principal.userId, context.scope.tenantIds, purpose);
+    const exceptionKeys = new Set(exceptions.map((row) => memoryExceptionKey(row.tenantId, row.ownerUserId)));
+    const rows = await db.select().from(enterpriseMemory).where(and(
+      inArray(enterpriseMemory.id, ids),
+      inArray(enterpriseMemory.tenantId, context.scope.tenantIds),
+    ));
+    const visible = rows.filter((row) => isVisible(context, row, today, exceptionKeys));
+    await this.auditPrivateRead(context, visible, purpose);
+    return visible.map(toMemoryRecord);
+  }
+
+  /** Exceptions granted to this viewer for exactly this stated purpose. */
+  private async activeExceptions(viewerUserId: string, tenantIds: string[], purpose: string | undefined) {
+    if (!purpose || tenantIds.length === 0) return [];
+    return db
+      .select({ tenantId: noeliaMemoryExceptions.tenantId, ownerUserId: noeliaMemoryExceptions.ownerUserId })
+      .from(noeliaMemoryExceptions)
+      .where(and(
+        eq(noeliaMemoryExceptions.granteeUserId, viewerUserId),
+        inArray(noeliaMemoryExceptions.tenantId, tenantIds),
+        eq(noeliaMemoryExceptions.purpose, purpose),
+        isNull(noeliaMemoryExceptions.revokedAt),
+        gt(noeliaMemoryExceptions.expiresAt, new Date()),
+      ));
+  }
+
+  private async auditPrivateRead(
+    context: ToolInvocationContext,
+    rows: Array<typeof enterpriseMemory.$inferSelect>,
+    purpose: string | undefined,
+  ): Promise<void> {
+    const privateRows = rows.filter((row) => PRIVATE_MEMORY_CLASSES.includes(row.memoryClass));
+    if (privateRows.length === 0) return;
+    const otherOwners = privateRows.filter((row) => row.ownerUserId !== context.principal.userId);
+    await db.transaction(async (rawTx) => {
+      const tx = rawTx as unknown as typeof db;
+      await recordAuditTx(tx, {
+        tenantId: context.target.tenantId,
+        actorUserId: context.principal.userId,
+        actorType: "HUMAN",
+        action: "ai.noelia.memory.private_read",
+        objectType: "ENTERPRISE_MEMORY",
+        objectId: privateRows[0].id,
+        reason: otherOwners.length
+          ? "Private memory read under an owner-granted exception."
+          : "Private memory read by its owner.",
+        aiVersion: NOELIA_IDENTITY,
+        traceId: context.traceId,
+        newValue: {
+          memoryIds: privateRows.map((row) => row.id),
+          ownerUserIds: [...new Set(otherOwners.map((row) => row.ownerUserId))],
+          purpose: purpose ?? null,
+        },
+      });
+    });
+  }
+}
+
+function isVisible(
+  context: ToolInvocationContext,
+  row: typeof enterpriseMemory.$inferSelect,
+  today: string,
+  exceptionKeys: ReadonlySet<string>,
+): boolean {
+  return decideMemoryClassVisibility(
+    { clearance: context.principal.clearance },
+    context.scope,
+    {
+      tenantId: row.tenantId,
+      legalEntityId: row.legalEntityId,
+      countryCode: row.countryCode,
+      classification: row.classification,
+      status: row.status,
+      effectiveFrom: String(row.effectiveFrom),
+      expiresAt: row.expiresAt ? String(row.expiresAt) : null,
+      ownerUserId: row.ownerUserId,
+      memoryClass: row.memoryClass,
+      memorySpace: row.memorySpace,
+    },
+    today,
+    context.principal.userId,
+    exceptionKeys,
+  ).allowed;
+}
+
+function toMemoryRecord(row: typeof enterpriseMemory.$inferSelect) {
+  return {
+    id: row.id,
+    memoryClass: row.memoryClass,
+    classification: row.classification,
+    content: row.content.slice(0, 500),
+    createdAt: row.createdAt.toISOString(),
+    legalHold: row.legalHold,
+  };
 }

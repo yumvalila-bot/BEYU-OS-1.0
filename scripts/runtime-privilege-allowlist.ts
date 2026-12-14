@@ -371,6 +371,7 @@ export const RUNTIME_TABLE_ALLOWLIST = [
   // documents leave orphaned tail chunks). It is tenant-scoped and FORCE RLS.
   "noelia_knowledge_embeddings",
   "noelia_kill_switch",
+  "noelia_memory_exceptions",
   "noelia_management_reviews",
   "noelia_model_artifacts",
   "noelia_model_lifecycle_events",
@@ -708,6 +709,8 @@ export const RUNTIME_COLUMN_PRIVILEGES = {
 } as const;
 
 export const RUNTIME_NO_DELETE_TABLES = [
+  // Private-memory access exceptions (0106) are revoked, never deleted.
+  "noelia_memory_exceptions",
   // MCM append-only evidence: the ledger of lifecycle transitions, ownership
   // validations, reconciliation runs and integration observations is history and
   // cannot be rewritten (0076 also installs database triggers on four of them).

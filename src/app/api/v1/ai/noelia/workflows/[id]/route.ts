@@ -18,6 +18,7 @@ export async function GET(request: Request, ctxParam: { params: Promise<{ id: st
       const result = await new BeyuNoeliaWorkflowService().get({
         principal: ctx.principal,
         workflowId: id,
+        traceId: ctx.traceId,
       });
       if (!result) return apiError("NOT_FOUND", "Workflow not found in scope.", 404, ctx.traceId);
       return apiOk(result, ctx.traceId);
