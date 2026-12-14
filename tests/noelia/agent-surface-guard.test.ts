@@ -39,6 +39,8 @@ const FROZEN_TOOL_NAMES = [
   "ai.risk.register.list",
   "ai.routing.decisions.list",
   "analytics.run",
+  // Draft only: writes evidence, cannot send; sending needs a second person.
+  "communications.message.draft",
   "compliance.analysis",
   "compliance.obligation.query",
   "cross.os.intelligence",

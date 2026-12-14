@@ -19,6 +19,7 @@ import { registerLegalIntelligenceTools } from "@/lib/noelia/legal-intelligence-
 import { registerMcmTools } from "@/lib/noelia/mcm-tools";
 import { registerCognitiveCoreTools } from "@/lib/noelia/cognitive/tools";
 import { can } from "@/lib/authz";
+import { draftWithNoelia } from "@/lib/communications/noelia-service";
 
 /**
  * Runtime envelope passed to every plan step: the question being asked.
@@ -1006,6 +1007,49 @@ export function createDefaultNoeliaToolRegistry(
       }).strict(),
     },
     execute: (context, input) => memory.publishKnowledge(context, input),
+  });
+  registry.register({
+    name: "communications.message.draft",
+    permission: "communications:message.send",
+    classification: "INTERNAL",
+    risk: "LOW",
+    description: "Prepare a message draft for human review. It cannot send; a second person must approve any send.",
+    metadata: {
+      stableId: "cap-communications-message-draft",
+      version: "1.0.0",
+      ownerRole: "CHIEF_GOVERNANCE_OFFICER",
+      domain: "COMMUNICATIONS",
+      sideEffects: "AUDIT_ONLY",
+      idempotent: false,
+      timeoutMs: 10000,
+      retryPolicy: null,
+      jurisdictionRestrictions: null,
+      entityRestrictions: "SCOPED",
+      approvalRequirements: null,
+      auditRequirements: { event: "NOELIA_TOOL_INVOKED", objectType: "AI_DECISION" },
+      outputSchema: noeliaToolOutputSchema,
+      inputSchema: z.object({
+        contactId: z.string().max(60).optional(),
+        channel: z.enum(["WHATSAPP", "SMS", "EMAIL", "IN_APP", "INTERNAL"]),
+        messageType: z.string().min(2).max(50),
+        purpose: z.string().min(2).max(30).default("TRANSACTIONAL"),
+        context: z.record(z.string(), z.unknown()).default({}),
+        originalMessage: z.string().max(10000).optional(),
+        language: z.string().max(10).optional(),
+      }).strict(),
+    },
+    execute: async (context, input) => {
+      const request = input as Omit<Parameters<typeof draftWithNoelia>[0], "tenantId">;
+      const draft = await draftWithNoelia(
+        { ...request, tenantId: context.target.tenantId },
+        { userId: context.principal.userId, tenantId: context.target.tenantId },
+      );
+      return {
+        headline: "Draft prepared. It needs approval by a second person before sending.",
+        metadata: { draft },
+        humanReviewRequired: true,
+      };
+    },
   });
   registry.register({
     name: "memory.read",

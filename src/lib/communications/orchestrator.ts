@@ -22,6 +22,8 @@ import { evaluateRouting, applyChannelRecommendation, getSlaPolicyForContext } f
 import { getTemplateByCode, renderTemplate } from "./template-service";
 import { getDefaultProvider } from "./provider-registry";
 import { createMessage, updateMessageStatus } from "./message-service";
+import { applyAiDraftPolicy } from "./ai-draft-policy";
+import { findAiDrafts } from "./ai-draft-evidence";
 import { createConversation, getConversationById } from "./conversation-service";
 import { checkRateLimit } from "./security-service";
 import { SYSTEM_VERSION } from "@/lib/constants";
@@ -288,6 +290,9 @@ export async function orchestrateCommunication(
       conversationId = conversation.id;
     }
 
+    // An AI draft always waits for a second person, whatever the caller asked.
+    const aiPolicy = applyAiDraftPolicy(intent, await findAiDrafts(intent.tenantId, body, intent.metadata?.ai_draft_id));
+
     // 11. DELIVERY — create message + audit + event in one transaction where possible
     const messageResult = await createMessage({
       tenantId: intent.tenantId,
@@ -302,7 +307,7 @@ export async function orchestrateCommunication(
       subject: subject ?? null,
       body: body!,
       htmlBody: htmlBody ?? null,
-      structuredPayload: intent.structuredPayload ?? null,
+      structuredPayload: aiPolicy.structuredPayload,
       templateId,
       templateVariables: intent.templateVariables ?? null,
       priority: intent.priority,
@@ -314,10 +319,10 @@ export async function orchestrateCommunication(
       scheduledFor: intent.scheduledFor ?? null,
       estimatedCost: (intent.metadata?.estimated_cost as number) ?? null,
       costCurrency: (intent.metadata?.cost_currency as string) ?? "USD",
-      aiDrafted: (intent.metadata?.ai_drafted as boolean) ?? false,
-      aiModel: (intent.metadata?.ai_model as string) ?? null,
+      aiDrafted: aiPolicy.aiDrafted,
+      aiModel: aiPolicy.aiModel,
       aiConfidence: (intent.metadata?.ai_confidence as number) ?? null,
-      requiresHumanApproval: intent.requiresHumanApproval ?? false,
+      requiresHumanApproval: aiPolicy.requiresHumanApproval,
       createdBy: principal.userId,
     });
 
