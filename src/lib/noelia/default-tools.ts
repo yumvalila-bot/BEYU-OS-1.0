@@ -1031,6 +1031,7 @@ export function createDefaultNoeliaToolRegistry(
         query: z.string().min(1).max(500),
         memoryClass: z.string().max(60).optional(),
         limit: z.number().int().min(1).max(50).default(10),
+        purpose: z.string().min(10).max(500).optional(),
       }).strict(),
     },
     execute: (context, input) => memory.search(context, input),

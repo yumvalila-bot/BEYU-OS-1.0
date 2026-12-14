@@ -478,6 +478,16 @@ export const KNOWN_METADATA_DEBT = {
     // exercised by tests/legal/*. Registered here deliberately and visibly —
     // the reviewable act, not silent rot.
     "0104",
+    // 0105 is the NOELIA kill-switch isolation correction: two unique indexes
+    // and row-level policies on an existing table. Hand-authored SQL + journal
+    // entry under the same policy; no snapshot is fabricated. Verified against
+    // src/db/schema by scripts/migration/schema-drift.ts and against the live
+    // database by tests/noelia/kill-switch-isolation.test.ts.
+    "0105",
+    // 0106 is the NOELIA private-memory isolation correction: one column, one
+    // table and row-level policies. Same hand-authored policy; verified by
+    // schema-drift.ts and tests/noelia/memory-privacy.test.ts.
+    "0106",
   ] as string[],
   /** Journal inventory reconciled through 0048 on 2026-09-20.
    * Historical snapshots remain absent; no fabricated backdated snapshots. */

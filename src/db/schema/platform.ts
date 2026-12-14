@@ -603,6 +603,7 @@ export const enterpriseMemory = pgTable(
     supersedesId: text("supersedes_id"),
     status: text("status").notNull().default("ACTIVE"), // ACTIVE | SUPERSEDED | EXPIRED | DELETED
     metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
+    memorySpace: text("memory_space").notNull().default("ORGANIZATIONAL"), // ORGANIZATIONAL | PERSONAL
     createdBy: text("created_by").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
@@ -612,6 +613,35 @@ export const enterpriseMemory = pgTable(
     index("enterprise_memory_tenant_idx").on(t.tenantId),
     index("enterprise_memory_class_idx").on(t.memoryClass),
     index("enterprise_memory_scope_idx").on(t.scopeType, t.tenantId),
+    check("enterprise_memory_space_ck", sql`memory_space IN ('ORGANIZATIONAL', 'PERSONAL')`),
+  ],
+);
+
+/**
+ * Owner-granted, time-limited, read-only access to the owner's private memory.
+ * Only the owner can create or revoke one; rows are revoked, never deleted.
+ */
+export const noeliaMemoryExceptions = pgTable(
+  "noelia_memory_exceptions",
+  {
+    id: text("id").primaryKey(),
+    tenantId: text("tenant_id")
+      .notNull()
+      .references(() => tenants.id),
+    ownerUserId: text("owner_user_id")
+      .notNull()
+      .references(() => users.id),
+    granteeUserId: text("grantee_user_id")
+      .notNull()
+      .references(() => users.id),
+    purpose: text("purpose").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("noelia_memory_exceptions_grantee_idx").on(t.granteeUserId, t.tenantId),
+    check("noelia_memory_exceptions_parties_ck", sql`owner_user_id <> grantee_user_id`),
   ],
 );
 
