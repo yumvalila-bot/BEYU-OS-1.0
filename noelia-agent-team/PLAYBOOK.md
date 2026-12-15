@@ -1,11 +1,13 @@
 # NOELIA Agent Engineering & Governance Playbook
 
-**Version:** 1.4  
-**Status:** Proposed architectural and engineering standard — submitted for review  
+**Version:** 1.5  
+**Status:** Proposed architectural and engineering standard — v1.5 controlled evolution, submitted for review  
 **Scope:** NOELIA intelligence identity, HIVE orchestration, agents, providers, models, knowledge sources, memory, governance, security, and BEYU-wide sector operation  
 **Repository:** `yumvalila-bot/BEYU-OS-1.0`  
 **Normative language:** MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as engineering requirements.  
-**Primary doctrine:** ZERO-COST BY DESIGN · PROVIDER-INDEPENDENT · HYBRID-CAPABLE · HUMAN-GOVERNED
+**Primary doctrine:** ZERO-COST BY DESIGN · PROVIDER-INDEPENDENT · HYBRID-CAPABLE · X10THINK · HUMAN-GOVERNED
+
+> Version lineage: v1.5 preserves the complete v1.4 playbook and extends it. The v1.4 source commit remains in the parent history; this revision does not revert to or replace it with a v1.3 baseline. Repository reconciliation is documented in noelia-agent-team/RECONCILIATION_V1_5.md.
 
 > This playbook defines the target standard. It does not claim that every capability, provider, model, agent, control, integration, or test described here is already implemented. Actual repository state and live provider availability must be verified before implementation or operational claims.
 
@@ -874,3 +876,169 @@ This playbook is versioned. Proposed changes require a rationale, impact assessm
 | 1.4 | Established ZERO-COST BY DESIGN as a hard requirement; added explicit cost/quota/licence gates, no-paid-fallback controls, offline baseline, broader provider/source taxonomy, workspace isolation, and comprehensive acceptance criteria. |
 
 **Version 1.4 is a proposed baseline pending repository review and human approval.** It becomes an approved engineering standard only through the repository's documented review and governance process.
+
+
+---
+
+## 33. Version 1.5 controlled evolution and preservation
+
+Version 1.5 is an additive, controlled evolution of v1.4. All v1.4 requirements remain in force unless a later, explicitly reviewed amendment states otherwise. This version MUST NOT remove or weaken the zero-cost doctrine, provider-neutral contracts, human authority boundaries, security controls, workspace separation, sector governance, auditability or fail-closed behaviour.
+
+The v1.4 source is preserved in Git history. The v1.5 change MUST:
+- Retain the existing canonical NOELIA identity, HIVE runtime, cognitive services, provider gateway, model/provider registries, lifecycle, memory, retrieval, World Model, Council, capability registry and approval controls.
+- Reconcile existing implementation before creating or modifying components.
+- Prefer additive adapters that implement the existing provider contract over parallel gateways or registries.
+- Treat a catalogue entry, environment variable, provider registry row, adapter mount or passing mock test as insufficient evidence of a live, approved integration.
+- Keep inventory findings, proposed architecture, implemented code, hermetic test evidence and live operational verification as distinct statuses.
+- Preserve a traceable decision record for every material architectural change.
+
+## 34. X10THINK reasoning and verification protocol
+
+X10THINK is NOELIA's adaptive, governed method for reasoning, investigation, collaboration, challenge and verification. It is a process standard, not a claim that a particular model possesses a special reasoning capability. It MUST NOT expose hidden chain-of-thought. Outputs should instead provide concise conclusions, evidence, assumptions, methods, uncertainty, decision rationale and verification results.
+
+The ten stages are:
+
+1. **Understand** — resolve the objective, intended outcome, context, constraints and acceptance criteria.
+2. **Decompose** — split complex work into bounded questions, dependencies and deliverables.
+3. **Investigate** — retrieve relevant evidence from authorised, provenance-bearing sources.
+4. **Contextualise** — apply the correct user/workspace, tenant, entity, sector, country, jurisdiction, time and data classification.
+5. **Analyse** — distinguish facts, inferences, assumptions, predictions, simulations and recommendations; test dependencies and alternatives.
+6. **Challenge** — seek contradictions, counter-evidence, failure modes, edge cases, bias, uncertainty and disconfirming evidence.
+7. **Collaborate** — delegate only when useful to the minimum necessary specialist agents, tools or independent models under bounded context and permissions.
+8. **Synthesise** — reconcile findings, preserve material dissent and explain why one conclusion is better supported.
+9. **Verify** — check source validity, calculations, schemas, permissions, cost, policy, execution receipts and acceptance criteria.
+10. **Conclude** — return the result, evidence, confidence/uncertainty, limitations, unresolved issues and authorised next steps.
+
+Every stage is a required consideration; not every simple task requires ten separate agent calls or ten model invocations. The system records which stages were applied, skipped as unnecessary or blocked, with a short reason. A model must never be permitted to certify its own high-impact output solely on its own confidence.
+
+## 35. Adaptive reasoning depth and resource budgets
+
+HIVE MUST select reasoning depth using task complexity, impact, uncertainty, data sensitivity, reversibility, freshness requirements, available evidence, user latency expectations and verified resource/cost state.
+
+| Tier | Typical use | Required behaviour |
+|---|---|---|
+| R0 — Direct | Simple lookup, formatting or deterministic transformation | Minimal steps; validate the output contract. |
+| R1 — Structured | Routine explanation, summary or comparison | Understand, investigate as needed, analyse and conclude with sources/assumptions. |
+| R2 — Deep | Multi-step research, planning, engineering or cross-sector analysis | Apply the full X10THINK cycle where relevant; challenge alternatives and verify material claims. |
+| R3 — High assurance | Consequential, regulated, security-sensitive or high-uncertainty work | Independent evidence/model review where useful, stronger verification, explicit dissent and required human approval. |
+
+The tier does not grant authority. Higher reasoning depth MUST NOT widen data access, tool permissions or execution authority.
+
+Resource controls MUST include per-task time, token/context, memory, CPU, concurrency, retry, delegation-depth and provider-call budgets. Use retrieval, caching, batching, smaller eligible models and staged work where they preserve quality. Avoid unnecessary parallel models, duplicate retrieval, repeated summarisation, recursive agents and retries. If a budget is exhausted, checkpoint, stop, defer or return a bounded partial result with the limitation disclosed.
+
+## 36. Hybrid architecture: location and connectivity are independent
+
+NOELIA MUST model execution location and connectivity as separate dimensions. A single online/offline or local/cloud switch is insufficient.
+
+| Location | Connectivity | Required operating posture |
+|---|---|---|
+| Local | Online | Use eligible local models and local services; approved online retrieval may be added only after data and cost gates. |
+| Local | Offline | Use installed, licensed models; approved local knowledge/cache; local memory and supported tools. Show freshness and capability limits. |
+| Cloud | Online | Use only approved, cost-verified, residency-compatible hosted services through the canonical gateway. |
+| Cloud | Interrupted/offline | Checkpoint, pause or queue; transfer only to an eligible local path under the same task identity and policy. Cloud-only dependencies must be declared unavailable. |
+
+Cloud-first development/orchestration MAY be used where practical, but it MUST NOT make cloud inference or continuous connectivity a universal prerequisite for user-facing continuity. A useful local baseline remains a first-class design objective. Cloud offline capability is not assumed: it exists only where the cloud environment and its dependencies remain available independently of the user's connection.
+
+Mode transitions MUST preserve task identity, provenance, policy version, authorisation scope, checkpoints and cancellation state. On reconnection, authenticate and re-authorise; re-check data classification, retention, residency and current permissions; resolve version conflicts explicitly; never replay expired approvals or silently overwrite protected records.
+
+## 37. Provider-independent multi-model orchestration
+
+HIVE MUST route through the existing canonical provider/model contract and governed gateway. Provider selection is a constrained execution decision, never a policy or authority decision.
+
+Routing MAY choose one model for a bounded task; sequential specialists for distinct stages; parallel independent assessments when added evidence is worth the cost/resource use; a specialist modality adapter for a validated task; an independent verifier for consequential claims; or a deterministic/local fallback or safe defer path when a provider is unavailable.
+
+Before routing, apply hard filters for user/workspace permissions, data classification, jurisdiction/residency, approved provider/model lifecycle, modality, context, licence, actual cost/quota, availability and measured resource limits. Rank only candidates that have passed these filters. Unknown, stale or contradictory metadata MUST fail closed.
+
+Provider failover MUST NOT silently change privacy, residency, retention, licence, cost or modality posture. No automatic paid fallback is permitted. Model agreement is not proof: assess independence of models and sources, correlated failure, shared source material and common biases. Preserve dissent and provenance.
+
+## 38. AI source and integration evidence register
+
+Every candidate source MUST be recorded as a typed entry, not a generic AI source. Required fields:
+- Stable source ID, canonical name, category and intended function.
+- Exact product/model/runtime/framework/API identifier and version where applicable.
+- Official documentation and source-of-truth URL.
+- Repository evidence: adapter path, contract, registry row, lifecycle/approval state, tests and commit.
+- Integration state: CATALOGUED, DISCOVERED, DESIGNED, IMPLEMENTED, CONFIGURED, TESTED_HERMETIC, LIVE_VERIFIED, APPROVED, ACTIVE, DEPRECATED or BLOCKED.
+- Licence, attribution, acceptable-use and redistribution conditions.
+- Pricing/free-tier evidence, account/region eligibility, quota, reset and expiry; unknown cost blocks dispatch.
+- Data retention, training use, privacy, security, residency and transfer conditions.
+- Modalities, context, tool calling, streaming, latency, availability and resource requirements.
+- Local/cloud and online/offline compatibility.
+- Owner, last verification date, next review date, known limitations and rollback/disable procedure.
+
+These states are not interchangeable. CATALOGUED is not IMPLEMENTED; IMPLEMENTED is not TESTED_HERMETIC; a mock test is not LIVE_VERIFIED; LIVE_VERIFIED is not APPROVED; and an approved registry record is not proof of current runtime health.
+
+The historical inventory MUST be reconciled against the repository and prior user-provided source records. Preserve aliases and duplicates as reconciliation metadata, but select one canonical record per real service/model. Do not invent missing entries to reach an expected count. Distinguish inference providers, model families/weights, local runtimes, agent frameworks, specialist models, tools/APIs and knowledge/data sources.
+
+## 39. Workforce and agent truthfulness
+
+The existing HIVE workforce profiles MUST be reconciled against actual dispatch/runtime behaviour before they are described as autonomous agents. A profile, brain, skill, capability, tool, workflow or model is not automatically an agent.
+
+For each specialist, record canonical code, title, purpose, brain, declared capabilities, effective caller-authorised capabilities, supervision, risk ceiling, write/side-effect permissions, delegation behaviour, lifecycle state, tests and operational evidence. Preserve the single NOELIA identity. No duplicate agent registry or parallel dispatcher may be introduced.
+
+Agent lifecycle states MUST distinguish proposal, design, implementation, hermetic testing, live verification, approval, activation, monitoring and retirement. No agent may grant itself or another agent permissions. Delegation is bounded by the intersection of the caller's authority, specialist scope, registered capabilities and policy.
+
+## 40. v1.5 reconciliation-first implementation gate
+
+Before any new provider, model, runtime, framework, agent, knowledge source or orchestration implementation, the work MUST produce a repository-backed reconciliation covering:
+1. The canonical main commit and relevant open PRs/branches, including v1.4 lineage.
+2. Existing NOELIA identity, HIVE, cognitive brains, memory, retrieval, Council, World Model, tool registry and model gateway.
+3. All workforce profiles, actual agent/runtime boundaries, declared/effective capabilities and tests.
+4. Every current provider adapter, model/runtime, provider registry/lifecycle state, configuration and live-verification evidence.
+5. The historical AI-source list, classified by source type and reconciled to repository evidence.
+6. Existing tests, known failures, resource constraints, active migrations and deployment boundaries.
+7. Duplicates, gaps, risks, blockers and the smallest safe additive implementation sequence.
+
+The reconciliation MUST mark each item VERIFIED_IN_REPOSITORY, VERIFIED_BY_TEST, LIVE_VERIFIED, DOCUMENTED_ONLY, CANDIDATE_ONLY, NOT_FOUND, NOT_VERIFIED or BLOCKED, as appropriate.
+
+No new provider integration or agent implementation begins until this reconciliation and its gap analysis are available for review. This is a documentation and evidence gate, not a request to activate providers or change production configuration.
+
+## 41. X10THINK acceptance tests
+
+At minimum, test:
+- Correct application of the ten stages and adaptive depth for simple, complex and high-impact tasks.
+- Explicit separation of facts, assumptions, predictions, simulations and recommendations.
+- Contradiction detection, dissent preservation and resistance to correlated-model false consensus.
+- Bounded delegation, context minimisation, permission intersection, cancellation and retry limits.
+- Cost-unknown, quota-exhausted, changed-terms and paid-fallback denial paths.
+- Local-online, local-offline, cloud-online and interrupted-cloud transitions.
+- Provider substitution without changes to Cognitive Core/HIVE business logic.
+- Safe behaviour when no eligible model or local runtime is available.
+- Evidence, provenance, source freshness, confidence and final-report integrity.
+- Personal/organisational workspace isolation and sector/entity/jurisdiction boundaries.
+
+A test MUST identify whether it is a unit test, mocked adapter test, hermetic local integration, live provider test or production observation. Never report one as another.
+
+## 42. v1.5 implementation sequencing
+
+After the reconciliation is reviewed, implementation SHOULD proceed in bounded increments:
+1. Correct inventory discrepancies and document canonical contracts.
+2. Confirm the existing deterministic and Ollama adapter boundaries and their test posture.
+3. Define provider adapter conformance tests against the existing contract.
+4. Implement one additional independent provider adapter only after cost, licence, privacy, residency and free-tier verification.
+5. Add provider-specific hermetic tests and explicit opt-in configuration.
+6. Perform live verification only in an approved non-production environment with no paid dispatch.
+7. Add routing eligibility only through the existing gateway and lifecycle.
+8. Validate local/cloud and online/offline transitions and safe degradation.
+9. Add specialist modalities only after their exact models, licences, hardware and task contracts are verified.
+10. Run security, privacy, cost, sector and workspace-isolation acceptance tests.
+11. Submit each implementation increment for human review.
+
+Each increment MUST be independently reversible. No production deployment, production database change, provider activation, billing change, DNS/domain/Vercel configuration change or merge is authorised by this playbook.
+
+## 43. Required v1.5 evidence report
+
+Every implementation PR MUST include FINAL REPORT with:
+- Executive summary and exact scope.
+- Baseline commit, branch, PR and preserved v1.4 lineage.
+- Reconciliation references and verified inventory counts.
+- Agent/profile and provider/source matrices with status definitions.
+- Files changed and architecture decisions, including why no duplicate subsystem was created.
+- X10THINK and hybrid-mode behaviour implemented and tested.
+- Cost, licence, privacy, security, residency and authority controls.
+- Commands executed and exact test results, separated by test type.
+- Live checks performed or explicitly not performed.
+- Known limitations, blockers, risks, rollback and follow-up work.
+- Commit SHA and review status.
+
+A plan, candidate catalogue, configuration key, mock test or successful build MUST NOT be presented as proof of a live integration or production readiness.
