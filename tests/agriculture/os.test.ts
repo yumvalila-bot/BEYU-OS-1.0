@@ -9,6 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
+  auditLog,
   capitalCases,
   capitalRequests,
   cropCycles,
@@ -53,6 +54,11 @@ import { withTenantDatabaseContext } from "@/lib/tenant-scope";
 import { seededPrincipal } from "../noelia/db-fixtures";
 
 const RUN = `AGR${Date.now()}`;
+
+/** Successful sync fixtures are anchored to test execution, not a date that ages past policy. */
+function recentClientOccurredAt(): string {
+  return new Date(Date.now() - 60_000).toISOString();
+}
 
 async function tableCount(table: typeof journalEntries | typeof capitalRequests | typeof enterpriseEvents): Promise<number> {
   const [row] = await db.select({ n: sql<number>`count(*)::int` }).from(table);
@@ -553,7 +559,7 @@ describe("Agriculture OS — capital cases, what-if, sync, CAP_POSTING", () => {
         quantityKg: "12.50",
         unit: "KG",
       },
-      clientOccurredAt: "2026-12-08T12:00:00.000Z",
+      clientOccurredAt: recentClientOccurredAt(),
     };
     const first = await processOfflineExportOperation(envelope, actor);
     if (first.replay) throw new Error("The first sync request must apply the harvest");
@@ -573,7 +579,7 @@ describe("Agriculture OS — capital cases, what-if, sync, CAP_POSTING", () => {
     expect(rows[0].id).toBe(first.resultObjectId);
   });
 
-  it("failed sync audit or event appends roll back the envelope and harvest together", async () => {
+  it("failed sync event append rolls back the envelope, harvest, yield, and preceding audit", async () => {
     const agriOps = await seededPrincipal("agri.ops@beyu.os");
     const envelope = {
       tenantId: agriOps.tenantId,
@@ -586,14 +592,14 @@ describe("Agriculture OS — capital cases, what-if, sync, CAP_POSTING", () => {
         quantityKg: "3.25",
         unit: "KG",
       },
-      clientOccurredAt: "2026-12-08T12:00:00.000Z",
+      clientOccurredAt: recentClientOccurredAt(),
     };
 
     await expect(acceptSyncEnvelope(envelope, {
       tenantId: agriOps.tenantId,
       userId: agriOps.userId,
       traceId: "",
-    })).rejects.toThrow();
+    })).rejects.toMatchObject({ name: "InteroperabilityContractError", field: "traceId" });
 
     const [storedEnvelope] = await db
       .select({ id: syncEnvelopes.id })
@@ -606,15 +612,35 @@ describe("Agriculture OS — capital cases, what-if, sync, CAP_POSTING", () => {
     const [storedHarvest] = await db
       .select({ id: harvests.id })
       .from(harvests)
-      .where(and(eq(harvests.tenantId, agriOps.tenantId), eq(harvests.code, `${RUN}ROLLBACKHV`)))
+      .where(and(eq(harvests.tenantId, agriOps.tenantId), eq(harvests.code, envelope.payload.code)))
       .limit(1);
     const [storedYield] = storedHarvest
       ? await db.select({ id: yieldRecords.id }).from(yieldRecords).where(eq(yieldRecords.harvestId, storedHarvest.id)).limit(1)
       : [];
+    const [storedAudit] = await db
+      .select({ id: auditLog.id })
+      .from(auditLog)
+      .where(and(
+        eq(auditLog.tenantId, agriOps.tenantId),
+        eq(auditLog.action, "agriculture.harvests.record"),
+        sql`${auditLog.newValue}->>'code' = ${envelope.payload.code}`,
+      ))
+      .limit(1);
+    const [storedEvent] = await db
+      .select({ id: enterpriseEvents.id })
+      .from(enterpriseEvents)
+      .where(and(
+        eq(enterpriseEvents.tenantId, agriOps.tenantId),
+        eq(enterpriseEvents.type, "HARVEST_RECORDED"),
+        sql`${enterpriseEvents.payload}->>'code' = ${envelope.payload.code}`,
+      ))
+      .limit(1);
 
     expect(storedEnvelope).toBeUndefined();
     expect(storedHarvest).toBeUndefined();
     expect(storedYield).toBeUndefined();
+    expect(storedAudit).toBeUndefined();
+    expect(storedEvent).toBeUndefined();
   });
 
   it("stale offline envelopes are audited, retained as rejected, and never apply a harvest", async () => {
@@ -669,7 +695,7 @@ describe("Agriculture OS — capital cases, what-if, sync, CAP_POSTING", () => {
         harvestDate: "2026-12-08",
         quantityKg: "1.00",
       },
-      clientOccurredAt: "2026-12-08T12:00:00.000Z",
+      clientOccurredAt: recentClientOccurredAt(),
     };
     await acceptSyncEnvelope(envelope, actor);
     await expect(
@@ -704,7 +730,7 @@ describe("Agriculture OS — capital cases, what-if, sync, CAP_POSTING", () => {
         harvestDate: "2026-12-08",
         quantityKg: "2.50",
       },
-      clientOccurredAt: "2026-12-08T12:00:00.000Z",
+      clientOccurredAt: recentClientOccurredAt(),
     };
     const [first, second] = await Promise.all([
       acceptSyncEnvelope(envelope, actor),

@@ -401,16 +401,11 @@ describe("7. one application, one registry, one Noelia, no duplicate identities"
       expect(existsSync(path.join(ROOT, dir)), dir).toBe(false);
     }
     const journal = JSON.parse(source("drizzle", "meta", "_journal.json")) as { entries: Array<{ tag: string }> };
-    // The journal head moved past MULTI_COMPANY_MANAGEMENT (0076), its three
-    // forward fixes (0077-0079), the tax migrations (0080-0081), the canonical
-    // namespace alignment (0082), 0083 (the governed `public_content` table),
-    // 0084 (the NOELIA unified cognitive core) and 0085 (its corrective replay:
-    // forced RLS plus the canonical privilege classification for the seven new
-    // tables). None of 0083-0086 adds host, subdomain or routing architecture,
-    // and the directory check below still proves no such migration exists. The
-    // head is named explicitly so any new migration must update this test
-    // deliberately — which is what this line records.
-    expect(journal.entries.at(-1)?.tag).toBe("0104_enterprise_legal_registry");
+    // The current 0105 head hardens FORCE RLS on existing Agriculture tables;
+    // it adds no host, subdomain or routing architecture. The directory check
+    // below still proves no such migration exists. Keep the exact head explicit
+    // so any future migration is reviewed and reflected here deliberately.
+    expect(journal.entries.at(-1)?.tag).toBe("0105_agriculture_foundation_force_rls");
     expect(readdirSync(path.join(ROOT, "drizzle")).some((f) => /domain|subdomain|host/i.test(f) && f > "0074")).toBe(false);
   });
 
