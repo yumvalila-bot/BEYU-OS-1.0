@@ -86,6 +86,10 @@ export const ID_PREFIX = {
   employee: "EMP",
   employmentEvent: "EME",
   workforceRequest: "WRQ",
+  /** Professional credential register (healthcare & regulated professions, migration 0105). */
+  workforceCredential: "WCR",
+  workforceCompetency: "WCP",
+  workforceCpdRecord: "WCD",
   familyMember: "FAM",
   /** Canonical family entity (the `families` registry, migration 0073). */
   family: "FML",

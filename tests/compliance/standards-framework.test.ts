@@ -50,14 +50,19 @@ import {
 
 const ROOT = process.cwd();
 const read = (p: string) => readFileSync(join(ROOT, p), "utf8");
-const migration = read("drizzle/0087_standards_accreditation_framework.sql");
+const migration = [
+  read("drizzle/0087_standards_accreditation_framework.sql"),
+  read("drizzle/0106_health_digital_interoperability_standards.sql"),
+].join("\n");
 const journal = JSON.parse(read("drizzle/meta/_journal.json")) as { entries: Array<{ tag: string }> };
 
 describe("closed vocabularies match the framework exactly", () => {
   it("source classes are exactly the mandated classes", () => {
     // The ten framework classes plus the four BIEG-FMT international-standards
     // classes added by migration 0089 (IFRS/IFRS-SME accounting standards and
-    // principles/governance frameworks — metadata taxonomy only, never law).
+    // principles/governance frameworks — metadata taxonomy only, never law) plus
+    // the HEALTH_INTEROPERABILITY_STANDARD class added by migration 0106
+    // (HL7 FHIR, DICOM, WHO ICD-class interoperability artefacts).
     expect([...STANDARDS_SOURCE_CLASSES]).toEqual([
       "STATUTORY_LAW",
       "REGULATORY_REQUIREMENT",
@@ -73,6 +78,7 @@ describe("closed vocabularies match the framework exactly", () => {
       "IFRS_SME_STANDARD",
       "PRINCIPLES_FRAMEWORK",
       "GOVERNANCE_PRINCIPLES",
+      "HEALTH_INTEROPERABILITY_STANDARD",
     ]);
   });
 
@@ -179,7 +185,7 @@ describe("catalogue honesty — every row is verifiable or labelled not verified
       expect(line).toContain(entry.sourceUrl.slice(0, 60));
     }
     // And the migration seeds exactly one row per catalogue entry.
-    const seedRows = migration.split("\n").filter((l) => /^\('(ISO|NABH|WHO)-/.test(l.trim()));
+    const seedRows = migration.split("\n").filter((l) => /^\('(ISO|NABH|WHO|HL7|DICOM|ICD)-/.test(l.trim()));
     expect(seedRows.length).toBe(STANDARDS_CATALOGUE.length);
   });
 
@@ -310,8 +316,10 @@ describe("migration 0087 — discipline and boundary enforcement", () => {
     // 0088 is the read-only enforcement half of 0087 (forced RLS + a single
     // SELECT-only policy on standards_catalogue). The head moves because a
     // migration was added; the discipline assertions below still target 0087,
-    // which 0088 does not modify.
-    expect(journal.entries.at(-1)?.tag).toBe("0104_enterprise_legal_registry");
+    // which 0088 does not modify. 0105 (HCM credentials, no standards content)
+    // and 0106 (the digital-health register extension of this catalogue) moved
+    // the journal head again — the assertions remain valid for 0087.
+    expect(journal.entries.at(-1)?.tag).toBe("0106_health_digital_interoperability_standards");
   });
 
   it("every statement ends with exactly one statement-breakpoint and no comment carries one", () => {
@@ -371,8 +379,9 @@ describe("migration 0087 — discipline and boundary enforcement", () => {
 describe("catalogue by source class accessors", () => {
   it("returns only rows of the requested class", () => {
     expect(catalogueBySourceClass("ISO_STANDARD").every((e) => e.sourceClass === "ISO_STANDARD")).toBe(true);
-    expect(catalogueBySourceClass("WHO_NORMATIVE_GUIDANCE")).toHaveLength(4);
+    expect(catalogueBySourceClass("WHO_NORMATIVE_GUIDANCE")).toHaveLength(5);
     expect(catalogueBySourceClass("NABH_ACCREDITATION")).toHaveLength(1);
-    expect(catalogueBySourceClass("ISO_STANDARD").length).toBe(23);
+    expect(catalogueBySourceClass("ISO_STANDARD").length).toBe(24);
+    expect(catalogueBySourceClass("HEALTH_INTEROPERABILITY_STANDARD")).toHaveLength(4);
   });
 });
