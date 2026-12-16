@@ -736,6 +736,13 @@
       "when": 1796880720884,
       "tag": "0104_enterprise_legal_registry",
       "breakpoints": true
+    },
+    {
+      "idx": 105,
+      "version": "7",
+      "when": 1796880720885,
+      "tag": "0105_agriculture_foundation_force_rls",
+      "breakpoints": true
     }
   ]
 }

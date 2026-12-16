@@ -5,12 +5,12 @@
 import { z } from "zod";
 import { guarded, apiError } from "@/lib/api";
 import { NextRequest, NextResponse } from "next/server";
-import { transitionExportOrder, AgriDomainError } from "@/lib/agriculture";
+import { transitionExportOrder, EXPORT_ORDER_STATUSES, AgriDomainError } from "@/lib/agriculture";
 import { agriActor } from "@/lib/agriculture/http";
 
 const Schema = z.object({
-  targetStatus: z.string().min(1),
-});
+  targetStatus: z.string().transform((value) => value.toUpperCase()).pipe(z.enum(EXPORT_ORDER_STATUSES)),
+}).strict();
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

@@ -97,6 +97,29 @@ describe.skipIf(!available)("Agriculture OS API over HTTP", () => {
     expect(res.status).toBe(403);
   });
 
+  it("livestock writes reject invalid herd counts, event dates and costs", async () => {
+    const invalidHerd = await apiPost(
+      "/api/v1/agriculture/livestock",
+      { farmId: "missing-farm", code: `${RUN}BAD`, name: "Invalid herd", headCount: -1 },
+      { cookie: opsCookie },
+    );
+    expect(invalidHerd.status).toBe(422);
+
+    const invalidDate = await apiPost(
+      "/api/v1/agriculture/livestock/events",
+      { herdId: "missing-herd", eventType: "BIRTH", eventDate: "2026-02-30", headCount: 1 },
+      { cookie: opsCookie },
+    );
+    expect(invalidDate.status).toBe(422);
+
+    const invalidCost = await apiPost(
+      "/api/v1/agriculture/livestock/events",
+      { herdId: "missing-herd", eventType: "TREATMENT", eventDate: "2026-12-08", headCount: 1, cost: "-0.01" },
+      { cookie: opsCookie },
+    );
+    expect(invalidCost.status).toBe(422);
+  });
+
   it("CEO reads the dashboard with CAP_POSTING LOCKED", async () => {
     const res = await apiGetJson("/api/v1/agriculture/dashboard", { cookie: ceoCookie });
     expect(res.status).toBe(200);
@@ -221,21 +244,74 @@ describe.skipIf(!available)("Agriculture OS API over HTTP", () => {
     expect(body.explanation).toMatch(/SIMULATION/i);
   });
 
-  it("sync envelope replay is 200; first accept is 201", async () => {
-    const envelopeId = `${RUN}ENV0001`;
+  it("sync envelope applies exactly one harvest and replays the same result", async () => {
+    const farm = await apiPost(
+      "/api/v1/agriculture/farms",
+      {
+        legalEntityId: "LEN_BEYU_AGRI_LTD",
+        code: `${RUN}SF`,
+        name: "Offline sync farm",
+        countryCode: "TZ",
+      },
+      { cookie: opsCookie },
+    );
+    expect(farm.status).toBe(201);
+    const field = await apiPost(
+      "/api/v1/agriculture/fields",
+      { farmId: (farm.body as { id: string }).id, code: `${RUN}SFL`, name: "Offline field", areaHa: "2.00" },
+      { cookie: opsCookie },
+    );
+    expect(field.status).toBe(201);
+    const cycle = await apiPost(
+      "/api/v1/agriculture/crop-cycles",
+      {
+        fieldId: (field.body as { id: string }).id,
+        cropType: "MAIZE",
+        code: `${RUN}SCY`,
+        season: "2026-MASIKA",
+        plantingDate: "2026-03-01",
+      },
+      { cookie: opsCookie },
+    );
+    expect(cycle.status).toBe(201);
+
     const payload = {
-      envelopeId,
-      operation: "RECORD_OBSERVATION",
-      payload: { note: "offline" },
+      envelopeId: `${RUN}ENV0001`,
+      operation: "RECORD_HARVEST",
+      payload: {
+        cropCycleId: (cycle.body as { id: string }).id,
+        code: `${RUN}SHV`,
+        harvestDate: "2026-12-08",
+        quantityKg: "75.25",
+      },
       clientOccurredAt: new Date().toISOString(),
     };
     const first = await apiPost("/api/v1/agriculture/sync", payload, { cookie: opsCookie });
     expect(first.status).toBe(201);
-    expect((first.body as { replay: boolean }).replay).toBe(false);
+    expect((first.body as { replay: boolean; status: string; resultObjectType: string; resultObjectId: string; journalsPosted: boolean })).toMatchObject({
+      replay: false,
+      status: "APPLIED",
+      resultObjectType: "AGRICULTURE_HARVEST",
+      journalsPosted: false,
+    });
     const second = await apiPost("/api/v1/agriculture/sync", payload, { cookie: opsCookie });
     expect(second.status).toBe(200);
     expect((second.body as { replay: boolean }).replay).toBe(true);
-    expect((second.body as { id: string }).id).toBe((first.body as { id: string }).id);
+    expect((second.body as { resultObjectId: string }).resultObjectId).toBe((first.body as { resultObjectId: string }).resultObjectId);
+
+    const mismatch = await apiPost(
+      "/api/v1/agriculture/sync",
+      { ...payload, payload: { ...payload.payload, quantityKg: "76.00" } },
+      { cookie: opsCookie },
+    );
+    expect(mismatch.status).toBe(409);
+
+    const unsupported = await apiPost(
+      "/api/v1/agriculture/sync",
+      { ...payload, envelopeId: `${RUN}ENV0002`, operation: "RECORD_OBSERVATION" },
+      { cookie: opsCookie },
+    );
+    expect(unsupported.status).toBe(422);
   });
 
   it("capital-case POST does not create capital_requests", async () => {

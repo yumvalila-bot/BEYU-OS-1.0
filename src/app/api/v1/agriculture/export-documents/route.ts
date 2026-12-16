@@ -12,12 +12,12 @@ import { linkExportDocument, AgriDomainError } from "@/lib/agriculture";
 import { visibleAgricultureItems, agriActor } from "@/lib/agriculture/http";
 
 const CreateSchema = z.object({
-  exportOrderId: z.string().optional(),
-  shipmentId: z.string().optional(),
-  exportShipmentId: z.string().optional(),
-  documentId: z.string().min(1),
-  documentRole: z.string().min(1),
-});
+  exportOrderId: z.string().trim().min(1).max(128).optional(),
+  shipmentId: z.string().trim().min(1).max(128).optional(),
+  exportShipmentId: z.string().trim().min(1).max(128).optional(),
+  documentId: z.string().trim().min(1).max(128),
+  documentRole: z.string().trim().min(1).max(100),
+}).strict();
 
 export async function GET(request: NextRequest) {
   return guarded(

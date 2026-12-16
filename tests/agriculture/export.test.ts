@@ -74,9 +74,11 @@ describe("Agriculture OS — Food Export invariants (no DB)", () => {
     expect(src).not.toMatch(/process\.env.*SECRET|API_KEY/i);
   });
 
-  it("offline handling reuses agriculture_sync_envelopes", () => {
-    const src = readFileSync("src/lib/agriculture/export.ts", "utf8");
-    expect(src).toMatch(/syncEnvelopes|envelopeId/);
+  it("export offline entry delegates to the harvest-only sync-envelope handler", () => {
+    const src = readFileSync("src/lib/agriculture/index.ts", "utf8");
+    expect(src).toMatch(/processOfflineExportOperation/);
+    expect(src).toMatch(/acceptSyncEnvelope/);
+    expect(src).toMatch(/syncEnvelopes/);
   });
 
   it("events are EXPORT_* and never journals", () => {

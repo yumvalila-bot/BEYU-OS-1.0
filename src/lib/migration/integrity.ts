@@ -478,6 +478,15 @@ export const KNOWN_METADATA_DEBT = {
     // exercised by tests/legal/*. Registered here deliberately and visibly —
     // the reviewable act, not silent rot.
     "0104",
+    // 0105 corrects the original Agriculture foundation's RLS posture by
+    // applying FORCE to the ten 0031 tables. FORCE is policy metadata that
+    // Drizzle snapshots do not represent, and the migration changes no table,
+    // column or constraint shape; an empty snapshot would be fabricated.
+    // The journal entry is present and the migration's own catalog assertions
+    // plus tests/agriculture/rls.test.ts verify ENABLE + FORCE and the canonical
+    // USING/WITH CHECK policies. This is an explicitly acknowledged, reviewable
+    // policy-only exception—not an untracked metadata gap.
+    "0105",
   ] as string[],
   /** Journal inventory reconciled through 0048 on 2026-09-20.
    * Historical snapshots remain absent; no fabricated backdated snapshots. */

@@ -270,6 +270,14 @@ class BeyuApiClient {
     required Map<String, dynamic> payload,
     String? deviceId,
   }) async {
+    if (operation != 'RECORD_HARVEST') {
+      throw ArgumentError.value(
+        operation,
+        'operation',
+        'No Agriculture offline handler is registered for this operation',
+      );
+    }
+
     var userId = await _storage.getCachedUserId();
     var tenantId = await _storage.getCachedTenantId();
     if (userId == null || tenantId == null) {

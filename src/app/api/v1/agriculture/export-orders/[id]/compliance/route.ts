@@ -5,15 +5,15 @@
 import { z } from "zod";
 import { guarded, apiError } from "@/lib/api";
 import { NextRequest, NextResponse } from "next/server";
-import { complianceReadiness, submitComplianceCheck, applicableRequirementsForOrder, ensureComplianceChecks, AgriDomainError } from "@/lib/agriculture";
+import { complianceReadiness, submitComplianceCheck, applicableRequirementsForOrder, COMPLIANCE_SUBMISSION_STATUSES, AgriDomainError } from "@/lib/agriculture";
 import { agriActor } from "@/lib/agriculture/http";
 
 const SubmitSchema = z.object({
   requirementId: z.string().min(1),
   evidenceDocumentId: z.string().min(1).optional(),
-  status: z.string().optional(),
+  status: z.enum(COMPLIANCE_SUBMISSION_STATUSES).optional(),
   notes: z.string().optional(),
-});
+}).strict();
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -28,7 +28,6 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     },
     async (ctx) => {
       try {
-        await ensureComplianceChecks(id, ctx.principal.tenantId);
         const [readiness, applicable] = await Promise.all([
           complianceReadiness(id, ctx.principal.tenantId),
           applicableRequirementsForOrder(id, ctx.principal.tenantId),
