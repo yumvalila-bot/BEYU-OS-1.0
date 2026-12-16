@@ -591,6 +591,14 @@ export const RUNTIME_TABLE_ALLOWLIST = [
   "tax_knowledge_sources",
   "tax_obligations",
   "workforce_assignments",
+  // X10THINK healthcare (migration 0105): the ONE professional credential,
+  // competency and CPD register extending the HCM workforce chain. Runtime
+  // DML is the ordinary operational surface; evidence rows are superseded by
+  // state transition (verification_status), never deleted — see the matching
+  // NO_DELETE classification below.
+  "workforce_competencies",
+  "workforce_cpd_records",
+  "workforce_credentials",
   // ------------------------------------------------------------------
   // PR #145 continuation (migrations 0095/0096): the two outstanding
   // financial engines. Cash Waterfall registers:
@@ -906,6 +914,13 @@ export const RUNTIME_NO_DELETE_TABLES = [
   "tax_knowledge_sources",
   "tax_obligations",
   "workforce_assignments",
+  // X10THINK healthcare (migration 0105): credential verification evidence,
+  // competency assessments and CPD records are governed HCM evidence — a
+  // verification outcome is superseded by a new row/state transition, never
+  // erased. INSERT/UPDATE only for the runtime role; DELETE is withheld.
+  "workforce_competencies",
+  "workforce_cpd_records",
+  "workforce_credentials",
   // ------------------------------------------------------------------
   // PR #145 continuation (migrations 0095/0096): financial evidence is
   // amended by state transition, never withdrawn by deletion. Allocation

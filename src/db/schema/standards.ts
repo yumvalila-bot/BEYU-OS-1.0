@@ -67,6 +67,10 @@ export const STANDARDS_SOURCE_CLASSES = [
   "IFRS_SME_STANDARD",
   "PRINCIPLES_FRAMEWORK",
   "GOVERNANCE_PRINCIPLES",
+  // X10THINK healthcare digital-health register (migration 0106): health
+  // interoperability artefacts (HL7 FHIR, DICOM, WHO ICD) — metadata taxonomy
+  // only, never law.
+  "HEALTH_INTEROPERABILITY_STANDARD",
 ] as const;
 export type StandardsSourceClass = (typeof STANDARDS_SOURCE_CLASSES)[number];
 

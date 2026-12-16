@@ -24,13 +24,12 @@ describe("0086 file discipline", () => {
     };
     const entry = journal.entries.find((e) => e.idx === 86);
     expect(entry?.tag).toBe("0086_zero_cost_model_policy_and_local_embeddings");
-    // The head must be 0104 — a later migration has to update this deliberately.
-    // 0088 is the read-only enforcement half of 0087 and adds no table, column
-    // or constraint; 0104 adds the enterprise legal registry tables (fully
-    // classified in runtime-privilege-allowlist.ts). Neither touches the
-    // zero-cost policy/embedding contract asserted on 0086.
-    expect(journal.entries.at(-1)?.idx).toBe(104);
-    expect(journal.entries.at(-1)?.tag).toBe("0104_enterprise_legal_registry");
+    // The head moved again deliberately: 0105 (HCM professional-credential
+    // tables, classified in runtime-privilege-allowlist.ts) and 0106 (the
+    // digital-health register extension of the standards catalogue — no tables).
+    // Neither touches the zero-cost policy/embedding contract asserted on 0086.
+    expect(journal.entries.at(-1)?.idx).toBe(106);
+    expect(journal.entries.at(-1)?.tag).toBe("0106_health_digital_interoperability_standards");
   });
 
   it("never hides the breakpoint token inside a comment", () => {
