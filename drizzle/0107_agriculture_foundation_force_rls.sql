@@ -1,4 +1,4 @@
--- 0105 — Agriculture foundation FORCE RLS hardening
+-- 0107 — Agriculture foundation FORCE RLS hardening
 --
 -- Migration 0031 enabled RLS on the original ten Agriculture foundation
 -- tables; 0032 replaced the legacy tenant GUC predicates with the canonical

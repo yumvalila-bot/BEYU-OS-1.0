@@ -24,11 +24,12 @@ describe("0086 file discipline", () => {
     };
     const entry = journal.entries.find((e) => e.idx === 86);
     expect(entry?.tag).toBe("0086_zero_cost_model_policy_and_local_embeddings");
-    // Later migrations may be added without modifying the 0086 contract. Pin
-    // the current canonical head explicitly so any future sequence change is
-    // deliberate; 0105 only hardens Agriculture RLS and does not alter 0086.
-    expect(journal.entries.at(-1)?.idx).toBe(105);
-    expect(journal.entries.at(-1)?.tag).toBe("0105_agriculture_foundation_force_rls");
+    // The head moved again deliberately: 0105 adds the classified HCM
+    // credentials register; 0106 adds digital-health standards; 0107 only
+    // hardens FORCE RLS on existing Agriculture tables. None touches the 0086
+    // zero-cost policy/embedding contract.
+    expect(journal.entries.at(-1)?.idx).toBe(107);
+    expect(journal.entries.at(-1)?.tag).toBe("0107_agriculture_foundation_force_rls");
   });
 
   it("never hides the breakpoint token inside a comment", () => {

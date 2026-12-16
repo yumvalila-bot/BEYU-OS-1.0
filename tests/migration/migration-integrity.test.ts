@@ -140,6 +140,15 @@ describe("P2 — reconciliation against the canonical source", () => {
     expect(codes).not.toContain("JOURNAL_WITHOUT_SQL");
   });
 
+  it("the journal head timestamp advances beyond its predecessor for Drizzle migrators", () => {
+    const journal = readJournal(DRIZZLE);
+    const previous = journal.at(-2);
+    const head = journal.at(-1);
+    expect(head?.tag).toBe("0107_agriculture_foundation_force_rls");
+    if (!previous || !head) throw new Error("Migration journal requires a predecessor and a head.");
+    expect(head.when).toBeGreaterThan(previous.when);
+  });
+
   it("no UNACKNOWLEDGED discrepancy exists — the gate would fail otherwise", () => {
     const blocking = blockingIssues(result);
     expect(blocking.map((b) => `${b.code}:${b.subject}`)).toEqual([]);

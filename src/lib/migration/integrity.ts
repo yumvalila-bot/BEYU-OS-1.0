@@ -468,6 +468,17 @@ export const KNOWN_METADATA_DEBT = {
     // and tests/finance/investment-waterfall.test.ts exercises both tables
     // through the release path (escrow holds, clawback offsets).
     "0097",
+    // 0106 is the X10THINK healthcare digital-interoperability standards seed
+    // (standards_catalogue rows only + one CHECK-constraint vocabulary
+    // extension on source_class, the documented 0089 pattern). It creates no
+    // table, adds no column and defines no new constraint, so the resulting
+    // table-level state is IDENTICAL to 0105 — scripts/migration/snapshot.ts
+    // correctly refuses to write an empty snapshot. Registered here for the
+    // same documented reason as 0084–0097 and 0104: the journal entry and the
+    // ledger checksum are both present and verified. What verifies the data is
+    // tests/compliance/standards-framework.test.ts (parity of the compiled
+    // catalogue against BOTH migration files) plus scripts/migration/schema-drift.ts.
+    "0106",
     // 0104 is the X10THINK enterprise legal registry (legal_document_registry,
     // legal_document_transitions, smart_contract_legal_links,
     // blockchain_network_governance + enums + tenant RLS + network seed).
@@ -476,9 +487,12 @@ export const KNOWN_METADATA_DEBT = {
     // scripts/runtime-privilege-allowlist.ts; the applied DDL is verified
     // against src/db/schema by scripts/migration/schema-drift.ts (green) and
     // exercised by tests/legal/*. Registered here deliberately and visibly —
-    // the reviewable act, not silent rot.
+    // the reviewable act, not silent rot. NOTE: migration 0105's full-schema
+    // snapshot (chained from 0103) captures these tables as part of the
+    // current schema representation; the 0104 debt entry remains because no
+    // snapshot was generated FOR 0104 itself.
     "0104",
-    // 0105 corrects the original Agriculture foundation's RLS posture by
+    // 0107 corrects the original Agriculture foundation's RLS posture by
     // applying FORCE to the ten 0031 tables. FORCE is policy metadata that
     // Drizzle snapshots do not represent, and the migration changes no table,
     // column or constraint shape; an empty snapshot would be fabricated.
@@ -486,7 +500,7 @@ export const KNOWN_METADATA_DEBT = {
     // plus tests/agriculture/rls.test.ts verify ENABLE + FORCE and the canonical
     // USING/WITH CHECK policies. This is an explicitly acknowledged, reviewable
     // policy-only exception—not an untracked metadata gap.
-    "0105",
+    "0107",
   ] as string[],
   /** Journal inventory reconciled through 0048 on 2026-09-20.
    * Historical snapshots remain absent; no fabricated backdated snapshots. */

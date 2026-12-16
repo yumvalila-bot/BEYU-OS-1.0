@@ -49,9 +49,9 @@ const BOOTSTRAP_PASSWORD_VALUE = BOOTSTRAP_PASSWORD;
 
 async function main() {
   /* ---------------- reference data ---------------- */
-  // Healthcare standards, ISO, NABH and WHO normative catalogue.
-  // Mirrors drizzle/0087_standards_accreditation_framework.sql seeds; the
-  // database migration is authoritative — this re-seeds the same 28 rows for
+  // Healthcare standards, ISO, NABH, WHO and (migration 0106) digital health
+  // interoperability catalogue. Mirrors drizzle/0087 and drizzle/0106 seeds;
+  // the database migrations are authoritative — this re-seeds the 34 rows for
   // environments bootstrapped from an empty schema, idempotently.
   await adminDb
     .insert(s.standardsCatalogue)
