@@ -5,24 +5,12 @@
  * Recording a harvest emits HARVEST_RECORDED. It never posts a journal.
  */
 import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
 import { guarded } from "@/lib/api";
 import { listHarvests, recordHarvest } from "@/lib/agriculture";
 import { agriActor, agriErrorResponse, visibleAgricultureItems } from "@/lib/agriculture/http";
+import { recordHarvestSchema } from "@/lib/agriculture/validation";
 
-const RecordHarvestSchema = z.object({
-  cropCycleId: z.string().min(1),
-  code: z.string().min(1).max(50),
-  harvestDate: z.string().min(1),
-  quantityKg: z.string().min(1),
-  qualityGrade: z.enum(["A", "B", "C", "REJECTED"]).optional(),
-  moistureContent: z.string().optional(),
-  harvestedBy: z.string().optional(),
-  storageLocation: z.string().optional(),
-  notes: z.string().optional(),
-  unit: z.string().optional(),
-  batchCode: z.string().optional(),
-});
+const RecordHarvestSchema = recordHarvestSchema;
 
 export async function GET(request: NextRequest) {
   return guarded(

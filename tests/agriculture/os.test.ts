@@ -9,6 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
+  auditLog,
   capitalCases,
   capitalRequests,
   cropCycles,
@@ -18,6 +19,9 @@ import {
   governanceCapabilityRegistry,
   harvests,
   journalEntries,
+  livestockEvents,
+  livestockHerds,
+  livestockTypes,
   legalEntities,
   syncEnvelopes,
   whatIfRuns,
@@ -31,8 +35,12 @@ import {
   createCropCycle,
   createFarm,
   createField,
+  createHerd,
+  getHerd,
   listFarms,
+  processOfflineExportOperation,
   recordHarvest,
+  recordLivestockEvent,
   runWhatIf,
   type AgriActor,
 } from "@/lib/agriculture";
@@ -46,6 +54,11 @@ import { withTenantDatabaseContext } from "@/lib/tenant-scope";
 import { seededPrincipal } from "../noelia/db-fixtures";
 
 const RUN = `AGR${Date.now()}`;
+
+/** Successful sync fixtures are anchored to test execution, not a date that ages past policy. */
+function recentClientOccurredAt(): string {
+  return new Date(Date.now() - 60_000).toISOString();
+}
 
 async function tableCount(table: typeof journalEntries | typeof capitalRequests | typeof enterpriseEvents): Promise<number> {
   const [row] = await db.select({ n: sql<number>`count(*)::int` }).from(table);
@@ -100,6 +113,8 @@ describe("Agriculture OS — harvest never journals", () => {
   let tenantId: string;
   let farmId: string;
   let cycleId: string;
+  let herdId: string | undefined;
+  let herdTypeId: string | undefined;
 
   beforeAll(async () => {
     const agriOps = await seededPrincipal("agri.ops@beyu.os");
@@ -147,6 +162,11 @@ describe("Agriculture OS — harvest never journals", () => {
   });
 
   afterAll(async () => {
+    if (herdId) {
+      await db.delete(livestockEvents).where(eq(livestockEvents.herdId, herdId));
+      await db.delete(livestockHerds).where(eq(livestockHerds.id, herdId));
+      if (herdTypeId) await db.delete(livestockTypes).where(eq(livestockTypes.id, herdTypeId));
+    }
     if (!cycleId) return;
     const harvestRows = await db
       .select({ id: harvests.id })
@@ -195,6 +215,133 @@ describe("Agriculture OS — harvest never journals", () => {
 
     expect(await tableCount(journalEntries)).toBe(journalsBefore);
     expect(await tableCount(capitalRequests)).toBe(capitalBefore);
+  });
+
+  it("livestock events update counts by movement semantics and reject ambiguous transfers", async () => {
+    await expect(createHerd({
+      tenantId,
+      farmId,
+      species: `${RUN}_CATTLE`,
+      code: `${RUN}HRNEG`,
+      name: "Invalid negative herd",
+      headCount: -1,
+    }, actor)).rejects.toMatchObject({ code: "INVALID_STATE" });
+    await expect(createHerd({
+      tenantId,
+      farmId,
+      species: `${RUN}_CATTLE`,
+      code: `${RUN}HROVER`,
+      name: "Invalid oversized herd",
+      headCount: 2_147_483_648,
+    }, actor)).rejects.toMatchObject({ code: "INVALID_STATE" });
+
+    const created = await createHerd(
+      {
+        tenantId,
+        farmId,
+        species: `${RUN}_CATTLE`,
+        code: `${RUN}HR`,
+        name: "Test herd",
+        headCount: 10,
+      },
+      actor,
+    );
+    herdId = created.id;
+    herdTypeId = created.livestockTypeId;
+
+    await recordLivestockEvent(
+      { tenantId, herdId, eventType: "BIRTH", eventDate: "2026-12-08", headCount: 2 },
+      actor,
+    );
+    await recordLivestockEvent(
+      { tenantId, herdId, eventType: "SALE", eventDate: "2026-12-08", headCount: 3 },
+      actor,
+    );
+    await recordLivestockEvent(
+      { tenantId, herdId, eventType: "TREATMENT", eventDate: "2026-12-08", headCount: 9 },
+      actor,
+    );
+    expect((await getHerd(herdId, tenantId))?.headCount).toBe(9);
+
+    const eventsBeforeRejectedWrites = await db
+      .select({ id: livestockEvents.id })
+      .from(livestockEvents)
+      .where(eq(livestockEvents.herdId, herdId));
+    await expect(
+      recordLivestockEvent(
+        { tenantId, herdId, eventType: "DEATH", eventDate: "2026-12-08", headCount: 10 },
+        actor,
+      ),
+    ).rejects.toMatchObject({ code: "INVALID_STATE" });
+    await expect(
+      recordLivestockEvent(
+        { tenantId, herdId, eventType: "TRANSFER", eventDate: "2026-12-08", headCount: 1 },
+        actor,
+      ),
+    ).rejects.toMatchObject({ code: "INVALID_STATE" });
+    await expect(
+      recordLivestockEvent(
+        { tenantId, herdId, eventType: "BIRTH", eventDate: "2026-12-08", headCount: 2_147_483_648 },
+        actor,
+      ),
+    ).rejects.toMatchObject({ code: "INVALID_STATE" });
+    await expect(
+      recordLivestockEvent(
+        { tenantId, herdId, eventType: "TREATMENT", eventDate: "2026-12-08", headCount: 1, cost: "-0.01" },
+        actor,
+      ),
+    ).rejects.toMatchObject({ code: "INVALID_STATE" });
+    await expect(
+      recordLivestockEvent(
+        { tenantId, herdId, eventType: "TREATMENT", eventDate: "2026-12-08", headCount: 1, cost: "1.001" },
+        actor,
+      ),
+    ).rejects.toMatchObject({ code: "INVALID_STATE" });
+    const eventsAfterRejectedWrites = await db
+      .select({ id: livestockEvents.id })
+      .from(livestockEvents)
+      .where(eq(livestockEvents.herdId, herdId));
+    expect(eventsAfterRejectedWrites).toHaveLength(eventsBeforeRejectedWrites.length);
+    expect((await getHerd(herdId, tenantId))?.headCount).toBe(9);
+
+    await Promise.all([
+      recordLivestockEvent(
+        { tenantId, herdId, eventType: "BIRTH", eventDate: "2026-12-08", headCount: 1 },
+        actor,
+      ),
+      recordLivestockEvent(
+        { tenantId, herdId, eventType: "BIRTH", eventDate: "2026-12-08", headCount: 1 },
+        actor,
+      ),
+    ]);
+    expect((await getHerd(herdId, tenantId))?.headCount).toBe(11);
+  });
+
+  it("recordHarvest rejects invalid dates, non-positive quantities and unsupported units", async () => {
+    await expect(
+      recordHarvest(
+        { tenantId, cropCycleId: cycleId, code: `${RUN}BAD1`, harvestDate: "2026-02-30", quantityKg: "1.00" },
+        actor,
+      ),
+    ).rejects.toMatchObject({ code: "INVALID_STATE" });
+    await expect(
+      recordHarvest(
+        { tenantId, cropCycleId: cycleId, code: `${RUN}BAD2`, harvestDate: "2026-12-08", quantityKg: "0" },
+        actor,
+      ),
+    ).rejects.toMatchObject({ code: "INVALID_STATE" });
+    await expect(
+      recordHarvest(
+        { tenantId, cropCycleId: cycleId, code: `${RUN}BAD3`, harvestDate: "2026-12-08", quantityKg: "1.001" },
+        actor,
+      ),
+    ).rejects.toMatchObject({ code: "INVALID_STATE" });
+    await expect(
+      recordHarvest(
+        { tenantId, cropCycleId: cycleId, code: `${RUN}BAD4`, harvestDate: "2026-12-08", quantityKg: "1.00", unit: "BAG" },
+        actor,
+      ),
+    ).rejects.toMatchObject({ code: "INVALID_STATE" });
   });
 
   it("recordHarvest without an actor writes the row and skips the event", async () => {
@@ -308,6 +455,56 @@ describe("Agriculture OS — identity, tenant, entity, country isolation", () =>
 });
 
 describe("Agriculture OS — capital cases, what-if, sync, CAP_POSTING", () => {
+  let syncTenantId: string;
+  let syncCycleId: string;
+  let syncFarmId: string;
+  let syncFieldId: string;
+
+  beforeAll(async () => {
+    const agriOps = await seededPrincipal("agri.ops@beyu.os");
+    syncTenantId = agriOps.tenantId;
+    const actor: AgriActor = { tenantId: agriOps.tenantId, userId: agriOps.userId, traceId: `TRACEAGR${Date.now()}` };
+    const [entity] = await db
+      .select({ id: legalEntities.id })
+      .from(legalEntities)
+      .where(eq(legalEntities.code, "BEYU-AGR"))
+      .limit(1);
+    const farm = await createFarm(
+      { tenantId: syncTenantId, legalEntityId: entity.id, code: `${RUN}SF`, name: "Sync test farm", countryCode: "TZ" },
+      actor,
+    );
+    syncFarmId = farm.id;
+    const field = await createField(
+      { tenantId: syncTenantId, farmId: farm.id, code: `${RUN}SFL`, name: "Sync test field", areaHa: "3.00" },
+      actor,
+    );
+    syncFieldId = field.id;
+    const cycle = await createCropCycle(
+      {
+        tenantId: syncTenantId,
+        fieldId: field.id,
+        cropType: "MAIZE",
+        code: `${RUN}SCY`,
+        season: "2026-MASIKA",
+        plantingDate: "2026-03-01",
+      },
+      actor,
+    );
+    syncCycleId = cycle.id;
+  });
+
+  afterAll(async () => {
+    if (!syncCycleId) return;
+    const rows = await db.select({ id: harvests.id }).from(harvests).where(eq(harvests.cropCycleId, syncCycleId));
+    for (const row of rows) {
+      await db.delete(yieldRecords).where(eq(yieldRecords.harvestId, row.id));
+      await db.delete(harvests).where(eq(harvests.id, row.id));
+    }
+    await db.delete(cropCycles).where(eq(cropCycles.id, syncCycleId));
+    await db.delete(fields).where(eq(fields.id, syncFieldId));
+    await db.delete(farms).where(eq(farms.id, syncFarmId));
+  });
+
   it("createCapitalCase does not insert capital_requests and reports CAP_POSTING LOCKED", async () => {
     const agriOps = await seededPrincipal("agri.ops@beyu.os");
     const actor: AgriActor = { tenantId: agriOps.tenantId, userId: agriOps.userId, traceId: `TRACEAGR${Date.now()}` };
@@ -330,6 +527,12 @@ describe("Agriculture OS — capital cases, what-if, sync, CAP_POSTING", () => {
 
   it("what-if is SIMULATION / SCENARIO and never financial truth", async () => {
     const ceo = await seededPrincipal("ceo@beyu.os");
+    const actor: AgriActor = { tenantId: ceo.tenantId, userId: ceo.userId, traceId: `TRACEAGR${Date.now()}` };
+    await expect(runWhatIf({
+      tenantId: ceo.tenantId,
+      title: `${RUN} invalid scenario`,
+      areaHa: -1,
+    }, actor)).rejects.toMatchObject({ code: "INVALID_STATE" });
     const result = await runWhatIf(
       { tenantId: ceo.tenantId, title: `${RUN} rainfall`, areaHa: 10, yieldKgPerHa: 2000, rainfallMm: 400 },
       { tenantId: ceo.tenantId, userId: ceo.userId, traceId: `TRACEAGR${Date.now()}` },
@@ -342,34 +545,201 @@ describe("Agriculture OS — capital cases, what-if, sync, CAP_POSTING", () => {
     expect(row.basis).toBe("SIMULATION");
   });
 
-  it("sync envelope is idempotent: first accept, replay returns the same id", async () => {
+  it("sync envelope atomically records one harvest and replays the committed result", async () => {
     const agriOps = await seededPrincipal("agri.ops@beyu.os");
     const actor: AgriActor = { tenantId: agriOps.tenantId, userId: agriOps.userId, traceId: `TRACEAGR${Date.now()}` };
-    const envelopeId = `${RUN}ENV0001`;
-    const first = await acceptSyncEnvelope(
-      {
-        tenantId: agriOps.tenantId,
-        envelopeId,
-        operation: "RECORD_HARVEST",
-        payload: { code: `${RUN}OFF` },
-        clientOccurredAt: new Date().toISOString(),
+    const envelope = {
+      tenantId: agriOps.tenantId,
+      envelopeId: `${RUN}ENV0001`,
+      operation: "RECORD_HARVEST",
+      payload: {
+        cropCycleId: syncCycleId,
+        code: `${RUN}OFF`,
+        harvestDate: "2026-12-08",
+        quantityKg: "12.50",
+        unit: "KG",
       },
-      actor,
-    );
+      clientOccurredAt: recentClientOccurredAt(),
+    };
+    const first = await processOfflineExportOperation(envelope, actor);
+    if (first.replay) throw new Error("The first sync request must apply the harvest");
     expect(first.replay).toBe(false);
-    expect(first.status).toBe("ACCEPTED");
-    const second = await acceptSyncEnvelope(
-      {
-        tenantId: agriOps.tenantId,
-        envelopeId,
-        operation: "RECORD_HARVEST",
-        payload: { code: `${RUN}OFF` },
-        clientOccurredAt: new Date().toISOString(),
-      },
-      actor,
-    );
+    expect(first.status).toBe("APPLIED");
+    expect(first.resultObjectType).toBe("AGRICULTURE_HARVEST");
+    expect(first.journalsPosted).toBe(false);
+
+    const second = await acceptSyncEnvelope(envelope, actor);
+    if (!second.replay) throw new Error("The second sync request must replay the committed result");
     expect(second.replay).toBe(true);
     expect(second.id).toBe(first.id);
+    expect(second.resultObjectId).toBe(first.resultObjectId);
+
+    const rows = await db.select().from(harvests).where(eq(harvests.code, `${RUN}OFF`));
+    expect(rows).toHaveLength(1);
+    expect(rows[0].id).toBe(first.resultObjectId);
+  });
+
+  it("failed sync event append rolls back the envelope, harvest, yield, and preceding audit", async () => {
+    const agriOps = await seededPrincipal("agri.ops@beyu.os");
+    const envelope = {
+      tenantId: agriOps.tenantId,
+      envelopeId: `${RUN}ENVROLLBACK`,
+      operation: "RECORD_HARVEST",
+      payload: {
+        cropCycleId: syncCycleId,
+        code: `${RUN}ROLLBACKHV`,
+        harvestDate: "2026-12-08",
+        quantityKg: "3.25",
+        unit: "KG",
+      },
+      clientOccurredAt: recentClientOccurredAt(),
+    };
+
+    await expect(acceptSyncEnvelope(envelope, {
+      tenantId: agriOps.tenantId,
+      userId: agriOps.userId,
+      traceId: "",
+    })).rejects.toMatchObject({ name: "InteroperabilityContractError", field: "traceId" });
+
+    const [storedEnvelope] = await db
+      .select({ id: syncEnvelopes.id })
+      .from(syncEnvelopes)
+      .where(and(
+        eq(syncEnvelopes.tenantId, agriOps.tenantId),
+        eq(syncEnvelopes.envelopeId, envelope.envelopeId),
+      ))
+      .limit(1);
+    const [storedHarvest] = await db
+      .select({ id: harvests.id })
+      .from(harvests)
+      .where(and(eq(harvests.tenantId, agriOps.tenantId), eq(harvests.code, envelope.payload.code)))
+      .limit(1);
+    const [storedYield] = storedHarvest
+      ? await db.select({ id: yieldRecords.id }).from(yieldRecords).where(eq(yieldRecords.harvestId, storedHarvest.id)).limit(1)
+      : [];
+    const [storedAudit] = await db
+      .select({ id: auditLog.id })
+      .from(auditLog)
+      .where(and(
+        eq(auditLog.tenantId, agriOps.tenantId),
+        eq(auditLog.action, "agriculture.harvests.record"),
+        sql`${auditLog.newValue}->>'code' = ${envelope.payload.code}`,
+      ))
+      .limit(1);
+    const [storedEvent] = await db
+      .select({ id: enterpriseEvents.id })
+      .from(enterpriseEvents)
+      .where(and(
+        eq(enterpriseEvents.tenantId, agriOps.tenantId),
+        eq(enterpriseEvents.type, "HARVEST_RECORDED"),
+        sql`${enterpriseEvents.payload}->>'code' = ${envelope.payload.code}`,
+      ))
+      .limit(1);
+
+    expect(storedEnvelope).toBeUndefined();
+    expect(storedHarvest).toBeUndefined();
+    expect(storedYield).toBeUndefined();
+    expect(storedAudit).toBeUndefined();
+    expect(storedEvent).toBeUndefined();
+  });
+
+  it("stale offline envelopes are audited, retained as rejected, and never apply a harvest", async () => {
+    const agriOps = await seededPrincipal("agri.ops@beyu.os");
+    const actor: AgriActor = { tenantId: agriOps.tenantId, userId: agriOps.userId, traceId: `TRACEAGR${Date.now()}` };
+    const envelope = {
+      tenantId: agriOps.tenantId,
+      envelopeId: `${RUN}ENVSTALE`,
+      operation: "RECORD_HARVEST",
+      payload: {
+        cropCycleId: syncCycleId,
+        code: `${RUN}STALEHV`,
+        harvestDate: "2026-12-08",
+        quantityKg: "2.00",
+      },
+      clientOccurredAt: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString(),
+    };
+
+    await expect(processOfflineExportOperation(envelope, actor))
+      .rejects.toMatchObject({ code: "INVALID_STATE" });
+    const [storedEnvelope] = await db
+      .select()
+      .from(syncEnvelopes)
+      .where(and(
+        eq(syncEnvelopes.tenantId, agriOps.tenantId),
+        eq(syncEnvelopes.envelopeId, envelope.envelopeId),
+      ));
+    expect(storedEnvelope).toMatchObject({
+      status: "REJECTED_STALE",
+      conflictReason: "Operation older than 7 days",
+      actorUserId: agriOps.userId,
+    });
+    const staleHarvests = await db
+      .select()
+      .from(harvests)
+      .where(and(eq(harvests.tenantId, agriOps.tenantId), eq(harvests.code, `${RUN}STALEHV`)));
+    expect(staleHarvests).toHaveLength(0);
+    await expect(processOfflineExportOperation(envelope, actor))
+      .rejects.toMatchObject({ code: "INVALID_STATE" });
+  });
+
+  it("sync envelope rejects content changes and unsupported operations", async () => {
+    const agriOps = await seededPrincipal("agri.ops@beyu.os");
+    const actor: AgriActor = { tenantId: agriOps.tenantId, userId: agriOps.userId, traceId: `TRACEAGR${Date.now()}` };
+    const envelope = {
+      tenantId: agriOps.tenantId,
+      envelopeId: `${RUN}ENV0002`,
+      operation: "RECORD_HARVEST",
+      payload: {
+        cropCycleId: syncCycleId,
+        code: `${RUN}OFF2`,
+        harvestDate: "2026-12-08",
+        quantityKg: "1.00",
+      },
+      clientOccurredAt: recentClientOccurredAt(),
+    };
+    await acceptSyncEnvelope(envelope, actor);
+    await expect(
+      acceptSyncEnvelope({ ...envelope, payload: { ...envelope.payload, quantityKg: "2.00" } }, actor),
+    ).rejects.toMatchObject({ code: "SYNC_CONFLICT" });
+    await expect(
+      acceptSyncEnvelope({ ...envelope, envelopeId: `${RUN}ENV0003`, operation: "RECORD_OBSERVATION" }, actor),
+    ).rejects.toMatchObject({ code: "INVALID_STATE" });
+    await expect(processOfflineExportOperation({
+      ...envelope,
+      envelopeId: `${RUN}ENV0005`,
+      operation: "CREATE_EXPORT_ORDER",
+      payload: {},
+    }, actor)).rejects.toMatchObject({ code: "INVALID_STATE" });
+    await expect(acceptSyncEnvelope({
+      ...envelope,
+      envelopeId: `${RUN}ENV0006`,
+      clientOccurredAt: new Date(Date.now() + 6 * 60 * 1000).toISOString(),
+    }, actor)).rejects.toMatchObject({ code: "INVALID_STATE" });
+  });
+
+  it("concurrent retries with one envelope ID produce one harvest", async () => {
+    const agriOps = await seededPrincipal("agri.ops@beyu.os");
+    const actor: AgriActor = { tenantId: agriOps.tenantId, userId: agriOps.userId, traceId: `TRACEAGR${Date.now()}` };
+    const envelope = {
+      tenantId: agriOps.tenantId,
+      envelopeId: `${RUN}ENV0004`,
+      operation: "RECORD_HARVEST",
+      payload: {
+        cropCycleId: syncCycleId,
+        code: `${RUN}OFF3`,
+        harvestDate: "2026-12-08",
+        quantityKg: "2.50",
+      },
+      clientOccurredAt: recentClientOccurredAt(),
+    };
+    const [first, second] = await Promise.all([
+      acceptSyncEnvelope(envelope, actor),
+      acceptSyncEnvelope(envelope, actor),
+    ]);
+    expect([first.replay, second.replay].sort()).toEqual([false, true]);
+    expect(first.resultObjectId).toBe(second.resultObjectId);
+    const rows = await db.select().from(harvests).where(eq(harvests.code, `${RUN}OFF3`));
+    expect(rows).toHaveLength(1);
   });
 
   it("CAP_POSTING remains LOCKED after agriculture mutations", async () => {

@@ -280,33 +280,58 @@ The reflex is to make teardown succeed. Both available routes were rejected:
 - **Leave the rows and add them to an allowlist.** The corpus is evidence. A test
   that permanently adds to it changes what the institution knows.
 
-### Fix
+### Original fix
 
-The suite no longer writes to `knowledge_sources` at all.
+The original corrective version stopped committing fixture rows to
+`knowledge_sources` and read the seeded corpus (218 authoritative rows spanning
+PUBLIC → HIGHLY_RESTRICTED in the database snapshot used for that remediation).
+It also wrote only derived rows to `noelia_knowledge_embeddings`, tracked their
+individual `NKE` ids, and removed those rows in `afterAll`. A blanket delete by
+`source_id` would have destroyed vectors produced by the real indexer.
 
-- It reads the **real, seeded corpus** (218 authoritative rows spanning PUBLIC →
-  HIGHLY_RESTRICTED) and asserts the real authorization gate against real data.
-- The only rows it creates are in `noelia_knowledge_embeddings` — derived data,
-  keyed by `NKE` ids — and `afterAll` removes exactly those ids it recorded. A
-  blanket delete by `source_id` would destroy vectors produced by the real indexer,
-  so the ids are tracked individually.
-- The 40 leaked rows were removed as the table owner, in a transaction, with the
-  trigger disabled for the duration and **re-armed and verified from
-  `pg_trigger.tgenabled` before commit** — not by testing a no-op DELETE, which
-  never fires a row trigger and therefore proves nothing.
+The 40 leaked rows were removed as the table owner, in a transaction, with the
+trigger disabled for the duration and **re-armed and verified from
+`pg_trigger.tgenabled` before commit** — not by testing a no-op DELETE, which
+never fires a row trigger and therefore proves nothing. The trigger was verified
+live (`55000` on a real row).
 
-Corpus verified back to 218 rows; trigger verified live (`55000` on a real row).
+### Fresh-seed reproduction and current fix
+
+A clean migration plus `npm run seed` does not reproduce that 218-row corpus.
+The current seed inserts five `KN-*` records; because migration 0075 changed the
+`authority_status` default to `UNDER_REVIEW`, and the seed omits both that field
+and an explicit tenant scope, all five are `UNDER_REVIEW`, `GLOBAL`, and have a
+null `tenant_id`. None can satisfy the retrieval suite's positive-source query
+(which also requires a non-null tenant for vector indexing). The governance
+principal itself is not the problem: its canonical global assignment resolves
+all seven seeded tenant IDs.
+
+`tests/noelia/memory-integration.test.ts` independently inserts seven
+`AUTHORITATIVE`, tenant-scoped rows and retains them in CI's disposable database.
+That made `knowledge-retrieval.test.ts` pass or fail depending on whether the
+parallel file-level suite had inserted its fixtures first. It was an undeclared
+cross-suite dependency, not a reliable seed contract.
+
+The retrieval/indexing tests now create a synthetic tenant-scoped source under
+the privileged test role **inside an outer transaction that is always rolled
+back** after the assertions. Nested tenant-context calls use that same
+connection; neither the source nor its derived embeddings are committed or
+visible to another test connection. `afterAll` asserts that no `KRET-<run>-*`
+source escaped the rollback. This never attempts a DELETE and never disables the
+immutability trigger. The remaining authorization checks continue to read the
+real corpus.
 
 ### The rule this adds
 
-> A table protected by an immutability trigger is **not** available as a test
-> fixture store, and a test must never disable the protection to tidy up. Such a
-> table is read-only input to a test; derived tables are what tests may own.
+> A table protected by an immutability trigger is **not** a persistent test
+> fixture store, and a test must never disable the protection to tidy up. A
+> content-dependent test may use a fixture only in an explicitly documented,
+> rollback-only transaction or a dedicated disposable database; it must never
+> commit synthetic evidence to the institutional corpus.
 
-Any future suite that needs known content in `knowledge_sources` must route through
-the governed `knowledge.ingest` → `knowledge.publish` action flow or use a
-disposable database — and must say so in its header, because the temptation to
-`insert into knowledge_sources` is otherwise overwhelming.
+Tests that need committed, governed content must route through the approved
+`knowledge.ingest` → `knowledge.publish` action flow. Any rollback-only or
+external disposable-database strategy must be stated in the suite header.
 
 ---
 

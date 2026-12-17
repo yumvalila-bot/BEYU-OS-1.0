@@ -24,12 +24,12 @@ describe("0086 file discipline", () => {
     };
     const entry = journal.entries.find((e) => e.idx === 86);
     expect(entry?.tag).toBe("0086_zero_cost_model_policy_and_local_embeddings");
-    // The head moved again deliberately: 0105 (HCM professional-credential
-    // tables, classified in runtime-privilege-allowlist.ts) and 0106 (the
-    // digital-health register extension of the standards catalogue — no tables).
-    // Neither touches the zero-cost policy/embedding contract asserted on 0086.
-    expect(journal.entries.at(-1)?.idx).toBe(106);
-    expect(journal.entries.at(-1)?.tag).toBe("0106_health_digital_interoperability_standards");
+    // The head moved again deliberately: 0105 adds the classified HCM
+    // credentials register; 0106 adds digital-health standards; 0107 only
+    // hardens FORCE RLS on existing Agriculture tables. None touches the 0086
+    // zero-cost policy/embedding contract.
+    expect(journal.entries.at(-1)?.idx).toBe(107);
+    expect(journal.entries.at(-1)?.tag).toBe("0107_agriculture_foundation_force_rls");
   });
 
   it("never hides the breakpoint token inside a comment", () => {

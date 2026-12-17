@@ -410,7 +410,8 @@ describe("7. one application, one registry, one Noelia, no duplicate identities"
     // and the directory check below still proves no such migration exists. The
     // head is named explicitly so any new migration must update this test
     // deliberately — which is what this line records.
-    expect(journal.entries.at(-1)?.tag).toBe("0106_health_digital_interoperability_standards");
+    // 0107 is Agriculture RLS hardening only; it adds no host architecture.
+    expect(journal.entries.at(-1)?.tag).toBe("0107_agriculture_foundation_force_rls");
     expect(readdirSync(path.join(ROOT, "drizzle")).some((f) => /domain|subdomain|host/i.test(f) && f > "0074")).toBe(false);
   });
 

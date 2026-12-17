@@ -8,7 +8,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import * as s from "@/db/schema";
 import { and, eq } from "drizzle-orm";
-import { createExportShipment, transitionExportShipment, AgriDomainError } from "@/lib/agriculture";
+import { createExportShipment, transitionExportShipment, EXPORT_SHIPMENT_STATUSES, AgriDomainError } from "@/lib/agriculture";
 import { visibleAgricultureItems, agriActor } from "@/lib/agriculture/http";
 
 const CreateSchema = z.object({
@@ -19,12 +19,12 @@ const CreateSchema = z.object({
   destinationText: z.string().optional(),
   transportMode: z.string().optional(),
   commercialTerms: z.string().optional(),
-});
+}).strict();
 
 const TransitionSchema = z.object({
   exportShipmentId: z.string().min(1),
-  targetStatus: z.string().min(1),
-});
+  targetStatus: z.string().transform((value) => value.toUpperCase()).pipe(z.enum(EXPORT_SHIPMENT_STATUSES)),
+}).strict();
 
 export async function GET(request: NextRequest) {
   return guarded(
@@ -58,10 +58,14 @@ export async function POST(request: NextRequest) {
     async (ctx) => {
       try {
         const raw = await request.json();
-        // Detect if it's a transition request (has exportShipmentId + targetStatus) vs create
-        if (raw.exportShipmentId && raw.targetStatus) {
-          const parsed = TransitionSchema.parse(raw);
-          const result = await transitionExportShipment(parsed.exportShipmentId, ctx.principal.tenantId, parsed.targetStatus.toUpperCase(), agriActor(ctx));
+        const transition = TransitionSchema.safeParse(raw);
+        if (transition.success) {
+          const result = await transitionExportShipment(
+            transition.data.exportShipmentId,
+            ctx.principal.tenantId,
+            transition.data.targetStatus,
+            agriActor(ctx),
+          );
           return NextResponse.json(result);
         }
         const body = CreateSchema.parse(raw);

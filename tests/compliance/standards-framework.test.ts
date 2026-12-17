@@ -318,8 +318,10 @@ describe("migration 0087 — discipline and boundary enforcement", () => {
     // migration was added; the discipline assertions below still target 0087,
     // which 0088 does not modify. 0105 (HCM credentials, no standards content)
     // and 0106 (the digital-health register extension of this catalogue) moved
-    // the journal head again — the assertions remain valid for 0087.
-    expect(journal.entries.at(-1)?.tag).toBe("0106_health_digital_interoperability_standards");
+    // the journal head again. 0107 hardens FORCE RLS on existing Agriculture
+    // tables and does not modify the standards migrations; the assertions remain
+    // valid for 0087.
+    expect(journal.entries.at(-1)?.tag).toBe("0107_agriculture_foundation_force_rls");
   });
 
   it("every statement ends with exactly one statement-breakpoint and no comment carries one", () => {

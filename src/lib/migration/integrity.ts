@@ -492,6 +492,15 @@ export const KNOWN_METADATA_DEBT = {
     // current schema representation; the 0104 debt entry remains because no
     // snapshot was generated FOR 0104 itself.
     "0104",
+    // 0107 corrects the original Agriculture foundation's RLS posture by
+    // applying FORCE to the ten 0031 tables. FORCE is policy metadata that
+    // Drizzle snapshots do not represent, and the migration changes no table,
+    // column or constraint shape; an empty snapshot would be fabricated.
+    // The journal entry is present and the migration's own catalog assertions
+    // plus tests/agriculture/rls.test.ts verify ENABLE + FORCE and the canonical
+    // USING/WITH CHECK policies. This is an explicitly acknowledged, reviewable
+    // policy-only exception—not an untracked metadata gap.
+    "0107",
   ] as string[],
   /** Journal inventory reconciled through 0048 on 2026-09-20.
    * Historical snapshots remain absent; no fabricated backdated snapshots. */
