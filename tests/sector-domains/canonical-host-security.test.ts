@@ -409,8 +409,11 @@ describe("7. one application, one registry, one Noelia, no duplicate identities"
     // tables). None of 0083-0086 adds host, subdomain or routing architecture,
     // and the directory check below still proves no such migration exists. The
     // head is named explicitly so any new migration must update this test
-    // deliberately — which is what this line records.
-    expect(journal.entries.at(-1)?.tag).toBe("0106_health_digital_interoperability_standards");
+    // deliberately — which is what this line records. (0105-0107 record the
+    // X10THINK HCM credential register, the digital-health standards seed and
+    // the entity-aware RLS correction; none adds host, subdomain or routing
+    // architecture.)
+    expect(journal.entries.at(-1)?.tag).toBe("0107_workforce_credentials_entity_aware_rls");
     expect(readdirSync(path.join(ROOT, "drizzle")).some((f) => /domain|subdomain|host/i.test(f) && f > "0074")).toBe(false);
   });
 

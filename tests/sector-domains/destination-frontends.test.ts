@@ -504,8 +504,11 @@ describe("H. one application, one registry, one routing architecture", () => {
     // adds no destination, host, or subdomain architecture; what this assertion
     // protects is that no destination/frontend/host/subdomain migration was
     // added. The head is named explicitly so a future migration still has to
-    // update this test deliberately.
-    expect(journal.entries.at(-1)?.tag).toBe("0106_health_digital_interoperability_standards");
+    // update this test deliberately. (0105-0107 record the X10THINK HCM
+    // credential register, the digital-health standards seed and the
+    // entity-aware RLS correction; none adds destination, host or subdomain
+    // architecture.)
+    expect(journal.entries.at(-1)?.tag).toBe("0107_workforce_credentials_entity_aware_rls");
     expect(readdirSync(path.join(ROOT, "drizzle")).some((file) => /destination|frontend|sign-?in|host|subdomain/i.test(file) && file > "0074")).toBe(false);
   });
 

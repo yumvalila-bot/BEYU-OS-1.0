@@ -316,10 +316,12 @@ describe("migration 0087 — discipline and boundary enforcement", () => {
     // 0088 is the read-only enforcement half of 0087 (forced RLS + a single
     // SELECT-only policy on standards_catalogue). The head moves because a
     // migration was added; the discipline assertions below still target 0087,
-    // which 0088 does not modify. 0105 (HCM credentials, no standards content)
-    // and 0106 (the digital-health register extension of this catalogue) moved
-    // the journal head again — the assertions remain valid for 0087.
-    expect(journal.entries.at(-1)?.tag).toBe("0106_health_digital_interoperability_standards");
+    // which 0088 does not modify. 0105 (HCM credentials, no standards content),
+    // 0106 (the digital-health register extension of this catalogue) and 0107
+    // (entity-aware RLS for the 0105 workforce register — policy-only, no
+    // standards content) moved the journal head — the assertions remain valid
+    // for 0087.
+    expect(journal.entries.at(-1)?.tag).toBe("0107_workforce_credentials_entity_aware_rls");
   });
 
   it("every statement ends with exactly one statement-breakpoint and no comment carries one", () => {

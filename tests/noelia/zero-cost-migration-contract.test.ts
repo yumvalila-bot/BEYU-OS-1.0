@@ -25,11 +25,13 @@ describe("0086 file discipline", () => {
     const entry = journal.entries.find((e) => e.idx === 86);
     expect(entry?.tag).toBe("0086_zero_cost_model_policy_and_local_embeddings");
     // The head moved again deliberately: 0105 (HCM professional-credential
-    // tables, classified in runtime-privilege-allowlist.ts) and 0106 (the
-    // digital-health register extension of the standards catalogue — no tables).
-    // Neither touches the zero-cost policy/embedding contract asserted on 0086.
-    expect(journal.entries.at(-1)?.idx).toBe(106);
-    expect(journal.entries.at(-1)?.tag).toBe("0106_health_digital_interoperability_standards");
+    // tables, classified in runtime-privilege-allowlist.ts), 0106 (the
+    // digital-health register extension of the standards catalogue — no tables)
+    // and 0107 (entity-aware RLS correction for the 0105 workforce register —
+    // policy-only). None touches the zero-cost policy/embedding contract
+    // asserted on 0086.
+    expect(journal.entries.at(-1)?.idx).toBe(107);
+    expect(journal.entries.at(-1)?.tag).toBe("0107_workforce_credentials_entity_aware_rls");
   });
 
   it("never hides the breakpoint token inside a comment", () => {

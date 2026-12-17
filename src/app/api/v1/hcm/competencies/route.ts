@@ -40,7 +40,7 @@ export async function GET(request: Request) {
         return apiOk(await listWorkforceCompetencies(ctx.principal, { employeeId }), ctx.traceId);
       } catch (err) {
         if (err instanceof HcmError) {
-          return apiError(err.code, err.message, err.code === "DENIED" ? 403 : 404, ctx.traceId);
+          return apiError(err.code, err.message, err.code === "DENIED" ? 403 : err.code === "NOT_FOUND" ? 404 : err.code === "INVALID_LIFECYCLE_TRANSITION" ? 409 : 422, ctx.traceId);
         }
         throw err;
       }
