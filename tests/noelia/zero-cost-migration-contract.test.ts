@@ -26,10 +26,11 @@ describe("0086 file discipline", () => {
     expect(entry?.tag).toBe("0086_zero_cost_model_policy_and_local_embeddings");
     // The head moved again deliberately: 0105 adds the classified HCM
     // credentials register; 0106 adds digital-health standards; 0107 only
-    // hardens FORCE RLS on existing Agriculture tables. None touches the 0086
-    // zero-cost policy/embedding contract.
-    expect(journal.entries.at(-1)?.idx).toBe(107);
-    expect(journal.entries.at(-1)?.tag).toBe("0107_agriculture_foundation_force_rls");
+    // hardens FORCE RLS on existing Agriculture tables; 0108 is the entity-
+    // aware RLS correction for the 0105 workforce register (policy-only). None
+    // touches the 0086 zero-cost policy/embedding contract.
+    expect(journal.entries.at(-1)?.idx).toBe(108);
+    expect(journal.entries.at(-1)?.tag).toBe("0108_workforce_credentials_entity_aware_rls");
   });
 
   it("never hides the breakpoint token inside a comment", () => {

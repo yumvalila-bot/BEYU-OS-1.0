@@ -42,6 +42,7 @@ import {
   type CredentialVerificationStatus,
 } from "@/db/schema";
 import { can, type Principal } from "./authz";
+import { classificationRank, isKnownClassification } from "./constants";
 import { withAuditTransaction } from "./audit";
 import { newId, ID_PREFIX } from "./ids";
 import { tenantScopeIds } from "./tenant-scope";
@@ -328,18 +329,32 @@ function toRecord(row: typeof workforceCredentials.$inferSelect): CredentialReco
   };
 }
 
+/**
+ * Professional registration numbers are RESTRICTED personal data. Mirrors the
+ * HCM compensation precedent: a principal without RESTRICTED clearance still
+ * sees identity and currency (needed to answer "may this person practise?")
+ * but never the registration number itself. Unknown clearance fails closed.
+ */
+function credentialNumberVisible(principal: Principal): boolean {
+  return (
+    isKnownClassification(principal.clearance) &&
+    classificationRank(principal.clearance) >= classificationRank("RESTRICTED")
+  );
+}
+
 /** List credentials in the principal's authorized scope. Personal data: RESTRICTED. */
 export async function listWorkforceCredentials(
   principal: Principal,
   options: { employeeId?: string; asOf?: string } = {},
-): Promise<{ records: CredentialRecord[]; source: "people.workforce_credentials" }> {
+): Promise<{ records: CredentialRecord[]; source: "people.workforce_credentials"; suppressedCredentialNumbers: boolean }> {
   requireRead(principal);
+  const showNumbers = credentialNumberVisible(principal);
   const today = options.asOf ? requireIsoDate(options.asOf, "asOf") : new Date().toISOString().slice(0, 10);
   const scoped = await scopedEmployeeIds(principal);
   const ids = scoped.map((s) => s.employeeId);
-  if (ids.length === 0) return { records: [], source: "people.workforce_credentials" };
+  if (ids.length === 0) return { records: [], source: "people.workforce_credentials", suppressedCredentialNumbers: !showNumbers };
   if (options.employeeId && !ids.includes(options.employeeId)) {
-    return { records: [], source: "people.workforce_credentials" };
+    return { records: [], source: "people.workforce_credentials", suppressedCredentialNumbers: !showNumbers };
   }
   const conditions = [inArray(workforceCredentials.employeeId, options.employeeId ? [options.employeeId] : ids)];
   const rows = await db
@@ -349,7 +364,14 @@ export async function listWorkforceCredentials(
     .orderBy(workforceCredentials.employeeId, desc(workforceCredentials.createdAt));
   return {
     source: "people.workforce_credentials",
-    records: rows.map((r) => ({ ...toRecord(r), effectiveStatus: evaluateCredentialStatus({ verificationStatus: r.verificationStatus, expiresOn: isoDay(r.expiresOn), today }) })),
+    suppressedCredentialNumbers: !showNumbers,
+    records: rows.map((r) => {
+      const record = {
+        ...toRecord(r),
+        effectiveStatus: evaluateCredentialStatus({ verificationStatus: r.verificationStatus, expiresOn: isoDay(r.expiresOn), today }),
+      };
+      return showNumbers ? record : { ...record, credentialNumber: null };
+    }),
   };
 }
 
@@ -469,6 +491,18 @@ export type VerifyCredentialInput = {
  * Record a verification outcome against a credential, in the authorized scope.
  * VERIFIED requires a closed method and structured evidence (enforced here
  * and by the database CHECK). Failure is recorded, never dropped.
+ *
+ * The credential row is locked (SELECT … FOR UPDATE) inside the same
+ * transaction that appends the audit entry, and the UPDATE is guarded by the
+ * pre-lock status. A concurrent verification therefore serializes: the loser
+ * re-reads the committed row under the lock, fails the closed-transition
+ * assert and the guarded UPDATE matches nothing — the audit chain never
+ * records two conflicting successes for one credential.
+ *
+ * Scope: the credential's tenant must be in the principal's resolved tenant
+ * scope AND the credential's employee must be inside the principal's
+ * entity-scoped employee set — identical reach to the register path. Anything
+ * else reads NOT_FOUND (existence is not disclosed).
  */
 export async function verifyWorkforceCredential(
   principal: Principal,
@@ -476,53 +510,30 @@ export async function verifyWorkforceCredential(
   input: VerifyCredentialInput,
 ): Promise<{ id: string; verificationStatus: string }> {
   requireManage(principal);
-  const scope = await tenantScopeIds(principal);
-  const [credential] = await db
-    .select()
-    .from(workforceCredentials)
-    .where(and(eq(workforceCredentials.id, credentialId), inArray(workforceCredentials.tenantId, scope)))
-    .limit(1);
-  if (!credential) throw new HcmError("NOT_FOUND", "Credential not found in the principal's authorized scope.");
-  const from = credential.verificationStatus as CredentialVerificationStatus;
-  assertVerificationTransition(from, input.outcome);
-  if (input.outcome === "SUPERSEDED") {
-    const evidence = assertVerificationEvidence(input.evidence);
-    return withAuditTransaction(
-      async (tx) => {
-        await tx.update(workforceCredentials)
-          .set({
-            verificationStatus: "SUPERSEDED",
-            verifiedAt: new Date(),
-            verifiedBy: principal.userId,
-            verificationMethod: input.method ?? null,
-            verificationEvidence: { ...evidence, outcome: "SUPERSEDED" },
-          })
-          .where(eq(workforceCredentials.id, credentialId));
-        return { id: credentialId, verificationStatus: "SUPERSEDED" };
-      },
-      () => ({
-        tenantId: principal.tenantId,
-        actorUserId: principal.userId,
-        actorType: "HUMAN",
-        action: "hcm.credential.supersede",
-        objectType: "WORKFORCE_CREDENTIAL",
-        objectId: credentialId,
-        outcome: "SUCCESS",
-        authority: "hcm:employee.manage",
-        oldValue: { verificationStatus: from },
-        newValue: { verificationStatus: "SUPERSEDED" },
-      }),
-    );
-  }
   const evidence = assertVerificationEvidence(input.evidence);
   if (input.outcome === "VERIFIED") {
     if (!input.method || !(CREDENTIAL_VERIFICATION_METHODS as readonly string[]).includes(input.method)) {
       throw new HcmError("INTEGRITY", `VERIFIED requires a method in ${CREDENTIAL_VERIFICATION_METHODS.join(", ")}.`);
     }
   }
-  return withAuditTransaction(
+  const scope = await tenantScopeIds(principal);
+  const scoped = await scopedEmployeeIds(principal);
+  const scopedIds = new Set(scoped.map((s) => s.employeeId));
+  const committed = await withAuditTransaction(
     async (tx) => {
-      await tx.update(workforceCredentials)
+      const [credential] = await tx
+        .select()
+        .from(workforceCredentials)
+        .where(and(eq(workforceCredentials.id, credentialId), inArray(workforceCredentials.tenantId, scope)))
+        .limit(1)
+        .for("update");
+      if (!credential || !scopedIds.has(credential.employeeId)) {
+        throw new HcmError("NOT_FOUND", "Credential not found in the principal's authorized scope.");
+      }
+      const from = credential.verificationStatus as CredentialVerificationStatus;
+      assertVerificationTransition(from, input.outcome);
+      const [updated] = await tx
+        .update(workforceCredentials)
         .set({
           verificationStatus: input.outcome,
           verifiedAt: new Date(),
@@ -530,22 +541,31 @@ export async function verifyWorkforceCredential(
           verificationMethod: input.method ?? null,
           verificationEvidence: { ...evidence, outcome: input.outcome },
         })
-        .where(eq(workforceCredentials.id, credentialId));
-      return { id: credentialId, verificationStatus: input.outcome };
+        .where(and(eq(workforceCredentials.id, credentialId), eq(workforceCredentials.verificationStatus, from)))
+        .returning({ id: workforceCredentials.id });
+      if (!updated) {
+        // The row moved under us despite the lock (e.g. isolation anomaly or a
+        // writer outside this service). Refuse loudly rather than audit a
+        // false SUCCESS against a status that is no longer true.
+        throw new HcmError("INVALID_LIFECYCLE_TRANSITION", "Credential changed state concurrently; retry the verification.");
+      }
+      return { id: credentialId, verificationStatus: input.outcome, from };
     },
-    () => ({
+    (result) => ({
       tenantId: principal.tenantId,
       actorUserId: principal.userId,
       actorType: "HUMAN",
-      action: "hcm.credential.verify",
+      action: input.outcome === "SUPERSEDED" ? "hcm.credential.supersede" : "hcm.credential.verify",
       objectType: "WORKFORCE_CREDENTIAL",
       objectId: credentialId,
       outcome: "SUCCESS",
       authority: "hcm:employee.manage",
-      oldValue: { verificationStatus: from },
+      oldValue: { verificationStatus: result.from },
       newValue: { verificationStatus: input.outcome },
     }),
   );
+  // Never hand the transition's prior state to callers/HTTP clients.
+  return { id: committed.id, verificationStatus: committed.verificationStatus };
 }
 
 export type RecordCompetencyInput = {
@@ -576,6 +596,12 @@ export async function recordWorkforceCompetency(
     throw new HcmError("INTEGRITY", `level must be one of ${COMPETENCY_LEVELS.join(", ")}.`);
   }
   const assessedOn = requireIsoDate(input.assessedOn, "assessedOn");
+  const today = new Date().toISOString().slice(0, 10);
+  if (assessedOn > today) {
+    // Same honesty posture as the CPD path: an assessment that has not
+    // happened yet cannot be recorded as completed evidence.
+    throw new HcmError("INTEGRITY", "assessedOn cannot be in the future.");
+  }
   const assessedBy = input.assessedBy?.trim();
   if (!input.competencyCode?.trim() || !assessedBy) {
     throw new HcmError("INTEGRITY", "competencyCode and assessedBy are required.");

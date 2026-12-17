@@ -19,6 +19,19 @@ employee master, no healthcare-specific HRIS and no separate "credentials servic
   `workforce_credentials`, `workforce_competencies`, `workforce_cpd_records`;
   ENABLE + FORCE RLS with tenant isolation; closed-vocabulary CHECK constraints;
   verification-evidence CHECK constraints).
+- SQL: `drizzle/0108_workforce_credentials_entity_aware_rls.sql` (follow-up
+  hardening): the three RLS policies are recreated entity-aware — a row is
+  visible iff its recording tenant is in scope, its entity/employee is in scope
+  via the already-entity-aware `employees` policy (the 0018 pattern), or
+  `beyu_global_scope()`; the database backstop now enforces the same boundary
+  the application enforces. No table, column, constraint or grant changes.
+- Verification lifecycle is serialized at the database: the verify path locks
+  the credential row (`SELECT … FOR UPDATE`) inside the audit transaction and
+  guards the UPDATE with the pre-lock status, so two concurrent verifications
+  cannot both succeed and the audit chain records exactly one SUCCESS.
+- Reads honour clearance: `credentialNumber` is RESTRICTED — principals below
+  RESTRICTED clearance receive the record with the number suppressed
+  (compensation-precedent), identity and currency still visible.
 - Schema mirror: `src/db/schema/workforce-credentials.ts` (barrel export from
   `src/db/schema.ts`).
 - Service layer: `src/lib/hcm-credentials.ts` (pure evaluation functions
@@ -78,9 +91,17 @@ employee master, no healthcare-specific HRIS and no separate "credentials servic
    evidence (422) → verify with evidence (200, VERIFIED) → supersede (200) →
    verify after SUPERSEDED (409); CPD verified-without-evidence refused (422);
    competent listing works; CFO and unauthenticated callers refused (403/401).
-4. Pure-logic suites: `tests/hcm/credentials.test.ts` (26 tests) pins the
-   honesty contract of the evaluation functions.
-5. `npm run migrate`, `npm run seed`, drift check, migration-integrity gates and
+4. Pure-logic suites: `tests/hcm/credentials.test.ts` pins the honesty contract
+   of the evaluation functions; `tests/hcm/credentials-db.test.ts` (database-backed)
+   pins register-lands-UNVERIFIED, atomic verify + single audit entry, the
+   concurrent-verification race (exactly one winner), terminal SUPERSEDED,
+   NOT_FOUND on unknown ids, sector read-only-write denial, entity-scope
+   non-disclosure, and RESTRICTED credential-number suppression.
+5. Runtime-role RLS proof: `tests/security/workforce-credentials-rls.test.ts`
+   (migration 0108) shows a sector-context runtime role reads the shared-master
+   register rows it is authorized for, a foreign-sector role reads none, and the
+   runtime role cannot DELETE evidence rows.
+6. `npm run migrate`, `npm run seed`, drift check, migration-integrity gates and
    the pinned standards/allowlist suites are green as recorded in the PR
    description.
 
