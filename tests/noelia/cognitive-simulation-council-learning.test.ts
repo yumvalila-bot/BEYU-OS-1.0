@@ -163,6 +163,7 @@ describe("intelligence council", () => {
     evidenceRefs: ["finance.cash.position"],
     assumptions: ["Cash position is current"],
     confidence: 0.7,
+    origin: "SERVER_EVIDENCE",
     ...over,
   });
 
@@ -231,7 +232,8 @@ describe("intelligence council", () => {
     expect(synthesis.consensus.length).toBeGreaterThan(0);
     expect(synthesis.dissent.length).toBeGreaterThan(0);
     expect(synthesis.disagreements.length).toBe(1);
-    expect(synthesis.disagreements[0].supporting).toHaveLength(2);
+    expect(synthesis.disagreements[0].supporting).toHaveLength(1);
+    expect(synthesis.disagreements[0].opposing).toHaveLength(1);
     expect(synthesis.claims.some((c) => c.kind === "RECOMMENDATION")).toBe(true);
     expect(synthesis.confidence).toBeLessThan(1);
   });
