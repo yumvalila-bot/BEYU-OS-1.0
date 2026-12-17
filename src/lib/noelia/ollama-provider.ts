@@ -18,7 +18,7 @@ import {
   type ModelExecutionRequest,
   type ModelExecutionResult,
 } from "./model-provider";
-import { readOllamaCredential, resolveOllamaRuntimeConfig, type OllamaRuntimeConfig } from "./ollama-config";
+import { readOllamaCloudCredential, readOllamaCredential, resolveOllamaRuntimeConfig, type OllamaRuntimeConfig } from "./ollama-config";
 
 /**
  * Governed Ollama model runtime adapter.
@@ -82,6 +82,7 @@ export const defaultOllamaHttpClient: OllamaHttpClient = async (request) => {
     headers: request.headers,
     body: request.body,
     signal: request.signal,
+    redirect: "error",
   });
   return response as unknown as OllamaHttpResponse;
 };
@@ -147,7 +148,7 @@ function networkErrorCode(err: unknown): string | null {
 
 export type OllamaInferenceVerification = {
   ok: boolean;
-  status: AIProviderStatus;
+  status: AIProviderStatus | "BLOCKED";
   detail: string;
   evidence: string[];
   checkedAt: string;
@@ -156,7 +157,7 @@ export type OllamaInferenceVerification = {
 export class BeyuOllamaProvider implements AIModelProvider {
   readonly id: string;
   readonly providerName: string;
-  readonly kind: AIModelKind = "SELF_HOSTED";
+  readonly kind: AIModelKind;
   readonly modelId: string;
   readonly modelVersion: string;
   readonly mode: AIConfiguredMode;
@@ -185,6 +186,7 @@ export class BeyuOllamaProvider implements AIModelProvider {
 
     this.id = config.providerId;
     this.providerName = config.providerName;
+    this.kind = config.cloudMode ? "EXTERNAL" : "SELF_HOSTED";
     this.modelId = config.model;
     this.modelVersion = config.modelVersion;
     this.mode = config.enabled && config.valid ? "GENERATIVE" : "NOT_CONFIGURED";
@@ -209,7 +211,7 @@ export class BeyuOllamaProvider implements AIModelProvider {
     return [
       "governed-generative-text",
       "instruction-following",
-      "self-hosted-inference",
+      this.config.cloudMode ? "official-ollama-cloud-api" : "self-hosted-inference",
       ...(this.config.enabled && this.config.valid ? [] : ["not-configured"]),
     ];
   }
@@ -234,9 +236,8 @@ export class BeyuOllamaProvider implements AIModelProvider {
       mode: this.mode,
       configured: this.config.enabled && this.config.valid,
       status: this.observed,
-      // No credential is used or required: an Ollama runtime is addressed by
-      // endpoint configuration only. Nothing secret is echoed here.
-      credentialSource: null,
+      // Report only the variable name, never credential material.
+      credentialSource: this.config.cloudMode ? "env:OLLAMA_API_KEY" : null,
       endpointScope: this.config.endpointScope,
       maxClassification: this.config.maxClassification,
       generativeInference: this.config.enabled && this.config.valid,
@@ -284,6 +285,17 @@ export class BeyuOllamaProvider implements AIModelProvider {
    */
   async health(_context: ToolInvocationContext): Promise<AIProviderHealth> {
     const checkedAt = this.now().toISOString();
+    if (this.config.cloudMode) {
+      return {
+        ok: false,
+        detail: "OLLAMA_CLOUD_COST_UNKNOWN: cloud endpoint checks are disabled until zero-spend eligibility and outbound-request approval are established; no request was sent.",
+        mode: this.mode,
+        configured: this.config.enabled && this.config.valid,
+        reachable: null,
+        checkedAt,
+        status: "NOT_CONNECTED",
+      };
+    }
     const report = await this.probeConnectivity();
     this.observe(report.status, report.detail, report.evidence, checkedAt);
     return {
@@ -309,6 +321,15 @@ export class BeyuOllamaProvider implements AIModelProvider {
    */
   async verifyInference(): Promise<OllamaInferenceVerification> {
     const checkedAt = this.now().toISOString();
+    if (this.config.cloudMode) {
+      return {
+        ok: false,
+        status: "BLOCKED",
+        detail: "OLLAMA_CLOUD_COST_UNKNOWN: live cloud inference is disabled until an approved zero-spend guarantee and atomic quota reservation exist; no request was sent.",
+        evidence: ["cost-unknown", "live-inference-disabled", "no-request-sent"],
+        checkedAt,
+      };
+    }
     const connectivity = await this.probeConnectivity();
     this.observe(connectivity.status, connectivity.detail, connectivity.evidence, checkedAt);
 
@@ -422,6 +443,20 @@ export class BeyuOllamaProvider implements AIModelProvider {
     if (classificationRank(request.classification) > classificationRank(this.config.maxClassification)) {
       const detail = `${HTTP_CODE.CLASSIFICATION_LIMIT}: requested ${request.classification} exceeds the configured ceiling ${this.config.maxClassification}.`;
       return this.denied(base, detail, "classification-limit");
+    }
+
+    // Unknown/paid cloud pricing is a hard denial at the adapter as well as at
+    // the HIVE gateway. This remains blocked even when a credential exists; no
+    // prompt is constructed and no HTTP request is made until separately
+    // reviewed cost evidence and durable quota reservation are implemented.
+    if (this.config.cloudMode) {
+      return this.blocked(
+        base,
+        "BLOCKED",
+        "OLLAMA_CLOUD_COST_UNKNOWN: hosted model usage is not authorized under the $0.00 ceiling; no request was sent.",
+        { blockedBy: "ZERO_COST_POLICY", noRequestSent: true },
+        "cloud-cost-unknown",
+      );
     }
 
     const prompt = this.composePrompt(request);
@@ -569,7 +604,9 @@ export class BeyuOllamaProvider implements AIModelProvider {
    */
   private headersFor(base: Record<string, string>): Record<string, string> {
     if (this.config.endpointScope === "LOCAL_PROCESS") return base;
-    const credential = readOllamaCredential(this.env);
+    const credential = this.config.cloudMode
+      ? readOllamaCloudCredential(this.env)
+      : readOllamaCredential(this.env);
     if (credential === null) return base;
     return { ...base, authorization: `Bearer ${credential}` };
   }
@@ -710,7 +747,7 @@ export class BeyuOllamaProvider implements AIModelProvider {
       headers: this.headersFor({ "content-type": "application/json", accept: "application/json" }),
       body,
       timeoutMs: this.config.timeoutMs,
-      attempts: this.config.maxAttempts,
+      attempts: this.config.cloudMode ? 1 : this.config.maxAttempts,
     });
 
     if (!outcome.ok) return { ok: false, failure: outcome.failure, attempts: outcome.attempts };

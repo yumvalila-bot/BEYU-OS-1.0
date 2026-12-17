@@ -12,6 +12,7 @@ export interface VoiceProfile {
   gender?: "feminine" | "masculine" | "neutral";
   speaking_rate?: number; // Optional (e.g., 1.0 = normal)
   pitch?: number; // Optional
+  volume?: number; // Optional, normalized 0.0–1.0
   use_case?: "narration" | "conversational" | "educational" | "entertainment" | "advertising" | "characters";
 }
 

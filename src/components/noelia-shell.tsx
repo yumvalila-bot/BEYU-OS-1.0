@@ -40,6 +40,14 @@ import {
 } from "@/lib/noelia/appearance";
 import { useNoeliaAppearance } from "./noelia-appearance-store";
 import { NoeliaAppearanceSettings } from "./noelia-appearance-settings";
+import {
+  BrowserSpeechInputProvider,
+  BrowserSpeechOutputProvider,
+  DeviceCapabilityRegistry,
+  NOELIA_ORIGINAL_DEVICE_PROFILE,
+  resolveSpeechInputRoute,
+  type DeviceSpeechCapabilities,
+} from "@/lib/noelia/device-speech-adapter";
 
 /* ------------------------------------------------------------------ */
 /* Canonical face at shell sizes (assets from the central registry).   */
@@ -213,6 +221,17 @@ export function NoeliaShell({
   const [busy, setBusy] = useState(false);
   const [notices, setNotices] = useState<NoeliaNotice[]>([]);
   const [speaking, setSpeaking] = useState(false);
+  const [speechCapabilities, setSpeechCapabilities] = useState<DeviceSpeechCapabilities | null>(null);
+  const [voiceConsent, setVoiceConsent] = useState(false);
+  const [recording, setRecording] = useState(false);
+  const [voiceStarting, setVoiceStarting] = useState(false);
+  const [voiceSessionOpen, setVoiceSessionOpen] = useState(false);
+  const [voiceLanguage, setVoiceLanguage] = useState("en-US");
+  const [voiceRate, setVoiceRate] = useState(0.96);
+  const [voicePitch, setVoicePitch] = useState(1.02);
+  const [voiceVolume, setVoiceVolume] = useState(1);
+  const [voiceNotice, setVoiceNotice] = useState("");
+  const speechInputRef = useRef<BrowserSpeechInputProvider | null>(null);
 
   const triggerRef = useRef<HTMLButtonElement>(null);
   const mobileTriggerRef = useRef<HTMLButtonElement>(null);
@@ -279,6 +298,13 @@ export function NoeliaShell({
   const openPanel = useCallback(() => setOpen(true), []);
 
   const closePanel = useCallback(() => {
+    void speechInputRef.current?.cancelRecording();
+    speechInputRef.current = null;
+    setRecording(false);
+    setVoiceStarting(false);
+    setVoiceSessionOpen(false);
+    setVoiceConsent(false);
+    setVoiceNotice("");
     setOpen(false);
     // Restore focus to the entry that is visible at this viewport width.
     const isDesktop = window.matchMedia("(min-width: 768px)").matches;
@@ -286,9 +312,21 @@ export function NoeliaShell({
   }, []);
 
   useEffect(() => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    return () => window.speechSynthesis.cancel();
+    if (typeof window === "undefined") return;
+    return () => {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      void speechInputRef.current?.cancelRecording();
+    };
   }, []);
+
+  useEffect(() => {
+    if (!open || !canQuery) return;
+    let mounted = true;
+    void new DeviceCapabilityRegistry().detect().then((capabilities) => {
+      if (mounted) setSpeechCapabilities(capabilities);
+    });
+    return () => { mounted = false; };
+  }, [open, canQuery]);
 
   useEffect(() => {
     if (!open) return;
@@ -368,19 +406,86 @@ export function NoeliaShell({
     }
   }
 
-  function readAloud() {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+  async function startVoiceInput() {
+    if (!speechCapabilities?.recognition.available) {
+      setVoiceNotice("This browser does not expose speech recognition. Text input remains available.");
+      return;
+    }
+    const route = resolveSpeechInputRoute({
+      deviceRecognitionAvailable: speechCapabilities.recognition.available,
+      offlineVerified: speechCapabilities.recognition.offline === "verified",
+      userInitiated: true,
+      consentToPotentialNetworkProcessing: voiceConsent,
+      selfHostedProviderApproved: false,
+    });
+    if (!route.allowed) {
+      setVoiceNotice(route.reason);
+      return;
+    }
+    const provider = new BrowserSpeechInputProvider({
+      consentToPotentialNetworkProcessing: voiceConsent,
+      language: voiceLanguage,
+      onEnded: () => setRecording(false),
+      onError: (reason) => {
+        setRecording(false);
+        setVoiceNotice(reason === "not-allowed"
+          ? "Microphone access was denied or revoked. You can continue by typing."
+          : "Speech recognition stopped or failed. You can continue by typing.");
+      },
+    });
+    speechInputRef.current = provider;
+    setVoiceStarting(true);
+    setVoiceNotice("Requesting browser speech input after your action. The browser/OS may show a permission prompt.");
+    const result = await provider.startRecording();
+    setVoiceStarting(false);
+    setVoiceNotice(result.message);
+    setRecording(result.status === "STARTED");
+    setVoiceSessionOpen(result.status === "STARTED");
+    if (result.status !== "STARTED") speechInputRef.current = null;
+  }
+
+  async function stopVoiceInput() {
+    const result = await speechInputRef.current?.stopRecording();
+    speechInputRef.current = null;
+    setRecording(false);
+    setVoiceStarting(false);
+    setVoiceSessionOpen(false);
+    if (result?.text) {
+      setQuestion((current) => current ? `${current} ${result.text}` : result.text ?? "");
+      setVoiceNotice(`${result.message} Review and edit the transcript, then press Ask to send it through the existing governed endpoint.`);
+    } else {
+      setVoiceNotice(result?.message ?? "No active speech session.");
+    }
+  }
+
+  async function cancelVoiceInput() {
+    await speechInputRef.current?.cancelRecording();
+    speechInputRef.current = null;
+    setRecording(false);
+    setVoiceStarting(false);
+    setVoiceSessionOpen(false);
+    setVoiceNotice("Voice input cancelled; no transcript was submitted.");
+  }
+
+  async function readAloud() {
     if (speaking) {
-      window.speechSynthesis.cancel();
+      await new BrowserSpeechOutputProvider().stop();
       setSpeaking(false);
+      setVoiceNotice("Device speech playback stopped.");
       return;
     }
     if (!answer) return;
-    const utterance = new SpeechSynthesisUtterance(`${answer.headline}. ${answer.narrative}`);
-    utterance.onend = () => setSpeaking(false);
-    utterance.onerror = () => setSpeaking(false);
+    const provider = new BrowserSpeechOutputProvider();
     setSpeaking(true);
-    window.speechSynthesis.speak(utterance);
+    const result = await provider.speak(`${answer.headline}. ${answer.narrative}`, {
+      ...NOELIA_ORIGINAL_DEVICE_PROFILE,
+      language: voiceLanguage,
+      speaking_rate: voiceRate,
+      pitch: voicePitch,
+      volume: voiceVolume,
+    });
+    setSpeaking(false);
+    setVoiceNotice(result.message);
   }
 
   /* --------------------------------- render --------------------------------- */
@@ -679,6 +784,92 @@ export function NoeliaShell({
                       </button>
                     </form>
 
+                    {presentation.voiceAffordance && (
+                    <section className="mt-3 rounded-lg border border-[color:var(--beyu-line)] p-3" aria-label="Optional device speech controls">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <strong className="text-[11px]">Optional device speech</strong>
+                        <label className="flex items-center gap-2 text-[10.5px]">
+                          Language
+                          <select
+                            value={voiceLanguage}
+                            onChange={(event) => setVoiceLanguage(event.target.value)}
+                            className="rounded border border-[color:var(--beyu-line)] bg-[color:var(--beyu-card)] px-2 py-1"
+                          >
+                            <option value="en-US">English (United States)</option>
+                            <option value="sw-TZ">Kiswahili (Tanzania)</option>
+                          </select>
+                        </label>
+                      </div>
+                      <p className="mt-1.5 text-[10px] leading-relaxed beyu-muted">
+                        Speech is optional. Browser recognition and installed system voices can use network services; offline operation is not verified here. Avoid confidential or restricted speech unless your organization has approved that processing. Transcript stays here for your review and is not sent until you press Ask.
+                      </p>
+                      {speechCapabilities && (
+                        <p className="mt-1 text-[10px] beyu-muted">
+                          Detected {speechCapabilities.platform} / {speechCapabilities.browser.family} · recognition API {speechCapabilities.recognition.available ? "exposed (processing unknown)" : "unavailable"} · offline recognition {speechCapabilities.recognition.offline === "unverified" ? "unverified" : "unavailable"} · system voices {speechCapabilities.synthesis.voiceCount} · microphone permission {speechCapabilities.audio.microphonePermission}.
+                        </p>
+                      )}
+                      {!speechCapabilities && <p className="mt-1 text-[10px] beyu-muted">Checking browser speech features…</p>}
+                      {speechCapabilities && (speechCapabilities.recognition.available || speechCapabilities.synthesis.available) && (
+                        <label className="mt-2 flex items-start gap-2 text-[10.5px] leading-relaxed">
+                          <input
+                            type="checkbox"
+                            checked={voiceConsent}
+                            onChange={(event) => {
+                              const consented = event.target.checked;
+                              setVoiceConsent(consented);
+                              if (!consented) {
+                                if (speechInputRef.current) void cancelVoiceInput();
+                                else setVoiceNotice("Device speech consent withdrawn; voice interaction is disabled for this panel session.");
+                                if (speaking) void new BrowserSpeechOutputProvider().stop();
+                                setSpeaking(false);
+                              }
+                            }}
+                            className="mt-0.5 accent-[#d4af37]"
+                          />
+                          <span>I understand browser/system speech services may process audio or text outside this device. I will use voice only for content approved for that processing; otherwise I will use text-only interaction.</span>
+                        </label>
+                      )}
+                      {speechCapabilities?.synthesis.available && (
+                        <details className="mt-2 text-[10.5px]">
+                          <summary className="cursor-pointer font-semibold">Speech settings</summary>
+                          <div className="mt-2 grid gap-2 sm:grid-cols-3">
+                            <label className="grid gap-1">Rate {voiceRate.toFixed(2)}
+                              <input aria-label="Speech rate" type="range" min="0.7" max="1.2" step="0.01" value={voiceRate} onChange={(event) => setVoiceRate(Number(event.target.value))} />
+                            </label>
+                            <label className="grid gap-1">Pitch {voicePitch.toFixed(2)}
+                              <input aria-label="Speech pitch" type="range" min="0.8" max="1.3" step="0.01" value={voicePitch} onChange={(event) => setVoicePitch(Number(event.target.value))} />
+                            </label>
+                            <label className="grid gap-1">Volume {Math.round(voiceVolume * 100)}%
+                              <input aria-label="Speech volume" type="range" min="0" max="1" step="0.01" value={voiceVolume} onChange={(event) => setVoiceVolume(Number(event.target.value))} />
+                            </label>
+                          </div>
+                          <p className="mt-1 beyu-muted">Pause behavior and voice gender are controlled or exposed inconsistently by system voices; no identical NOELIA voice is promised.</p>
+                        </details>
+                      )}
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {recording || voiceSessionOpen || voiceStarting ? (
+                          <>
+                            <span role="status" className="inline-flex items-center gap-2 rounded-md border border-rose-500/50 px-2.5 py-1.5 text-[10.5px] font-semibold text-rose-700 dark:text-rose-300">
+                              {voiceStarting ? "Starting browser speech — awaiting OS/browser" : recording ? <><span aria-hidden="true" className="h-2 w-2 animate-pulse rounded-full bg-rose-500" /> Listening — microphone active</> : "Listening stopped — review or cancel"}
+                            </span>
+                            <button type="button" disabled={voiceStarting} onClick={() => void stopVoiceInput()} className="rounded-md border border-[color:var(--beyu-line)] px-2.5 py-1.5 text-[10.5px] font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-[#d4af37]">Stop and review transcript</button>
+                            <button type="button" onClick={() => void cancelVoiceInput()} className="rounded-md border border-rose-500/50 px-2.5 py-1.5 text-[10.5px] font-semibold focus-visible:outline-2 focus-visible:outline-[#d4af37]">Cancel</button>
+                          </>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => void startVoiceInput()}
+                            disabled={!speechCapabilities?.recognition.available || !voiceConsent || busy || voiceStarting}
+                            className="rounded-md border border-[color:var(--beyu-line)] px-2.5 py-1.5 text-[10.5px] font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-[#d4af37]"
+                          >
+                            Start voice input
+                          </button>
+                        )}
+                      </div>
+                      {voiceNotice && <p role="status" aria-live="polite" className="mt-2 text-[10px] leading-relaxed beyu-muted">{voiceNotice}</p>}
+                    </section>
+                    )}
+
                     {error && (
                       <div
                         role="alert"
@@ -751,8 +942,9 @@ export function NoeliaShell({
                         {presentation.voiceAffordance && (
                           <button
                             type="button"
-                            onClick={readAloud}
-                            className="mt-2.5 rounded-md border border-[color:var(--beyu-line)] px-2.5 py-1.5 text-[10.5px] font-semibold transition hover:border-[#d4af37]/60 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#d4af37]"
+                            onClick={() => void readAloud()}
+                            disabled={!voiceConsent}
+                            className="mt-2.5 rounded-md border border-[color:var(--beyu-line)] px-2.5 py-1.5 text-[10.5px] font-semibold transition hover:border-[#d4af37]/60 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#d4af37]"
                           >
                             {speaking ? "Stop reading" : "Read aloud (this device)"}
                           </button>

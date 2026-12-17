@@ -28,6 +28,13 @@ const reviewed = new Map([
 ]);
 const assignment = /(?<![\w'\"])([A-Z][A-Z0-9_]*(?:PASSWORD|API_KEY|ACCESS_TOKEN|CLIENT_SECRET)|PASSWORD|API_KEY|ACCESS_TOKEN|CLIENT_SECRET)\s*=\s*(["'])([^"']{8,})/g;
 const shellReference = /^(?:\$\{[A-Za-z_][A-Za-z0-9_]*\}|\$[A-Za-z_][A-Za-z0-9_]*|\$\(\s*openssl\s+rand\s+-(?:hex|base64)\s+[1-9][0-9]*\s*\))$/;
+const bearerLiteral = /\b(?:authorization|proxy-authorization)\s*[:=]\s*(["'])Bearer\s+([^"']{8,})/gi;
+// Exact documentation placeholders only; similar-looking values are scanned.
+const safeCredentialPlaceholders = new Set(['CHANGE_ME', 'REPLACE_ME', 'YOUR_API_KEY', 'YOUR_PASSWORD']);
+function isEnvironmentNameDeclaration(match) {
+  return /^ENV_[A-Z0-9_]+$/.test(match[1]) && /^[A-Z][A-Z0-9_]*$/.test(match[3]);
+}
+
 const findings = [];
 for (const file of files) {
   let bytes;
@@ -41,9 +48,18 @@ for (const file of files) {
     if (reviewed.get(file)?.has(hash)) continue;
     for (const match of line.matchAll(assignment)) {
       if (file.endsWith('.sh') && match[2] === '"' && shellReference.test(match[3])) continue;
+      if (safeCredentialPlaceholders.has(match[3])) continue;
+      if (isEnvironmentNameDeclaration(match)) continue;
       findings.push(`${file}:${index + 1}`);
       break;
     }
+    bearerLiteral.lastIndex = 0;
+    for (const match of line.matchAll(bearerLiteral)) {
+      if (shellReference.test(match[2]) || safeCredentialPlaceholders.has(match[2])) continue;
+      findings.push(`${file}:${index + 1}`);
+      break;
+    }
+    bearerLiteral.lastIndex = 0;
   }
 }
 if (findings.length) {

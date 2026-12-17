@@ -2,12 +2,22 @@
 
 ## Status
 
-**ARCHITECTURE READY · PRODUCTION VOICE EXTERNALLY DEPENDENT.**
+**PARTIAL BROWSER DEVICE ADAPTERS · NO SELF-HOSTED SERVICE OR VOICE GATEWAY.**
 
-Provider-neutral voice interfaces exist. No fake production voice integration
-is implemented. The architecture is ready for future speech-to-text, text-to-speech,
-voice selection, speaking state, interruption, streaming, and lip synchronization
-providers.
+A provider-neutral browser capability registry, user-consented Web Speech API
+input adapter, and browser `SpeechSynthesis` output adapter are implemented in
+`src/lib/noelia/device-speech-adapter.ts` and exposed through the governed
+Noelia shell. Speech controls require explicit per-session consent after a warning that
+browser/system processing may occur off-device; recognition starts only after a
+user action. A transcript is displayed for review and is sent
+to the existing authenticated Noelia endpoint only when the user presses Ask.
+The app does not invoke `getUserMedia` or persist audio. Browser/system speech
+services may nevertheless process audio remotely; offline behavior is
+unverified. There is no native Android/iOS wrapper, self-hosted STT/TTS service,
+audio gateway, or separate voice endpoint. Only mocked adapter tests have run;
+no real browser/device/runtime audio test has been performed. See
+[NOELIA_NSVIF_ASSESSMENT.md](./NOELIA_NSVIF_ASSESSMENT.md) for platform, language,
+provider/license blockers and verification limits.
 
 ## Provider-Neutral Interfaces
 
@@ -41,6 +51,35 @@ providers.
 - Ready for future integration with speech output providers.
 - Returns `NOT_SUPPORTED` until configured.
 
+## Browser device-adapter scope (implemented; browser-tested only with mocks)
+
+- `DeviceCapabilityRegistry` reports coarse OS and browser-engine family, browser API feature
+  availability, TTS language tags/count, and permission state when the
+  Permissions API exposes it. It does not enumerate named devices, persist an
+  identifier, request a permission, or fingerprint for tracking. Recognition
+  languages, online/offline state, and actual audio hardware readiness remain
+  unknown unless an API verifies them (the current Web Speech API does not).
+- `BrowserSpeechInputProvider` wraps `SpeechRecognition` and
+  `webkitSpeechRecognition`. Use requires a user gesture and session consent
+  that browser processing may be remote. The UI shows a recording indicator,
+  stop/cancel actions, selected language, and transcript review. It never
+  submits a transcript automatically; Ask posts the user-confirmed text through
+  the existing governed NOELIA endpoint. No raw `MediaStream`/`MediaRecorder`
+  path is implemented.
+- `BrowserSpeechOutputProvider` wraps installed `SpeechSynthesis` voices. It
+  picks a language-compatible system voice where advertised, applies rate and
+  pitch, and refuses to silently substitute another language when an installed
+  voice advertises no match. System voices may still use remote processing;
+  the device voice is not claimed to be identical to the designed NOELIA voice.
+- The routing helper defaults to text-only if the browser API is absent or
+  potential network processing is not explicitly accepted. It cannot prove an
+  offline service. No self-hosted provider is currently configured, and no
+  paid/external BEYU provider fallback exists.
+- The adapter tests use simulated browser APIs. Windows/macOS/Linux OS speech
+  bindings, Android `SpeechRecognizer`/`TextToSpeech`, iOS Speech/AVFoundation,
+  Samsung hardware, audio focus, and actual English/Kiswahili support have not
+  been integration-tested. Native wrappers remain future work.
+
 ## Design Rules
 
 1. **No vendor lock-in.** Every interface accepts a provider-agnostic contract.
@@ -67,8 +106,15 @@ providers.
   `NOELIA_VOICE_INTERRUPT`, `NOELIA_VOICE_STREAM_STARTED`, `NOELIA_VOICE_STREAM_ENDED`,
   `NOELIA_VOICE_ERROR`.
 
+## Original voice design (not a trained or selected voice)
+
+`NOELIA_ORIGINAL` / Queen Bee is an original synthetic voice design target: feminine-presenting, warm, mature, composed, clear, professional, moderately paced, naturally conversational, calmly confident and gently reassuring. It is not a clone or imitation of a real person. English and Kiswahili consistency are targets only; neither has been evaluated here. No pretrained voice has been selected, configured or tested, and no original NOELIA model has been trained or deployed.
+
 ## Source of Truth
 
-- Design: `docs/noelia/NOELIA_VOICE_ARCHITECTURE.md` (this file)
-- Code interfaces: `src/lib/noelia/voice-architecture.ts`
-- Tests: `tests/noelia/voice-architecture.test.ts` (to be added)
+- Architecture and status: `docs/noelia/NOELIA_VOICE_ARCHITECTURE.md` (this file)
+- Candidate and blocker assessment: `docs/noelia/NOELIA_NSVIF_ASSESSMENT.md`
+- Session interfaces: `src/lib/noelia/voice-architecture.ts`
+- Browser capability/adapter implementation: `src/lib/noelia/device-speech-adapter.ts`
+- Mocked browser-adapter tests: `tests/noelia/security/device-speech-adapter.test.ts`
+- Stub-contract tests: `tests/noelia/security/adversarial-ai-security-voice.test.ts` (mocks/stubs only; not provider runtime tests)
