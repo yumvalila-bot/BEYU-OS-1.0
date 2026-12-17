@@ -19,7 +19,7 @@ employee master, no healthcare-specific HRIS and no separate "credentials servic
   `workforce_credentials`, `workforce_competencies`, `workforce_cpd_records`;
   ENABLE + FORCE RLS with tenant isolation; closed-vocabulary CHECK constraints;
   verification-evidence CHECK constraints).
-- SQL: `drizzle/0107_workforce_credentials_entity_aware_rls.sql` (follow-up
+- SQL: `drizzle/0108_workforce_credentials_entity_aware_rls.sql` (follow-up
   hardening): the three RLS policies are recreated entity-aware — a row is
   visible iff its recording tenant is in scope, its entity/employee is in scope
   via the already-entity-aware `employees` policy (the 0018 pattern), or
@@ -98,7 +98,7 @@ employee master, no healthcare-specific HRIS and no separate "credentials servic
    NOT_FOUND on unknown ids, sector read-only-write denial, entity-scope
    non-disclosure, and RESTRICTED credential-number suppression.
 5. Runtime-role RLS proof: `tests/security/workforce-credentials-rls.test.ts`
-   (migration 0107) shows a sector-context runtime role reads the shared-master
+   (migration 0108) shows a sector-context runtime role reads the shared-master
    register rows it is authorized for, a foreign-sector role reads none, and the
    runtime role cannot DELETE evidence rows.
 6. `npm run migrate`, `npm run seed`, drift check, migration-integrity gates and

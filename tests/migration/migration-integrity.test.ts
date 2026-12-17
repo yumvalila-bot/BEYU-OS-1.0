@@ -140,6 +140,18 @@ describe("P2 — reconciliation against the canonical source", () => {
     expect(codes).not.toContain("JOURNAL_WITHOUT_SQL");
   });
 
+  it("the journal head timestamp advances beyond its predecessor for Drizzle migrators", () => {
+    const journal = readJournal(DRIZZLE);
+    const previous = journal.at(-2);
+    const head = journal.at(-1);
+    // 0108 (workforce credentials entity-aware RLS) was authored in parallel
+    // with main's 0107 (agriculture FORCE RLS) and renumbered at the merge;
+    // its `when` was preserved, so it still advances beyond 0107's.
+    expect(head?.tag).toBe("0108_workforce_credentials_entity_aware_rls");
+    if (!previous || !head) throw new Error("Migration journal requires a predecessor and a head.");
+    expect(head.when).toBeGreaterThan(previous.when);
+  });
+
   it("no UNACKNOWLEDGED discrepancy exists — the gate would fail otherwise", () => {
     const blocking = blockingIssues(result);
     expect(blocking.map((b) => `${b.code}:${b.subject}`)).toEqual([]);

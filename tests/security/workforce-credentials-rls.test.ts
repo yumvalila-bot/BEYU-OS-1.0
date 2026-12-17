@@ -1,5 +1,5 @@
 /**
- * Migration 0107 — entity-aware RLS for the 0105 workforce register
+ * Migration 0108 — entity-aware RLS for the 0105 workforce register
  * (runtime role, real PostgreSQL).
  *
  * Migration 0105 shipped tenant-only policies on workforce_credentials /
@@ -13,7 +13,7 @@
  * have the register hidden by the database backstop even though the
  * application authorized it — the inverse of defense-in-depth.
  *
- * Migration 0107 recreates the three policies with an employee-reach arm
+ * Migration 0108 recreates the three policies with an employee-reach arm
  * (employee_id IN (SELECT id FROM employees), evaluated under the caller's
  * own already-entity-aware RLS), so the backstop enforces the same boundary
  * the application enforces. This suite proves, as the actual non-superuser
@@ -21,7 +21,7 @@
  *
  *   - a sector-context runtime role READS the register rows of an employee
  *     whose employing entity is in its tenant scope (they were written by a
- *     group-tenant recording principal) — 0107's guarantee;
+ *     group-tenant recording principal) — 0108's guarantee;
  *   - a foreign-sector runtime role (TEN_BEYU_FINTECH) reads ZERO rows;
  *   - the recording tenant itself reads its own rows;
  *   - the guarantee covers all three tables (credentials, competencies, CPD);
@@ -39,18 +39,18 @@ const ADMIN_URL = process.env.BEYU_ADMIN_DATABASE_URL ?? process.env.DATABASE_UR
 const SHARED_MASTER_TENANT = "TEN_BEYU_GROUP"; // recording principal's tenant (production shape)
 const HEALTH_TENANT = "TEN_BEYU_HEALTH";       // employing entity tenant — the sector that must read
 const FINTECH_TENANT = "TEN_BEYU_FINTECH";     // foreign sector — must read nothing
-const RUN = `RLS0107${Date.now().toString(36)}`.toUpperCase();
+const RUN = `RLS0108${Date.now().toString(36)}`.toUpperCase();
 const CREDENTIAL_ID = `${RUN}_CRD`;
 const COMPETENCY_ID = `${RUN}_CMP`;
 const CPD_ID = `${RUN}_CPD`;
 const EMPLOYEE_ID = "EMP_SARA_LEMA"; // BEYU-EMP-00006, employing entity tenant TEN_BEYU_HEALTH
 
 function runtimeConnection(): Client {
-  if (!RUNTIME_URL) throw new Error("BEYU_RUNTIME_DATABASE_URL is required for the 0107 RLS test");
+  if (!RUNTIME_URL) throw new Error("BEYU_RUNTIME_DATABASE_URL is required for the 0108 RLS test");
   return new Client({ connectionString: RUNTIME_URL });
 }
 function adminConnection(): Client {
-  if (!ADMIN_URL) throw new Error("BEYU_ADMIN_DATABASE_URL is required for the 0107 RLS test");
+  if (!ADMIN_URL) throw new Error("BEYU_ADMIN_DATABASE_URL is required for the 0108 RLS test");
   return new Client({ connectionString: ADMIN_URL });
 }
 async function setContext(client: Client, tenantIds: string): Promise<void> {
@@ -58,7 +58,7 @@ async function setContext(client: Client, tenantIds: string): Promise<void> {
   await client.query("select set_config('beyu.global_scope', 'off', false)");
 }
 
-describe("0107 — workforce register RLS is entity-aware (runtime role)", () => {
+describe("0108 — workforce register RLS is entity-aware (runtime role)", () => {
   let rt: Client;
   let admin: Client;
 
@@ -68,21 +68,21 @@ describe("0107 — workforce register RLS is entity-aware (runtime role)", () =>
     await admin.query(
       `insert into workforce_credentials
          (id, tenant_id, employee_id, credential_class, issuing_authority_code, issuing_authority_name, credential_number, title)
-       values ($1, $2, $3, 'PROFESSIONAL_REGISTRATION', 'MCT', 'Medical Council of Tanganyika', $4, '0107 RLS probe')
+       values ($1, $2, $3, 'PROFESSIONAL_REGISTRATION', 'MCT', 'Medical Council of Tanganyika', $4, '0108 RLS probe')
        on conflict (id) do nothing`,
       [CREDENTIAL_ID, SHARED_MASTER_TENANT, EMPLOYEE_ID, `${RUN}-NUM`],
     );
     await admin.query(
       `insert into workforce_competencies
          (id, tenant_id, employee_id, competency_code, domain, level, assessed_on, assessed_by)
-       values ($1, $2, $3, $4, 'CLINICAL', 'PRACTITIONER', '2026-12-01', '0107-probe')
+       values ($1, $2, $3, $4, 'CLINICAL', 'PRACTITIONER', '2026-12-01', '0108-probe')
        on conflict (id) do nothing`,
       [COMPETENCY_ID, SHARED_MASTER_TENANT, EMPLOYEE_ID, `${RUN}-CODE`],
     );
     await admin.query(
       `insert into workforce_cpd_records
          (id, tenant_id, employee_id, activity_title, hours, completed_on)
-       values ($1, $2, $3, '0107 RLS probe CPD', 1, '2026-12-01')
+       values ($1, $2, $3, '0108 RLS probe CPD', 1, '2026-12-01')
        on conflict (id) do nothing`,
       [CPD_ID, SHARED_MASTER_TENANT, EMPLOYEE_ID],
     );

@@ -1,5 +1,5 @@
 -- ============================================================================
--- 0107_workforce_credentials_entity_aware_rls.sql
+-- 0108_workforce_credentials_entity_aware_rls.sql
 --
 -- ADDITIVE. Nothing here modifies an applied migration, drops a control, or
 -- widens any grant. 0105 cannot be edited: `scripts/migrate.ts` records a
@@ -127,18 +127,18 @@ BEGIN
       FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
      WHERE n.nspname = 'public' AND c.relname = t;
     IF enabled IS NOT TRUE OR forced IS NOT TRUE THEN
-      RAISE EXCEPTION '0107: % must keep RLS enabled and FORCEd', t;
+      RAISE EXCEPTION '0108: % must keep RLS enabled and FORCEd', t;
     END IF;
     SELECT count(*) INTO policies FROM pg_policies
      WHERE schemaname = 'public' AND tablename = t;
     IF policies <> 1 THEN
-      RAISE EXCEPTION '0107: % must have exactly one policy, found %', t, policies;
+      RAISE EXCEPTION '0108: % must have exactly one policy, found %', t, policies;
     END IF;
     SELECT count(*) INTO entity_aware FROM pg_policies
      WHERE schemaname = 'public' AND tablename = t
        AND qual LIKE '%employee_id%' AND with_check LIKE '%employee_id%';
     IF entity_aware <> 1 THEN
-      RAISE EXCEPTION '0107: % policy is not entity-aware (employee-reach arm missing)', t;
+      RAISE EXCEPTION '0108: % policy is not entity-aware (employee-reach arm missing)', t;
     END IF;
   END LOOP;
 END
