@@ -16,11 +16,12 @@
  */
 
 import { db } from "@/db";
-import { aiDecisions, noeliaActionRequests } from "@/db/schema";
+import { aiDecisions } from "@/db/schema";
 import { newId, ID_PREFIX } from "@/lib/ids";
 import { recordAudit } from "@/lib/audit";
 import type { CommunicationChannel, ChannelRecommendation } from "./types";
-import { NOELIA_IDENTITY, HIVE_RUNTIME, SYSTEM_VERSION } from "@/lib/constants";
+import { NOELIA_IDENTITY, HIVE_RUNTIME } from "@/lib/constants";
+import { draftBodyDigest } from "./ai-draft-policy";
 
 export type NoeliaDraftRequest = {
   tenantId: string;
@@ -34,44 +35,40 @@ export type NoeliaDraftRequest = {
 };
 
 export type NoeliaDraftResult = {
+  draftId: string;
   draft: string;
   subject?: string;
-  confidence: number;
   model: string;
-  requiresHumanApproval: boolean;
+  requiresHumanApproval: true;
   reason: string;
   suggestions?: string[];
 };
 
+/** A fixed template fills the draft. No language model is called. */
+const DRAFT_TEMPLATE = "DETERMINISTIC_TEMPLATE";
+
+/**
+ * Reached only through the governed tool `communications.message.draft`, which
+ * applies permission, tenant and human-stop checks before this runs.
+ */
 export async function draftWithNoelia(
   request: NoeliaDraftRequest,
   principal: { userId: string; tenantId: string },
 ): Promise<NoeliaDraftResult> {
-  // This is a governed AI interaction — record as ai_decisions
-  // In production, would call HIVE runtime with governed model gateway
-  // For now, deterministic simulated drafting with policy checks
-
-  const isSensitive =
-    ["LEGAL", "FINANCE", "EXECUTIVE", "COMPLIANCE"].includes(request.messageType) ||
-    (request.context.classification as string) === "RESTRICTED" ||
-    (request.context.classification as string) === "HIGHLY_RESTRICTED" ||
-    request.purpose === "MARKETING" ||
-    (request.context.amount as number) > 10000000; // TSh 10M threshold example
-
-  // Simulated draft — in production, would use modelRegistry with classification limits
   let draft = "";
   let subject: string | undefined;
 
   if (request.originalMessage) {
     draft = `[Noelia draft — refactored]\n\n${request.originalMessage}\n\n—\nThis draft was prepared by Noelia/HIVE and requires human review.`;
   } else {
-    draft = `Hello {{contact_name}},\n\nThis is a governed communication regarding ${request.context.subject ?? request.messageType}.\n\nBest regards,\nBEYU OS Team\n\n[Draft by Noelia — ${isSensitive ? "REQUIRES HUMAN APPROVAL" : "auto-approved for transactional"}]`;
+    draft = `Hello {{contact_name}},\n\nThis is a governed communication regarding ${request.context.subject ?? request.messageType}.\n\nBest regards,\nBEYU OS Team\n\n[Draft by Noelia — REQUIRES HUMAN APPROVAL]`;
   }
 
   if (request.channel === "EMAIL") {
     subject = `Re: ${request.context.subject ?? request.messageType} — BEYU OS`;
   }
 
+  const reason = "Every AI draft needs approval by a second person before it can be sent.";
   const decisionId = newId(ID_PREFIX.aiDecision);
   await db.insert(aiDecisions).values({
     id: decisionId,
@@ -80,7 +77,7 @@ export async function draftWithNoelia(
     agent: NOELIA_IDENTITY,
     runtime: HIVE_RUNTIME,
     engine: "COMMUNICATIONS",
-    model: "NOELIA_COMMUNICATIONS_DRAFT_V1",
+    model: DRAFT_TEMPLATE,
     modelVersion: "1.0.0",
     promptVersion: "communications-draft/1.0.0",
     requestType: "COMMUNICATION_DRAFT",
@@ -92,18 +89,13 @@ export async function draftWithNoelia(
       context: request.context,
       language: request.language ?? "en",
     },
-    output: {
-      draft,
-      subject,
-      requiresHumanApproval: isSensitive,
-      reason: isSensitive ? "Sensitive communication requires human approval" : "Transactional — auto-approvable",
-    },
-    outputClass: isSensitive ? "REQUIRES_HUMAN_REVIEW" : "RECOMMENDATION",
-    confidence: isSensitive ? "0.85" as never : ("0.95" as never),
-    policyDecision: isSensitive ? "REQUIRES_APPROVAL" : "ALLOWED",
-    humanReviewRequired: isSensitive,
-    finalAction: isSensitive ? "PENDING_HUMAN_REVIEW" : "DRAFT_READY",
-    latencyMs: 100,
+    output: { draft, subject, requiresHumanApproval: true, reason, bodyDigest: draftBodyDigest(draft) },
+    outputClass: "REQUIRES_HUMAN_REVIEW",
+    // No model produced this text, so no confidence or latency is claimed.
+    confidence: "0",
+    policyDecision: "REQUIRES_APPROVAL",
+    humanReviewRequired: true,
+    finalAction: "PENDING_HUMAN_REVIEW",
   });
 
   await recordAudit({
@@ -114,23 +106,11 @@ export async function draftWithNoelia(
     objectType: "MESSAGE_DRAFT",
     objectId: decisionId,
     outcome: "SUCCESS",
-    aiVersion: "NOELIA_COMMUNICATIONS_DRAFT_V1",
-    newValue: {
-      channel: request.channel,
-      messageType: request.messageType,
-      requiresHumanApproval: isSensitive,
-      model: "NOELIA_COMMUNICATIONS_DRAFT_V1",
-    },
+    aiVersion: NOELIA_IDENTITY,
+    newValue: { channel: request.channel, messageType: request.messageType, requiresHumanApproval: true, model: DRAFT_TEMPLATE },
   });
 
-  return {
-    draft,
-    subject,
-    confidence: isSensitive ? 0.85 : 0.95,
-    model: "NOELIA_COMMUNICATIONS_DRAFT_V1",
-    requiresHumanApproval: isSensitive,
-    reason: isSensitive ? "Sensitive communication requires human approval per policy" : "Transactional — no approval required",
-  };
+  return { draftId: decisionId, draft, subject, model: DRAFT_TEMPLATE, requiresHumanApproval: true, reason };
 }
 
 export async function recommendChannelWithNoelia(input: {
