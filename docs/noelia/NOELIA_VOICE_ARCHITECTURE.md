@@ -2,7 +2,20 @@
 
 ## Status
 
-**ARCHITECTURE READY · PRODUCTION VOICE EXTERNALLY DEPENDENT.**
+**INTERACTION LAYER IMPLEMENTED · PRODUCTION SPEECH ENGINES EXTERNALLY
+DEPENDENT.**
+
+> **X10THINK upgrade addendum (2026-12-18):** the conversation layer below
+> the provider interfaces is now implemented and tested:
+> `src/lib/noelia/voice/vad.ts` (energy VAD: noise floor, hysteresis, echo
+> guard, segment timing), `src/lib/noelia/voice/session.ts` (wake phrase
+> "Hey NOELIA", turn taking from words, barge-in, en/sw language policy,
+> bounded STT/provider retries with text fallback, explicit continuous
+> mode) and the feature-flagged `src/components/noelia-voice-console.tsx`
+> (browser STT/TTS, Mode A chained through
+> `POST /api/v1/ai/noelia/multimodal` → HIVE). See
+> `NOELIA_MULTIMODAL_ARCHITECTURE.md`. Provider-neutral interfaces below
+> remain the contract for future Faster-Whisper/Kokoro/etc. adapters.
 
 Provider-neutral voice interfaces exist. No fake production voice integration
 is implemented. The architecture is ready for future speech-to-text, text-to-speech,
