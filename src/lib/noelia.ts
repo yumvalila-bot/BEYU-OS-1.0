@@ -43,6 +43,51 @@ export { BeyuNoeliaProductionResilience, BeyuNoeliaCircuitBreaker, type CircuitS
 export { BeyuNoeliaContinuousAssurance, type ContinuousAssuranceAttestation, type AssuranceStatus } from "./noelia/continuous-assurance";
 export { phase5StatusBlock, type Phase5StatusKey, type Phase5StatusRow } from "./noelia/phase5-status";
 
+/* Multimodal interaction layer (X10THINK upgrade) — interaction boundary only;
+ * no model, no tool, no database handle. Execution authority stays with HIVE. */
+export { NoeliaModalityPermissions, NOELIA_MODALITIES, type ModalityGrant, type ModalityPermissionState } from "./noelia/multimodal/permissions";
+export {
+  NoeliaMultimodalGateway,
+  validateInteractionPayload,
+  MULTIMODAL_INTERACTION_VERSION,
+  type GovernedInteraction,
+  type GatewayResult,
+  type GatewayPayload,
+} from "./noelia/multimodal/gateway";
+export { resolveMultimodalConfig, MultimodalAskSchema, MULTIMODAL_FLAG_ENV } from "./noelia/multimodal/config";
+export {
+  NoeliaVoiceSession,
+  DEFAULT_VOICE_SESSION_CONFIG,
+  EVALUATED_LANGUAGES,
+  isTurnComplete,
+  normalizeLanguage,
+  stripWakePhrase,
+  type VoicePhase,
+  type VoiceSessionEvent,
+  type MicStatus,
+} from "./noelia/voice/session";
+export { createVadEngine, DEFAULT_VAD_CONFIG, type VadEngine, type VadEvent } from "./noelia/voice/vad";
+export {
+  selectInferenceRoute,
+  type InferenceRequest,
+  type InferenceCandidate,
+  type InferenceEnvironment,
+  type InferenceRouteDecision,
+} from "./noelia/inference-routing";
+export {
+  NHVI_CONFIGURATIONS,
+  HEALTHCARE_WORKFLOW_TASKS,
+  NHVI_UNIVERSAL_PROHIBITIONS,
+  assertNhviIntegrity,
+  classifyHealthcareUtterance,
+  evaluateNhviConsent,
+  evaluateNhviTaskGate,
+  findNhviConfiguration,
+  resolveNhviReach,
+  type NhviConfiguration,
+  type HealthSafetyDisposition,
+} from "./noelia/healthcare/nhvi";
+
 /** Phase 2 — production model ports: authoritative routing + governed gateway. */
 function createNoeliaModelPorts(): NoeliaModelPorts {
   return {
