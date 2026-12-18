@@ -69,11 +69,39 @@ export {
 export { createVadEngine, DEFAULT_VAD_CONFIG, type VadEngine, type VadEvent } from "./noelia/voice/vad";
 export {
   selectInferenceRoute,
+  classifyQueryComplexity,
+  scoreQueryComplexity,
   type InferenceRequest,
   type InferenceCandidate,
   type InferenceEnvironment,
   type InferenceRouteDecision,
+  type QueryComplexityScore,
 } from "./noelia/inference-routing";
+/* JARVIS→NOELIA transfer layer (X10THINK system transformation) — pure,
+ * argument-level policy advice and voice-loop assembly. Advisory only: the
+ * NoeliaToolRegistry remains the single enforcement point. */
+export {
+  classifyToolSideEffect,
+  vetUrlTarget,
+  pathWithinRoots,
+  blockedIpLiteral,
+  type SideEffectAdvice,
+  type SideEffectVerdict,
+  type PathRootsConfig,
+} from "./noelia/policy/advisory";
+export {
+  createTurnAssembler,
+  holdFor,
+  DEFAULT_TURN_ASSEMBLER_CONFIG,
+  type TurnAssembler,
+  type TurnAssemblerConfig,
+} from "./noelia/voice/turn-assembler";
+export {
+  clampToSpokenWords,
+  DEFAULT_SPOKEN_WORD_BUDGET,
+  VOICE_RESPONSE_RULES,
+  type SpokenBudgetResult,
+} from "./noelia/voice/spoken-budget";
 export {
   NHVI_CONFIGURATIONS,
   HEALTHCARE_WORKFLOW_TASKS,

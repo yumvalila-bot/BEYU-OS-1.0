@@ -29,6 +29,7 @@ import {
   type VoicePhase,
   type VoiceSessionEvent,
 } from "@/lib/noelia/voice/session";
+import { createTurnAssembler, type TurnAssembler } from "@/lib/noelia/voice/turn-assembler";
 
 const FLAG = process.env.NEXT_PUBLIC_NOELIA_VOICE_UI === "1";
 
@@ -100,6 +101,9 @@ export function NoeliaVoiceConsole() {
   const rafRef = useRef<number>(0);
   const streamRef = useRef<MediaStream | null>(null);
   const speakingRef = useRef(false);
+  /** Holds an endpointed-but-possibly-unfinished thought between recognition
+   *  cycles — a pause mid-sentence is not the end of the sentence. */
+  const assemblerRef = useRef<TurnAssembler | null>(null);
 
   const sync = useCallback(() => {
     const session = sessionRef.current;
@@ -197,6 +201,10 @@ export function NoeliaVoiceConsole() {
       }
       recognitionRef.current = null;
     }
+    // Standing down throws away any half-held thought — it must never
+    // surface as the opening of the next conversation.
+    assemblerRef.current?.cancel();
+    assemblerRef.current = null;
     cancelAnimationFrame(rafRef.current);
     analyserRef.current = null;
     audioCtxRef.current?.close().catch(() => undefined);
@@ -248,6 +256,16 @@ export function NoeliaVoiceConsole() {
 
       const Recognition = getSpeechRecognition();
       if (Recognition) {
+        // Endpointed segments are NOT turns yet — the assembler decides when
+        // the thought is finished (pause mid-sentence ≠ end of sentence).
+        const assembler = createTurnAssembler({
+          emit: (utterance) => {
+            sessionRef.current?.onTranscript({ text: utterance, final: true, language, delivery: "snapshot" });
+            setPartial("");
+          },
+          partial: (held) => setPartial(held),
+        });
+        assemblerRef.current = assembler;
         const recognition = new Recognition();
         recognition.lang = language === "sw" ? "sw-KE" : "en-GB";
         recognition.continuous = false;
@@ -263,9 +281,18 @@ export function NoeliaVoiceConsole() {
             text += result[0]?.transcript ?? "";
             if (result.isFinal) final = true;
           }
-          setPartial(text);
-          sessionRef.current?.onTranscript({ text, final, language });
-          if (final) setPartial("");
+          if (final) {
+            // Wake detection runs immediately on the snapshot — reacting to
+            // "Hey NOELIA" only after a hold window would feel dead — while
+            // turn assembly decides when the words form a complete thought.
+            sessionRef.current?.onTranscript({ text, final: false, language, delivery: "snapshot" });
+            assembler.feed(text);
+            setPartial(assembler.held());
+          } else {
+            // Cumulative interim: snapshot delivery replaces, never appends.
+            setPartial(text);
+            sessionRef.current?.onTranscript({ text, final: false, language, delivery: "snapshot" });
+          }
         };
         recognition.onerror = (event: unknown) => {
           const e = event as { error?: string };

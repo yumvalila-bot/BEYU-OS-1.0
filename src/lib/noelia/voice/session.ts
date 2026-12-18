@@ -84,6 +84,21 @@ export type TranscriptInput = {
   final?: boolean;
   /** BCP-47 tag from the STT engine (e.g. "en", "sw-TZ"). Absent = untagged. */
   language?: string;
+  /**
+   * How `text` relates to what was sent before:
+   *
+   *   "segments" (default) — each input is a NEW piece of speech; partials
+   *     accumulate by appending. This is the segmented-STT contract the
+   *     original session and its tests are built on.
+   *   "snapshot" — each input is the FULL utterance as the recogniser
+   *     currently sees it (cumulative, like Chrome SpeechRecognition events).
+   *     The partial state is REPLACED, never appended, and the wake phrase is
+   *     re-stripped on every input because it stays in the cumulative text
+   *     after wake. Only `final: true` snapshots submit a turn. This is what
+   *     the voice console drives — feeding cumulative snapshots into the
+   *     append path would duplicate words into the submitted question.
+   */
+  delivery?: "segments" | "snapshot";
 };
 
 export type VoiceSessionState = {
@@ -267,6 +282,11 @@ export class NoeliaVoiceSession {
       return;
     }
 
+    if ((input.delivery ?? "segments") === "snapshot") {
+      this.onSnapshot({ ...input, text });
+      return;
+    }
+
     if (phase === "AWAITING_TRANSCRIPT") {
       this.state = { ...this.state, transcriptAttempt: 0 };
       this.submitTurn(text, language ?? this.state.language);
@@ -303,6 +323,53 @@ export class NoeliaVoiceSession {
     } else {
       this.state = { ...this.state, partialTranscript: combined, language: language ?? this.state.language };
     }
+  }
+
+  /**
+   * Snapshot delivery (see TranscriptInput.delivery). `text` is the complete
+   * utterance the recogniser currently holds — cumulative across interim
+   * events — so the wake phrase is re-stripped every time (it remains in the
+   * snapshot after wake) and partial state is replaced, never appended.
+   * Turns submit only on `final: true`; interim snapshots exist for instant
+   * wake detection and live captions.
+   */
+  private onSnapshot(input: { text: string; final?: boolean; language?: string }): void {
+    const phase = this.state.phase;
+    const language = normalizeLanguage(input.language);
+    const { matched, utterance } = stripWakePhrase(input.text, this.config.wakePhrases);
+
+    if (phase === "IDLE") {
+      if (!matched) {
+        this.emit({ type: "UTTERANCE_IGNORED", reason: "NO_WAKE_PHRASE" });
+        return;
+      }
+      this.state = { ...this.state, wakeActive: true };
+      this.emit({ type: "WAKE_DETECTED", utterance, language: language ?? "und" });
+      if (utterance.length === 0) {
+        this.transition("LISTENING");
+        return;
+      }
+      if (input.final) {
+        this.submitTurn(utterance, language ?? "und");
+        return;
+      }
+      this.state = { ...this.state, partialTranscript: utterance, language: language ?? "und" };
+      this.transition("LISTENING");
+      return;
+    }
+
+    // LISTENING or AWAITING_TRANSCRIPT — the snapshot is authoritative.
+    if (input.final) {
+      if (utterance.length === 0) {
+        this.state = { ...this.state, partialTranscript: "" };
+        return;
+      }
+      this.state = { ...this.state, partialTranscript: "" };
+      this.submitTurn(utterance, language ?? this.state.language);
+      return;
+    }
+    this.state = { ...this.state, partialTranscript: utterance, language: language ?? this.state.language };
+    if (phase === "AWAITING_TRANSCRIPT") this.transition("LISTENING");
   }
 
   /** The capture layer reports a completed VAD segment: await transcription. */

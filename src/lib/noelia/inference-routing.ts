@@ -245,3 +245,94 @@ export function selectInferenceRoute(
     rejections,
   };
 }
+
+/* ------------------------------------------------------------------ */
+/* Query complexity — ADAPTED from OpenJarvis                          */
+/* (github.com/open-jarvis/OpenJarvis, Apache-2.0)                     */
+/* src/openjarvis/learning/routing/complexity.py: score_complexity()   */
+/* counts questions, sub-tasks and ordering pressure to grade a query  */
+/* before routing. Pure re-implementation of the heuristic layer only; */
+/* OpenJarvis's learned router and telemetry are intentionally NOT      */
+/* transferred (see docs/noelia/JARVIS_TRANSFER_ANALYSIS.md).          */
+/* ------------------------------------------------------------------ */
+
+export type QueryComplexityScore = {
+  /** Raw signal points; thresholds map it to a grade. */
+  score: number;
+  complexity: InferenceTaskComplexity;
+  /** Which signals fired — the routing rationale, auditable like `reasons`. */
+  signals: string[];
+};
+
+const QUESTION_WORDS =
+  /\b(what|why|how|who|when|where|which|explain|describe|compare|contrast|evaluate|assess)\b/gi;
+const SUBTASK_MARKERS =
+  /\b(and then|then|also|as well as|plus|after that|first|second|finally|meanwhile)\b/gi;
+const ORDERING_PRESSURE =
+  /\b(compare|versus|vs\.?|rank|ordering|order by|best|worst|optimi[sz]e|trade-?offs?|prioriti[sz]e|recommend|should we|pros and cons)\b/gi;
+const ANALYSIS_VERBS =
+  /\b(analys[ei]|forecast|projec|design|architect|strateg|plan|diagnos|root cause|summari[sz]e the implications|model)\b/gi;
+
+/**
+ * Grade a query's task complexity from the words alone. Deterministic:
+ * same input → same grade, so the routing rationale reproduces in audit.
+ *
+ * Grades feed `InferenceRequest.complexity` for callers that do not declare
+ * one explicitly. It never overrides a caller-declared grade.
+ */
+export function scoreQueryComplexity(text: string): QueryComplexityScore {
+  const input = text.trim();
+  const signals: string[] = [];
+  let score = 0;
+  if (!input) return { score: 0, complexity: "SIMPLE", signals: ["empty"] };
+
+  const questions = input.match(QUESTION_WORDS)?.length ?? 0;
+  if (questions > 0) {
+    const points = Math.min(questions, 2);
+    score += points;
+    signals.push(`questions×${questions}`);
+  }
+
+  const subtasks = input.match(SUBTASK_MARKERS)?.length ?? 0;
+  if (subtasks > 0) {
+    score += Math.min(subtasks, 3);
+    signals.push(`subtasks×${subtasks}`);
+  }
+
+  const ordering = input.match(ORDERING_PRESSURE)?.length ?? 0;
+  if (ordering > 0) {
+    score += Math.min(ordering, 3) + 1; // ordering pressure always costs at least 2
+    signals.push(`ordering×${ordering}`);
+  }
+
+  const analysis = input.match(ANALYSIS_VERBS)?.length ?? 0;
+  if (analysis > 0) {
+    score += Math.min(analysis, 2);
+    signals.push(`analysis×${analysis}`);
+  }
+
+  const words = input.split(/\s+/).filter(Boolean).length;
+  if (words > 40) {
+    score += 2;
+    signals.push("long");
+  } else if (words > 15) {
+    score += 1;
+    signals.push("medium-length");
+  }
+
+  const commas = (input.match(/,/g) ?? []).length;
+  if (commas >= 3) {
+    score += 1;
+    signals.push("multi-clause");
+  }
+
+  const complexity: InferenceTaskComplexity =
+    score >= 5 ? "COMPLEX" : score >= 2 ? "MODERATE" : "SIMPLE";
+  if (signals.length === 0) signals.push("default");
+  return { score, complexity, signals };
+}
+
+/** Convenience wrapper: the grade only. */
+export function classifyQueryComplexity(text: string): InferenceTaskComplexity {
+  return scoreQueryComplexity(text).complexity;
+}
