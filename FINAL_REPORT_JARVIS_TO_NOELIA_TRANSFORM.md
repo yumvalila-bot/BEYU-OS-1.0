@@ -426,11 +426,15 @@ legacy `segments` contract as default (all prior tests unmodified and green).
 
 ## 27. PR link
 
-**https://github.com/yumvalila-bot/BEYU-OS-1.0/pull/156** — OPEN, head
-`arena/ea3182db-beyu-os-1-0` @ `b84fe1b`, 5 commits (mission 1: 3,
-mission 2: 2). **Not merged, not deployed.** A branch-name lookalike incident
-during push was detected and fully repaired (§22): the PR head was
-re-synced, the stray branch deleted, PR state verified OPEN.
+**https://github.com/yumvalila-bot/BEYU-OS-1.0/pull/156** — OPEN, **not
+merged, not deployed**. Head branch: `arena/ea3182db-beyu-os-1-0` — the
+original mission-1 branch, the only branch for this work (no duplicates; a
+lookalike branch incident during push was detected and fully repaired, §22:
+real branch fast-forwarded, stray deleted, PR state verified OPEN).
+The authoritative live head SHA is on the PR page itself (this report's own
+commit advances it, so no hardcoded SHA is cited here); the acceptance
+response accompanying this report records the verified head SHA and commit
+count at acceptance time.
 
 ---
 
