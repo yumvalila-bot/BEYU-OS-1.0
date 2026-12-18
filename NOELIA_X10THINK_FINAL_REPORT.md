@@ -304,7 +304,8 @@ review on a workstation; the voice console renders only when
 
 ## 20. PR link
 
-[[PR_LINK]]
+https://github.com/yumvalila-bot/BEYU-OS-1.0/pull/156
+(open for review — not merged, not deployed)
 
 ## 21. Remaining blockers
 
