@@ -680,6 +680,14 @@ table.beyu-table tr:last-child td { border-bottom: none; }
   height: auto;
   display: block;
 }
+.beyu-globe-sector-node { cursor: pointer; }
+.beyu-globe-sector-node:hover .beyu-globe-node-frame,
+.beyu-globe-sector-node:focus-visible .beyu-globe-node-frame {
+  stroke: #fff;
+  stroke-width: 2.8;
+}
+.beyu-globe-sector-node:focus { outline: none; }
+.beyu-globe-mobile-links { display: none; }
 
 /* 4. About BEYU Section */
 .beyu-about-section {
@@ -1836,6 +1844,44 @@ html.beyu-reduce-motion *, html.beyu-reduce-motion *::before, html.beyu-reduce-m
 }
 
 @media (max-width: 480px) {
+  .beyu-globe-sector-node { display: none; }
+  .beyu-globe-mobile-links {
+    width: min(100%, 440px);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: -8px auto 2px;
+  }
+  .beyu-globe-mobile-link {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    border: 1px solid rgba(245, 208, 97, .72);
+    border-radius: 12px;
+    background: rgba(7, 21, 47, .92);
+    padding: 8px 10px;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 750;
+    text-decoration: none;
+  }
+  .beyu-globe-mobile-link > span:first-child {
+    width: 24px;
+    height: 24px;
+    flex: 0 0 24px;
+    display: grid;
+    place-items: center;
+    border: 1px solid #f5d061;
+    border-radius: 50%;
+    color: #f5d061;
+    font-size: 14px;
+  }
+  .beyu-globe-mobile-link:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+  }
+  .beyu-globe-mobile-arrow { margin-left: auto; color: #f5d061; }
   .beyu-home-inner,
   .beyu-public-inner {
     width: calc(100% - 24px);

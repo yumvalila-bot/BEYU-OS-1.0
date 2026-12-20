@@ -34,6 +34,7 @@ import {
   AboutHeadquartersIllustration,
   CapabilityIcon,
   HeroEcosystemGlobe,
+  type HeroSectorCode,
   JourneyHandshakeBadge,
   NewsMegaphoneIcon,
   QuickAccessIcon,
@@ -308,7 +309,11 @@ export function MarketingPage({
               </div>
             </div>
 
-            <HeroEcosystemGlobe />
+            <HeroEcosystemGlobe
+              sectorHrefs={Object.fromEntries(
+                SECTOR_OPERATING_SYSTEMS.map((destination) => [destination.code, entryHref(destination)]),
+              ) as Record<HeroSectorCode, string>}
+            />
           </div>
         </section>
 

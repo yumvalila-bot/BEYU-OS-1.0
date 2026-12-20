@@ -71,6 +71,32 @@ describe("BEYU public homepage reference upgrade and constitutional fidelity", (
   });
 
 
+  it("renders the transparent Africa globe with the official mark and four keyboard-reachable canonical sector links", async () => {
+    const { createElement } = await import("react");
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { HeroEcosystemGlobe } = await import("@/components/homepage-artwork");
+    const html = renderToStaticMarkup(
+      createElement(HeroEcosystemGlobe, {
+        sectorHrefs: {
+          HEALTH: "/canonical-health",
+          FINANCE: "/canonical-finance",
+          AGRICULTURE: "/canonical-agriculture",
+          UJENZI: "/canonical-ujenzi",
+        },
+      }),
+    );
+
+    expect(html).toContain('href="/brand/beyu-logo-mark.svg"');
+    expect(html).toContain('aria-label="Explore Health OS: Care &amp; clinical"');
+    expect((html.match(/tabindex="0"/g) ?? [])).toHaveLength(4);
+    for (const href of ["/canonical-health", "/canonical-finance", "/canonical-agriculture", "/canonical-ujenzi"]) {
+      expect(html).toContain(`href="${href}"`);
+    }
+    expect(html).not.toContain('<rect width="560" height="440"');
+    expect(page).toContain("SECTOR_OPERATING_SYSTEMS.map((destination) => [destination.code, entryHref(destination)])");
+    expect(artwork).toContain("not a depiction of BEYU premises");
+  });
+
   it("keeps mobile navigation and core homepage controls touch-friendly", () => {
     const styles = readFileSync(new URL("../../src/app/globals.css", import.meta.url), "utf8");
     expect(styles).toContain(".beyu-home-shell .beyu-mobile-nav summary { min-height: 44px; }");

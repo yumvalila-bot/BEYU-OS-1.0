@@ -1,160 +1,164 @@
 import type { ReactNode } from "react";
 
 /**
- * Self-contained, CSP-safe institutional artwork for the BEYU public homepage.
- * All illustrations are pure inline SVG (zero external URLs, zero raster bloat,
- * crisp at any DPI, and honoring `prefers-reduced-motion`).
+ * Self-contained institutional artwork for the BEYU public homepage.
+ * Illustrations are authored as inline SVG; the signature globe references only
+ * the approved local BEYU logo-mark asset. No raster composite or animation
+ * dependency is required.
  */
 
-export function HeroEcosystemGlobe() {
+export type HeroSectorCode = "HEALTH" | "FINANCE" | "AGRICULTURE" | "UJENZI";
+
+/**
+ * Africa-centred, transparent SVG globe. The four nodes link to the canonical
+ * destinations supplied by the server-side destination resolver; the official
+ * BEYU mark is referenced from its approved SVG asset (never re-drawn here).
+ */
+export function HeroEcosystemGlobe({
+  sectorHrefs,
+}: {
+  sectorHrefs: Record<HeroSectorCode, string>;
+}) {
+  const nodes: Array<{
+    code: HeroSectorCode;
+    title: string;
+    subtitle: string;
+    x: number;
+    y: number;
+    width: number;
+    icon: "health" | "finance" | "agriculture" | "ujenzi";
+  }> = [
+    { code: "HEALTH", title: "Health OS", subtitle: "Care & clinical", x: 16, y: 94, width: 150, icon: "health" },
+    { code: "FINANCE", title: "Finance OS", subtitle: "Ledger & stewardship", x: 394, y: 94, width: 150, icon: "finance" },
+    { code: "AGRICULTURE", title: "Agriculture OS", subtitle: "Farms & food systems", x: 16, y: 292, width: 160, icon: "agriculture" },
+    { code: "UJENZI", title: "Ujenzi OS", subtitle: "Engineering & sites", x: 394, y: 292, width: 150, icon: "ujenzi" },
+  ];
+
   return (
-    <div className="beyu-hero-visual" role="img" aria-label="BEYU Ecosystem connecting Health OS, Finance OS, Agriculture OS, and Ujenzi OS">
-      <svg viewBox="0 0 560 440" role="img" aria-hidden="true" className="beyu-hero-globe-svg">
+    <div className="beyu-hero-visual" role="group" aria-label="BEYU Africa-centred ecosystem globe and Sector OS destinations">
+      <svg viewBox="0 0 560 440" role="group" aria-label="Africa-centred BEYU globe with four linked Sector Operating Systems" focusable="false" className="beyu-hero-globe-svg">
         <defs>
           <radialGradient id="beyuGlobeGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.45" />
-            <stop offset="55%" stopColor="#1d4ed8" stopOpacity="0.22" />
+            <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.4" />
+            <stop offset="58%" stopColor="#1d4ed8" stopOpacity="0.18" />
             <stop offset="100%" stopColor="#081433" stopOpacity="0" />
           </radialGradient>
-          <radialGradient id="beyuSphere" cx="42%" cy="38%" r="58%">
-            <stop offset="0%" stopColor="#1e4b9e" />
-            <stop offset="52%" stopColor="#0d255b" />
+          <radialGradient id="beyuSphere" cx="38%" cy="34%" r="70%">
+            <stop offset="0%" stopColor="#2563a8" />
+            <stop offset="55%" stopColor="#0d255b" />
             <stop offset="100%" stopColor="#06122e" />
           </radialGradient>
           <linearGradient id="beyuGoldRing" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#f5d061" stopOpacity="0.95" />
-            <stop offset="50%" stopColor="#d4a017" stopOpacity="0.65" />
+            <stop offset="50%" stopColor="#d4a017" stopOpacity="0.66" />
             <stop offset="100%" stopColor="#60a5fa" stopOpacity="0.85" />
           </linearGradient>
           <linearGradient id="beyuArcGold" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#d4a017" stopOpacity="0.15" />
+            <stop offset="0%" stopColor="#d4a017" stopOpacity="0.12" />
             <stop offset="50%" stopColor="#f5d061" stopOpacity="0.95" />
-            <stop offset="100%" stopColor="#d4a017" stopOpacity="0.2" />
+            <stop offset="100%" stopColor="#d4a017" stopOpacity="0.18" />
           </linearGradient>
           <clipPath id="beyuGlobeClip">
             <circle cx="280" cy="220" r="118" />
           </clipPath>
+          <filter id="beyuNodeShadow" x="-20%" y="-25%" width="140%" height="160%">
+            <feDropShadow dx="0" dy="5" stdDeviation="5" floodColor="#020a1d" floodOpacity="0.38" />
+          </filter>
         </defs>
 
-        {/* Ambient aura */}
+        {/* Ambient light and fine orbital geometry; the SVG canvas stays transparent. */}
         <circle cx="280" cy="220" r="190" fill="url(#beyuGlobeGlow)" />
-
-        {/* Orbital rings */}
         <ellipse cx="280" cy="220" rx="205" ry="74" transform="rotate(-17 280 220)" fill="none" stroke="url(#beyuGoldRing)" strokeWidth="1.8" strokeOpacity="0.72" />
         <ellipse cx="280" cy="220" rx="194" ry="86" transform="rotate(19 280 220)" fill="none" stroke="#60a5fa" strokeWidth="1.2" strokeOpacity="0.45" strokeDasharray="4 6" />
         <circle cx="280" cy="220" r="154" fill="none" stroke="#d4a017" strokeOpacity="0.28" strokeWidth="1" strokeDasharray="2 7" />
 
-        {/* Connector filaments from globe to the four Sector OS hubs */}
-        <path d="M192 162 Q 145 128 108 118" fill="none" stroke="url(#beyuArcGold)" strokeWidth="1.6" />
-        <path d="M368 162 Q 415 128 452 118" fill="none" stroke="url(#beyuArcGold)" strokeWidth="1.6" />
-        <path d="M192 278 Q 145 312 108 322" fill="none" stroke="url(#beyuArcGold)" strokeWidth="1.6" />
-        <path d="M368 278 Q 415 312 452 322" fill="none" stroke="url(#beyuArcGold)" strokeWidth="1.6" />
+        {/* Gold filaments link the sphere to the four canonical Sector OS nodes. */}
+        <path d="M190 164 Q 146 136 127 126 M370 164 Q 414 136 433 126 M190 276 Q 146 308 127 324 M370 276 Q 414 308 433 324" fill="none" stroke="url(#beyuArcGold)" strokeWidth="1.7" />
 
-        {/* Core digital globe */}
-        <circle cx="280" cy="220" r="118" fill="url(#beyuSphere)" stroke="#60a5fa" strokeOpacity="0.55" strokeWidth="1.5" />
-
+        {/* Three-dimensional sphere and geographic graticule. */}
+        <circle cx="280" cy="220" r="118" fill="url(#beyuSphere)" stroke="#73b9ff" strokeOpacity="0.78" strokeWidth="2" />
         <g clipPath="url(#beyuGlobeClip)">
-          {/* Latitude & longitude meridian grid */}
-          <ellipse cx="280" cy="220" rx="118" ry="34" fill="none" stroke="#93c5fd" strokeOpacity="0.22" strokeWidth="1" />
-          <ellipse cx="280" cy="220" rx="118" ry="72" fill="none" stroke="#93c5fd" strokeOpacity="0.18" strokeWidth="1" />
-          <ellipse cx="280" cy="220" rx="46" ry="118" fill="none" stroke="#93c5fd" strokeOpacity="0.22" strokeWidth="1" />
-          <ellipse cx="280" cy="220" rx="88" ry="118" fill="none" stroke="#93c5fd" strokeOpacity="0.16" strokeWidth="1" />
-          <line x1="162" y1="220" x2="398" y2="220" stroke="#93c5fd" strokeOpacity="0.24" strokeWidth="1" />
+          <ellipse cx="280" cy="220" rx="118" ry="35" fill="none" stroke="#a9d6ff" strokeOpacity="0.2" />
+          <ellipse cx="280" cy="220" rx="118" ry="73" fill="none" stroke="#a9d6ff" strokeOpacity="0.16" />
+          <ellipse cx="280" cy="220" rx="45" ry="118" fill="none" stroke="#a9d6ff" strokeOpacity="0.2" />
+          <ellipse cx="280" cy="220" rx="86" ry="118" fill="none" stroke="#a9d6ff" strokeOpacity="0.15" />
+          <path d="M162 220H398M280 102V338" stroke="#a9d6ff" strokeOpacity="0.15" />
 
-          {/* Stylized Africa & East Africa luminous landmass */}
-          <path
-            d="M250 132 L292 134 L318 156 L332 184 L322 204 L334 222 L322 248 L304 282 L292 312 L274 316 L266 286 L252 252 L236 226 L224 202 L230 168 Z"
-            fill="#1e56b5"
-            fillOpacity="0.55"
-            stroke="#f5d061"
-            strokeOpacity="0.6"
-            strokeWidth="1.4"
-          />
-          {/* East Africa / Tanzania highlight node */}
-          <circle cx="312" cy="238" r="16" fill="#d4a017" fillOpacity="0.25" />
-          <circle cx="312" cy="238" r="5" fill="#f5d061" />
-          <circle cx="284" cy="186" r="3" fill="#93c5fd" />
-          <circle cx="264" cy="242" r="3" fill="#93c5fd" />
-          <circle cx="294" cy="276" r="3" fill="#f5d061" />
-          <path d="M284 186 L312 238 L294 276 L264 242 Z" fill="none" stroke="#f5d061" strokeOpacity="0.5" strokeWidth="1" />
+          {/* Africa silhouette: west bulge, Gulf of Guinea, Horn, Great Lakes,
+              southern taper and Cape are drawn as one continuous landmass. */}
+          <path d="M246 133 L266 129 L284 132 L300 137 L312 144 L326 150 L337 157 L342 166 L336 174 L323 178 L315 187 L321 198 L329 208 L328 218 L321 226 L316 238 L311 249 L306 260 L300 271 L295 285 L287 299 L279 315 L271 309 L267 297 L260 283 L253 270 L248 254 L242 241 L235 228 L229 215 L224 203 L218 194 L214 183 L216 172 L222 161 L229 151 L234 141 Z" fill="#326c7a" fillOpacity="0.72" stroke="#87c9a0" strokeOpacity="0.78" strokeWidth="1.35" />
+          {/* Nile / Great Lakes and restrained internal network accents. */}
+          <path d="M294 145 Q301 164 297 180 Q303 193 310 205 M270 178 Q280 188 286 199 Q296 210 308 217 M250 209 Q267 219 279 234 M278 236 Q291 249 298 266" fill="none" stroke="#b9d5bd" strokeOpacity="0.34" strokeWidth="1" />
+          <path d="M308 215 L319 220 L316 232 L306 237 L299 229 L301 220 Z" fill="#d4a017" fillOpacity="0.72" stroke="#f5d061" strokeWidth="1.2" />
+          <circle cx="309" cy="226" r="9" fill="#f5d061" fillOpacity="0.2" />
+          <circle cx="309" cy="226" r="2.4" fill="#ffe68b" />
+          {/* Madagascar is distinctly separated east of the Mozambique coast. */}
+          <path d="M342 246 C347 249 349 257 347 265 C346 273 342 283 338 287 C335 282 336 274 337 267 C337 259 337 251 342 246 Z" fill="#536d46" stroke="#9bc783" strokeWidth="1" />
+          {/* Additional connectivity points across Africa */}
+          <circle cx="257" cy="174" r="2.4" fill="#b6ddff" />
+          <circle cx="284" cy="193" r="2.2" fill="#f5d061" />
+          <circle cx="272" cy="242" r="2.2" fill="#b6ddff" />
+          <circle cx="296" cy="268" r="2.3" fill="#f5d061" />
+          <path d="M257 174 L284 193 L309 226 L296 268 L272 242 Z" fill="none" stroke="#f5d061" strokeOpacity="0.45" strokeWidth="1" />
         </g>
 
-        {/* Central BEYU Ecosystem medallion */}
-        <rect x="206" y="191" width="148" height="58" rx="14" fill="#071636" fillOpacity="0.92" stroke="#d4a017" strokeWidth="1.5" />
-        <text x="280" y="216" textAnchor="middle" fill="#ffffff" fontSize="19" fontWeight="800" letterSpacing="2">
-          BEYU
-        </text>
-        <text x="280" y="236" textAnchor="middle" fill="#f5d061" fontSize="11.5" fontWeight="600" letterSpacing="1.2">
-          ECOSYSTEM
-        </text>
+        {/* The official transparent BEYU tree-and-B SVG mark sits above the globe. */}
+        <circle cx="280" cy="220" r="47" fill="#fff" stroke="#f5d061" strokeWidth="2.4" filter="url(#beyuNodeShadow)" />
+        <image href="/brand/beyu-logo-mark.svg" x="238" y="178" width="84" height="84" preserveAspectRatio="xMidYMid meet" />
+        <text x="280" y="280" textAnchor="middle" fill="#fff" fontSize="9" fontWeight="800" letterSpacing="1.2">BEYU ECOSYSTEM</text>
 
-        {/* Four Sector OS Orbit Medallions */}
-        {/* Health OS — Top Left */}
-        <g transform="translate(30, 74)">
-          <rect x="0" y="0" width="146" height="64" rx="14" fill="#0b2152" fillOpacity="0.94" stroke="#d4a017" strokeOpacity="0.7" strokeWidth="1.4" />
-          <circle cx="30" cy="32" r="17" fill="#133478" stroke="#f5d061" strokeWidth="1.4" />
-          <path d="M30 23 V41 M21 32 H39" stroke="#f5d061" strokeWidth="3" strokeLinecap="round" />
-          <text x="56" y="29" fill="#ffffff" fontSize="12" fontWeight="800" letterSpacing="0.3">
-            Health OS
-          </text>
-          <text x="56" y="45" fill="#bfd3f7" fontSize="9.5">
-            Care &amp; Clinical
-          </text>
-        </g>
+        {/* Decorative orbital glints */}
+        <circle cx="154" cy="214" r="2.2" fill="#f5d061" />
+        <circle cx="408" cy="204" r="2.2" fill="#60a5fa" />
+        <circle cx="280" cy="68" r="2.5" fill="#f5d061" />
+        <circle cx="280" cy="374" r="2.5" fill="#60a5fa" />
 
-        {/* Agriculture OS — Top Right */}
-        <g transform="translate(378, 74)">
-          <rect x="0" y="0" width="156" height="64" rx="14" fill="#0b2152" fillOpacity="0.94" stroke="#d4a017" strokeOpacity="0.7" strokeWidth="1.4" />
-          <circle cx="30" cy="32" r="17" fill="#133478" stroke="#f5d061" strokeWidth="1.4" />
-          <path d="M30 42 V24 M30 34 C23 32 22 25 27 22 C31 24 31 30 30 34 Z M30 31 C37 29 39 23 34 20 C30 22 29 27 30 31 Z" fill="none" stroke="#f5d061" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-          <text x="53" y="29" fill="#ffffff" fontSize="11" fontWeight="800" letterSpacing="0.1">
-            Agriculture OS
-          </text>
-          <text x="53" y="45" fill="#bfd3f7" fontSize="9.5">
-            Agribusiness
-          </text>
-        </g>
-
-        {/* Finance OS — Bottom Left */}
-        <g transform="translate(30, 302)">
-          <rect x="0" y="0" width="146" height="64" rx="14" fill="#0b2152" fillOpacity="0.94" stroke="#d4a017" strokeOpacity="0.7" strokeWidth="1.4" />
-          <circle cx="30" cy="32" r="17" fill="#133478" stroke="#f5d061" strokeWidth="1.4" />
-          <path d="M21 38 L27 31 L32 34 L39 24 M34 24 H39 V29" fill="none" stroke="#f5d061" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
-          <text x="56" y="29" fill="#ffffff" fontSize="12" fontWeight="800" letterSpacing="0.3">
-            Finance OS
-          </text>
-          <text x="56" y="45" fill="#bfd3f7" fontSize="9.5">
-            Ledger &amp; Treasury
-          </text>
-        </g>
-
-        {/* Ujenzi OS — Bottom Right */}
-        <g transform="translate(384, 302)">
-          <rect x="0" y="0" width="150" height="64" rx="14" fill="#0b2152" fillOpacity="0.94" stroke="#d4a017" strokeOpacity="0.7" strokeWidth="1.4" />
-          <circle cx="30" cy="32" r="17" fill="#133478" stroke="#f5d061" strokeWidth="1.4" />
-          <path d="M21 40 H39 M24 40 V26 L30 22 L36 26 V40 M28 31 H32" fill="none" stroke="#f5d061" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
-          <text x="56" y="29" fill="#ffffff" fontSize="12" fontWeight="800" letterSpacing="0.3">
-            Ujenzi OS
-          </text>
-          <text x="56" y="45" fill="#bfd3f7" fontSize="9.5">
-            Infrastructure
-          </text>
-        </g>
-
-        {/* Ambient stars/particles */}
-        <circle cx="154" cy="214" r="2.2" fill="#f5d061" fillOpacity="0.8" />
-        <circle cx="408" cy="204" r="2.2" fill="#60a5fa" fillOpacity="0.85" />
-        <circle cx="280" cy="68" r="2.5" fill="#f5d061" fillOpacity="0.7" />
-        <circle cx="280" cy="374" r="2.5" fill="#60a5fa" fillOpacity="0.7" />
+        {/* Focusable SVG links retain visible labels and canonical routing. */}
+        {nodes.map((node) => (
+          <a
+            key={node.code}
+            href={sectorHrefs[node.code]}
+            className="beyu-globe-sector-node"
+            aria-label={`Explore ${node.title}: ${node.subtitle}`}
+            tabIndex={0}
+          >
+            <g transform={`translate(${node.x} ${node.y})`} filter="url(#beyuNodeShadow)">
+              <rect className="beyu-globe-node-frame" width={node.width} height="64" rx="15" fill="#0b2152" fillOpacity="0.97" stroke="#d4a017" strokeOpacity="0.82" strokeWidth="1.4" />
+              <circle cx="30" cy="32" r="18" fill="#143879" stroke="#f5d061" strokeWidth="1.3" />
+              {node.icon === "health" && <path d="M30 23V41M21 32H39" stroke="#fff" strokeWidth="4" strokeLinecap="round" />}
+              {node.icon === "finance" && <><ellipse cx="30" cy="25" rx="8" ry="3" fill="#f5d061"/><path d="M22 25v13c0 4 16 4 16 0V25M22 31c0 4 16 4 16 0M22 36c0 4 16 4 16 0" fill="none" stroke="#f5d061" strokeWidth="1.5"/></>}
+              {node.icon === "agriculture" && <path d="M30 42V27M30 34C21 33 20 24 26 22c5 2 6 7 4 12ZM30 31c8-1 11-8 5-12-5 2-7 6-5 12Z" fill="none" stroke="#b7d88e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>}
+              {node.icon === "ujenzi" && <path d="M21 41h19M24 41V25h12v16M22 25h20M28 30h4M28 35h4M36 25l4-7 4 7M40 18v7" fill="none" stroke="#f5d061" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>}
+              <text x="56" y="28" fill="#fff" fontSize={node.code === "AGRICULTURE" ? "10.5" : "11.5"} fontWeight="800">{node.title}</text>
+              <text x="56" y="45" fill="#d0def6" fontSize="8.6">{node.subtitle}</text>
+            </g>
+          </a>
+        ))}
       </svg>
+      <nav className="beyu-globe-mobile-links" aria-label="Explore the four Sector Operating Systems">
+        {nodes.map((node) => (
+          <a key={node.code} href={sectorHrefs[node.code]} className="beyu-globe-mobile-link">
+            <span className="beyu-globe-mobile-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                {node.icon === "health" && <path d="M12 4v16M4 12h16" />}
+                {node.icon === "finance" && <><path d="M5 19h14M7 19V8h10v11M9 8V5h6v3" /><path d="M10 11h4M10 14h4" /></>}
+                {node.icon === "agriculture" && <><path d="M12 20V11" /><path d="M12 14C5 14 4 8 7 6c4 1 6 4 5 8ZM12 12c0-6 5-8 8-5-1 4-4 6-8 5Z" /></>}
+                {node.icon === "ujenzi" && <><path d="M4 19h16M7 19V9h7v10M5 9h16M14 9l3-5 3 5M17 4v5" /><path d="M9 12h2M9 15h2" /></>}
+              </svg>
+            </span>
+            {node.title}
+            <span className="beyu-globe-mobile-arrow" aria-hidden="true">›</span>
+          </a>
+        ))}
+      </nav>
     </div>
   );
 }
 
 export function AboutHeadquartersIllustration() {
   return (
-    <div className="beyu-about-art" aria-hidden="true">
-      <svg viewBox="0 0 540 340" className="beyu-about-svg" role="img">
+    <div className="beyu-about-art" role="img" aria-label="Illustrative contemporary African institutional architecture; not a depiction of BEYU premises">
+      <svg viewBox="0 0 540 340" className="beyu-about-svg" aria-hidden="true">
         <defs>
           <linearGradient id="hqSky" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#dbeafe" />
@@ -207,11 +211,6 @@ export function AboutHeadquartersIllustration() {
 
         {/* Gold cornice and facade crest */}
         <polyline points="198,64 342,36 436,78" fill="none" stroke="#d4a017" strokeWidth="3.5" />
-        <rect x="240" y="218" width="90" height="30" rx="6" fill="#071636" stroke="#d4a017" strokeWidth="1.5" />
-        <text x="285" y="238" textAnchor="middle" fill="#f5d061" fontSize="14" fontWeight="800" letterSpacing="2.5">
-          BEYU
-        </text>
-
         {/* Sunlit landscaped campus foreground */}
         <path d="M0 272 Q180 256 360 268 T540 264 L540 340 L0 340 Z" fill="#1e3a5f" />
         <path d="M0 286 Q190 272 370 286 T540 280 L540 340 L0 340 Z" fill="#0f274d" />
