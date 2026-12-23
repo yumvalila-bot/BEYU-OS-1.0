@@ -56,8 +56,7 @@ assumption and never a separate OS. It is not a subsidiary of the Trust or Holdi
 because it is shown beneath the Trust in the stewardship topology. Its authority derives from
 written mandates, contracts, appointments, valid delegations and applicable law.
 
-The Family Office may oversee family interests across the full business structure and coordinate
-family-level oversight of the Foundation. Its group-wide oversight does **not** make it the
+The Family Office oversees all family and business matters across the full business structure, including its countries, entities and subsidiaries, and also oversees the Foundation within lawful independence boundaries. Its group-wide oversight does **not** make it the
 business operator, a shadow board, a trustee, or the Foundation's governing body. It may initiate
 a concern, review or escalation at any level; binding instructions, transaction restrictions,
 suspensions, removals and other coercive actions require the specific legal or corporate authority

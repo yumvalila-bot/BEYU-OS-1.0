@@ -30,15 +30,15 @@ Holding Company or beneath the Holding Company's reporting hierarchy.
 3. **BEYU Family Office operates as a parallel, cross-cutting family stewardship and oversight
    capability under valid mandates.** It is inside BEYU OS as a shared capability, not a separate OS
    and not presumed to be a subsidiary or legal person. Its oversight perimeter includes family
-   interests across the Holding Company, Country Holding Companies and Sector Operating Companies.
+   all family and business matters across the Holding Company, Country Holding Companies and Sector Operating Companies.
 4. **The Family Office may initiate oversight or escalation at any point in the business structure.**
    This includes raising a concern, requesting information within mandate, initiating a review,
    coordinating an appropriately authorized investigation, requesting a corrective-action response,
    and escalating a matter to the competent trustee, shareholder, board, regulator or other authority.
    "Interject at any point" is a right to initiate and escalate a governed process, not an unrestricted
    power to command management or suspend a transaction.
-5. **The Family Office also oversees family interests relating to BEYU Foundation**, including
-   coordination of family philanthropy, monitoring of family commitments, receipt of agreed reports,
+5. **The Family Office also oversees BEYU Foundation**, including
+   coordination of family philanthropy, monitoring of family and institutional commitments, receipt of agreed reports,
    raising concerns and escalation through lawful channels. This does not make the Foundation a
    subsidiary, commercial unit or Trust asset.
 6. **BEYU Foundation remains an independent nonprofit sister organization**, outside the Holding

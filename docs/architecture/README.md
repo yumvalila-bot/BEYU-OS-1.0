@@ -30,10 +30,11 @@ own governing body, charitable decisions, assets, accounts and fiduciary duties)
 
 **Interpretation rule:** The Trust is the apex family stewardship institution. The Holding Company
 runs all commercial business matters. The Family Office is parallel to the business-management
-hierarchy: it may initiate oversight and escalation at any organizational level, but it is not a
-shadow executive, board or trustee. The Foundation is within the Family Office's family-interest
-oversight perimeter only to the extent permitted by law, its governing instruments and documented
-agreements; it is never a Holding Company subsidiary or subject to unrestricted family direction.
+hierarchy and oversees all family and business matters across the enterprise. It may initiate
+oversight and escalation at any organizational level, but it is not a shadow executive, board or
+trustee. The Foundation is also within the Family Office's oversight perimeter, subject to its
+independent governing body, applicable law, governing instruments and documented agreements; it
+is never a Holding Company subsidiary or subject to unrestricted family direction.
 The diagram does not itself create legal ownership, a legal entity, a mandate or an enforceable power.
 
 See [ADR 006](../adr/006-family-office-parallel-oversight.md) and the

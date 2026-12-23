@@ -54,7 +54,7 @@ HTTP: GET requires the domain read capability; POST/PATCH/DELETE require the dom
 
 ### 2.1 Family Office oversight boundary
 
-The Family Office's read-only Foundation grants support limited family-interest oversight and
+The Family Office's read-only Foundation grants support its Foundation oversight remit and
 coordination; they do not confer a right to direct the Foundation or decide its charitable matters.
 The current grant list is not a blanket entitlement to every Foundation record. Each request must
 still pass the named permission, resolved principal, tenant/entity scope, classification, purpose

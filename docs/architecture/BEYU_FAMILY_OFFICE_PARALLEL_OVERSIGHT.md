@@ -8,9 +8,9 @@
 
 ## 1. Purpose
 
-Define how the BEYU Family Office oversees family affairs and family interests across the complete
-BEYU institutional ecosystem while preserving the Holding Company's responsibility for all business
-management and the Foundation's independent nonprofit governance.
+Define how the BEYU Family Office oversees all family and business matters across the complete
+BEYU institutional ecosystem, including the Foundation within its independent nonprofit governance
+boundaries, while preserving the Holding Company's responsibility for all business management.
 
 The long-term objective is a multigenerational institution that preserves identity, purpose,
 governance, ownership stewardship, institutional knowledge and productive capacity beyond the
@@ -57,13 +57,13 @@ by virtue of title, relationship or system access.
 
 ### 3.2 BEYU Family Office — parallel family oversight
 
-The Family Office oversees family affairs and family interests across the ecosystem, including:
+The Family Office oversees all family affairs and business matters across the ecosystem, including:
 
 - family governance, education, succession and generational development;
 - family wealth and ownership-interest reporting;
-- family interests in the Holding Company, Country Holding Companies and Sector Operating Companies;
+- oversight of business strategy, material performance, governance, risk and continuity across the Holding Company, Country Holding Companies and Sector Operating Companies, without assuming their management powers;
 - monitoring of agreed family commitments and material enterprise risks;
-- family philanthropy coordination and family-interest oversight relating to the Foundation;
+- oversight of the Foundation through lawful reporting, family-philanthropy coordination and escalation, without directing its independent charitable decisions;
 - institutional continuity, family records and legacy preservation.
 
 The Family Office remains a shared capability inside BEYU OS. It is not a new Sector OS, not
@@ -88,11 +88,11 @@ The Foundation remains outside the Holding Company subsidiary structure. It reta
 governing body, charitable purposes, grant and programme decisions, officers, assets, accounts,
 records, compliance obligations and fiduciary duties.
 
-The Family Office's Foundation oversight is limited to family-interest stewardship and lawful
-coordination: family philanthropy, agreed reporting, monitoring family commitments, raising a
-documented concern and escalation through proper channels. It does not include directing charitable
-decisions, approving/vetoing grants, appointing/removing governors, using Foundation assets or
-obtaining confidential information without lawful basis and documented authorization.
+The Family Office's oversight remit includes the Foundation, but it is exercised through lawful
+information rights, agreed reporting, family-philanthropy coordination, documented concerns and
+escalation. It does not override the Foundation's independent governing body or include directing
+charitable decisions, approving/vetoing grants, appointing/removing governors, using Foundation
+assets or obtaining confidential information without lawful basis and documented authorization.
 
 A Family Office request is not a Foundation instruction. Foundation decisions are made and recorded
 by the Foundation's own competent governing body.

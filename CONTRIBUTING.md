@@ -11,9 +11,9 @@
 7. **Noelia is the single AI identity** — AI never bypasses authorization.
 8. **Migrations only** — never use `drizzle-kit push` for production schema changes.
 9. **No secrets in source** — all credentials come from environment variables.
-10. **Family Office is parallel oversight, not executive control.** It may oversee family interests
-    across the business structure and, within lawful mandate and agreed reporting, the independent
-    Foundation. The Holding Company runs all commercial business matters. Foundation governance,
+10. **Family Office is parallel oversight, not executive control.** It oversees all family and business matters
+    across the business structure and oversees the independent Foundation within lawful mandate
+    and agreed reporting. The Holding Company runs all commercial business matters. Foundation governance,
     charitable decisions, assets and fiduciary duties remain independent. Oversight does not confer
     blanket data access or authority to direct, approve, block or execute another body's decisions.
 
