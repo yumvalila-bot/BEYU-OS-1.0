@@ -5,6 +5,42 @@ dashboard or chatbot: it is the constitutional, governance, identity, organisati
 capital, risk, compliance, intelligence, data, workflow, integration, audit and orchestration layer
 that governs every Sector OS.
 
+## Canonical institutional topology
+
+```
+BEYU FAMILY TRUST
+(apex family ownership and stewardship; legal powers arise only from valid instruments)
+  ├── BEYU HOLDING COMPANY
+  │     └── COUNTRY HOLDING COMPANIES
+  │           └── SECTOR OPERATING COMPANIES
+  │                 (Health · Finance · Agriculture · Ujenzi)
+  │
+  └── BEYU FAMILY OFFICE
+        (parallel, cross-cutting family stewardship / oversight capability;
+         shared capability inside BEYU OS, not a separate OS or presumed subsidiary)
+          ├── oversight / information / investigation / escalation interfaces
+          │     across the business structure, under written mandates
+          └── family-interest oversight of BEYU FOUNDATION, within lawful limits
+                and agreed reporting arrangements
+
+BEYU FOUNDATION
+(independent nonprofit sister organization; outside the Holding Company chain;
+own governing body, charitable decisions, assets, accounts and fiduciary duties)
+```
+
+**Interpretation rule:** The Trust is the apex family stewardship institution. The Holding Company
+runs all commercial business matters. The Family Office is parallel to the business-management
+hierarchy: it may initiate oversight and escalation at any organizational level, but it is not a
+shadow executive, board or trustee. The Foundation is within the Family Office's family-interest
+oversight perimeter only to the extent permitted by law, its governing instruments and documented
+agreements; it is never a Holding Company subsidiary or subject to unrestricted family direction.
+The diagram does not itself create legal ownership, a legal entity, a mandate or an enforceable power.
+
+See [ADR 006](../adr/006-family-office-parallel-oversight.md) and the
+[Family Office Parallel Oversight Architecture](./BEYU_FAMILY_OFFICE_PARALLEL_OVERSIGHT.md).
+
+## BEYU OS control-plane architecture
+
 ```
 BEYU ECOSYSTEM
       │
@@ -16,7 +52,7 @@ BEYU ECOSYSTEM
 SHARED ENTERPRISE   DOMAIN / SECTOR OSs   AI INTELLIGENCE ──────┘  │
 CAPABILITIES        Health · Finance ·    HIVE runtime → Noelia    │
 Identity            Agriculture ·                                  │
-Organization        Foundation                                     │
+Organization        Ujenzi                                           │
 Corporate structure                                                │
 Ownership · HCM · Governance · Risk · Compliance · Capital ·       │
 Legal · Audit · Security · Documents · Data ──────────────────────┘
@@ -50,6 +86,21 @@ Legal · Audit · Security · Documents · Data ──────────�
    its operations consume governed shared capabilities and never create a Sector OS.
 7. **AI layer** — HIVE runtime executing the single Noelia identity (`NOELIA_AI`), fully audited.
 
+## Family Office and Foundation boundary
+
+The Family Office's oversight perimeter is cross-cutting; its permissions are not. Every read is
+still independently authorized by a named capability, principal, purpose, classification and
+resolved tenant/entity/country scope. A global oversight mandate does not mean blanket access to
+all records. Foundation information is available to the Family Office only under the applicable
+law, Foundation governing instruments, documented mandate or agreement, and least-privilege policy.
+
+The Family Office may raise a concern, request an authorized report, initiate a review, refer a
+matter for independent investigation and escalate a material risk. It cannot direct Foundation
+grants or programmes, appoint/remove Foundation governors, use Foundation assets, or override
+the Foundation's independent governing body. It cannot substitute for company directors, trustees,
+shareholders or statutory officers. Any binding action must be exercised by the competent legal
+body or a person with a valid, recorded delegation.
+
 ## Request lifecycle
 
 ```
@@ -72,7 +123,8 @@ NestJS services, workers or Lambda handlers without change, preserving cloud por
 
 Sector OS architecture: [`agriculture-os.md`](./agriculture-os.md) (Agriculture OS — operational
 truth under the BEYU kernel; Finance OS remains the only journal writer),
-[`foundation-os.md`](./foundation-os.md) (the nonprofit sister organisation's OS).
+[`foundation-os.md`](./foundation-os.md) (the nonprofit sister organisation's governed operations
+capability; not a Sector OS or a Holding Company subsidiary).
 
 Canonical entry hosts — the two documents that together define how a visitor reaches a governed
 destination, and what they are served when they do:
