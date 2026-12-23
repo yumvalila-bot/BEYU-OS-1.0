@@ -17,6 +17,7 @@ import { registerVizTools } from "@/lib/viz/noelia-tools";
 import { registerEnterpriseIntelligenceTools } from "@/lib/noelia/enterprise-intelligence-tools";
 import { registerLegalIntelligenceTools } from "@/lib/noelia/legal-intelligence-tools";
 import { registerMcmTools } from "@/lib/noelia/mcm-tools";
+import { registerCommerceTools } from "@/lib/noelia/commerce-tools";
 import { registerCognitiveCoreTools } from "@/lib/noelia/cognitive/tools";
 import { can } from "@/lib/authz";
 
@@ -1543,6 +1544,13 @@ export function createDefaultNoeliaToolRegistry(
    * and module mutations have no Noelia tool path and remain human-governed.
    */
   registerMcmTools(registry);
+  /**
+   * Enterprise Commerce, Distribution & Telecom — read-only advisory tools.
+   * Every tool is sideEffects NONE and explicitly labels outputs RECORDED,
+   * DERIVED, SIMULATED, or UNAVAILABLE. Order creation, payment verification,
+   * telecom fulfilment, settlement approval and posting have no Noelia tool path.
+   */
+  registerCommerceTools(registry);
   /**
    * NOELIA COGNITIVE CORE — the eight-brain unified intelligence ecosystem.
    *
