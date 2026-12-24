@@ -86,6 +86,28 @@ The failing step lints only `sectors/health/backend/src`, which no commit here t
 run on this branch failed that job *earlier*, at “Initialize containers” — i.e. the job is unstable
 in this repository independently of this work. It is reported as **failing**, not explained away.
 
+**Local reproduction of the exact failing command (`RECORDED`):**
+
+```bash
+cd sectors/health/backend && npm ci          # exit 0
+ESLINT_USE_FLAT_CONFIG=false ./node_modules/.bin/eslint "src/**/*.ts"   # exit 0, no output
+```
+
+The identical command that fails in CI passes locally on a clean install of the same lockfile, over
+the same byte-identical sources. The conclusion stated here is deliberately narrow: **the failure is
+not attributable to this branch's changes**, and its cause inside the CI job is **not diagnosed** —
+it is an environment/reproducibility issue in that job which predates this work and is outside this
+mandate. It should be tracked separately.
+
+### Second observation: an infrastructure flake on the docs-only commit
+
+Run `51613350166` (workflow “BEYU OS — database release”, head `69a0e43`, documentation only) failed
+at **“Initialize containers”** of “Migration validation (scratch PostgreSQL 16)” — a container-start
+failure, not a validation failure. All deploy, PVG and runtime-verification steps were **skipped**,
+so nothing was deployed and no infrastructure action occurred. The same workflow had succeeded on
+`b511dc7` minutes earlier. Recorded as a flake; no retry was attempted to avoid re-triggering a
+release workflow.
+
 ## 5. How to review
 
 ```bash
