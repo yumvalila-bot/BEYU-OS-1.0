@@ -1,0 +1,223 @@
+# BEYU Institutional Premium 2.0 — Homepage Visual Refinement
+
+Public presentation-layer refinement of the BEYU homepage, destination homepages and
+institutional subpage chrome on the shared `.beyu-home-shell` shell.
+
+Evidence labels used below: **VERIFIED** (executed here, evidence quoted), **TESTED**
+(covered by an automated test that ran), **IMPLEMENTED** (written, not independently
+verified), **BLOCKED** (could not execute in the delivery environment), **NOT TESTED**.
+
+---
+
+## EXECUTION STATUS
+
+`IMPLEMENTED + PARTIALLY VERIFIED` — presentation-layer work is complete and every
+locally runnable gate is green; browser-rendered and production-build evidence is
+`BLOCKED` by the delivery sandbox (see BLOCKERS). Nothing has been merged, deployed, or
+pushed to `main`.
+
+## BASELINE COMMIT
+
+`92cea2c9ed88ac704c44cc2a7e6e97ebbdc6cb66` (merge of PR #156 on `main`) —
+`VERIFIED` via `git log -1`.
+
+## DEVELOPMENT BRANCH
+
+`arena/4d1b79be-beyu-os-1-0` — `VERIFIED`.
+
+**Deviation from the directive:** the requested branch name
+`arena/beyu-institutional-premium-2-0` was **not** created. This session is bound to the
+existing branch above; creating or switching branches would detach the work from the
+session and is prohibited by the operating rules of the environment. History is
+preserved (fast-forward from `92cea2c`, no force-push, no rebase of existing commits),
+and the PR targets `main` with no auto-merge. `REQUIRES HUMAN REVIEW` if the branch name
+itself is a governance requirement — rename at merge time if so.
+
+Overlap check: no open PR or branch was touched; the change set is confined to public
+presentation files.
+
+## FILES MODIFIED
+
+| File | Change | Purpose |
+| --- | --- | --- |
+| `src/app/page.tsx` | +333 / −108 (1023 lines) | Re-composed homepage `MarketingPage` (hero, introduction, constitutional chain, ecosystem, NOELIA/HIVE, pillars, Foundation, vision, news, gateway). |
+| `src/app/globals.css` | +1462 | New scoped `BEYU INSTITUTIONAL PREMIUM 2.0` block: one token set, 13 sub-sections, breakpoints 1180/960/767/600/480/359. |
+| `src/components/homepage-artwork.tsx` | +882 / −110 (988 lines) | Re-drawn hero ecosystem globe (+ compact mobile variant), headquarters illustration, sector banners, ecosystem emblems, vision scene, icon set. |
+| `src/components/public-interactive-diagrams.tsx` | +123 (594 lines) | New `ConstitutionalChainSchematic`; quieter geometry for the architecture / HIVE / topology schematics. |
+| `src/components/public-navigation.tsx` | +172 (342 lines) | Grouped six-column institutional footer (`PublicInstitutionalFooter`). |
+| `src/components/public-design-system.tsx` | +16 | `ValuePillarCard` gains an optional `ordinal` for the five pillars. |
+| `tests/homepage/institutional-premium.test.ts` | new (171 lines) | 14 guard tests for the new composition (see TEST RESULTS). |
+| `docs/public-experience/*` | new | This report plus rendered artwork evidence. |
+
+No route, API, schema, migration, auth, authorization, tenant-isolation, canonical host,
+SEO metadata, structured-data or CSP file was touched — `VERIFIED` by the file list
+(no path under `src/app/api`, `src/db`, `middleware`/`proxy`, `src/lib`, `vercel.json`,
+`next.config.ts`).
+
+## VISUAL IMPROVEMENTS
+
+**A. Executive hero.** Spacious asymmetric measure, headline hierarchy with a gold rule
+above and a two-line promise below, official `BEYU OS` mark (`/brand/beyu-os-logo.png`,
+untouched asset) plus the motto *Bridging Care. Building Trust.* The Africa-centred globe
+was redrawn: recognisable continental silhouette (north-west bulge, Gulf of Guinea
+concavity, Horn of Africa, narrowing southern tip), a gold East Africa node with halo at
+the Tanzanian seaboard, a lowered `BEYU ECOSYSTEM` medallion so the continent is no longer
+bisected, calmer orbit rings, and a bare centred `TANZANIA · EAST AFRICA` caption.
+A separate compact globe (labels pinned to the four corners, no connector clutter) is
+used below 767 px so the identity survives at 360 px. Evidence:
+`docs/public-experience/evidence/hero-globe-before.png` / `hero-globe-after.png`.
+
+**B. Institutional introduction.** Editorial two-column layout with a numbered
+stewardship / governance / sustainable-development triptych and the headquarters
+illustration (curtain-wall mullions, gold cornice, entrance canopy, landscaping, flag
+mast). Evidence: `headquarters-after.png`.
+
+**C. Constitutional architecture.** New semantic `<ol>`-based `ConstitutionalChainSchematic`
+(BeYu Family Trust → BEYU Holding Company → Country Holding Companies → Sector Operating
+Companies) plus an explicit *“BEYU OS is the constitutional control plane — not a holding
+company”* band, and the interactive explorer retained beneath it.
+
+**D. Ecosystem.** One emblem language for Finance OS, Health OS, Agriculture OS, Ujenzi OS,
+BEYU Foundation, Family Office and NOELIA; the canonical four-Sector-OS boundary is
+preserved (Foundation listed separately as a sister nonprofit, never as a Sector OS).
+
+**E. NOELIA / HIVE.** Single canonical NOELIA identity, HIVE as sole orchestrator, four
+governance gates (identity scope, data tier, provenance, human authority) — no competing
+personas.
+
+**F. Five pillars.** Trust / Care / Integrity / Innovation / Impact as numbered ivory
+cards with restrained emblem plates, hairline dividers and reduced-motion-aware reveal.
+
+**G. Foundation.** Rendered as an *independent nonprofit sister organisation* with its own
+governance note; never as a subsidiary.
+
+**H. Enterprise-intelligence and impact illustrations.** Refined schematics and vision
+scene; **no** financial, asset, return, project, partnership or impact figures were
+introduced (`TESTED` by the guard test that scans homepage copy for `%`, currency and
+fabricated-stat tokens).
+
+**I. Content API.** `<PublicNewsEvents />` remains the only news source (API-driven, live);
+no static replacement content was added.
+
+**J. Footer.** Six grouped columns with visible headings (Institution, Ecosystem,
+Governance & Trust, Access, Legal) and `aria-labelledby` landmarks; official contact block
+(phone, email, Dar es Salaam, WhatsApp) unchanged.
+
+## ARCHITECTURAL PRESERVATION
+
+- Constitutional chain wording unchanged: **Family Trust → BEYU Holding → Country Holdings → Sector Operating Companies**; BEYU OS is the control plane, never a holding company (`TESTED` by `constitutional-chain` assertions and the new schematic test).
+- Bootstrap/authorization gating untouched: `resolvePrincipal()`, `authorizedGovernedDestinations()`, `canonicalHostForRequest()`, `entryHrefForRequest()`, `CONTROL_PLANE_DESTINATION` and the production hiding of `BOOTSTRAP_IDENTITIES` are byte-identical.
+- Destination resolution, SEO metadata, JSON-LD graph, canonical registry, sitemap policy and CSP surface untouched (`VERIFIED`: `npm run seo:validate:source` → 22 PASS / 0 FAIL; `npm run brand:check` → provenance verified).
+- All existing routes, in-page anchors and pinned nav labels preserved (`TESTED`: zero `href="#"`, zero broken in-page anchors, `beyu-mobile-nav` `<details>`/`<summary>` retained).
+
+## TESTS EXECUTED
+
+| Gate | Command | Result |
+| --- | --- | --- |
+| Typecheck | `NODE_OPTIONS=--max-old-space-size=3072 npx tsc --noEmit` | **VERIFIED** exit 0 |
+| Typecheck (gate script) | `node scripts/verify.mjs` | **VERIFIED** `PASS typecheck` |
+| Lint | `npx eslint <changed files>` | **VERIFIED** exit 0, 0 errors |
+| Lint (gate script) | `node scripts/verify.mjs` | **VERIFIED** `PASS lint` |
+| Governance checks | `node scripts/verify.mjs` | **VERIFIED** `PASS BEYU-SCG governance checks` |
+| Homepage suite | `npx vitest run tests/homepage` | **VERIFIED** 6 files / 37 tests → 34 passed, 3 skipped, 0 failed |
+| Frontend suites | `npx vitest run tests/frontend` | 21 passed, 1 failed (`admin-frontend-preview`, `DATABASE_URL is required`) |
+| Full suite | `npx vitest run` | 225 files passed / 167 failed, 4261 tests passed / 742 failed — **all 742 failures are database-backed suites** (`tests/finance`, `tests/governance`, `tests/security`, `tests/bootstrap`, …); first stack frame is `src/db/index.ts:13 throw new Error("DATABASE_URL is required")`. `BLOCKED` (no PostgreSQL in the sandbox) |
+| Brand provenance | `npm run brand:check` | **VERIFIED** pass |
+| SEO/route policy | `npm run seo:validate:source` | **VERIFIED** 22 PASS, 0 FAIL, 1 NOT_RUN (network monitor) |
+| Production build | `npm run build` / `npx next build` | `BLOCKED` — see BLOCKERS |
+
+New test file `tests/homepage/institutional-premium.test.ts` (14 tests, **all green**)
+asserts: exact palette literals; official mark + motto; no external asset references;
+four tiers in constitutional order; “not a holding company” statement; the four-Sector-OS
+boundary; no fabricated figures in homepage copy; Foundation independence; single
+NOELIA/HIVE identity; live news feed (API-driven); reduced-motion, focus-visible and
+44 px touch-target literals; responsive ladder + compact globe; tablist and `<ol>`
+semantics; grouped footer landmarks.
+
+Live render smoke test (dev server, canonical host `www.beyu.co.tz` via host-rewriting
+proxy): `GET /` → **200**, 246 372 bytes, exactly 1 `<h1>`, 13 `<h2>`, 25 `<h3>`,
+10 section landmarks (`about, architecture, capabilities, sector-os, stewardship,
+innovation, values, vision, news-section, gateway`), 1 `<footer`, 5 labelled footer navs,
+43 inline SVGs, 0 `href="#"`, 0 external image references (`img` srcs are
+`/NOELIA.png`, `/brand/beyu-os-logo.png` only). `/about`, `/ecosystem`, `/noelia` → 200;
+`health.`/`foundation.`/`noelia.beyu.co.tz` destination homepages → 200.
+
+## TEST RESULTS
+
+- **VERIFIED:** typecheck, lint, governance checks, brand provenance, SEO route policy, homepage suite, frontend suite (except one DB-gated file).
+- **TESTED (guard tests, not browser):** palette, identity, architecture wording, footer landmarks, touch targets, reduced motion, no fabricated statistics, no static news.
+- **BLOCKED:** full integration suite (needs PostgreSQL), Playwright browser suites, axe-core.
+- **NOT TESTED:** cross-browser rendering (Safari/Firefox), real-device touch behaviour, visual regression diffing.
+
+## ACCESSIBILITY RESULTS
+
+- **VERIFIED (computed):** WCAG 2.1 contrast ratios for every text/background pair introduced — body ink `#34455f` 9.71:1 on white and 8.91:1 on ivory; muted `#4b5d7a` 6.68:1 / 6.12:1; eyebrow gold `#8a6a12` 5.06:1 / 4.64:1; white on navy `#0b1f4d` 15.94:1; gold on deep navy 9.65:1; navy on gold 7.64:1; green `#536D46` 5.29:1 on ivory. All ≥ 4.5:1 for normal text.
+- **IMPLEMENTED:** focus-visible rings (2 px gold, ≥ 3:1 on both ivory and navy), 44 px minimum targets for the mobile nav summary, its links and every primary CTA, decorative SVGs `aria-hidden` with meaningful `role="img"` + `aria-label` only where the artwork carries information, `prefers-reduced-motion` honoured by the existing canonical block (all new transitions are colour/lift ≤ 200 ms).
+- **BLOCKED:** axe-core WCAG 2.0/2.1/2.2 A+AA sweep and the existing Playwright a11y regression (`.beyu-topbar a.beyu-signin-btn`, `.beyu-learn-btn`, `#vision a.beyu-learn-btn` contrast; SVG `<text>` inside sibling `<rect>` bounds; zero overflow 320–1440 px). Chromium cannot start in this sandbox.
+- **REQUIRES HUMAN REVIEW:** run `npm run test:browser` (Playwright) before merge — it is the authoritative a11y gate for this change.
+
+## RESPONSIVE SCREENSHOTS
+
+- **BLOCKED:** no browser, no image capture of full pages.
+- **Substitute evidence:** artwork renders at 1100 px in `docs/public-experience/evidence/`, plus source-level responsive assertions in `tests/homepage/institutional-premium.test.ts` (breakpoint ladder 1180/960/767/600/480/359, full globe hidden / compact globe shown below 767 px, single-column collapse of the footer and chain).
+- **REQUIRES HUMAN REVIEW:** capture 1920, 1440, 1366, 768, 390, 360 px on the preview deployment and confirm no horizontal overflow, no overlap, readable type and working diagrams.
+
+## PERFORMANCE OBSERVATIONS
+
+- No new network request, font, image or third-party dependency: all new artwork is inline SVG; the two brand images that already shipped are unchanged (still preloaded by `next/image` priority).
+- `GET /` server render measured at 246 372 bytes on the dev server with 43 inline SVGs; the previous homepage shipped comparable inline SVG volume, so payload is of the same order (**NOT a production measurement** — dev-mode HTML includes HMR scaffolding).
+- Diagrams now scroll horizontally inside their own container below 767 px instead of being scaled to ~5 px type; this keeps them off the main scroll axis.
+- CSS grew by ~1.4 k lines of scoped rules but uses no new gradients/filters on large surfaces; animations remain colour + 1 px lift.
+- `REQUIRES HUMAN REVIEW`: Lighthouse/CWV comparison on the preview deployment.
+
+## SECURITY REVIEW
+
+- **VERIFIED:** no change to authentication, authorization, RBAC/ABAC, tenant isolation, database schema, migrations, API contracts, canonical hostname, DNS, Vercel configuration, environment variables, secrets, or institutional authority boundaries (file list contains none of those paths; no `process.env` additions).
+- **VERIFIED:** no external asset, script, font or iframe added — no new third-party origin, so the existing CSP surface is unchanged.
+- **VERIFIED:** every new CSS selector is prefixed with `.beyu-home-shell`, so nothing can reach a governed workspace shell.
+- **VERIFIED:** no user-controlled value is interpolated into markup by the new components; all new strings are literals or existing registry values.
+
+## KNOWN LIMITATIONS
+
+1. Branch name differs from the directive (see DEVELOPMENT BRANCH).
+2. No browser-rendered evidence: Playwright, axe-core and screenshots are unpinned to CI.
+3. Production build could not complete in the sandbox (OOM during Next.js' TypeScript phase).
+4. Full integration suite requires PostgreSQL and was not run.
+5. The compact hero globe is a distinct composition (not a scaled copy of the full globe) — verify the 767 px hand-over visually.
+6. Artwork is hand-authored vector geometry, not cartography; the continent is a stylised silhouette that must remain legible, not survey-accurate.
+
+## BLOCKERS
+
+- **No browser in the sandbox.** `@sparticuz/chromium` / `playwright-core` abort with
+  `libnspr4.so: cannot open shared object file`; installing system libraries needs root.
+  Playwright suites and axe-core were therefore never executed; no screenshot was claimed.
+- **`next build` OOM.** The machine has ~3.9 GB RAM and no swap. `next build` compiles
+  successfully (`✓ Compiled successfully`) and then dies in *Running TypeScript* with
+  `FATAL ERROR: Ineffective mark-compacts near heap limit` at 2 GB, 2.8 GB and 7 GB heaps.
+  `node scripts/verify.mjs` reports `PASS typecheck` / `PASS lint` /
+  `PASS BEYU-SCG governance checks` and `FAIL build (exit 1)` for exactly this reason.
+  A standalone `tsc --noEmit` with a 3 GB heap passes, so this is a resource limit, not a
+  type error. CI has more memory and is expected to pass.
+- **No PostgreSQL.** 742 database-backed tests fail at
+  `src/db/index.ts:13 throw new Error("DATABASE_URL is required")`. This is environmental
+  and unrelated to the change set (no database file was modified).
+
+## PULL REQUEST URL
+
+_Pending — filled in after the PR is opened (see the session summary)._
+
+## HUMAN REVIEW REQUIREMENTS
+
+1. Run `npm run test:browser` (Playwright + axe-core) on a machine with browsers; attach the
+   WCAG report and the 1920/1440/1366/768/390/360 px captures. This is the only gate this
+   change has not been able to execute.
+2. Run `npm run build` in CI or locally (≥ 8 GB heap available) and confirm the production
+   build passes.
+3. Visually review the 767 px hand-over between the full and compact hero globe, the new
+   headquarters illustration, and the three redrawn governance schematics against the
+   reference appearance `BEYU HOME PAGE appeareance.png`.
+4. Confirm the branch-name deviation is acceptable, or rename the branch at merge time.
+5. Confirm the footer grouping (Institution / Ecosystem / Governance & Trust / Access /
+   Legal) matches the institution's public-information expectations, and that the official
+   contact details are current.
+6. Approve merge manually — no auto-merge, no deploy, no push to `main` has been performed.
