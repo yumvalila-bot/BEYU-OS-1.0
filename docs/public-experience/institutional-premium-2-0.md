@@ -204,7 +204,10 @@ innovation, values, vision, news-section, gateway`), 1 `<footer`, 5 labelled foo
 
 ## PULL REQUEST URL
 
-_Pending — filled in after the PR is opened (see the session summary)._
+https://github.com/yumvalila-bot/BEYU-OS-1.0/pull/160
+
+Opened as a human-review PR against `main`; auto-merge is **not** enabled, nothing was
+merged, nothing was deployed, and `main` was never pushed to.
 
 ## HUMAN REVIEW REQUIREMENTS
 
