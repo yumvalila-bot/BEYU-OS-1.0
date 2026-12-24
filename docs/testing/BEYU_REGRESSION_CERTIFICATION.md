@@ -17,11 +17,12 @@ the reason. No test was deleted, skipped, weakened or mocked to obtain a pass.
 | Full suite with **no** database | `npm test` | 168 files / 743 tests failed (`DATABASE_URL is required`) | environmental; the default state of a bare checkout |
 | Typecheck | `NODE_OPTIONS=--max-old-space-size=4096 npx tsc --noEmit` | clean | exit 0 |
 | Lint | `npx eslint <changed files>` | clean | no findings |
-| Production build | `npm run build` | **NOT TESTED** — `next build` compiled (`✓ 37.3s`) then the in-build TypeScript step failed with **no diagnostic**; a concurrent `tsc` was OOM-killed. Sandbox has 3.9 GB RAM vs CI's 6144 MB heap | environmental; CI runs this gate on the PR |
+| Production build (local sandbox) | `npm run build` | **NOT TESTED in-sandbox** — `next build` compiled (`✓ 37.3s`) then the in-build TypeScript step failed with **no diagnostic**; a concurrent `tsc` was OOM-killed. Sandbox has 3.9 GB RAM vs CI's 6144 MB heap | environmental, not a product defect |
+| Production build (CI, authoritative) | GitHub Actions job `159442844805`, commit `34bb335` | **PASS** — steps `Typecheck root BEYU OS`, `Lint root BEYU OS`, `Production build`, `Production build without runtime secrets (deployment parity)` all `success` | RECORDED, 2026-12-24. This is the certification for the build gate; the sandbox result above is superseded for *this commit* |
 | Retrieval evaluation | `npm run eval:retrieval` | runs; measured metrics recorded in `docs/noelia/X10THINK_TEST_EVIDENCE.md` §4 | — |
 | Playwright / browser suite | — | **NOT TESTED** | no UI changed in this cycle; sandbox has no browser install |
 | Flutter mobile suite | — | **NOT TESTED** | `mobile/` not built here |
-| CI on PR #161 | GitHub Actions | partial at time of writing: committed-secret scan ✅, migration validation ✅, registry/route-policy/schema ✅, P3 release governance ✅, Vercel preview ✅; **Root BEYU OS PostgreSQL gate still running** | recorded as in-progress, not as passing |
+| CI on PR #161 (commit `34bb335`) | GitHub Actions run `51587021571` | **RECORDED**: committed secret scan ✅ (4m22s), migration validation ✅, registry/route-policy/schema ✅, P3 release governance ✅, three production dependency audits ✅, Health OS frontend ✅, Health OS backend real-PostgreSQL gate ✅ (7m52s), Vercel ✅; root gate steps typecheck / lint / SCG governance / migrations 0000-0107 / determinism / drift / expand-contract / DR drill / RLS roles / production build (with and without secrets) / server-up assertion — **all ✅**. The **full root regression step was still in progress** when this document was written | read the live result from the PR; do not treat this line as a pass |
 
 ## 2. Institutional regression checks
 
@@ -61,5 +62,8 @@ the reason. No test was deleted, skipped, weakened or mocked to obtain a pass.
 * This is **not** a security certification, **not** a production readiness
   certification, and **not** evidence of end-to-end functionality for any component
   marked `NOT TESTED` above.
-* The production build gate is owned by CI; its result must be read from the PR, not
-  from this document.
+* The production build gate is owned by CI. For commit `34bb335` that gate **passed**
+  (job `159442844805`); the sandbox's failure to build was memory exhaustion and is
+  recorded as an environmental limitation, not as a product defect.
+* The full CI root regression (all suites + browser/E2E) was still running when this
+  document was written. The authoritative result is on the PR — read it there.

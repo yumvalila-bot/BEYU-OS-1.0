@@ -52,10 +52,13 @@ while adding no institutional capability.
 
 ## C. What is NOT TESTED (stated plainly)
 
-* **Production build in this sandbox.** `next build` compiled (`✓ 37.3 s`) and then the
-  in-build TypeScript step failed **with no diagnostic** while a concurrent `tsc` was
-  OOM-killed. Sandbox RAM 3.9 GB vs CI's 6144 MB heap. CI owns this gate; the PR
-  carries the authoritative result.
+* **Production build in this sandbox** — failed here for a memory reason, and
+  **passed on CI for commit `34bb335`** (typecheck, lint, production build, and a
+  build without runtime secrets for deployment parity all `success`). The sandbox
+  failure (compiled in 37.3 s, then the in-build TypeScript step failed with **no
+  diagnostic** while a concurrent `tsc` was OOM-killed on 3.9 GB RAM vs CI's 6144 MB
+  heap) is an environmental limitation, not a product defect — it is recorded as such
+  rather than deleted.
 * **Live model inference** — no Ollama endpoint, no model, no hardware. Every row in
   `docs/ai/NOELIA_MODEL_BENCHMARKS.md` is `NOT TESTED`; no number was written.
 * **Any external integration** — none installed, so none tested.
