@@ -1395,6 +1395,13 @@ jobs:
       - name: Migration integrity — includes 0046 release governance
         run: npx tsx scripts/migration/integrity.ts
 
+      # A3 — NOELIA skill registry integrity. DB-free, no network, no credentials.
+      # Fails when the catalogue drifts from the code: a duplicate skill code, a
+      # capability nobody registers, an out-of-order lifecycle, a completion with
+      # no evidence, or an evidence pointer whose file no longer exists.
+      - name: NOELIA skill registry integrity gate
+        run: npm run verify:skills
+
       - name: P3/P4 release governance tests (DB-free)
         run: npx vitest run tests/release/ tests/architecture/p3-release-governance.test.ts tests/architecture/p4-release-control.test.ts --reporter=verbose
 
