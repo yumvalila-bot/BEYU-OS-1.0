@@ -28,7 +28,13 @@ describe("MTUHA engine — no invented national codes, submission BLOCKED withou
       expect(r.submissionStatus).toBe("BLOCKED");
       expect(r.mappingStatus).toBe("incomplete");
       expect(r.submissionBlockedReason).toBe("MTUHA_MAPPINGS_INCOMPLETE");
-      expect(r.missingMappings).toEqual(expect.arrayContaining(["opd:opd_encounters_total", "opd:opd_unique_patients", "pharmacy:pharmacy_dispenses_total"]));
+      expect(r.missingMappings).toEqual(
+        expect.arrayContaining([
+          "opd:opd_encounters_total",
+          "opd:opd_unique_patients",
+          "pharmacy:pharmacy_dispenses_total",
+        ]),
+      );
     });
   });
 

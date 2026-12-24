@@ -6,5 +6,10 @@ import { FacilitiesController } from "./facilities.controller";
 import { FacilitiesRepository } from "./facilities.repository";
 import { FacilitiesService } from "./facilities.service";
 
-@Module({ imports: [IdentityModule, AuthModule, AuditModule], controllers: [FacilitiesController], providers: [FacilitiesRepository, FacilitiesService], exports: [FacilitiesService] })
+@Module({
+  imports: [IdentityModule, AuthModule, AuditModule],
+  controllers: [FacilitiesController],
+  providers: [FacilitiesRepository, FacilitiesService],
+  exports: [FacilitiesService],
+})
 export class TenantsModule {}

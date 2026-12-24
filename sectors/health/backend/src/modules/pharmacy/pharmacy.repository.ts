@@ -122,7 +122,10 @@ export class PharmacyRepository extends BaseRepository {
           input.idempotency_key ?? null,
           actor,
           cid,
-          input.facility_id ?? input.facilityId ?? this.tenantContext.current()?.facilityId ?? null,
+          input.facility_id ??
+            input.facilityId ??
+            this.tenantContext.current()?.facilityId ??
+            null,
         ],
       )
       .then((r: any[]) => r[0]);

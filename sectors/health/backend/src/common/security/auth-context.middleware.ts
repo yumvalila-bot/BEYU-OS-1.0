@@ -181,9 +181,26 @@ export class AuthContextMiddleware implements NestMiddleware {
     const permissions = await this.repo.permissionsForRole(role);
     const tenant = tenantId ? await this.repo.findTenantById(tenantId) : null;
     const rawFacility = req.headers["x-facility-id"];
-    if (rawFacility !== undefined && (typeof rawFacility !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawFacility))) throw new UnauthorizedException("INVALID_FACILITY_CONTEXT");
+    if (
+      rawFacility !== undefined &&
+      (typeof rawFacility !== "string" ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+          rawFacility,
+        ))
+    )
+      throw new UnauthorizedException("INVALID_FACILITY_CONTEXT");
     const facilityId = typeof rawFacility === "string" ? rawFacility : null;
-    if (facilityId && (!tenantId || !(await this.repo.facilityAccess(tenantId, userId, facilityId, permissions.includes("tenant:admin"))))) throw new UnauthorizedException("FACILITY_ACCESS_DENIED");
+    if (
+      facilityId &&
+      (!tenantId ||
+        !(await this.repo.facilityAccess(
+          tenantId,
+          userId,
+          facilityId,
+          permissions.includes("tenant:admin"),
+        )))
+    )
+      throw new UnauthorizedException("FACILITY_ACCESS_DENIED");
 
     const actor: ActorContext = {
       userId: user.global_user_id,

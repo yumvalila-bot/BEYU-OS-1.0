@@ -70,12 +70,15 @@ export class ClinicalRepository extends BaseRepository {
       ),
     );
   }
-  getTenantId(): string { return this.tenantContext.tenantId(); }
+  getTenantId(): string {
+    return this.tenantContext.tenantId();
+  }
 
   addProblem(input: Record<string, unknown>, tx?: DbConnection) {
     const actor = this.actorId();
     const cid = this.correlationId();
-    const q = (c: DbConnection) => c.query<Problem>(
+    const q = (c: DbConnection) =>
+      c.query<Problem>(
         `INSERT INTO health.problems
            (tenant_id, patient_id, encounter_id, code_system, code, description,
             status, onset_date, severity, note, created_by, updated_by, correlation_id)
@@ -118,7 +121,8 @@ export class ClinicalRepository extends BaseRepository {
   addObservation(input: Record<string, unknown>, tx?: DbConnection) {
     const actor = this.actorId();
     const cid = this.correlationId();
-    const q = (c: DbConnection) => c.query<Observation>(
+    const q = (c: DbConnection) =>
+      c.query<Observation>(
         `INSERT INTO health.observations
            (tenant_id, patient_id, encounter_id, code_system, code, display,
             value_numeric, value_text, value_units, abnormal_flag,
@@ -160,7 +164,8 @@ export class ClinicalRepository extends BaseRepository {
   addMedication(input: Record<string, unknown>, tx?: DbConnection) {
     const actor = this.actorId();
     const cid = this.correlationId();
-    const q = (c: DbConnection) => c.query<Medication>(
+    const q = (c: DbConnection) =>
+      c.query<Medication>(
         `INSERT INTO health.medications
            (tenant_id, patient_id, encounter_id, code_system, code, name,
             dose, route, frequency, duration, quantity, refills, prn,
@@ -203,7 +208,8 @@ export class ClinicalRepository extends BaseRepository {
   addAllergy(input: Record<string, unknown>, tx?: DbConnection) {
     const actor = this.actorId();
     const cid = this.correlationId();
-    const q = (c: DbConnection) => c.query<Allergy>(
+    const q = (c: DbConnection) =>
+      c.query<Allergy>(
         `INSERT INTO health.allergies
            (tenant_id, patient_id, encounter_id, substance_code_system,
             substance_code, substance_name, category, severity, reaction,

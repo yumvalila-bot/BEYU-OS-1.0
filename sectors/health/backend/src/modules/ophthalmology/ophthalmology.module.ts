@@ -11,9 +11,25 @@ import { OpticalPrescriptionService } from "./optical-prescription.service";
 import { OpticalPrescriptionRepository } from "./optical-prescription.repository";
 import { BeyuIntegrationModule } from "../../integrations/beyu/beyu.module";
 @Module({
-  imports: [IdentityModule, AuthModule, AuditModule, RecordsModule, BeyuIntegrationModule],
+  imports: [
+    IdentityModule,
+    AuthModule,
+    AuditModule,
+    RecordsModule,
+    BeyuIntegrationModule,
+  ],
   controllers: [OphthalmologyController, OpticalPrescriptionController],
-  providers: [OphthalmologyService, OphthalmologyRepository, OpticalPrescriptionService, OpticalPrescriptionRepository],
-  exports: [OphthalmologyService, OphthalmologyRepository, OpticalPrescriptionService, OpticalPrescriptionRepository],
+  providers: [
+    OphthalmologyService,
+    OphthalmologyRepository,
+    OpticalPrescriptionService,
+    OpticalPrescriptionRepository,
+  ],
+  exports: [
+    OphthalmologyService,
+    OphthalmologyRepository,
+    OpticalPrescriptionService,
+    OpticalPrescriptionRepository,
+  ],
 })
 export class OphthalmologyModule {}

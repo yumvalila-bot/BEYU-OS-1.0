@@ -47,7 +47,10 @@ export class ClinicalSafetyGuard implements CanActivate {
     const actor = this.tenantCtx.current();
     const body = req.body ?? {};
     const suppliedFacility = body.facility_id ?? body.facilityId;
-    if (suppliedFacility && suppliedFacility !== actor?.facilityId) throw new ForbiddenException("Facility mismatch or unverified facility context");
+    if (suppliedFacility && suppliedFacility !== actor?.facilityId)
+      throw new ForbiddenException(
+        "Facility mismatch or unverified facility context",
+      );
     const facilityId = actor?.facilityId ?? null;
     const handler = ctx.getHandler();
     const controller = ctx.getClass();
@@ -102,17 +105,18 @@ export class ClinicalSafetyGuard implements CanActivate {
         });
         break;
       case "ophthalmology":
-        result = handler.name === "sign"
-          ? await this.gates.ophthalmologySign(gateInput("optical_sign"))
-          : await this.gates.ophthalmologyDispense({
-              ...gateInput("optical_dispense"),
-              prescriptionValid: body.prescriptionValid === true,
-              // Scope is verified by HCM inside the gate; an explicit false still denies.
-              practitionerScopeOk: body.practitionerScopeAuthorized !== false,
-              deviceLinked: body.deviceLinked === true,
-              deviceTraceability: body.deviceTraceable === true,
-              dispensingVerified: body.dispensingVerified === true,
-            });
+        result =
+          handler.name === "sign"
+            ? await this.gates.ophthalmologySign(gateInput("optical_sign"))
+            : await this.gates.ophthalmologyDispense({
+                ...gateInput("optical_dispense"),
+                prescriptionValid: body.prescriptionValid === true,
+                // Scope is verified by HCM inside the gate; an explicit false still denies.
+                practitionerScopeOk: body.practitionerScopeAuthorized !== false,
+                deviceLinked: body.deviceLinked === true,
+                deviceTraceability: body.deviceTraceable === true,
+                dispensingVerified: body.dispensingVerified === true,
+              });
         break;
       case "dialysis":
         result = await this.gates.dialysisTreatment({

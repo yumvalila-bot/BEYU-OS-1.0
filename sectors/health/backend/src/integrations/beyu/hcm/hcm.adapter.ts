@@ -201,8 +201,20 @@ export class HcmAdapter extends BeyuBaseAdapter {
       (r?.license_status as PractitionerLicenceState) ?? "blocked";
     if (r && r.license_status === "verified_pending")
       licenceState = "unverified";
-    const expiry = r?.license_expiry_date instanceof Date ? r.license_expiry_date.toISOString().slice(0,10) : r?.license_expiry_date ? String(r.license_expiry_date).slice(0,10) : null;
-    if (expiry && ["verified", "verified_pending", "unverified"].includes(String(r.license_status)) && new Date(`${expiry}T23:59:59.999Z`).getTime() < Date.now()) licenceState = "expired";
+    const expiry =
+      r?.license_expiry_date instanceof Date
+        ? r.license_expiry_date.toISOString().slice(0, 10)
+        : r?.license_expiry_date
+          ? String(r.license_expiry_date).slice(0, 10)
+          : null;
+    if (
+      expiry &&
+      ["verified", "verified_pending", "unverified"].includes(
+        String(r.license_status),
+      ) &&
+      new Date(`${expiry}T23:59:59.999Z`).getTime() < Date.now()
+    )
+      licenceState = "expired";
     // When no record found and the caller did not provide a licence number,
     // we cannot assume licensure -> blocked.
     if (!r && !q.licenceNumber) licenceState = "blocked";
@@ -224,8 +236,7 @@ export class HcmAdapter extends BeyuBaseAdapter {
       scopeOfPractice: Array.isArray(r?.scope_of_practice)
         ? r.scope_of_practice
         : [],
-      credentialStatus:
-        licenceState === "verified" ? "verified" : "unverified",
+      credentialStatus: licenceState === "verified" ? "verified" : "unverified",
       cpdStatus: (r?.cpd_status as any) ?? "unknown",
       supervisorGlobalUserId: r?.supervisor_global_user_id ?? null,
       employmentStart: r?.employment_start

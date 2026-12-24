@@ -9,7 +9,10 @@ import { TenantContext } from "../../common/security/tenant-context";
 
 @Injectable()
 export class EncountersService {
-  constructor(private readonly repo: EncounterRepository, private readonly tenantCtx: TenantContext) {}
+  constructor(
+    private readonly repo: EncounterRepository,
+    private readonly tenantCtx: TenantContext,
+  ) {}
 
   async get(id: string): Promise<Encounter> {
     const e = await this.repo.findById(id);
@@ -23,7 +26,10 @@ export class EncountersService {
 
   async start(input: CreateEncounterInput): Promise<Encounter> {
     const facility = this.tenantCtx.current()?.facilityId;
-    if (input.facility_id && input.facility_id !== facility) throw DomainError.forbidden("Facility mismatch or unverified facility context");
+    if (input.facility_id && input.facility_id !== facility)
+      throw DomainError.forbidden(
+        "Facility mismatch or unverified facility context",
+      );
     // If started from an appointment, ensure no other active encounter exists
     // for that appointment.
     if (input.appointment_id) {

@@ -90,7 +90,9 @@ export class SignaturesService {
         signature_hash: signatureHash,
       };
     };
-    return transaction ? write(transaction) : withIsolation(this.db, this.tenantCtx, "signature", write);
+    return transaction
+      ? write(transaction)
+      : withIsolation(this.db, this.tenantCtx, "signature", write);
   }
 
   async assertSigned(

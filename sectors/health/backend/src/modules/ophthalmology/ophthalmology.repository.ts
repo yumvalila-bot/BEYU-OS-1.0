@@ -53,7 +53,11 @@ export class OphthalmologyRepository extends BaseRepository {
     return this.withIsolation((tx) =>
       tx.query(
         `SELECT * FROM health.eye_exams WHERE patient_id=$1 AND tenant_id=$2 AND ($3::uuid IS NULL OR facility_id=$3::uuid) AND ${this.notVoided("health.eye_exams")} ORDER BY exam_date DESC`,
-        [pid, this.tenantContext.tenantId(), this.tenantContext.current()?.facilityId ?? null],
+        [
+          pid,
+          this.tenantContext.tenantId(),
+          this.tenantContext.current()?.facilityId ?? null,
+        ],
       ),
     );
   }

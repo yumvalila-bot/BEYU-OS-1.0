@@ -129,8 +129,14 @@ export class ClinicalSafetyGates {
   }
 
   async ophthalmologySign(input: SafetyGateInput): Promise<SafetyGateResult> {
-    const hcmRes = await this.hcm.authorizeClinicalActor({ action: "ophthalmology.sign", facilityId: input.facilityId, requiredScope: ["ophthalmology:sign", "note:sign"] });
-    return hcmRes.authorized ? allow() : deny("HCM", hcmRes.reason ?? "HCM_DENIED");
+    const hcmRes = await this.hcm.authorizeClinicalActor({
+      action: "ophthalmology.sign",
+      facilityId: input.facilityId,
+      requiredScope: ["ophthalmology:sign", "note:sign"],
+    });
+    return hcmRes.authorized
+      ? allow()
+      : deny("HCM", hcmRes.reason ?? "HCM_DENIED");
   }
 
   async ophthalmologyDispense(
