@@ -154,6 +154,20 @@ export function PublicEcosystemBar({
   );
 }
 
+/**
+ * The institutional footer used by the central homepage and every public
+ * destination homepage.
+ *
+ * Institutional Premium 2.0 grouping — brand and official contact first, then
+ * five single-purpose columns (the institution, the ecosystem, governance and
+ * trust, access, legal). Each column is a labelled `<nav>` so a screen-reader
+ * user hears "Governance and trust, navigation" rather than one undifferentiated
+ * block of links.
+ *
+ * The Foundation appears inside the ecosystem column with its constitutional
+ * type label, so the independent nonprofit sister organisation is never read as
+ * a commercial operating company or a Sector OS.
+ */
 export function PublicInstitutionalFooter({
   currentCode,
   entryHref,
@@ -162,6 +176,7 @@ export function PublicInstitutionalFooter({
   overviewLinks,
   legalLinks,
   legalContent,
+  governanceLinks,
   footerId,
 }: {
   currentCode: PublicEcosystemCode;
@@ -171,22 +186,17 @@ export function PublicInstitutionalFooter({
   overviewLinks: ReadonlyArray<{ href: string; label: string }>;
   legalLinks?: ReadonlyArray<{ href: string; label: string }>;
   legalContent?: ReactNode;
+  /** Optional "Governance & Trust" column; a canonical default is used otherwise. */
+  governanceLinks?: ReactNode;
   footerId?: string;
 }) {
   const destinations = buildEcosystemDestinations(entryHref, apexHref);
-  const sectorAndFoundation = destinations.filter(
-    (item) =>
-      item.code === "FINANCE" ||
-      item.code === "HEALTH" ||
-      item.code === "AGRICULTURE" ||
-      item.code === "UJENZI" ||
-      item.code === "FOUNDATION",
+  const sectorOperatingSystems = destinations.filter(
+    (item) => item.code === "FINANCE" || item.code === "HEALTH" || item.code === "AGRICULTURE" || item.code === "UJENZI",
   );
-  const centralAndSurfaces = destinations.filter(
-    (item) =>
-      item.code === "BEYU" ||
-      item.code === "FAMILY_OFFICE" ||
-      item.code === "NOELIA_AI",
+  const foundation = destinations.find((item) => item.code === "FOUNDATION");
+  const accessDestinations = destinations.filter(
+    (item) => item.code === "BEYU" || item.code === "FAMILY_OFFICE" || item.code === "NOELIA_AI",
   );
 
   const resolvedLegalLinks = legalLinks ?? [
@@ -196,6 +206,16 @@ export function PublicInstitutionalFooter({
     { href: "/contact", label: "Institutional Contact" },
     { href: "/news", label: "News & Events" },
   ];
+
+  const resolvedGovernanceLinks = governanceLinks ?? (
+    <>
+      <li><Link href="/governance">Governance &amp; Structure</Link></li>
+      <li><Link href="/security">Security &amp; Disclosure</Link></li>
+      <li><Link href="/innovation">Innovation &amp; Architecture</Link></li>
+      <li><Link href="/noelia">NOELIA Governance</Link></li>
+      <li><Link href="/foundation">Foundation Independence</Link></li>
+    </>
+  );
 
   return (
     <footer className="beyu-footer" id={footerId}>
@@ -214,72 +234,106 @@ export function PublicInstitutionalFooter({
             Constitutional Enterprise Operating Ecosystem uniting healthcare, finance, agriculture, infrastructure,
             and institutional stewardship.
           </p>
-          <div className="beyu-footer-contact-list">
-            <a href={OFFICIAL_BEYU_CONTACT.phoneHref}>{OFFICIAL_BEYU_CONTACT.phoneSpaced}</a>
-            <a href={OFFICIAL_BEYU_CONTACT.emailHref}>{OFFICIAL_BEYU_CONTACT.email}</a>
-            <span>{OFFICIAL_BEYU_CONTACT.cityCountry}</span>
-            <a href={OFFICIAL_BEYU_CONTACT.whatsappHref} rel="noopener noreferrer">WhatsApp BEYU ›</a>
+          <p className="beyu-footer-statement">
+            BEYU OS is the constitutional control plane, enterprise operating kernel and governed intelligence layer of
+            the BEYU institution — not a separate holding company.
+          </p>
+          <div className="beyu-footer-contact">
+            <p className="beyu-footer-contact-label">INSTITUTIONAL CONTACT</p>
+            <div className="beyu-footer-contact-list">
+              <a href={OFFICIAL_BEYU_CONTACT.phoneHref}>{OFFICIAL_BEYU_CONTACT.phoneSpaced}</a>
+              <a href={OFFICIAL_BEYU_CONTACT.emailHref}>{OFFICIAL_BEYU_CONTACT.email}</a>
+              <span>{OFFICIAL_BEYU_CONTACT.cityCountry}</span>
+              <a href={OFFICIAL_BEYU_CONTACT.whatsappHref} rel="noopener noreferrer">
+                WhatsApp BEYU ›
+              </a>
+            </div>
           </div>
         </div>
 
         <div className="beyu-footer-col">
-          <h3>{overviewTitle}</h3>
-          <ul>
-            {overviewLinks.map((link) => (
-              <li key={`${link.href}:${link.label}`}>
-                <a href={link.href}>{link.label}</a>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="beyu-footer-col">
-          <h3>Our Ecosystem</h3>
-          <ul>
-            {sectorAndFoundation.map((item) => (
-              <li key={item.code}>
-                <a href={item.href} aria-current={item.code === currentCode ? "page" : undefined}>
-                  {item.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="beyu-footer-col">
-          <h3>Institution &amp; Access</h3>
-          <ul>
-            {centralAndSurfaces.map((item) => (
-              <li key={item.code}>
-                <a href={item.href} aria-current={item.code === currentCode ? "page" : undefined}>
-                  {item.shortLabel}
-                </a>
-              </li>
-            ))}
-            <li><Link href="/news">News &amp; Events</Link></li>
-            <li><a href="/sign-in">Governed Sign In</a></li>
-          </ul>
-        </div>
-
-        <div className="beyu-footer-col">
-          <h3>Legal &amp; Trust</h3>
-          <ul>
-            {legalContent ?? resolvedLegalLinks.map((link) => (
-              <li key={link.href}>
-                {link.href.startsWith("/") ? (
-                  <Link href={link.href}>{link.label}</Link>
-                ) : (
+          <h3 id="beyu-footer-institution">{overviewTitle}</h3>
+          <nav aria-labelledby="beyu-footer-institution">
+            <ul>
+              {overviewLinks.map((link) => (
+                <li key={`${link.href}:${link.label}`}>
                   <a href={link.href}>{link.label}</a>
-                )}
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+
+        <div className="beyu-footer-col">
+          <h3 id="beyu-footer-ecosystem">Our Ecosystem</h3>
+          <nav aria-labelledby="beyu-footer-ecosystem">
+            <ul>
+              {sectorOperatingSystems.map((item) => (
+                <li key={item.code}>
+                  <a href={item.href} aria-current={item.code === currentCode ? "page" : undefined}>
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+              {foundation ? (
+                <li>
+                  <a href={foundation.href} aria-current={foundation.code === currentCode ? "page" : undefined}>
+                    {foundation.label}
+                  </a>
+                  <span className="beyu-footer-type">Independent nonprofit sister organisation</span>
+                </li>
+              ) : null}
+            </ul>
+          </nav>
+        </div>
+
+        <div className="beyu-footer-col">
+          <h3 id="beyu-footer-governance">Governance &amp; Trust</h3>
+          <nav aria-labelledby="beyu-footer-governance">
+            <ul>{resolvedGovernanceLinks}</ul>
+          </nav>
+        </div>
+
+        <div className="beyu-footer-col">
+          <h3 id="beyu-footer-access">Access</h3>
+          <nav aria-labelledby="beyu-footer-access">
+            <ul>
+              {accessDestinations.map((item) => (
+                <li key={item.code}>
+                  <a href={item.href} aria-current={item.code === currentCode ? "page" : undefined}>
+                    {item.shortLabel}
+                  </a>
+                </li>
+              ))}
+              <li>
+                <Link href="/news">News &amp; Events</Link>
               </li>
-            ))}
-          </ul>
+              <li>
+                <a href="/sign-in">Governed Sign In</a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+
+        <div className="beyu-footer-col">
+          <h3 id="beyu-footer-legal">Legal</h3>
+          <nav aria-labelledby="beyu-footer-legal">
+            <ul>
+              {legalContent ??
+                resolvedLegalLinks.map((link) => (
+                  <li key={link.href}>
+                    {link.href.startsWith("/") ? <Link href={link.href}>{link.label}</Link> : <a href={link.href}>{link.label}</a>}
+                  </li>
+                ))}
+            </ul>
+          </nav>
         </div>
       </div>
 
       <div className="beyu-home-inner beyu-footer-bottom">
         <p>© {new Date().getFullYear()} BEYU. All Rights Reserved.</p>
-        <p>Bridging Care. Building Trust.</p>
+        <p className="beyu-footer-motto">Bridging Care. Building Trust.</p>
+        <p>Headquartered in Dar es Salaam, Tanzania</p>
       </div>
 
       <FooterWaveAccent />
