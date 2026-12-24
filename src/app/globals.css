@@ -3154,3 +3154,1465 @@ a.beyu-dest-directory-card:hover {
   }
 }
 
+
+/* ==================================================================== */
+/* BEYU INSTITUTIONAL PREMIUM 2.0 — PUBLIC PRESENTATION REFINEMENT       */
+/*                                                                      */
+/* Scope: presentation only. Every selector below is prefixed with       */
+/* `.beyu-home-shell` (the one public shell shared by the central        */
+/* homepage, the seven destination homepages and the institutional       */
+/* subpages), so nothing here can reach a governed workspace. No rule     */
+/* reads or changes session, tenant, RBAC/ABAC or authorization state.    */
+/*                                                                      */
+/* Design discipline applied throughout:                                 */
+/*   • one token set (palette, type scale, hairline, spacing)             */
+/*   • editorial restraint — hairlines and space instead of shadows       */
+/*   • alternating ivory / white section rhythm                           */
+/*   • motion limited to 160ms colour + 1px lift, all disabled by the     */
+/*     existing prefers-reduced-motion declarations                      */
+/* ==================================================================== */
+
+.beyu-home-shell {
+  /* Institutional Premium 2.0 tokens */
+  --home-line: 1px solid rgba(11, 31, 77, 0.12);
+  --home-line-strong: 1px solid rgba(11, 31, 77, 0.18);
+  --home-hairline-gold: 1px solid rgba(212, 160, 23, 0.45);
+  --home-radius: 4px;
+  --home-radius-lg: 6px;
+  --home-shadow-soft: 0 24px 60px -40px rgba(7, 21, 47, 0.55);
+  --home-space-section: clamp(64px, 7vw, 104px);
+  --home-space-block: clamp(20px, 2.4vw, 32px);
+  --home-measure: 62ch;
+  --home-ink-body: #34455f;
+  --home-muted-strong: #46587a;
+  /* Resolves a pre-existing reference in the destination accent rules. */
+  --home-gold-dark: #a87c12;
+}
+
+.beyu-home-shell .beyu-home-inner {
+  width: min(100% - 48px, 1280px);
+}
+
+.beyu-home-shell .beyu-ds-section {
+  padding-block: var(--home-space-section);
+}
+
+/* ------------------------------------------------------------------ */
+/* 01 · Institutional chrome — utility bar, top bar, ecosystem switcher */
+/* ------------------------------------------------------------------ */
+
+.beyu-home-shell .beyu-utility-bar {
+  background: #06122c;
+  border-bottom: 1px solid rgba(212, 160, 23, 0.18);
+  font-size: 12px;
+  letter-spacing: 0.01em;
+}
+
+.beyu-home-shell .beyu-topbar {
+  border-bottom: var(--home-line);
+  box-shadow: none;
+}
+
+.beyu-home-shell .beyu-topbar-inner {
+  min-height: 84px;
+  gap: 20px;
+}
+
+.beyu-home-shell .beyu-brand-mark {
+  border-width: 1px;
+  border-color: rgba(212, 160, 23, 0.7);
+  background: #ffffff;
+}
+
+.beyu-home-shell .beyu-brand-name {
+  font-size: 22px;
+  letter-spacing: 0.01em;
+}
+
+.beyu-home-shell .beyu-brand-tag {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.beyu-home-shell .beyu-main-nav a,
+.beyu-home-shell .beyu-nav-trigger {
+  border-radius: var(--home-radius);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.beyu-home-shell .beyu-main-nav a.beyu-nav-active,
+.beyu-home-shell .beyu-nav-trigger.beyu-nav-active {
+  background: transparent;
+  border-bottom: 2px solid var(--home-gold);
+  color: var(--home-navy);
+  font-weight: 750;
+}
+
+.beyu-home-shell a.beyu-signin-btn {
+  min-height: 42px;
+  border-radius: var(--home-radius);
+  border-color: var(--home-navy);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+
+.beyu-home-shell .beyu-ecosystem-bar {
+  border-top: 1px solid rgba(212, 160, 23, 0.14);
+}
+
+.beyu-home-shell .beyu-ecosystem-inner {
+  min-height: 46px;
+}
+
+.beyu-home-shell .beyu-ecosystem-kicker {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+}
+
+.beyu-home-shell a.beyu-ecosystem-link {
+  border-radius: var(--home-radius);
+  border-color: rgba(238, 244, 252, 0.28);
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+}
+
+.beyu-home-shell a.beyu-ecosystem-link.beyu-eco-active {
+  background: transparent;
+  border-color: var(--home-gold);
+  border-width: 1px;
+  color: #f4c84a;
+  box-shadow: inset 0 0 0 1px rgba(244, 200, 74, 0.35);
+}
+
+/* ------------------------------------------------------------------ */
+/* 02 · A. Executive hero                                              */
+/* ------------------------------------------------------------------ */
+
+.beyu-home-shell .beyu-hero {
+  position: relative;
+  border-bottom: 1px solid rgba(212, 160, 23, 0.5);
+  background:
+    radial-gradient(ellipse 66% 74% at 78% 26%, rgba(47, 111, 208, 0.3), transparent 64%),
+    radial-gradient(ellipse 52% 58% at 6% 94%, rgba(212, 160, 23, 0.12), transparent 62%),
+    linear-gradient(112deg, #050f22 0%, #08183a 48%, #0b1f4d 100%);
+}
+
+.beyu-home-shell .beyu-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.5;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 76px 76px;
+  -webkit-mask-image: radial-gradient(ellipse 62% 72% at 74% 32%, #000 0%, transparent 72%);
+  mask-image: radial-gradient(ellipse 62% 72% at 74% 32%, #000 0%, transparent 72%);
+}
+
+.beyu-home-shell .beyu-hero-inner {
+  position: relative;
+  z-index: 1;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+  gap: clamp(28px, 4vw, 64px);
+  padding-block: clamp(52px, 6.4vw, 100px) clamp(44px, 5vw, 80px);
+}
+
+.beyu-home-shell .beyu-hero-emblem-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 7px 18px 7px 7px;
+  border: 1px solid rgba(212, 160, 23, 0.42);
+  border-radius: 999px;
+  background: rgba(6, 18, 44, 0.55);
+  color: #e4d7ad;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.18em;
+  line-height: 1.4;
+}
+
+.beyu-home-shell .beyu-hero-emblem-mark {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  place-items: center;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1px solid rgba(212, 160, 23, 0.75);
+}
+
+.beyu-home-shell .beyu-hero-copy h1 {
+  margin-top: clamp(20px, 2.2vw, 30px);
+  font-size: clamp(38px, 4.3vw, 64px);
+  font-weight: 650;
+  letter-spacing: -0.028em;
+  line-height: 1.03;
+  text-wrap: balance;
+}
+
+.beyu-home-shell .beyu-hero-copy h1 span {
+  display: block;
+  color: var(--home-gold-bright);
+}
+
+.beyu-home-shell .beyu-hero-kicker {
+  margin: clamp(16px, 1.8vw, 22px) 0 0;
+  color: #ffffff;
+  font-size: clamp(15px, 1.35vw, 18px);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.beyu-home-shell .beyu-hero-text {
+  max-width: 34em;
+  margin-top: 14px;
+  color: #d3e0f5;
+  font-size: 15.5px;
+  line-height: 1.75;
+}
+
+.beyu-home-shell .beyu-hero-actions {
+  gap: 14px;
+  margin-top: clamp(24px, 2.6vw, 34px);
+}
+
+.beyu-home-shell .beyu-hero-assurance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 22px;
+  margin: 30px 0 0;
+  padding: 18px 0 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  list-style: none;
+  color: #c4d5ef;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.beyu-home-shell .beyu-hero-assurance li {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.beyu-home-shell .beyu-hero-assurance li::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--home-gold-bright);
+  flex: 0 0 5px;
+}
+
+.beyu-home-shell .beyu-hero-visual {
+  align-items: center;
+}
+
+.beyu-home-shell .beyu-hero-globe-svg {
+  max-width: 580px;
+}
+
+.beyu-home-shell .beyu-hero-globe-compact {
+  display: none;
+  max-width: 460px;
+}
+
+/* ------------------------------------------------------------------ */
+/* 03 · B. Institutional introduction                                  */
+/* ------------------------------------------------------------------ */
+
+.beyu-home-shell .beyu-about-section {
+  background: var(--home-ivory);
+  padding-block: var(--home-space-section);
+  border-bottom: var(--home-line);
+}
+
+.beyu-home-shell .beyu-about-grid {
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+  gap: clamp(32px, 5vw, 76px);
+}
+
+.beyu-home-shell .beyu-ds-eyebrow {
+  color: var(--home-gold-ink);
+  font-size: 10.5px;
+  letter-spacing: 0.2em;
+}
+
+.beyu-home-shell .beyu-section-title {
+  font-size: clamp(26px, 2.7vw, 38px);
+  font-weight: 650;
+  letter-spacing: -0.024em;
+  line-height: 1.14;
+  text-wrap: balance;
+}
+
+.beyu-home-shell .beyu-bar {
+  width: 44px;
+  height: 2px;
+  margin-top: 16px;
+  border-radius: 0;
+  background: var(--home-gold);
+}
+
+.beyu-home-shell .beyu-about-lead {
+  margin: 22px 0 0 !important;
+  color: #172a4b !important;
+  font-family: var(--home-display-font);
+  font-size: clamp(18px, 1.55vw, 21px) !important;
+  line-height: 1.55 !important;
+  letter-spacing: -0.01em;
+}
+
+.beyu-home-shell .beyu-about-copy p {
+  color: var(--home-ink-body);
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.beyu-home-shell .beyu-about-pillars {
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--home-line);
+}
+
+.beyu-home-shell .beyu-about-pillars li {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: 18px;
+  padding: 13px 0;
+  border-bottom: var(--home-line);
+}
+
+.beyu-home-shell .beyu-about-pillars strong {
+  color: var(--home-gold-ink);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  line-height: 1.6;
+}
+
+.beyu-home-shell .beyu-about-pillars span {
+  color: var(--home-muted-strong);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.beyu-home-shell .beyu-about-svg {
+  border-radius: var(--home-radius);
+  border: var(--home-hairline-gold);
+  box-shadow: var(--home-shadow-soft);
+}
+
+.beyu-home-shell .beyu-about-caption {
+  margin: 12px 0 0;
+  color: var(--home-muted-strong);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ------------------------------------------------------------------ */
+/* 04 · C. Constitutional architecture — chain + explorer               */
+/* ------------------------------------------------------------------ */
+
+.beyu-home-shell .beyu-architecture-section {
+  background: #ffffff;
+  border-top: 0;
+  border-bottom: var(--home-line);
+}
+
+.beyu-home-shell .beyu-ds-section-header {
+  max-width: 800px;
+  margin-bottom: 36px;
+}
+
+.beyu-home-shell .beyu-ds-heading {
+  font-size: clamp(25px, 2.6vw, 36px);
+  font-weight: 650;
+  letter-spacing: -0.022em;
+  line-height: 1.16;
+  text-wrap: balance;
+}
+
+.beyu-home-shell .beyu-ds-subtitle {
+  color: var(--home-muted-strong);
+  font-size: 15px;
+  line-height: 1.7;
+  max-width: 74ch;
+}
+
+.beyu-home-shell .beyu-chain {
+  display: grid;
+  gap: 24px;
+}
+
+.beyu-home-shell .beyu-chain-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: var(--home-line-strong);
+  border-radius: var(--home-radius);
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.beyu-home-shell .beyu-chain-tier {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 26px 22px 28px;
+  border-right: var(--home-line);
+}
+
+.beyu-home-shell .beyu-chain-tier:last-child {
+  border-right: 0;
+}
+
+.beyu-home-shell .beyu-chain-tier::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--home-gold) 0%, rgba(212, 160, 23, 0.12) 100%);
+}
+
+.beyu-home-shell .beyu-chain-index {
+  color: var(--home-gold-ink);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.beyu-home-shell .beyu-chain-name {
+  margin: 2px 0 0;
+  color: var(--home-navy);
+  font-family: var(--home-display-font);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.012em;
+}
+
+.beyu-home-shell .beyu-chain-role {
+  margin: 0;
+  color: var(--home-green-ink);
+  font-size: 11.5px;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+}
+
+.beyu-home-shell .beyu-chain-detail {
+  margin: 4px 0 0;
+  color: var(--home-muted-strong);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.beyu-home-shell .beyu-chain-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: clamp(24px, 3vw, 40px);
+  padding: clamp(24px, 3vw, 34px);
+  border-radius: var(--home-radius);
+  border: 1px solid rgba(212, 160, 23, 0.35);
+  border-left: 3px solid var(--home-gold);
+  background: linear-gradient(118deg, #07152f 0%, #0b1f4d 100%);
+  color: #ffffff;
+}
+
+.beyu-home-shell .beyu-chain-control-eyebrow {
+  display: block;
+  color: #f4c84a;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.beyu-home-shell .beyu-chain-control-title {
+  margin: 8px 0 10px;
+  color: #ffffff;
+  font-family: var(--home-display-font);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.beyu-home-shell .beyu-chain-control-note {
+  margin: 0;
+  color: #d3e0f5;
+  font-size: 13.5px;
+  line-height: 1.68;
+  max-width: 52ch;
+}
+
+.beyu-home-shell .beyu-chain-control-layers {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0 0 0 clamp(18px, 2.2vw, 28px);
+  list-style: none;
+  border-left: 1px solid rgba(255, 255, 255, 0.16);
+  align-content: center;
+}
+
+.beyu-home-shell .beyu-chain-control-layers strong {
+  display: block;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+}
+
+.beyu-home-shell .beyu-chain-control-layers span {
+  display: block;
+  margin-top: 3px;
+  color: #c4d5ef;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.beyu-home-shell .beyu-architecture-layers {
+  margin-top: clamp(40px, 4.4vw, 64px);
+  padding-top: clamp(28px, 3vw, 40px);
+  border-top: var(--home-line);
+}
+
+.beyu-home-shell .beyu-architecture-layers-title {
+  margin: 0;
+  color: var(--home-navy);
+  font-family: var(--home-display-font);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.012em;
+}
+
+.beyu-home-shell .beyu-architecture-layers-note {
+  margin: 8px 0 24px;
+  max-width: 68ch;
+  color: var(--home-muted-strong);
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+.beyu-home-shell .beyu-architecture-footnote {
+  margin: 28px 0 0;
+  padding-left: 16px;
+  border-left: 2px solid rgba(212, 160, 23, 0.5);
+  color: var(--home-muted-strong);
+  font-size: 12px;
+  line-height: 1.65;
+  max-width: 88ch;
+}
+
+.beyu-home-shell .beyu-arch-tab {
+  border-radius: var(--home-radius);
+  border-width: 1px;
+  min-height: 78px;
+}
+
+.beyu-home-shell .beyu-arch-tab.is-active {
+  background: var(--home-navy);
+  border-color: var(--home-gold);
+  box-shadow: none;
+}
+
+.beyu-home-shell .beyu-arch-detail-card,
+.beyu-home-shell .beyu-arch-vector-svg {
+  border-radius: var(--home-radius);
+  box-shadow: none;
+}
+
+.beyu-home-shell .beyu-arch-detail-card {
+  border: var(--home-line-strong);
+}
+
+.beyu-home-shell .beyu-arch-detail-title {
+  font-weight: 700;
+  letter-spacing: -0.014em;
+}
+
+/* ------------------------------------------------------------------ */
+/* 05 · D. Ecosystem, shared capabilities and NOELIA                   */
+/* ------------------------------------------------------------------ */
+
+.beyu-home-shell .beyu-capability-section {
+  background: var(--home-ivory);
+  padding-block: var(--home-space-section);
+  border-bottom: var(--home-line);
+}
+
+.beyu-home-shell .beyu-topology-svg,
+.beyu-home-shell .beyu-hive-svg {
+  border-radius: var(--home-radius);
+}
+
+.beyu-home-shell .beyu-capability-shell {
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.98fr);
+  gap: clamp(24px, 3vw, 40px);
+}
+
+.beyu-home-shell .beyu-capability-grid {
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.beyu-home-shell .beyu-capability-item {
+  min-height: 112px;
+  border-radius: var(--home-radius);
+  border: var(--home-line);
+  box-shadow: none;
+  background: #ffffff;
+}
+
+.beyu-home-shell .beyu-capability-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--home-radius);
+  background: var(--home-navy);
+  color: #f4c84a;
+}
+
+.beyu-home-shell .beyu-capability-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.beyu-home-shell .beyu-capability-link:hover {
+  border-color: var(--home-gold);
+  background: #fffdf7;
+}
+
+.beyu-home-shell .beyu-capability-footnote {
+  color: var(--home-muted-strong);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.beyu-home-shell .beyu-noelia-panel {
+  border-radius: var(--home-radius);
+  border: 1px solid rgba(212, 160, 23, 0.4);
+  box-shadow: none;
+  grid-template-columns: minmax(150px, 0.85fr) minmax(0, 1.15fr);
+}
+
+.beyu-home-shell .beyu-noelia-frame {
+  position: absolute;
+  inset: 12px;
+  border: 1px solid rgba(244, 200, 74, 0.5);
+  pointer-events: none;
+}
+
+.beyu-home-shell .beyu-noelia-copy {
+  padding: 30px 26px;
+  gap: 2px;
+}
+
+.beyu-home-shell .beyu-noelia-eyebrow {
+  margin: 0 0 6px;
+  color: #f4c84a;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+}
+
+.beyu-home-shell .beyu-noelia-copy h2 {
+  font-family: var(--home-display-font);
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.05;
+}
+
+.beyu-home-shell .beyu-noelia-pillars {
+  margin-top: 8px;
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
+}
+
+.beyu-home-shell .beyu-noelia-tag {
+  color: #d3e0f5;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.beyu-home-shell .beyu-noelia-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.beyu-home-shell .beyu-noelia-badges li {
+  padding: 5px 10px;
+  border: 1px solid rgba(244, 200, 74, 0.4);
+  border-radius: 999px;
+  color: #f0e2ba;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ------------------------------------------------------------------ */
+/* 06 · E. Four Sector Operating Systems                               */
+/* ------------------------------------------------------------------ */
+
+.beyu-home-shell .beyu-systems-section {
+  background: #ffffff;
+  padding-block: var(--home-space-section);
+  border-bottom: var(--home-line);
+}
+
+.beyu-home-shell .beyu-systems-grid {
+  gap: 20px;
+  margin-top: 8px;
+}
+
+.beyu-home-shell .beyu-system-card {
+  border-radius: var(--home-radius);
+  border: 1px solid rgba(11, 31, 77, 0.16);
+  box-shadow: none;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.beyu-home-shell .beyu-system-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(212, 160, 23, 0.6);
+  box-shadow: none;
+}
+
+.beyu-home-shell .beyu-system-banner {
+  border-bottom: 1px solid rgba(212, 160, 23, 0.28);
+}
+
+.beyu-home-shell .beyu-system-card-body {
+  padding: 22px 20px 24px;
+}
+
+.beyu-home-shell .beyu-system-index {
+  margin: 0 0 8px;
+  color: #f4c84a;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.beyu-home-shell .beyu-system-label {
+  font-family: var(--home-display-font);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.beyu-home-shell .beyu-system-card-body p {
+  color: #cfddf3;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.beyu-home-shell .beyu-system-cta {
+  border-radius: var(--home-radius);
+  border-width: 1px;
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* ------------------------------------------------------------------ */
+/* 07 · F. Enterprise intelligence & impact (controls, not claims)     */
+/* ------------------------------------------------------------------ */
+
+.beyu-home-shell .beyu-stewardship-section {
+  background: #ffffff;
+  border-top: 0;
+  border-bottom: var(--home-line);
+}
+
+.beyu-home-shell .beyu-stewardship-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: var(--home-line-strong);
+}
+
+.beyu-home-shell .beyu-stewardship-card {
+  padding: 30px 28px 8px 0;
+  border-right: var(--home-line);
+}
+
+.beyu-home-shell .beyu-stewardship-card:last-child {
+  border-right: 0;
+  padding-right: 0;
+}
+
+.beyu-home-shell .beyu-stewardship-card:not(:first-child) {
+  padding-left: 28px;
+}
+
+.beyu-home-shell .beyu-stewardship-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: var(--home-radius);
+  background: var(--home-navy);
+  color: #f4c84a;
+}
+
+.beyu-home-shell .beyu-stewardship-card h3 {
+  margin: 18px 0 0;
+  color: var(--home-navy);
+  font-family: var(--home-display-font);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.beyu-home-shell .beyu-stewardship-card p {
+  margin: 10px 0 0;
+  color: var(--home-muted-strong);
+  font-size: 13.5px;
+  line-height: 1.68;
+}
+
+.beyu-home-shell .beyu-stewardship-note {
+  margin: 32px 0 0;
+  padding-left: 16px;
+  border-left: 2px solid rgba(212, 160, 23, 0.5);
+  color: var(--home-muted-strong);
+  font-size: 12px;
+  line-height: 1.65;
+  max-width: 92ch;
+}
+
+/* ------------------------------------------------------------------ */
+/* 08 · G. NOELIA & HIVE governance                                    */
+/* ------------------------------------------------------------------ */
+
+.beyu-home-shell .beyu-innovation-section {
+  background: var(--home-ivory);
+  border-top: 0;
+  border-bottom: var(--home-line);
+}
+
+.beyu-home-shell .beyu-innovation-grid {
+  gap: clamp(28px, 4vw, 60px);
+}
+
+.beyu-home-shell .beyu-innovation-lead {
+  margin: 20px 0 0;
+  color: var(--home-ink-body);
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.beyu-home-shell .beyu-innovation-list {
+  margin-top: 18px;
+  gap: 8px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--home-muted-strong);
+}
+
+/* ------------------------------------------------------------------ */
+/* 09 · H. Institutional values                                        */
+/* ------------------------------------------------------------------ */
+
+.beyu-home-shell .beyu-values-section {
+  background: #ffffff;
+  border-top: 0;
+  border-bottom: var(--home-line);
+}
+
+.beyu-home-shell .beyu-values-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0;
+  border: var(--home-line-strong);
+  border-radius: var(--home-radius);
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.beyu-home-shell .beyu-ds-value-card {
+  border: 0;
+  border-right: var(--home-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 26px 20px 28px;
+  transition: background 0.16s ease;
+}
+
+.beyu-home-shell .beyu-ds-value-card:last-child {
+  border-right: 0;
+}
+
+.beyu-home-shell .beyu-ds-value-card:hover {
+  transform: none;
+  border-color: transparent;
+  background: #fdfaf1;
+}
+
+.beyu-home-shell .beyu-ds-value-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.beyu-home-shell .beyu-ds-value-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--home-radius);
+  border: 1px solid rgba(212, 160, 23, 0.5);
+  background: var(--home-ivory);
+  color: var(--home-navy);
+  margin-bottom: 14px;
+}
+
+.beyu-home-shell .beyu-ds-value-ordinal {
+  color: rgba(11, 31, 77, 0.22);
+  font-family: var(--home-display-font);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.beyu-home-shell .beyu-ds-value-title {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.beyu-home-shell .beyu-ds-value-statement {
+  margin-top: 8px;
+  font-size: 12.5px;
+  font-weight: 750;
+  color: var(--home-green-ink);
+  line-height: 1.45;
+}
+
+.beyu-home-shell .beyu-ds-value-detail {
+  margin-top: 10px;
+  color: var(--home-muted-strong);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+/* ------------------------------------------------------------------ */
+/* 10 · I. Foundation, quick access, news                              */
+/* ------------------------------------------------------------------ */
+
+.beyu-home-shell .beyu-vision-section {
+  background: var(--home-ivory);
+  padding-block: var(--home-space-section);
+  border-bottom: var(--home-line);
+}
+
+.beyu-home-shell .beyu-vision-grid {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 24px;
+}
+
+.beyu-home-shell .beyu-vision-card {
+  border-radius: var(--home-radius);
+  border: 1px solid rgba(11, 31, 77, 0.2);
+  box-shadow: none;
+  min-height: 320px;
+}
+
+.beyu-home-shell .beyu-vision-content {
+  padding: clamp(26px, 3vw, 40px);
+  max-width: 520px;
+}
+
+.beyu-home-shell .beyu-vision-eyebrow {
+  color: #f4c84a;
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  line-height: 1.5;
+}
+
+.beyu-home-shell .beyu-vision-content h2 {
+  font-family: var(--home-display-font);
+  font-weight: 700;
+  letter-spacing: -0.018em;
+  margin-top: 10px;
+}
+
+.beyu-home-shell .beyu-vision-text {
+  color: #eaf0fa;
+  font-size: 14px;
+  line-height: 1.68;
+  margin: 14px 0 24px;
+}
+
+.beyu-home-shell .beyu-quick-access {
+  border-radius: var(--home-radius);
+  padding: 28px 26px;
+  border: 1px solid rgba(212, 160, 23, 0.35);
+  box-shadow: none;
+}
+
+.beyu-home-shell .beyu-quick-access h2 {
+  font-family: var(--home-display-font);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.beyu-home-shell .beyu-quick-access li a {
+  border-radius: var(--home-radius);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.beyu-home-shell .beyu-news-section {
+  background: #ffffff;
+  padding-block: var(--home-space-section);
+  border-bottom: var(--home-line);
+}
+
+.beyu-home-shell .beyu-news-grid,
+.beyu-home-shell .beyu-news-skeleton-grid {
+  gap: 16px;
+}
+
+.beyu-home-shell .beyu-news-card,
+.beyu-home-shell .beyu-news-empty,
+.beyu-home-shell .beyu-news-notice,
+.beyu-home-shell .beyu-journey-card {
+  border-radius: var(--home-radius);
+  box-shadow: none;
+}
+
+.beyu-home-shell .beyu-news-card {
+  border: var(--home-line);
+}
+
+.beyu-home-shell .beyu-news-card-title {
+  font-family: var(--home-display-font);
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: -0.008em;
+}
+
+.beyu-home-shell .beyu-journey-card {
+  border: 1px solid rgba(212, 160, 23, 0.35);
+  padding: 30px 26px;
+}
+
+.beyu-home-shell .beyu-journey-card h2 {
+  font-family: var(--home-display-font);
+  font-weight: 700;
+  letter-spacing: -0.012em;
+}
+
+.beyu-home-shell .beyu-journey-badge {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--home-radius);
+  border-width: 1px;
+}
+
+/* ------------------------------------------------------------------ */
+/* 11 · J. Digital gateway                                             */
+/* ------------------------------------------------------------------ */
+
+.beyu-home-shell .beyu-gateway-section {
+  background: #ffffff;
+  padding-block: var(--home-space-section);
+  border-top: 0;
+}
+
+.beyu-home-shell .beyu-gateway-heading {
+  margin-bottom: 34px;
+}
+
+.beyu-home-shell .beyu-gateway-grid {
+  gap: 14px;
+}
+
+.beyu-home-shell .beyu-gateway-card {
+  border-radius: var(--home-radius);
+  border: var(--home-line-strong);
+  background: #ffffff;
+  padding: 20px;
+  min-height: 188px;
+  box-shadow: none;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.beyu-home-shell .beyu-gateway-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--home-gold);
+  background: #fffdf7;
+  box-shadow: none;
+}
+
+.beyu-home-shell .beyu-gateway-card-top {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.beyu-home-shell .beyu-eco-emblem {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  place-items: center;
+  border-radius: var(--home-radius);
+  border: 1px solid rgba(212, 160, 23, 0.45);
+  background: var(--home-navy);
+  color: #f4c84a;
+}
+
+.beyu-home-shell .beyu-eco-emblem-svg {
+  width: 22px;
+  height: 22px;
+}
+
+.beyu-home-shell .beyu-gateway-index {
+  color: var(--home-gold-ink);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-align: right;
+}
+
+.beyu-home-shell .beyu-gateway-card strong {
+  margin-top: 0;
+  font-family: var(--home-display-font);
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: -0.012em;
+}
+
+.beyu-home-shell .beyu-gateway-card small {
+  color: var(--home-muted-strong);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.beyu-home-shell .beyu-gateway-card b {
+  color: var(--home-navy);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ------------------------------------------------------------------ */
+/* 12 · J. Institutional footer                                        */
+/* ------------------------------------------------------------------ */
+
+.beyu-home-shell .beyu-footer {
+  background: linear-gradient(168deg, #0b1f4d 0%, #07152f 64%, #050f28 100%);
+  border-top: 1px solid rgba(212, 160, 23, 0.6);
+  padding-top: clamp(48px, 5vw, 68px);
+}
+
+.beyu-home-shell .beyu-footer-grid {
+  grid-template-columns: minmax(250px, 1.5fr) repeat(5, minmax(0, 1fr));
+  gap: 34px 22px;
+}
+
+.beyu-home-shell .beyu-footer-mission {
+  color: #c8d7ee;
+  font-size: 13px;
+  line-height: 1.68;
+  max-width: 38ch;
+}
+
+.beyu-home-shell .beyu-footer-statement {
+  margin: 12px 0 0;
+  padding-left: 12px;
+  border-left: 2px solid rgba(212, 160, 23, 0.5);
+  color: #b9cae6;
+  font-size: 11.5px;
+  line-height: 1.6;
+  max-width: 40ch;
+}
+
+.beyu-home-shell .beyu-footer-contact {
+  margin-top: 20px;
+}
+
+.beyu-home-shell .beyu-footer-contact-label {
+  margin: 0 0 8px;
+  color: #f4c84a;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.beyu-home-shell .beyu-footer-contact-list {
+  margin-top: 0;
+  gap: 6px;
+  font-size: 12.5px;
+  color: #dbe6f8;
+}
+
+.beyu-home-shell .beyu-footer-col h3 {
+  color: #f4c84a;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  margin-bottom: 14px;
+}
+
+.beyu-home-shell .beyu-footer-col ul {
+  gap: 9px;
+  font-size: 12.5px;
+}
+
+.beyu-home-shell .beyu-footer-col li a {
+  color: #d6e2f5;
+}
+
+.beyu-home-shell .beyu-footer-type {
+  display: block;
+  margin-top: 3px;
+  color: #9db2d2;
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.beyu-home-shell .beyu-footer-bottom {
+  margin-top: 40px;
+  padding: 18px 0 46px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  color: #b9cae6;
+  font-size: 11.5px;
+  letter-spacing: 0.01em;
+}
+
+.beyu-home-shell .beyu-footer-motto {
+  color: #f4c84a;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ------------------------------------------------------------------ */
+/* 13 · Premium 2.0 responsive behaviour                              */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 1180px) {
+  .beyu-home-shell .beyu-footer-grid {
+    grid-template-columns: minmax(240px, 1.4fr) repeat(3, minmax(0, 1fr));
+  }
+  .beyu-home-shell .beyu-footer-brand-col {
+    grid-column: 1 / -1;
+  }
+  .beyu-home-shell .beyu-chain-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .beyu-home-shell .beyu-chain-tier:nth-child(2) {
+    border-right: 0;
+  }
+  .beyu-home-shell .beyu-chain-tier:nth-child(-n + 2) {
+    border-bottom: var(--home-line);
+  }
+  .beyu-home-shell .beyu-values-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .beyu-home-shell .beyu-ds-value-card:nth-child(3) {
+    border-right: 0;
+  }
+  .beyu-home-shell .beyu-ds-value-card:nth-child(-n + 3) {
+    border-bottom: var(--home-line);
+  }
+}
+
+@media (max-width: 960px) {
+  .beyu-home-shell .beyu-hero-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+    padding-block: clamp(40px, 7vw, 64px);
+  }
+  .beyu-home-shell .beyu-hero-visual {
+    justify-content: flex-start;
+  }
+  .beyu-home-shell .beyu-hero-globe-svg {
+    max-width: 520px;
+  }
+  .beyu-home-shell .beyu-chain-control {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .beyu-home-shell .beyu-chain-control-layers {
+    border-left: 0;
+    padding-left: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    padding-top: 20px;
+  }
+  .beyu-home-shell .beyu-stewardship-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .beyu-home-shell .beyu-stewardship-card,
+  .beyu-home-shell .beyu-stewardship-card:not(:first-child) {
+    padding: 26px 0;
+    border-right: 0;
+    border-bottom: var(--home-line);
+  }
+  .beyu-home-shell .beyu-stewardship-card:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+  .beyu-home-shell .beyu-values-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .beyu-home-shell .beyu-ds-value-card:nth-child(2n) {
+    border-right: 0;
+  }
+  .beyu-home-shell .beyu-ds-value-card:nth-child(-n + 4) {
+    border-bottom: var(--home-line);
+  }
+  .beyu-home-shell .beyu-gateway-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .beyu-home-shell .beyu-home-inner {
+    width: calc(100% - 32px);
+  }
+  /*
+   * Diagrams are dense by nature. Rather than shrinking 10px labels to 5px,
+   * each diagram gets its own horizontal scroll container on narrow screens:
+   * nothing is hidden, nothing crops the page, and the surrounding copy stays
+   * at a readable measure.
+   */
+  .beyu-home-shell .beyu-topology-wrap,
+  .beyu-home-shell .beyu-hive-diagram-wrap {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 6px;
+  }
+  .beyu-home-shell .beyu-topology-wrap > svg,
+  .beyu-home-shell .beyu-hive-diagram-wrap > svg {
+    min-width: 620px;
+    max-width: none;
+  }
+  .beyu-home-shell .beyu-topbar-inner {
+    min-height: 72px;
+  }
+  .beyu-home-shell .beyu-about-grid,
+  .beyu-home-shell .beyu-innovation-grid,
+  .beyu-home-shell .beyu-vision-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .beyu-home-shell .beyu-about-pillars li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+    padding: 14px 0;
+  }
+  .beyu-home-shell .beyu-chain-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .beyu-home-shell .beyu-chain-tier {
+    border-right: 0;
+    border-bottom: var(--home-line);
+    padding: 22px 18px 24px;
+  }
+  .beyu-home-shell .beyu-chain-tier:last-child {
+    border-bottom: 0;
+  }
+  .beyu-home-shell .beyu-chain-tier:nth-child(-n + 2) {
+    border-bottom: var(--home-line);
+  }
+  .beyu-home-shell .beyu-hero-globe-full {
+    display: none;
+  }
+  .beyu-home-shell .beyu-hero-globe-compact {
+    display: block;
+  }
+  .beyu-home-shell .beyu-footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .beyu-home-shell .beyu-hero-assurance {
+    gap: 8px 16px;
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+  }
+  .beyu-home-shell .beyu-hero-emblem-pill {
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    line-height: 1.5;
+  }
+}
+
+@media (max-width: 480px) {
+  .beyu-home-shell .beyu-home-inner {
+    width: calc(100% - 24px);
+  }
+  .beyu-home-shell .beyu-values-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .beyu-home-shell .beyu-ds-value-card,
+  .beyu-home-shell .beyu-ds-value-card:nth-child(2n),
+  .beyu-home-shell .beyu-ds-value-card:nth-child(3) {
+    border-right: 0;
+    border-bottom: var(--home-line);
+  }
+  .beyu-home-shell .beyu-ds-value-card:last-child {
+    border-bottom: 0;
+  }
+  .beyu-home-shell .beyu-gateway-grid,
+  .beyu-home-shell .beyu-footer-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .beyu-home-shell .beyu-gateway-card {
+    min-height: 0;
+    padding: 18px;
+  }
+  .beyu-home-shell .beyu-vision-content {
+    padding: 24px 20px;
+  }
+  .beyu-home-shell .beyu-quick-access {
+    padding: 24px 20px;
+  }
+  .beyu-home-shell .beyu-noelia-copy {
+    padding: 26px 20px;
+  }
+}
+
+@media (max-width: 359px) {
+  .beyu-home-shell .beyu-hero-assurance li {
+    font-size: 9px;
+  }
+  .beyu-home-shell .beyu-chain-control {
+    padding: 20px;
+  }
+}
