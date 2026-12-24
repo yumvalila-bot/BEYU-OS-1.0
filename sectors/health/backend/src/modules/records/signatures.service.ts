@@ -21,6 +21,9 @@ export interface SignInput {
   payloadToSign?: Record<string, unknown>;
   signatureMethod?: "application_session" | "certificate" | "external";
   metadata?: Record<string, unknown>;
+  /** Internal only: populated from a verified HCM record, never from request bodies. */
+  practitionerId?: string | null;
+  professionalLicenseNumber?: string | null;
 }
 
 @Injectable()
@@ -33,6 +36,7 @@ export class SignaturesService {
 
   async sign(
     input: SignInput,
+    transaction?: DbConnection,
   ): Promise<{ signature_id: string; signature_hash: string }> {
     const actor = this.tenantCtx.current();
     if (!actor) throw new Error("AUTH_REQUIRED");
@@ -48,7 +52,7 @@ export class SignaturesService {
       )
       .digest("hex");
     const cid = currentCorrelationId();
-    return withIsolation(this.db, this.tenantCtx, "signature", async (tx) => {
+    const write = async (tx: DbConnection) => {
       const rows = await tx.query<{ signature_id: string }>(
         `INSERT INTO health.signatures
            (tenant_id, entity_code, country_code, signer_global_user_id, practitioner_id,
@@ -61,8 +65,8 @@ export class SignaturesService {
          RETURNING signature_id`,
         [
           actor.userId,
-          (actor as any).practitionerId ?? null,
-          actor.licenceNumber ?? null,
+          input.practitionerId ?? actor.practitionerId ?? null,
+          input.professionalLicenseNumber ?? actor.licenceNumber ?? null,
           input.resourceType,
           input.resourceId,
           input.action ?? "sign",
@@ -85,7 +89,8 @@ export class SignaturesService {
         signature_id: rows[0].signature_id,
         signature_hash: signatureHash,
       };
-    });
+    };
+    return transaction ? write(transaction) : withIsolation(this.db, this.tenantCtx, "signature", write);
   }
 
   async assertSigned(

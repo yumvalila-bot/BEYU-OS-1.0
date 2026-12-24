@@ -108,8 +108,8 @@ export class PharmacyRepository extends BaseRepository {
     return tx
       .query(
         `INSERT INTO health.dispenses
-         (tenant_id, encounter_id, medication_id, patient_id, item_id, qty, dose_given, status, dispensed_by, idempotency_key, created_by, updated_by, correlation_id)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,'dispensed',$8,$9,$10,$10,$11) RETURNING *`,
+         (tenant_id, encounter_id, medication_id, patient_id, item_id, qty, dose_given, status, dispensed_by, idempotency_key, created_by, updated_by, correlation_id, facility_id)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,'dispensed',$8,$9,$10,$10,$11,$12) RETURNING *`,
         [
           this.tenantContext.tenantId(),
           input.encounter_id ?? null,
@@ -122,6 +122,7 @@ export class PharmacyRepository extends BaseRepository {
           input.idempotency_key ?? null,
           actor,
           cid,
+          input.facility_id ?? input.facilityId ?? this.tenantContext.current()?.facilityId ?? null,
         ],
       )
       .then((r: any[]) => r[0]);

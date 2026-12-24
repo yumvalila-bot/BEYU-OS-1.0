@@ -67,6 +67,9 @@ export class PharmacyService {
   }
 
   async dispense(input: Record<string, unknown>) {
+    const facility = this.tenantCtx.current()?.facilityId;
+    const supplied = input.facility_id ?? input.facilityId;
+    if (supplied && supplied !== facility) throw DomainError.forbidden("Facility mismatch or unverified facility context");
     if (Number(input.qty) <= 0)
       throw DomainError.validation("qty must be positive");
     if (input.idempotency_key) {

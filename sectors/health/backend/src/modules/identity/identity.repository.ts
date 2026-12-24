@@ -27,6 +27,8 @@ export interface StoredTenant {
   name: string;
   status: string;
   metadata: Record<string, unknown>;
+  country_code?: string | null;
+  entity_code?: string | null;
   created_at: Date;
   updated_at: Date;
 }
@@ -290,9 +292,22 @@ export class IdentityRepository {
       name: String(row.name),
       status: String(row.status),
       metadata: (row.metadata as Record<string, unknown>) ?? {},
+      country_code: row.country_code ? String(row.country_code) : null,
+      entity_code: row.entity_code ? String(row.entity_code) : null,
       created_at: new Date(row.created_at as string),
       updated_at: new Date(row.updated_at as string),
     };
+  }
+
+  async facilityAccess(tenantId: string, globalUserId: string, facilityId: string, tenantAdmin = false): Promise<boolean> {
+    const rows = await this.conn.query<{ allowed: boolean }>(
+      `SELECT EXISTS (
+        SELECT 1 FROM health.facilities f
+        WHERE f.facility_id=$3::uuid AND f.tenant_id=$1::uuid AND f.voided_at IS NULL AND f.operating_status='active'
+          AND (EXISTS (SELECT 1 FROM health.facility_memberships m WHERE m.tenant_id=f.tenant_id AND m.facility_id=f.facility_id AND m.global_user_id=$2::uuid AND m.status='active')
+            OR (NOT EXISTS (SELECT 1 FROM health.facility_memberships denied WHERE denied.tenant_id=f.tenant_id AND denied.facility_id=f.facility_id AND denied.global_user_id=$2::uuid AND denied.status<>'active') AND ($4::boolean OR EXISTS (SELECT 1 FROM health.practitioners p WHERE p.tenant_id=f.tenant_id AND p.global_user_id=$2::uuid AND p.voided_at IS NULL AND f.facility_id=ANY(p.facility_ids)))))
+      ) AS allowed`, [tenantId, globalUserId, facilityId, tenantAdmin]);
+    return rows[0]?.allowed === true;
   }
 
   // ── Memberships ────────────────────────────────────────────────────────────

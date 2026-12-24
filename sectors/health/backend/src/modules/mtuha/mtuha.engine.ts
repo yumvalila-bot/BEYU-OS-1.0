@@ -1,250 +1,64 @@
-/**
- * MTUHA reporting engine (deterministic aggregates, no invented codes).
- *
- * The engine reads canonical Health OS data (patients, encounters, pharmacy,
- * lab, imaging, etc.) and produces deterministic period aggregates per
- * facility/tenant/entity/country. It never emits official national codes; if
- * the authoritative mapping table is unavailable, mapping_status = incomplete
- * and submission is BLOCKED.
- */
-
+import { randomUUID } from "crypto";
 import { AuditService } from "../audit/audit.service";
 import { TenantContext } from "../../common/security/tenant-context";
 import { DomainError } from "../../common/errors/domain.error";
 import { inTx } from "../../common/db/crud-factory";
+import { DbConnection } from "../identity/db-connection";
+import { validateMtuhaPeriod } from "./mtuha.contract";
 
-export type MtuhaDomain =
-  | "opd"
-  | "ipd"
-  | "laboratory"
-  | "imaging"
-  | "pharmacy"
-  | "ambulance"
-  | "public_health"
-  | "mortality"
-  | "maternal_perinatal"
-  | "disease_surveillance";
-
-export interface MtuhaPeriod {
-  startInclusive: string; // ISO date
-  endExclusive: string; // ISO date
-}
-
-export interface MtuhaAggregate {
-  domain: MtuhaDomain;
-  metric: string;
-  value: number | Record<string, number>;
-  /** Record IDs contributing to this aggregate (for audit). */
-  sourceRecordIds: string[];
-}
-
+export type MtuhaDomain = "opd" | "ipd" | "laboratory" | "imaging" | "pharmacy" | "ambulance" | "public_health" | "mortality" | "maternal_perinatal" | "disease_surveillance";
+export interface MtuhaPeriod { startInclusive: string; endExclusive: string; }
+export interface MtuhaAggregate { domain: MtuhaDomain; metric: string; value: number | Record<string, number> | null; sourceRecordIds: string[]; evidence: "RECORDED" | "DERIVED" | "UNAVAILABLE"; }
 export interface MtuhaReport {
-  reportId: string;
-  facilityId: string | null;
-  tenantId: string;
-  entityCode: string | null;
-  countryCode: string;
-  period: MtuhaPeriod;
-  generatedAt: string;
-  aggregates: MtuhaAggregate[];
-  mappingVersion: string | null;
-  mappingStatus: "complete" | "incomplete";
-  missingMappings: string[];
-  submissionStatus: "DRAFT" | "READY" | "BLOCKED" | "SUBMITTED" | "FAILED";
-  submissionBlockedReason?: string;
-  auditRecordId: string | null;
+  reportId: string; facilityId: string | null; tenantId: string; entityCode: string | null; countryCode: string; period: MtuhaPeriod; generatedAt: string;
+  aggregates: MtuhaAggregate[]; mappingVersion: string | null; mappingStatus: "complete" | "incomplete"; missingMappings: string[];
+  submissionStatus: "DRAFT" | "READY" | "BLOCKED" | "SUBMITTED" | "FAILED"; liveSubmissionStatus: "BLOCKED"; submissionBlockedReason?: string; auditRecordId: string | null;
 }
+interface Mapping { internalMetric: string; nationalCode: string | null; description: string; verified: boolean; }
 
 export class MtuhaMappingRegistry {
-  private mappings: Record<
-    MtuhaDomain,
-    Array<{
-      internalMetric: string;
-      nationalCode: string | null;
-      description: string;
-    }>
-  > = {
-    opd: [],
-    ipd: [],
-    laboratory: [],
-    imaging: [],
-    pharmacy: [],
-    ambulance: [],
-    public_health: [],
-    mortality: [],
-    maternal_perinatal: [],
-    disease_surveillance: [],
-  };
-
-  registerMapping(
-    domain: MtuhaDomain,
-    internalMetric: string,
-    nationalCode: string | null,
-    description: string,
-  ): void {
-    this.mappings[domain].push({ internalMetric, nationalCode, description });
+  private mappings: Record<MtuhaDomain, Mapping[]> = { opd: [], ipd: [], laboratory: [], imaging: [], pharmacy: [], ambulance: [], public_health: [], mortality: [], maternal_perinatal: [], disease_surveillance: [] };
+  registerMapping(domain: MtuhaDomain, internalMetric: string, nationalCode: string | null, description: string, verified = false): void {
+    if (this.mappings[domain].some((m) => m.internalMetric === internalMetric)) throw DomainError.conflict("Duplicate MTUHA metric mapping");
+    this.mappings[domain].push({ internalMetric, nationalCode, description, verified });
   }
-
-  /** Returns codes mapped for a metric or null if the mapping is missing. */
-  codeFor(domain: MtuhaDomain, internalMetric: string): string | null {
-    return (
-      this.mappings[domain].find((m) => m.internalMetric === internalMetric)
-        ?.nationalCode ?? null
-    );
-  }
-
+  codeFor(domain: MtuhaDomain, internalMetric: string): string | null { const m = this.mappings[domain].find((item) => item.internalMetric === internalMetric); return m?.verified ? m.nationalCode : null; }
+  count(): number { return Object.values(this.mappings).reduce((n, list) => n + list.length, 0); }
   missing(): Array<{ domain: MtuhaDomain; internalMetric: string }> {
     const out: Array<{ domain: MtuhaDomain; internalMetric: string }> = [];
-    for (const d of Object.keys(this.mappings) as MtuhaDomain[]) {
-      for (const m of this.mappings[d]) {
-        if (!m.nationalCode)
-          out.push({ domain: d, internalMetric: m.internalMetric });
-      }
-    }
+    for (const d of Object.keys(this.mappings) as MtuhaDomain[]) for (const m of this.mappings[d]) if (!m.nationalCode || !m.verified) out.push({ domain: d, internalMetric: m.internalMetric });
     return out;
   }
 }
 
-/**
- * Build an MTUHA DRAFT report with deterministic aggregates sourced from Health tables.
- * If no mappings exist (the default), submission_status = BLOCKED with no invented codes.
- *
- * NOTE: This is a skeletal aggregation over available tables; extending per-domain
- * aggregates (OPD by age/sex, disease surveillance by ICD-10 bucket, etc.) is
- * a domain-data task but this engine enforces the code-invention prohibition
- * and audit envelope.
- */
-export async function buildMtuhaReport(
-  db: any,
-  tenantId: string,
-  entityCode: string | null,
-  countryCode: string,
-  facilityId: string | null,
-  period: MtuhaPeriod,
-  mappings: MtuhaMappingRegistry,
-  actorGlobalUserId: string,
-  audit: AuditService,
-  tenantCtx: TenantContext,
-): Promise<MtuhaReport> {
-  // The audit ledger derives its actor from the ambient actor context — the
-  // authenticated identity — not from this function's arguments. The caller
-  // nonetheless names an actor explicitly, so if the two disagree we refuse
-  // rather than quietly recording somebody else's action under the wrong
-  // GlobalUserID.
-  const ambient = tenantCtx.current();
-  const ambientActorId = ambient?.globalUserId ?? ambient?.userId ?? null;
-  if (
-    ambientActorId &&
-    actorGlobalUserId &&
-    ambientActorId !== actorGlobalUserId
-  ) {
-    throw DomainError.unauthorized(
-      `MTUHA actor mismatch: caller supplied ${actorGlobalUserId} but the ` +
-        `authenticated actor is ${ambientActorId}`,
-    );
-  }
+/** Internal deterministic aggregates; an empty registry never produces an official national code. */
+export async function buildMtuhaReport(db: DbConnection, tenantId: string, entityCode: string | null, countryCode: string, facilityId: string | null, period: MtuhaPeriod, mappings: MtuhaMappingRegistry, actorGlobalUserId: string, audit: AuditService, tenantCtx: TenantContext): Promise<MtuhaReport> {
+  validateMtuhaPeriod(period.startInclusive, period.endExclusive);
+  const ambient = tenantCtx.require();
+  const ambientActorId = ambient.globalUserId ?? ambient.userId;
+  if (actorGlobalUserId && ambientActorId !== actorGlobalUserId) throw DomainError.unauthorized(`MTUHA actor mismatch: caller supplied ${actorGlobalUserId} but the authenticated actor is ${ambientActorId}`);
+  if (ambient.tenantId !== tenantId) throw DomainError.forbidden("MTUHA tenant mismatch");
+  if (entityCode && ambient.entityCode && ambient.entityCode !== entityCode) throw DomainError.forbidden("MTUHA entity mismatch");
+  if (ambient.countryCode && ambient.countryCode !== countryCode) throw DomainError.forbidden("MTUHA country mismatch");
+  if (facilityId && !ambient.facilityId) throw DomainError.forbidden("MTUHA facility context unverified");
+  if (ambient.facilityId && facilityId && ambient.facilityId !== facilityId) throw DomainError.forbidden("MTUHA facility mismatch");
+  const effectiveFacility = facilityId ?? ambient.facilityId ?? null;
   const aggregates: MtuhaAggregate[] = [];
-
-  // OPD: encounter count (no disease coding claimed; national code must come from mappings).
-  try {
-    const enc = await db.query(
-      `SELECT count(*)::int AS n FROM health.encounters
-        WHERE tenant_id=$1::uuid
-          AND started_at >= $2 AND started_at < $3`,
-      [tenantId, period.startInclusive, period.endExclusive],
-    );
-    aggregates.push({
-      domain: "opd",
-      metric: "opd_encounters_total",
-      value: Number(enc[0]?.n ?? 0),
-      sourceRecordIds: [], // detailed record IDs could be fetched for audit; aggregate count sufficient
-    });
-  } catch {
-    aggregates.push({
-      domain: "opd",
-      metric: "opd_encounters_total",
-      value: 0,
-      sourceRecordIds: [],
-    });
-  }
-
-  // Pharmacy dispenses.
-  try {
-    const ph = await db.query(
-      `SELECT count(*)::int AS n FROM health.dispenses
-        WHERE tenant_id=$1::uuid AND dispensed_at >= $2 AND dispensed_at < $3`,
-      [tenantId, period.startInclusive, period.endExclusive],
-    );
-    aggregates.push({
-      domain: "pharmacy",
-      metric: "pharmacy_dispenses_total",
-      value: Number(ph[0]?.n ?? 0),
-      sourceRecordIds: [],
-    });
-  } catch {
-    aggregates.push({
-      domain: "pharmacy",
-      metric: "pharmacy_dispenses_total",
-      value: 0,
-      sourceRecordIds: [],
-    });
-  }
-
-  const missing = mappings.missing();
-  const totalRegistrations = Object.values((mappings as any).mappings).reduce(
-    (acc: number, arr: any) => acc + ((arr as any[])?.length ?? 0),
-    0,
-  );
-  const mappingStatus: "complete" | "incomplete" =
-    totalRegistrations > 0 && missing.length === 0 ? "complete" : "incomplete";
-  // If no metrics are registered at all, treat as INCOMPLETE (engine cannot emit codes).
-  const submissionStatus: MtuhaReport["submissionStatus"] =
-    mappingStatus === "complete" ? "READY" : "BLOCKED";
-
-  // Persist the audit record for this run through the canonical ledger.
-  //
-  // This used to be raw SQL naming `actor_type`, `actor_id`, `action` and
-  // `RETURNING id`. None of `actor_type`, `actor_id` or `action` exists on
-  // health.audit_log — its actor column is `actor_global_user_id`, its action
-  // column is `operation`, and its key is `audit_id`, not `id`. The INSERT
-  // therefore always failed and the empty catch discarded it, so
-  // auditRecordId was permanently null and every MTUHA run was unaudited.
-  //
-  // The mapping applied here is exact rather than invented: `actor_type` was
-  // the literal 'user' and `actor_id` was actorGlobalUserId, i.e. a
-  // GlobalUserID, which is precisely what actor_global_user_id holds.
-  //
-  // The failure is deliberately NOT swallowed. The canonical MTUHA path
-  // (ReportingService.generatePeriodReport) records its audit inside
-  // withIsolation and lets a failure abort the report, and this function
-  // performs no external side effect that throwing afterwards could not undo.
-  // A report whose compliance-evidence reference is silently null is worse
-  // than no report at all.
-  const auditRecordId = await inTx(db, tenantCtx, (tx) =>
-    audit.record(tx, {
-      operation: "mtuha.report.generate",
-      resourceType: "mtuha_report",
-      resourceId: `${period.startInclusive}:${period.endExclusive}`,
-      metadata: { period, mappingStatus, submissionStatus, facilityId },
-      sourceService: "health-api",
-    }),
-  );
-
-  return {
-    reportId: `mtuha-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-    facilityId,
-    tenantId,
-    entityCode,
-    countryCode,
-    period,
-    generatedAt: new Date().toISOString(),
-    aggregates,
-    mappingVersion: null,
-    mappingStatus,
-    missingMappings: missing.map((m) => `${m.domain}:${m.internalMetric}`),
-    submissionStatus,
-    submissionBlockedReason:
-      mappingStatus === "incomplete" ? "MTUHA_MAPPINGS_INCOMPLETE" : undefined,
-    auditRecordId,
-  };
+  return inTx(db, tenantCtx, async (tx) => {
+    const opd = await tx.query<{ n: number; unique_patients: number }>(`SELECT count(*)::int AS n, count(DISTINCT patient_id)::int AS unique_patients FROM health.encounters
+      WHERE tenant_id=$1::uuid AND started_at >= $2::date AND started_at < $3::date AND voided_at IS NULL
+        AND kind IN ('ambulatory','emergency') AND status='completed' AND ($4::uuid IS NULL OR facility_id=$4::uuid)`, [tenantId, period.startInclusive, period.endExclusive, effectiveFacility]);
+    const ph = await tx.query<{ n: number }>(`SELECT count(*)::int AS n FROM health.dispenses WHERE tenant_id=$1::uuid AND dispensed_at >= $2::date AND dispensed_at < $3::date AND voided_at IS NULL AND status='dispensed' AND ($4::uuid IS NULL OR facility_id=$4::uuid)`, [tenantId, period.startInclusive, period.endExclusive, effectiveFacility]);
+    if (!opd[0] || !ph[0]) throw DomainError.unavailable("MTUHA source aggregate unavailable; no zero was fabricated");
+    aggregates.push({ domain: "opd", metric: "opd_encounters_total", value: Number(opd[0].n), sourceRecordIds: [], evidence: "DERIVED" });
+    aggregates.push({ domain: "opd", metric: "opd_unique_patients", value: Number(opd[0].unique_patients), sourceRecordIds: [], evidence: "DERIVED" });
+    aggregates.push({ domain: "pharmacy", metric: "pharmacy_dispenses_total", value: Number(ph[0].n), sourceRecordIds: [], evidence: "DERIVED" });
+    const missing = mappings.missing();
+    for (const a of aggregates) if (!mappings.codeFor(a.domain, a.metric) && !missing.some((m) => m.domain === a.domain && m.internalMetric === a.metric)) missing.push({ domain: a.domain, internalMetric: a.metric });
+    const required = aggregates.every((a) => mappings.codeFor(a.domain, a.metric) !== null);
+    const mappingStatus = mappings.count() > 0 && required && missing.length === 0 ? "complete" : "incomplete";
+    const submissionStatus = "BLOCKED";
+    const auditRecordId = await audit.record(tx, { operation: "mtuha.report.generate", resourceType: "mtuha_report", resourceId: `${period.startInclusive}:${period.endExclusive}`, metadata: { period, mappingStatus, submissionStatus, facilityId: effectiveFacility }, sourceService: "health-api" });
+    return { reportId: `mtuha-${randomUUID()}`, facilityId: effectiveFacility, tenantId, entityCode, countryCode, period, generatedAt: new Date().toISOString(), aggregates, mappingVersion: null, mappingStatus, missingMappings: missing.map((m) => `${m.domain}:${m.internalMetric}`), submissionStatus, liveSubmissionStatus: "BLOCKED", submissionBlockedReason: mappingStatus === "incomplete" ? "MTUHA_MAPPINGS_INCOMPLETE" : "MTUHA_LIVE_SUBMISSION_DISABLED", auditRecordId };
+  });
 }

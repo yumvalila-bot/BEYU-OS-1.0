@@ -10,6 +10,7 @@ import { ClinicalService } from "./clinical.service";
 import { TenantContext } from "../../common/security/tenant-context";
 import { requestStorage } from "../../common/observability/correlation-id.middleware";
 import { AuditService } from "../audit/audit.service";
+import { jest } from "@jest/globals";
 
 const MIG = path.resolve(__dirname, "..", "..", "..", "database", "migrations");
 const applyUp = (c: PGliteConnection, n: string) =>
@@ -146,4 +147,24 @@ describe("ClinicalService", () => {
         }),
       ).rejects.toThrow();
     }));
+
+  it("audits all clinical writes and rolls back when mandatory audit fails", () => runWith(tc, async () => {
+    const repository = new ClinicalRepository(conn, tc);
+    const failingAudit = new AuditService(conn, tc);
+    jest.spyOn(failingAudit, "record").mockRejectedValue(new Error("audit failure"));
+    const failing = new ClinicalService(repository, failingAudit);
+    const cases = [
+      { fn: () => failing.addProblem({ patient_id: patientId, description: "Rollback problem" }), table: "problems", key: "description", value: "Rollback problem" },
+      { fn: () => failing.addObservation({ patient_id: patientId, code: "X", display: "Rollback observation" }), table: "observations", key: "display", value: "Rollback observation" },
+      { fn: () => failing.addMedication({ patient_id: patientId, name: "Rollback medication", dose: "1" }), table: "medications", key: "name", value: "Rollback medication" },
+      { fn: () => failing.addAllergy({ patient_id: patientId, substance_name: "Rollback allergy" }), table: "allergies", key: "substance_name", value: "Rollback allergy" },
+    ];
+    for (const item of cases) {
+      await expect(item.fn()).rejects.toThrow("audit failure");
+      const rows = await conn.query(`SELECT count(*)::int AS n FROM health.${item.table} WHERE ${item.key}=$1`, [item.value]);
+      expect(rows[0].n).toBe(0);
+    }
+    const operations = await conn.query<{ operation: string }>(`SELECT operation FROM health.audit_log WHERE operation IN ('problem.add','observation.add','medication.add','allergy.add')`);
+    expect(operations.map((r) => r.operation).sort()).toEqual(["allergy.add", "medication.add", "observation.add", "problem.add"]);
+  }));
 });

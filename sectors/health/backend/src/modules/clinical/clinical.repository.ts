@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { BaseRepository } from "../../common/db/base.repository";
+import { DbConnection } from "../identity/db-connection";
 
 export interface Problem extends Record<string, unknown> {
   problem_id: string;
@@ -69,11 +70,12 @@ export class ClinicalRepository extends BaseRepository {
       ),
     );
   }
-  addProblem(input: Record<string, unknown>) {
+  getTenantId(): string { return this.tenantContext.tenantId(); }
+
+  addProblem(input: Record<string, unknown>, tx?: DbConnection) {
     const actor = this.actorId();
     const cid = this.correlationId();
-    return this.withIsolation((tx) =>
-      tx.query<Problem>(
+    const q = (c: DbConnection) => c.query<Problem>(
         `INSERT INTO health.problems
            (tenant_id, patient_id, encounter_id, code_system, code, description,
             status, onset_date, severity, note, created_by, updated_by, correlation_id)
@@ -91,8 +93,8 @@ export class ClinicalRepository extends BaseRepository {
           actor,
           cid,
         ],
-      ),
-    ).then((r) => r[0]);
+      );
+    return (tx ? q(tx) : this.withIsolation(q)).then((r) => r[0]);
   }
 
   // ── Observations / Vitals ─────────────────────────────────────────────────
@@ -113,11 +115,10 @@ export class ClinicalRepository extends BaseRepository {
           ),
     );
   }
-  addObservation(input: Record<string, unknown>) {
+  addObservation(input: Record<string, unknown>, tx?: DbConnection) {
     const actor = this.actorId();
     const cid = this.correlationId();
-    return this.withIsolation((tx) =>
-      tx.query<Observation>(
+    const q = (c: DbConnection) => c.query<Observation>(
         `INSERT INTO health.observations
            (tenant_id, patient_id, encounter_id, code_system, code, display,
             value_numeric, value_text, value_units, abnormal_flag,
@@ -139,8 +140,8 @@ export class ClinicalRepository extends BaseRepository {
           actor,
           cid,
         ],
-      ),
-    ).then((r) => r[0]);
+      );
+    return (tx ? q(tx) : this.withIsolation(q)).then((r) => r[0]);
   }
 
   // ── Medications ───────────────────────────────────────────────────────────
@@ -156,11 +157,10 @@ export class ClinicalRepository extends BaseRepository {
       ),
     );
   }
-  addMedication(input: Record<string, unknown>) {
+  addMedication(input: Record<string, unknown>, tx?: DbConnection) {
     const actor = this.actorId();
     const cid = this.correlationId();
-    return this.withIsolation((tx) =>
-      tx.query<Medication>(
+    const q = (c: DbConnection) => c.query<Medication>(
         `INSERT INTO health.medications
            (tenant_id, patient_id, encounter_id, code_system, code, name,
             dose, route, frequency, duration, quantity, refills, prn,
@@ -185,8 +185,8 @@ export class ClinicalRepository extends BaseRepository {
           actor,
           cid,
         ],
-      ),
-    ).then((r) => r[0]);
+      );
+    return (tx ? q(tx) : this.withIsolation(q)).then((r) => r[0]);
   }
 
   // ── Allergies ─────────────────────────────────────────────────────────────
@@ -200,11 +200,10 @@ export class ClinicalRepository extends BaseRepository {
       ),
     );
   }
-  addAllergy(input: Record<string, unknown>) {
+  addAllergy(input: Record<string, unknown>, tx?: DbConnection) {
     const actor = this.actorId();
     const cid = this.correlationId();
-    return this.withIsolation((tx) =>
-      tx.query<Allergy>(
+    const q = (c: DbConnection) => c.query<Allergy>(
         `INSERT INTO health.allergies
            (tenant_id, patient_id, encounter_id, substance_code_system,
             substance_code, substance_name, category, severity, reaction,
@@ -224,7 +223,7 @@ export class ClinicalRepository extends BaseRepository {
           actor,
           cid,
         ],
-      ),
-    ).then((r) => r[0]);
+      );
+    return (tx ? q(tx) : this.withIsolation(q)).then((r) => r[0]);
   }
 }
