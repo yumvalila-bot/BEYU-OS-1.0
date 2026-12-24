@@ -14,6 +14,7 @@
     "seo:validate:source": "tsx scripts/seo/validate-public-seo.ts --source-only",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "eval:retrieval": "tsx scripts/noelia/retrieval-benchmark.ts",
     "verify": "node scripts/verify.mjs",
     "test:watch": "vitest",
     "migrate": "tsx scripts/migrate.ts",
