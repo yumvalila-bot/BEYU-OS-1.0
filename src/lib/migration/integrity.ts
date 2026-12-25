@@ -479,6 +479,24 @@ export const KNOWN_METADATA_DEBT = {
     // tests/compliance/standards-framework.test.ts (parity of the compiled
     // catalogue against BOTH migration files) plus scripts/migration/schema-drift.ts.
     "0106",
+    // 0108 is the entity-aware RLS correction for the 0105 workforce register
+    // (workforce_credentials / workforce_competencies / workforce_cpd_records).
+    // It drops and recreates exactly the three tenant-isolation policies with
+    // an employee-reach arm mirroring migration 0018 (the employees policy is
+    // already entity-aware; 0105 shipped tenant-only, hiding rows the
+    // application legitimately authorizes for sector principals). No table,
+    // column, constraint or grant changes, so the resulting table-level state
+    // is IDENTICAL to 0106/0107 — scripts/migration/snapshot.ts correctly
+    // refuses to write an empty snapshot. Hand-authored SQL + journal entry,
+    // same documented policy as 0077–0088/0094/0097/0106/0107: no snapshot is
+    // fabricated. What verifies it is the live database: the postcondition
+    // DO-block inside the migration itself, plus tests/hcm/credentials-db.test.ts
+    // and tests/security/workforce-credentials-rls.test.ts. Registered here
+    // deliberately and visibly — the reviewable act, not silent rot. NOTE: this
+    // migration was authored as idx 107 in parallel with main's
+    // 0107_agriculture_foundation_force_rls; the merge with main renumbered it
+    // to 0108 to keep the journal contiguous and unique.
+    "0108",
     // 0104 is the X10THINK enterprise legal registry (legal_document_registry,
     // legal_document_transitions, smart_contract_legal_links,
     // blockchain_network_governance + enums + tenant RLS + network seed).
