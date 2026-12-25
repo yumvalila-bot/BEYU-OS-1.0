@@ -1,4 +1,10 @@
 import { isKnownClassification, type Classification } from "@/lib/constants";
+import {
+  findGptOssModel,
+  GPT_OSS_REASONING_EFFORTS,
+  isOllamaCloudModelRef,
+  type GptOssReasoningEffort,
+} from "./gpt-oss-catalog";
 
 /**
  * Governed configuration for the Ollama model runtime.
@@ -44,6 +50,12 @@ export const ENV_OLLAMA_TIMEOUT_MS = "NOELIA_OLLAMA_TIMEOUT_MS";
 export const ENV_OLLAMA_MAX_ATTEMPTS = "NOELIA_OLLAMA_MAX_ATTEMPTS";
 export const ENV_OLLAMA_MAX_CLASSIFICATION = "NOELIA_OLLAMA_MAX_CLASSIFICATION";
 export const ENV_OLLAMA_ALLOWED_HOSTS = "NOELIA_OLLAMA_ALLOWED_HOSTS";
+/** gpt-oss reasoning effort: low | medium | high. Unset = the runtime default (medium). */
+export const ENV_OLLAMA_REASONING_EFFORT = "NOELIA_OLLAMA_REASONING_EFFORT";
+/** Context window requested from the runtime (tokens). Unset = the runtime default. */
+export const ENV_OLLAMA_NUM_CTX = "NOELIA_OLLAMA_NUM_CTX";
+/** Opt-in second mount: a gpt-oss-safeguard model used ONLY for safety classification. */
+export const ENV_OLLAMA_SAFEGUARD_MODEL = "NOELIA_OLLAMA_SAFEGUARD_MODEL";
 /**
  * Credential for a NON-LOOPBACK Ollama endpoint (Ollama Cloud or an
  * operator-controlled remote host).
@@ -68,6 +80,8 @@ const MIN_API_KEY_LENGTH = 16;
 
 export const OLLAMA_RUNTIME_PROVIDER_ID = "PROV_OLLAMA_LOCAL";
 export const OLLAMA_RUNTIME_PROVIDER_NAME = "ollama-self-hosted-runtime";
+export const OLLAMA_SAFEGUARD_PROVIDER_ID = "PROV_OLLAMA_SAFEGUARD";
+export const OLLAMA_SAFEGUARD_PROVIDER_NAME = "ollama-safeguard-classifier";
 export const OLLAMA_DEFAULT_BASE_URL = "http://localhost:11434";
 /** The operator's locally verified DEVELOPMENT model. Configurable. */
 export const OLLAMA_DEFAULT_MODEL = "qwen2.5:0.5b";
@@ -84,6 +98,10 @@ export const OLLAMA_LIMITS = {
   /** Bounded response size actually parsed from the runtime. */
   defaultResponseByteLimit: 1_048_576,
   maxModelIdLength: 128,
+  /** Safety policy text accepted by the classifier path (guide: 400-600 tokens is typical). */
+  policyCharLimit: 16_000,
+  minNumCtx: 2_048,
+  maxNumCtx: 131_072,
 } as const;
 
 /** Where the runtime actually executes relative to this backend process. */
@@ -118,6 +136,12 @@ export type OllamaRuntimeConfig = {
   cloudMode: boolean;
   model: string;
   modelVersion: string;
+  /** Sent only to gpt-oss models. Null = the runtime default. */
+  reasoningEffort: GptOssReasoningEffort | null;
+  /** Null = the runtime default context window. */
+  numCtx: number | null;
+  /** gpt-oss-safeguard model for the separate classifier mount, or null. */
+  safeguardModel: string | null;
   timeoutMs: number;
   maxAttempts: number;
   /** Highest data classification this runtime may receive. */
@@ -329,6 +353,39 @@ export function resolveOllamaRuntimeConfig(env: NodeJS.ProcessEnv = process.env)
   if (!isValidModelId(model)) {
     invalidReasons.push(`${ENV_OLLAMA_MODEL} is not a valid Ollama model identifier.`);
   }
+  // A "-cloud" tag makes a local or self-hosted daemon forward the prompt to
+  // ollama.com: hosted inference under a LOCAL label. Refused outright.
+  if (!cloudMode && isOllamaCloudModelRef(model)) {
+    invalidReasons.push(
+      `${ENV_OLLAMA_MODEL} names an Ollama cloud model; this endpoint would forward it to hosted inference. Use a local tag such as gpt-oss:20b.`,
+    );
+  }
+
+  // The classifier mount reuses this endpoint and never goes to hosted inference.
+  const safeguardModel = readEnv(env, ENV_OLLAMA_SAFEGUARD_MODEL);
+  if (safeguardModel !== null && findGptOssModel(safeguardModel)?.purpose !== "SAFETY_CLASSIFICATION") {
+    invalidReasons.push(`${ENV_OLLAMA_SAFEGUARD_MODEL} must be a local gpt-oss-safeguard model.`);
+  } else if (safeguardModel !== null && cloudMode) {
+    invalidReasons.push(`${ENV_OLLAMA_SAFEGUARD_MODEL} is not supported on an Ollama Cloud endpoint.`);
+  }
+
+  const rawEffort = readEnv(env, ENV_OLLAMA_REASONING_EFFORT);
+  let reasoningEffort: GptOssReasoningEffort | null = null;
+  if (rawEffort !== null) {
+    if (!(GPT_OSS_REASONING_EFFORTS as readonly string[]).includes(rawEffort)) {
+      invalidReasons.push(`${ENV_OLLAMA_REASONING_EFFORT} must be low, medium or high.`);
+    } else if (!findGptOssModel(model) && !(safeguardModel && findGptOssModel(safeguardModel))) {
+      invalidReasons.push(`${ENV_OLLAMA_REASONING_EFFORT} is only supported for gpt-oss models.`);
+    } else {
+      reasoningEffort = rawEffort as GptOssReasoningEffort;
+    }
+  }
+
+  const rawNumCtx = readEnv(env, ENV_OLLAMA_NUM_CTX);
+  const numCtx =
+    rawNumCtx === null
+      ? null
+      : parsePositiveInt(rawNumCtx, 0, OLLAMA_LIMITS.minNumCtx, OLLAMA_LIMITS.maxNumCtx, ENV_OLLAMA_NUM_CTX, invalidReasons);
 
   const timeoutMs = parsePositiveInt(
     readEnv(env, ENV_OLLAMA_TIMEOUT_MS),
@@ -367,6 +424,9 @@ export function resolveOllamaRuntimeConfig(env: NodeJS.ProcessEnv = process.env)
     cloudMode,
     model,
     modelVersion: modelVersionFromTag(model),
+    reasoningEffort,
+    numCtx,
+    safeguardModel,
     timeoutMs,
     maxAttempts,
     maxClassification,
@@ -375,6 +435,22 @@ export function resolveOllamaRuntimeConfig(env: NodeJS.ProcessEnv = process.env)
     allowedHosts,
     invalidReasons,
     valid: invalidReasons.length === 0,
+  };
+}
+
+/**
+ * The second, classifier-only mount of the same endpoint for gpt-oss-safeguard.
+ * It is a distinct provider so the registry, kill switches and model binding
+ * apply to it independently of the generation model.
+ */
+export function resolveOllamaSafeguardConfig(config: OllamaRuntimeConfig): OllamaRuntimeConfig | null {
+  if (!config.enabled || !config.safeguardModel) return null;
+  return {
+    ...config,
+    providerId: OLLAMA_SAFEGUARD_PROVIDER_ID,
+    providerName: OLLAMA_SAFEGUARD_PROVIDER_NAME,
+    model: config.safeguardModel,
+    modelVersion: modelVersionFromTag(config.safeguardModel),
   };
 }
 
@@ -394,6 +470,9 @@ export function describeOllamaRuntimeConfig(config: OllamaRuntimeConfig): Record
     host: config.host,
     scheme: config.baseUrl.split(":")[0],
     model: config.model,
+    reasoningEffort: config.reasoningEffort,
+    numCtx: config.numCtx,
+    safeguardModel: config.safeguardModel,
     timeoutMs: config.timeoutMs,
     maxAttempts: config.maxAttempts,
     maxClassification: config.maxClassification,

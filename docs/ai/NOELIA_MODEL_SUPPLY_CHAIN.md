@@ -32,6 +32,14 @@ built from repository source, so no external artifact checksum applies).
 - A model is executable only when its lifecycle is `ACTIVE` AND the registry row
   is `ACTIVE`/`APPROVED`/`APPROVED`.
 
+## Candidate open-weight artifacts (not registered)
+
+OpenAI `gpt-oss` and `gpt-oss-safeguard` (20b, 120b): Apache-2.0 weights with
+OpenAI's gpt-oss usage policy, run locally through Ollama. They are supported by
+the adapter but are **not** in the registry, and no checksum, provenance or
+evaluation has been recorded. Registering one requires a `noelia_model_provenance`
+row with the artifact digest and licence, and an evaluation, like any model.
+
 ## External providers
 
 No external provider is registered, activated or used. There is no real

@@ -18,7 +18,8 @@ import {
   type ModelExecutionRequest,
   type ModelExecutionResult,
 } from "./model-provider";
-import { readOllamaCredential, resolveOllamaRuntimeConfig, type OllamaRuntimeConfig } from "./ollama-config";
+import { OLLAMA_LIMITS, readOllamaCredential, resolveOllamaRuntimeConfig, type OllamaRuntimeConfig } from "./ollama-config";
+import { findGptOssModel, type GptOssModel } from "./gpt-oss-catalog";
 
 /**
  * Governed Ollama model runtime adapter.
@@ -41,6 +42,13 @@ import { readOllamaCredential, resolveOllamaRuntimeConfig, type OllamaRuntimeCon
  *     credentials and prompt content are NEVER returned to callers or logs.
  *   - A failure NEVER falls back to another provider or model: the caller sees
  *     FAIL_CLOSED.
+ *
+ * OPEN-WEIGHT gpt-oss (see gpt-oss-catalog.ts)
+ *   - Reasoning traces (message.thinking) are never read, returned or stored.
+ *   - gpt-oss-safeguard serves safety classification only, never generation.
+ *   - Before the first prompt, /api/show must confirm a local gpt-oss artifact
+ *     (a cloud model copied to a local name would otherwise forward it).
+ *   - A response or installed tag that shows a remote origin fails closed.
  *
  * NON-GOALS
  *   - Streaming and embeddings are not implemented (the contract allows
@@ -112,6 +120,12 @@ const HTTP_CODE = {
   MALFORMED: "OLLAMA_MALFORMED_RESPONSE",
   OVERSIZED: "OLLAMA_OVERSIZED_RESPONSE",
   MODEL_MISSING: "OLLAMA_MODEL_NOT_INSTALLED",
+  REMOTE_INFERENCE: "OLLAMA_REMOTE_INFERENCE_DETECTED",
+  REASONING_BUDGET: "OLLAMA_REASONING_BUDGET_EXHAUSTED",
+  NOT_FOR_GENERATION: "OLLAMA_SAFEGUARD_MODEL_NOT_FOR_GENERATION",
+  NOT_A_CLASSIFIER: "OLLAMA_MODEL_NOT_A_SAFETY_CLASSIFIER",
+  POLICY_REQUIRED: "OLLAMA_SAFETY_POLICY_REQUIRED",
+  ARTIFACT_MISMATCH: "OLLAMA_MODEL_ARTIFACT_MISMATCH",
 } as const;
 
 const TRANSIENT_HTTP_STATUSES = new Set([502, 503, 504]);
@@ -171,6 +185,13 @@ export class BeyuOllamaProvider implements AIModelProvider {
    */
   private readonly env: NodeJS.ProcessEnv;
 
+  /** Catalog entry when the configured tag is an official gpt-oss artifact. */
+  private readonly gptOss: GptOssModel | null;
+  /** Set when the runtime showed the model is remote-backed: nothing more is sent. */
+  private remoteBacked = false;
+  /** gpt-oss only: /api/show has confirmed a local artifact for this instance. */
+  private artifactConfirmed = false;
+
   /** Last OBSERVED status. Never inferred from configuration alone. */
   private observed: AIProviderStatus;
   private observedDetail: string;
@@ -187,6 +208,7 @@ export class BeyuOllamaProvider implements AIModelProvider {
     this.providerName = config.providerName;
     this.modelId = config.model;
     this.modelVersion = config.modelVersion;
+    this.gptOss = findGptOssModel(config.model);
     this.mode = config.enabled && config.valid ? "GENERATIVE" : "NOT_CONFIGURED";
 
     if (!config.enabled) {
@@ -207,8 +229,10 @@ export class BeyuOllamaProvider implements AIModelProvider {
 
   getCapabilities(): string[] {
     return [
-      "governed-generative-text",
-      "instruction-following",
+      ...(this.gptOss?.purpose === "SAFETY_CLASSIFICATION"
+        ? ["safety-classification"]
+        : ["governed-generative-text", "instruction-following"]),
+      ...(this.gptOss ? ["reasoning"] : []),
       "self-hosted-inference",
       ...(this.config.enabled && this.config.valid ? [] : ["not-configured"]),
     ];
@@ -250,7 +274,8 @@ export class BeyuOllamaProvider implements AIModelProvider {
       supportsStreaming: false,
       supportsEmbeddings: false,
       supportsToolCalls: false,
-      contextWindow: null,
+      // Only a configured window is reported; the runtime default is unknown here.
+      contextWindow: this.config.numCtx,
     };
   }
 
@@ -322,11 +347,24 @@ export class BeyuOllamaProvider implements AIModelProvider {
       };
     }
 
+    const artifactEvidence: string[] = [];
+    if (this.gptOss && !this.config.cloudMode) {
+      const artifact = await this.inspectArtifact();
+      if (!artifact.ok) {
+        const evidence = [...connectivity.evidence, `verify:${artifact.code}`];
+        const detail = `${artifact.code}: the installed model was not confirmed as a local gpt-oss artifact; no inference was attempted.`;
+        this.observe("DEGRADED", detail, evidence, checkedAt);
+        return { ok: false, status: "DEGRADED", detail, evidence, checkedAt };
+      }
+      artifactEvidence.push("verify:gpt-oss-artifact-confirmed");
+    }
+
     const outcome = await this.chat({
       systemPolicy: null,
       userPrompt: "Reply with the single word: OK",
       temperature: 0,
-      maxTokens: 8,
+      // gpt-oss always reasons first, and reasoning tokens count against the budget.
+      maxTokens: this.gptOss ? 512 : 8,
     });
 
     if (!outcome.ok) {
@@ -340,6 +378,7 @@ export class BeyuOllamaProvider implements AIModelProvider {
 
     const evidence = [
       ...connectivity.evidence,
+      ...artifactEvidence,
       "verify:inference-completed",
       `verify:attempts:${outcome.attempts}`,
       `verify:response-chars:${outcome.content.length}`,
@@ -416,6 +455,24 @@ export class BeyuOllamaProvider implements AIModelProvider {
       );
     }
 
+    // A safety classifier never answers questions, and a general model is never
+    // presented as a classifier.
+    const classifying = request.purpose === "SAFETY_CLASSIFICATION";
+    if (classifying !== (this.gptOss?.purpose === "SAFETY_CLASSIFICATION")) {
+      const code = classifying ? HTTP_CODE.NOT_A_CLASSIFIER : HTTP_CODE.NOT_FOR_GENERATION;
+      return this.denied(base, `${code}: the configured model is not used for this purpose.`, "model-purpose");
+    }
+    if (classifying && !request.systemPolicy?.trim()) {
+      return this.denied(base, `${HTTP_CODE.POLICY_REQUIRED}: classification needs an explicit safety policy.`, "policy-required");
+    }
+    if (this.remoteBacked) {
+      return this.denied(
+        base,
+        `${HTTP_CODE.REMOTE_INFERENCE}: the configured model was observed to forward to a remote host; nothing was sent.`,
+        "remote-inference",
+      );
+    }
+
     // Data-classification boundary — enforced BEFORE any byte leaves the process.
     // A policy denial is NOT a runtime fault, so the observed provider status is
     // deliberately left untouched.
@@ -425,6 +482,13 @@ export class BeyuOllamaProvider implements AIModelProvider {
     }
 
     const prompt = this.composePrompt(request);
+    if (classifying && prompt.systemPolicy.length > OLLAMA_LIMITS.policyCharLimit) {
+      return this.denied(
+        base,
+        `${HTTP_CODE.PROMPT_SIZE}: the safety policy exceeds the ${OLLAMA_LIMITS.policyCharLimit} character limit.`,
+        "prompt-size-limit",
+      );
+    }
     if (prompt.userPrompt.length > this.config.promptCharLimit) {
       return this.denied(
         base,
@@ -433,11 +497,26 @@ export class BeyuOllamaProvider implements AIModelProvider {
       );
     }
 
+    if (this.gptOss && !this.config.cloudMode && !this.artifactConfirmed) {
+      const artifact = await this.inspectArtifact();
+      if (!artifact.ok) {
+        return this.blocked(
+          base,
+          "FAIL_CLOSED",
+          `${artifact.code}: the installed model was not confirmed as a local gpt-oss artifact; no prompt was sent.`,
+          {},
+          artifact.code,
+        );
+      }
+    }
+
     const outcome = await this.chat({
       systemPolicy: prompt.systemPolicy,
       userPrompt: prompt.userPrompt,
       temperature: request.temperature ?? 0.2,
-      maxTokens: request.maxTokens ?? 1024,
+      // Reasoning models need room for reasoning AND the answer.
+      maxTokens: request.maxTokens ?? (this.gptOss ? 2048 : 1024),
+      format: request.responseSchema ?? null,
     });
 
     if (!outcome.ok) {
@@ -582,6 +661,26 @@ export class BeyuOllamaProvider implements AIModelProvider {
     return `${this.config.baseUrl}/api/chat`;
   }
 
+  /**
+   * gpt-oss only: confirm the installed tag is a local gpt-oss artifact before
+   * any prompt is sent. POST /api/show carries the model name and nothing else.
+   */
+  private async inspectArtifact(): Promise<{ ok: true } | { ok: false; code: string }> {
+    const outcome = await this.request({
+      url: `${this.config.baseUrl}/api/show`,
+      method: "POST",
+      headers: this.headersFor({ "content-type": "application/json", accept: "application/json" }),
+      body: JSON.stringify({ model: this.config.model }),
+      timeoutMs: this.config.timeoutMs,
+      attempts: 1,
+    });
+    if (!outcome.ok) return { ok: false, code: outcome.failure.code };
+    const artifact = inspectGptOssArtifact(outcome.text);
+    if (!artifact.ok && artifact.code === HTTP_CODE.REMOTE_INFERENCE) this.remoteBacked = true;
+    this.artifactConfirmed = artifact.ok;
+    return artifact;
+  }
+
   private async probeConnectivity(): Promise<{
     status: AIProviderStatus;
     detail: string;
@@ -647,6 +746,19 @@ export class BeyuOllamaProvider implements AIModelProvider {
       };
     }
 
+    if (!this.config.cloudMode) {
+      this.remoteBacked = isRemoteBackedModel(outcome.text, this.config.model);
+      if (this.remoteBacked) {
+        this.artifactConfirmed = false;
+        return {
+          status: "DEGRADED",
+          detail: `${HTTP_CODE.REMOTE_INFERENCE}: the installed model forwards to a remote host; no prompt will be sent to it.`,
+          evidence: ["probe:reachable", "probe:remote-backed-model"],
+          reachable: true,
+        };
+      }
+    }
+
     return {
       status: "CONNECTED",
       detail: "Ollama runtime reachable and the configured model is installed. Inference is not yet verified.",
@@ -679,6 +791,7 @@ export class BeyuOllamaProvider implements AIModelProvider {
     userPrompt: string;
     temperature: number;
     maxTokens: number;
+    format?: Record<string, unknown> | null;
   }): Promise<
     | {
         ok: true;
@@ -698,9 +811,12 @@ export class BeyuOllamaProvider implements AIModelProvider {
       model: this.config.model,
       messages,
       stream: false,
+      ...(this.gptOss && this.config.reasoningEffort ? { think: this.config.reasoningEffort } : {}),
+      ...(input.format ? { format: input.format } : {}),
       options: {
         temperature: input.temperature,
         num_predict: Math.max(1, Math.min(input.maxTokens, 4096)),
+        ...(this.config.numCtx ? { num_ctx: this.config.numCtx } : {}),
       },
     });
 
@@ -722,9 +838,22 @@ export class BeyuOllamaProvider implements AIModelProvider {
       return { ok: false, failure: failure(HTTP_CODE.MALFORMED, "The runtime response was not valid JSON.", "MALFORMED_RESPONSE"), attempts: outcome.attempts };
     }
 
+    // The daemon reports the upstream when it forwarded the request. The output
+    // is discarded and nothing further is sent until a probe shows a local model.
+    if (!this.config.cloudMode && payload && hasRemoteOrigin(payload)) {
+      this.remoteBacked = true;
+      this.artifactConfirmed = false;
+      this.observe("FAILED", `${HTTP_CODE.REMOTE_INFERENCE}: the runtime forwarded a request.`, ["response:remote-origin"], this.now().toISOString());
+      return { ok: false, failure: failure(HTTP_CODE.REMOTE_INFERENCE, "The runtime forwarded the request to a remote host.", "MODEL"), attempts: outcome.attempts };
+    }
+
     const parsed = parseChatPayload(payload);
     if (!parsed.ok) {
-      return { ok: false, failure: failure(HTTP_CODE.MALFORMED, parsed.reason, "MALFORMED_RESPONSE"), attempts: outcome.attempts };
+      return {
+        ok: false,
+        failure: failure(parsed.code ?? HTTP_CODE.MALFORMED, parsed.reason, parsed.code ? "MODEL" : "MALFORMED_RESPONSE"),
+        attempts: outcome.attempts,
+      };
     }
 
     return {
@@ -819,7 +948,14 @@ type OllamaChatPayload = {
   done_reason?: unknown;
   prompt_eval_count?: unknown;
   eval_count?: unknown;
+  remote_model?: unknown;
+  remote_host?: unknown;
 };
+
+/** Ollama marks forwarded requests and remote stubs with these fields. */
+function hasRemoteOrigin(record: { remote_model?: unknown; remote_host?: unknown }): boolean {
+  return Boolean(record.remote_model) || Boolean(record.remote_host);
+}
 
 function asNonNegativeInt(value: unknown): number {
   return typeof value === "number" && Number.isFinite(value) && value >= 0 ? Math.floor(value) : 0;
@@ -847,16 +983,47 @@ export function modelIsInstalled(installed: string[], model: string): boolean {
   });
 }
 
+/** Call only on a list that parseInstalledModels() accepted. */
+export function isRemoteBackedModel(tagsText: string, model: string): boolean {
+  const parsed = JSON.parse(tagsText) as { models: Array<Record<string, unknown> | null> };
+  return parsed.models.some((entry) => {
+    const name = typeof entry?.name === "string" ? entry.name : entry?.model;
+    return typeof name === "string" && modelIsInstalled([name], model) && hasRemoteOrigin(entry ?? {});
+  });
+}
+
+/** Verdict on a POST /api/show payload for a model configured as gpt-oss. */
+export function inspectGptOssArtifact(showText: string): { ok: true } | { ok: false; code: string } {
+  let show: { details?: { family?: unknown } | null; capabilities?: unknown; remote_model?: unknown; remote_host?: unknown };
+  try {
+    show = JSON.parse(showText) as typeof show;
+  } catch {
+    return { ok: false, code: HTTP_CODE.MALFORMED };
+  }
+  if (!show || typeof show !== "object") return { ok: false, code: HTTP_CODE.MALFORMED };
+  if (hasRemoteOrigin(show)) return { ok: false, code: HTTP_CODE.REMOTE_INFERENCE };
+  const family = show.details?.family;
+  const capabilities = Array.isArray(show.capabilities) ? show.capabilities : [];
+  if ((family !== "gptoss" && family !== "gpt-oss") || !capabilities.includes("thinking")) {
+    return { ok: false, code: HTTP_CODE.ARTIFACT_MISMATCH };
+  }
+  return { ok: true };
+}
+
 export function parseChatPayload(payload: OllamaChatPayload):
   | { ok: true; content: string; usage: AIUsage; finishReason: AIFinishReason; reportedModel: string | null }
-  | { ok: false; reason: string } {
+  | { ok: false; reason: string; code?: string } {
   if (!payload || typeof payload !== "object") return { ok: false, reason: "The runtime response was not an object." };
   const content = payload.message?.content;
   if (typeof content !== "string") return { ok: false, reason: "The runtime response carried no message content." };
   // A non-streaming request must be completed and non-empty. Anything else is
   // a truncated or mismatched response and is rejected rather than trusted.
   if (payload.done !== true) return { ok: false, reason: "The runtime response was not a completed (stream=false) generation." };
-  if (content.trim().length === 0) return { ok: false, reason: "The runtime returned empty content." };
+  if (content.trim().length === 0) {
+    return payload.done_reason === "length"
+      ? { ok: false, code: HTTP_CODE.REASONING_BUDGET, reason: "The output budget was used up before any answer (reasoning consumes it)." }
+      : { ok: false, reason: "The runtime returned empty content." };
+  }
 
   const inputTokens = asNonNegativeInt(payload.prompt_eval_count);
   const outputTokens = asNonNegativeInt(payload.eval_count);

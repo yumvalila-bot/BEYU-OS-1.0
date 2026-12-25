@@ -4,14 +4,15 @@ import { modelRegistry, noeliaKillSwitch } from "@/db/schema";
 import { classificationRank } from "@/lib/constants";
 import {
   BeyuDeterministicAnalystProvider,
+  type AIModelPurpose,
   type AIModelProvider,
   type AIModelResponse,
   type GovernedModelRoute,
   type ModelExecutionRequest,
   type ModelExecutionResult,
 } from "./model-provider";
-import { BeyuOllamaProvider } from "./ollama-provider";
-import { resolveOllamaRuntimeConfig, type OllamaRuntimeConfig } from "./ollama-config";
+import { BeyuOllamaProvider, modelIsInstalled } from "./ollama-provider";
+import { resolveOllamaRuntimeConfig, resolveOllamaSafeguardConfig, type OllamaRuntimeConfig } from "./ollama-config";
 import { evaluateZeroCost, resolveZeroCostPolicyConfig, type ProviderCostDeclaration } from "./zero-cost-policy";
 import type { NoeliaRouteRequest } from "./ai-platform";
 import type { NoeliaToolOutput, ToolInvocationContext } from "./types";
@@ -43,11 +44,14 @@ import type { NoeliaToolOutput, ToolInvocationContext } from "./types";
  * The deterministic analyst is always mounted. The Ollama adapter is mounted
  * ONLY when the operator explicitly selected it, so listing/health surfaces can
  * report its real status (CONFIGURED/NOT_CONNECTED/…) instead of hiding it.
+ * A configured gpt-oss-safeguard model adds a second, classifier-only mount.
  */
 export function defaultGovernedModelProviders(env: NodeJS.ProcessEnv = process.env): AIModelProvider[] {
   const providers: AIModelProvider[] = [new BeyuDeterministicAnalystProvider()];
   const ollamaConfig = resolveOllamaRuntimeConfig(env);
   if (ollamaConfig.enabled) providers.push(new BeyuOllamaProvider(ollamaConfig));
+  const safeguardConfig = resolveOllamaSafeguardConfig(ollamaConfig);
+  if (safeguardConfig) providers.push(new BeyuOllamaProvider(safeguardConfig));
   return providers;
 }
 
@@ -59,6 +63,9 @@ export type GovernedGenerativePrompt = {
   userPrompt: string;
   temperature?: number | null;
   maxTokens?: number | null;
+  /** Set only by the safety classifier path (safety-classifier.ts). */
+  purpose?: AIModelPurpose;
+  responseSchema?: Record<string, unknown> | null;
 };
 
 export type GovernedGatewayOptions = {
@@ -366,6 +373,13 @@ export class BeyuNoeliaModelGateway {
       };
     }
 
+    // Model binding: an Ollama mount serves exactly one configured artifact. It
+    // must be the artifact the registry approved, or output would be attributed
+    // to a model that did not produce it. `:latest` is the implicit default tag.
+    if (provider instanceof BeyuOllamaProvider && !modelIsInstalled([provider.modelId], modelRow.model)) {
+      return this.bindingMismatch(request, modelRow, provider);
+    }
+
     try {
       const response = await provider.run({
         ...executionRequest,
@@ -374,7 +388,19 @@ export class BeyuNoeliaModelGateway {
         temperature: generative!.temperature ?? null,
         maxTokens: generative!.maxTokens ?? null,
         streaming: false,
+        purpose: generative!.purpose,
+        responseSchema: generative!.responseSchema ?? null,
       });
+      // The same rule for what the runtime SAYS it served: discard the output.
+      const reported = response.metadata.runtimeReportedModel;
+      if (
+        provider instanceof BeyuOllamaProvider &&
+        response.status === "COMPLETED" &&
+        typeof reported === "string" &&
+        !modelIsInstalled([reported], modelRow.model)
+      ) {
+        return this.bindingMismatch(request, modelRow, provider);
+      }
       return this.fromGenerativeResponse(response, provider, { modelId: modelRow.id, modelVersion: modelRow.version });
     } catch (err) {
       return {
@@ -435,6 +461,28 @@ export class BeyuNoeliaModelGateway {
     };
   }
 
+
+  private bindingMismatch(
+    request: { requestId: string; routingId: string },
+    modelRow: { id: string; version: string },
+    provider: AIModelProvider,
+  ): ModelExecutionResult {
+    return {
+      requestId: request.requestId,
+      routingId: request.routingId,
+      modelId: modelRow.id,
+      modelVersion: modelRow.version,
+      providerId: provider.id,
+      providerName: provider.providerName,
+      modelKind: provider.kind,
+      status: "FAIL_CLOSED",
+      output: null,
+      error: "GOVERNED_MODEL_BINDING_MISMATCH: the runtime is not serving the approved registry model.",
+      safety: { blocked: true, reasons: ["model-binding"] },
+      metadata: { blockedBy: "MODEL_BINDING" },
+      executedAt: new Date().toISOString(),
+    };
+  }
 
   private unavailable(
     request: {

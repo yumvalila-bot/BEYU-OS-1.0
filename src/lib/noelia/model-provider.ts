@@ -112,12 +112,18 @@ export type AIModelMetadata = AIModelCapabilities & {
   version: string;
 };
 
+export type AIModelPurpose = "GENERATION" | "SAFETY_CLASSIFICATION";
+
 export type AIModelRequest = ModelExecutionRequest & {
   prompt: string;
   systemPolicy?: string;
   temperature?: number | null;
   maxTokens?: number | null;
   streaming?: boolean;
+  /** Defaults to GENERATION. Safety classifiers refuse generation and vice versa. */
+  purpose?: AIModelPurpose;
+  /** JSON schema the runtime is asked to constrain the final answer to. */
+  responseSchema?: Record<string, unknown> | null;
 };
 
 export type AIModelResponse = {

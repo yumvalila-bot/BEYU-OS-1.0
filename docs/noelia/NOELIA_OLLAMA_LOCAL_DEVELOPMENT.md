@@ -97,7 +97,9 @@ prints a secret (there is no Ollama credential — the endpoint is configuration
 ```powershell
 Remove-Item Env:NOELIA_MODEL_PROVIDER, Env:NOELIA_OLLAMA_BASE_URL, Env:NOELIA_OLLAMA_MODEL,
             Env:NOELIA_OLLAMA_TIMEOUT_MS, Env:NOELIA_OLLAMA_MAX_ATTEMPTS,
-            Env:NOELIA_OLLAMA_MAX_CLASSIFICATION, Env:NOELIA_OLLAMA_ALLOWED_HOSTS -ErrorAction SilentlyContinue
+            Env:NOELIA_OLLAMA_MAX_CLASSIFICATION, Env:NOELIA_OLLAMA_ALLOWED_HOSTS,
+            Env:NOELIA_OLLAMA_REASONING_EFFORT, Env:NOELIA_OLLAMA_NUM_CTX,
+            Env:NOELIA_OLLAMA_SAFEGUARD_MODEL -ErrorAction SilentlyContinue
 ```
 
 Session variables disappear when the window closes. Do **not** use
@@ -119,6 +121,9 @@ and never commit a `.env` file (`.env` is gitignored).
 | `NOELIA_OLLAMA_ALLOWED_HOSTS` | empty | exact comma-separated hosts, no wildcards | required before a **non-loopback** endpoint is accepted |
 | `NOELIA_OLLAMA_CLOUD_OPT_IN` | empty | exactly `1` | explicit opt-in required for the Ollama Cloud host |
 | `NOELIA_OLLAMA_API_KEY` | empty | server-side only, never committed/logged | credential for a **non-loopback** endpoint (Ollama Cloud or your own remote host) |
+| `NOELIA_OLLAMA_REASONING_EFFORT` | runtime default | `low` \| `medium` \| `high` | gpt-oss only (§5b) |
+| `NOELIA_OLLAMA_NUM_CTX` | runtime default | `2048`–`131072` | context window requested from the runtime |
+| `NOELIA_OLLAMA_SAFEGUARD_MODEL` | empty | a local `gpt-oss-safeguard` tag | separate classifier-only mount (§5b) |
 
 An invalid value never falls back to a permissive default: the adapter reports
 `NOT_CONNECTED` and refuses to call anything. There is **no** API key, token or
@@ -238,9 +243,78 @@ Read this before enabling anything:
    prompt and consumes no inference quota — still opt-in, still your decision).
 
 Operator notes: the Ollama CLI and the cloud HTTP API are **not** interchangeable
-(model names differ, and `:cloud` tags are a CLI convenience), so the model id
-must be taken from the endpoint's own listing (`GET /api/tags`) rather than
-copied from a CLI example.
+(model names differ), so the model id must be taken from the endpoint's own
+listing (`GET /api/tags`) rather than copied from a CLI example.
+
+**A local daemon is not a guarantee of local inference.** A model tag ending in
+`-cloud` or `:cloud` (for example `gpt-oss:120b-cloud`) makes a local or
+self-hosted Ollama forward the prompt to ollama.com. Such tags are now refused
+on any non-cloud endpoint, and a model listing or response that reports a
+`remote_host`/`remote_model` is treated as `OLLAMA_REMOTE_INFERENCE_DETECTED`:
+the output is discarded and nothing more is sent. **Recommended:** disable cloud
+features in the daemon itself (`OLLAMA_NO_CLOUD=1`, or `disable_ollama_cloud` in
+`~/.ollama/server.json`), so it can never forward a prompt.
+
+---
+
+## 5b. OpenAI open-weight models (gpt-oss, gpt-oss-safeguard)
+
+Apache-2.0 weights served by the same Ollama adapter, not by the OpenAI API: no
+OpenAI key, account or charge is involved.
+
+**Status: implemented and covered by hermetic tests; NOT verified against a real
+gpt-oss model** (no machine capable of running one was available).
+
+| Ollama tag | Memory (GPU or unified) | Role |
+| --- | --- | --- |
+| `gpt-oss:20b` | about 16 GB | generation |
+| `gpt-oss:120b` | about 80 GB | generation |
+| `gpt-oss-safeguard:20b` | about 16 GB | safety classification only |
+| `gpt-oss-safeguard:120b` | about 80 GB | safety classification only |
+
+```powershell
+ollama pull gpt-oss:20b
+npx tsx scripts/noelia/gpt-oss-preflight.ts          # memory verdicts and installed models
+$env:NOELIA_MODEL_PROVIDER="OLLAMA"; $env:NOELIA_OLLAMA_MODEL="gpt-oss:20b"
+npx tsx scripts/noelia/gpt-oss-preflight.ts --verify # one real "OK" inference
+```
+
+What the adapter does for gpt-oss:
+
+* sends `think` (the configured effort), and `num_ctx` when set, with a larger
+  default output budget, because reasoning tokens count against it; an empty
+  answer at the limit is `OLLAMA_REASONING_BUDGET_EXHAUSTED`, not an answer;
+* never reads, returns or stores the reasoning trace (`message.thinking`);
+* before the first prompt, and in `verifyInference()`, checks `POST /api/show`
+  (family `gptoss`, thinking capability, no remote origin) and sends no prompt
+  if that fails.
+
+**Known limit:** for other models, a cloud model copied to a local-looking name
+(`ollama cp gpt-oss:120b-cloud my-model`) passes the tag check. `health()` and
+`verifyInference()` report it, but NOELIA builds a new adapter for every request,
+so **each request still sends its prompt** before the forwarded response is
+detected and discarded. `OLLAMA_NO_CLOUD=1` on the daemon closes this; do not
+copy cloud models to local names.
+
+Tool calling is **not** enabled: the adapter cannot call tools.
+
+**Registry.** `model_registry.model` must equal the configured tag
+(`:latest` is implied). Otherwise the gateway answers
+`GOVERNED_MODEL_BINDING_MISMATCH`, so output is never attributed to a model that
+did not produce it. This applies to every Ollama model, not only gpt-oss.
+
+**Safety classifier.** With `NOELIA_OLLAMA_SAFEGUARD_MODEL` set, a second
+provider `PROV_OLLAMA_SAFEGUARD` (`ollama-safeguard-classifier`) is mounted.
+Register it with the capability `safety-classification` **only**: the generic
+`governed-analysis` capability never implies it, and the safeguard model refuses
+generation. `classifyWithSafeguard()` in `src/lib/noelia/safety-classifier.ts`
+runs one bring-your-own-policy classification through authorization, the
+router and the gateway. Its verdict is **advisory**: it can withhold, it never
+approves, and anything not positively cleared must be withheld.
+
+**No NOELIA answer path calls the classifier yet.** Wiring it in needs a safety
+policy approved by its accountable owner and recording of each verdict as
+evidence (see `docs/adr/PROPOSED-gpt-oss-open-weight-models.md`).
 
 ---
 
@@ -281,6 +355,11 @@ those integrations need their own explicit configuration, accounts and review.
 | `OLLAMA_HTTP_ERROR_404` | `FAILED` | Wrong model name or an endpoint that is not Ollama. Re-check `NOELIA_OLLAMA_MODEL` and the base URL. |
 | `OLLAMA_RUNTIME_CONFIGURATION_INVALID` | `NOT_CONNECTED` | One of the configuration rules in section 3 is violated; the adapter reports the reason (for example a non-allowlisted host) instead of calling out. |
 | `OLLAMA_CLASSIFICATION_LIMIT_EXCEEDED` | unchanged | The request classification is above `NOELIA_OLLAMA_MAX_CLASSIFICATION`. That is intended; raise it only as a governance decision. |
+| `OLLAMA_REASONING_BUDGET_EXHAUSTED` | `DEGRADED` on verification | gpt-oss spent the output budget on reasoning. Lower `NOELIA_OLLAMA_REASONING_EFFORT`. |
+| `OLLAMA_MODEL_ARTIFACT_MISMATCH` | `DEGRADED` | The installed tag is not a gpt-oss model. Pull the official tag again. |
+| `OLLAMA_REMOTE_INFERENCE_DETECTED` | `DEGRADED` / `FAILED` | The tag forwards to a hosted service. Remove it and pull a local tag. |
+| `GOVERNED_MODEL_BINDING_MISMATCH` | — | The registry `model` differs from the configured (or reported) tag (§5b). |
+| `names an Ollama cloud model` | `NOT_CONNECTED` | A `-cloud`/`:cloud` tag on a non-cloud endpoint. Use a local tag. |
 | Responses are slow | — | Expected on CPU-only hardware (Intel HD Graphics 610 has no usable acceleration here). Lower `num_predict`/prompt size, or accept the latency. |
 
 Diagnostic commands that do not reveal any secret:

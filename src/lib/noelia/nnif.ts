@@ -88,6 +88,12 @@ export type NNIFRouteDecision =
  * not a live network health probe. All hard privacy and availability constraints
  * are filters, never soft scores. No implicit provider fallback.
  */
+/**
+ * Specialised capabilities that the generic `governed-analysis` never implies:
+ * only a model that declares them explicitly is a candidate.
+ */
+const EXPLICIT_ONLY_CAPABILITIES = new Set(["safety-classification"]);
+
 export function rankApprovedCandidates(
   candidates: readonly NNIFRouteCandidate[],
   policy: NNIFRoutePolicy,
@@ -111,7 +117,8 @@ export function rankApprovedCandidates(
     // `governed-analysis` is the existing registry's explicit generic
     // capability. It is intentionally distinct from arbitrary wildcard values.
     if (!policy.requiredCapabilities.every((capability) =>
-      candidate.capabilities.includes(capability) || candidate.capabilities.includes("governed-analysis"),
+      candidate.capabilities.includes(capability) ||
+      (!EXPLICIT_ONLY_CAPABILITIES.has(capability) && candidate.capabilities.includes("governed-analysis")),
     )) return false;
     if (policy.maxLatencyMs != null && (candidate.latencyMs == null || candidate.latencyMs > policy.maxLatencyMs)) return false;
     if (policy.maxCostMicroUsd != null && (candidate.estimatedCostMicroUsd == null || candidate.estimatedCostMicroUsd > policy.maxCostMicroUsd)) return false;

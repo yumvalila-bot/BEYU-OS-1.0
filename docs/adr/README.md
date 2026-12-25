@@ -13,6 +13,9 @@ Art. 11).
 | 004 | Hash-chained append-only audit ledger | ACCEPTED |
 | 005 | Life insurance governed inside the Family Office — never an Insurance OS | ACCEPTED |
 
+Proposed, awaiting a decision: [OpenAI open-weight models in NOELIA's local Ollama
+path](PROPOSED-gpt-oss-open-weight-models.md).
+
 ## Architectural decision rule
 
 Before placing any feature, answer: (1) is it enterprise-wide? (2) is it a shared capability?
