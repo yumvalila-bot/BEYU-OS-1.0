@@ -169,3 +169,30 @@ describe("Institutional Premium 2.0 — accessibility and responsive engineering
     expect(navigation).toContain("Headquartered in Dar es Salaam, Tanzania");
   });
 });
+
+/**
+ * Regressions the Playwright gate caught in CI. Each assertion pins the exact
+ * value that failed, so the fix cannot be silently undone:
+ *
+ *   • `rgba(238, 244, 252, 0.28)` measured 2.35:1 against the #071535 ecosystem
+ *     bar (the suite requires >= 3:1 for a control boundary). 0.4 composites to
+ *     #636e85 = 3.51:1.
+ *   • Raising the top bar height/gap/brand type in the premium layer outranked
+ *     the legacy <= 400px rules, pushing the Sign In control 22px past a 320px
+ *     viewport. The compact values must therefore be restated inside the layer.
+ */
+describe("Institutional Premium 2.0 — browser-gate regressions", () => {
+  it("keeps the inactive ecosystem pill boundary above 3:1 on the navy bar", () => {
+    expect(css).toContain(".beyu-home-shell a.beyu-ecosystem-link {");
+    expect(css).toContain("border-color: rgba(238, 244, 252, 0.4);");
+    expect(css).not.toContain("rgba(238, 244, 252, 0.28)");
+  });
+
+  it("restates the compact chrome so Sign In stays inside a 320px viewport", () => {
+    expect(css).toMatch(
+      /@media \(max-width: 600px\) \{\s*\.beyu-home-shell \.beyu-topbar-inner \{\s*min-height: 68px;\s*gap: 10px;/,
+    );
+    expect(css).toMatch(/@media \(max-width: 400px\) \{[\s\S]*?\.beyu-home-shell \.beyu-brand-name \{\s*font-size: 16\.5px;/);
+    expect(css).toMatch(/\.beyu-home-shell a\.beyu-signin-btn \{\s*padding-inline: 9px;/);
+  });
+});
