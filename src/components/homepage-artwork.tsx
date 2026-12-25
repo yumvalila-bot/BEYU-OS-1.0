@@ -47,10 +47,16 @@ export function HeroEcosystemGlobe() {
             <stop offset="58%" stopColor="#1d4ed8" stopOpacity="0.14" />
             <stop offset="100%" stopColor="#06122e" stopOpacity="0" />
           </radialGradient>
-          <radialGradient id="beyuGlobeSphere" cx="36%" cy="30%" r="72%">
-            <stop offset="0%" stopColor="#1f4f9c" />
-            <stop offset="46%" stopColor="#0e2a63" />
-            <stop offset="100%" stopColor="#050f26" />
+          <radialGradient id="beyuGlobeSphere" cx="34%" cy="28%" r="76%">
+            <stop offset="0%" stopColor="#4a9ae8" />
+            <stop offset="34%" stopColor="#2467bd" />
+            <stop offset="72%" stopColor="#10306e" />
+            <stop offset="100%" stopColor="#061430" />
+          </radialGradient>
+          <radialGradient id="beyuGlobeHalo" cx="50%" cy="50%" r="50%">
+            <stop offset="52%" stopColor="#4a9ae8" stopOpacity="0.34" />
+            <stop offset="76%" stopColor="#2f6fd0" stopOpacity="0.16" />
+            <stop offset="100%" stopColor="#2f6fd0" stopOpacity="0" />
           </radialGradient>
           <linearGradient id="beyuGlobeGoldRing" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#f0c75a" stopOpacity="0.85" />
@@ -116,7 +122,8 @@ export function HeroEcosystemGlobe() {
         <path d="M190 288 Q 148 320 112 332" fill="none" stroke="url(#beyuGlobeFilament)" strokeWidth="1.3" />
         <path d="M370 288 Q 412 320 448 332" fill="none" stroke="url(#beyuGlobeFilament)" strokeWidth="1.3" />
 
-        {/* The sphere */}
+        {/* Luminous atmosphere, then the sphere itself */}
+        <circle cx="280" cy="228" r="196" fill="url(#beyuGlobeHalo)" />
         <circle
           cx="280"
           cy="228"
@@ -171,15 +178,23 @@ export function HeroEcosystemGlobe() {
           strokeLinecap="round"
         />
 
-        {/* Central BEYU medallion */}
-        <rect x="204" y="248" width="152" height="58" rx="12" fill="#06122c" fillOpacity="0.94" stroke="#d4a017" strokeWidth="1.4" />
-        <rect x="208" y="252" width="144" height="50" rx="9" fill="none" stroke="#f4c84a" strokeOpacity="0.32" strokeWidth="0.9" />
-        <text x="280" y="274" textAnchor="middle" fill="#ffffff" fontSize="18" fontWeight="800" letterSpacing="2.4">
-          BEYU
-        </text>
-        <text x="280" y="292" textAnchor="middle" fill="#f4c84a" fontSize="10" fontWeight="700" letterSpacing="1.6">
-          ECOSYSTEM
-        </text>
+        {/*
+         * Central BEYU medallion, drawn as the reference's ivory disc rather than
+         * a floating plate: warm ivory field, gold rim, institutional navy type.
+         * The group holds no <rect>, so no text can be measured against an
+         * unrelated box.
+         */}
+        <g>
+          <circle cx="266" cy="252" r="50" fill="#fdf8e8" stroke="#d4a017" strokeWidth="2.2" />
+          <circle cx="266" cy="252" r="43" fill="none" stroke="#d4a017" strokeOpacity="0.4" strokeWidth="1" />
+          <text x="266" y="248" textAnchor="middle" fill="#0b1f4d" fontSize="19" fontWeight="800" letterSpacing="2.4">
+            BEYU
+          </text>
+          <text x="266" y="265" textAnchor="middle" fill="#8a6a12" fontSize="7.8" fontWeight="700" letterSpacing="1.7">
+            ECOSYSTEM
+          </text>
+          <path d="M244 272 H288" stroke="#d4a017" strokeOpacity="0.55" strokeWidth="1" />
+        </g>
 
         {/* Sector OS medallions — Health OS */}
         <g transform="translate(30, 78)">
@@ -261,6 +276,20 @@ export function HeroEcosystemGlobe() {
           </text>
         </g>
 
+        {/* Sparse sparkle field — light, not noise */}
+        <g fill="#ffffff">
+          <circle cx="196" cy="96" r="1.5" fillOpacity="0.5" />
+          <circle cx="372" cy="118" r="1.2" fillOpacity="0.38" />
+          <circle cx="404" cy="286" r="1.6" fillOpacity="0.42" />
+          <circle cx="168" cy="330" r="1.2" fillOpacity="0.34" />
+          <circle cx="330" cy="360" r="1.4" fillOpacity="0.3" />
+          <circle cx="214" cy="386" r="1.1" fillOpacity="0.26" />
+        </g>
+        <g fill="#f4c84a">
+          <circle cx="352" cy="72" r="1.7" fillOpacity="0.55" />
+          <circle cx="182" cy="372" r="1.5" fillOpacity="0.4" />
+        </g>
+
         {/* Restrained accent nodes */}
         <circle cx="152" cy="222" r="2.4" fill="#f4c84a" fillOpacity="0.75" />
         <circle cx="408" cy="216" r="2.4" fill="#7fb0f5" fillOpacity="0.75" />
@@ -292,10 +321,16 @@ export function HeroEcosystemGlobeCompact() {
             <stop offset="0%" stopColor="#2f6fd0" stopOpacity="0.34" />
             <stop offset="100%" stopColor="#06122e" stopOpacity="0" />
           </radialGradient>
-          <radialGradient id="beyuGlobeSphereCompact" cx="36%" cy="30%" r="72%">
-            <stop offset="0%" stopColor="#1f4f9c" />
-            <stop offset="46%" stopColor="#0e2a63" />
-            <stop offset="100%" stopColor="#050f26" />
+          <radialGradient id="beyuGlobeSphereCompact" cx="34%" cy="28%" r="76%">
+            <stop offset="0%" stopColor="#4a9ae8" />
+            <stop offset="34%" stopColor="#2467bd" />
+            <stop offset="72%" stopColor="#10306e" />
+            <stop offset="100%" stopColor="#061430" />
+          </radialGradient>
+          <radialGradient id="beyuGlobeHaloCompact" cx="50%" cy="50%" r="50%">
+            <stop offset="50%" stopColor="#4a9ae8" stopOpacity="0.3" />
+            <stop offset="78%" stopColor="#2f6fd0" stopOpacity="0.14" />
+            <stop offset="100%" stopColor="#2f6fd0" stopOpacity="0" />
           </radialGradient>
           <radialGradient id="beyuTanzaniaHaloCompact" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stopColor="#f4c84a" stopOpacity="0.55" />
@@ -310,6 +345,7 @@ export function HeroEcosystemGlobeCompact() {
         <ellipse cx="210" cy="180" rx="176" ry="64" transform="rotate(-16 210 180)" fill="none" stroke="#d4a017" strokeOpacity="0.45" strokeWidth="1.2" />
         <ellipse cx="210" cy="180" rx="164" ry="78" transform="rotate(20 210 180)" fill="none" stroke="#60a5fa" strokeOpacity="0.28" strokeWidth="1" strokeDasharray="3 7" />
 
+        <circle cx="210" cy="180" r="182" fill="url(#beyuGlobeHaloCompact)" />
         <circle cx="210" cy="180" r="112" fill="url(#beyuGlobeSphereCompact)" stroke="#7fb0f5" strokeOpacity="0.38" strokeWidth="1.2" />
         <g clipPath="url(#beyuGlobeSphereClipCompact)">
           <ellipse cx="210" cy="180" rx="112" ry="32" fill="none" stroke="#9dc4f7" strokeOpacity="0.18" strokeWidth="0.9" />
@@ -330,13 +366,18 @@ export function HeroEcosystemGlobeCompact() {
           <circle cx="248" cy="146" r="3.6" fill="#f4c84a" />
         </g>
 
-        <rect x="152" y="156" width="116" height="48" rx="9" fill="#06122c" fillOpacity="0.95" stroke="#d4a017" strokeWidth="1.3" />
-        <text x="210" y="177" textAnchor="middle" fill="#ffffff" fontSize="15" fontWeight="800" letterSpacing="2">
-          BEYU
-        </text>
-        <text x="210" y="194" textAnchor="middle" fill="#f4c84a" fontSize="8.5" fontWeight="700" letterSpacing="1.4">
-          ECOSYSTEM
-        </text>
+        {/* Same ivory medallion as the full composition, sized for a phone */}
+        <g>
+          <circle cx="210" cy="210" r="42" fill="#fdf8e8" stroke="#d4a017" strokeWidth="2" />
+          <circle cx="210" cy="210" r="35" fill="none" stroke="#d4a017" strokeOpacity="0.4" strokeWidth="0.9" />
+          <text x="210" y="207" textAnchor="middle" fill="#0b1f4d" fontSize="15.5" fontWeight="800" letterSpacing="1.9">
+            BEYU
+          </text>
+          <text x="210" y="222" textAnchor="middle" fill="#8a6a12" fontSize="6.8" fontWeight="700" letterSpacing="1.4">
+            ECOSYSTEM
+          </text>
+          <path d="M192 229 H228" stroke="#d4a017" strokeOpacity="0.55" strokeWidth="0.9" />
+        </g>
 
         {/*
          * Four Sector OS names — legible at 360px without shrunken medallion
@@ -500,6 +541,33 @@ export function AboutHeadquartersIllustration() {
         <path d="M40 296 Q140 288 240 296" fill="none" stroke="#3a6d42" strokeOpacity="0.5" strokeWidth="3" />
         <path d="M330 298 Q420 292 512 298" fill="none" stroke="#3a6d42" strokeOpacity="0.4" strokeWidth="3" />
 
+        {/*
+         * Palms — the Dar es Salaam campus signature from the reference
+         * appearance, drawn as silhouettes so they read at any card width.
+         */}
+        {[
+          { x: 128, y: 292, height: 56 },
+          { x: 432, y: 296, height: 62 },
+        ].map((palm) => {
+          const topX = palm.x - 6;
+          const topY = palm.y - palm.height;
+          return (
+            <g key={palm.x} stroke="#24512c" strokeLinecap="round" fill="none">
+              <path
+                d={`M${palm.x} ${palm.y} Q ${palm.x - 2} ${palm.y - palm.height * 0.5} ${topX} ${topY}`}
+                strokeWidth="3.2"
+              />
+              <g strokeWidth="2.1">
+                <path d={`M${topX} ${topY} Q ${topX - 15} ${topY - 9} ${topX - 26} ${topY - 1}`} />
+                <path d={`M${topX} ${topY} Q ${topX + 14} ${topY - 11} ${topX + 25} ${topY - 4}`} />
+                <path d={`M${topX} ${topY} Q ${topX - 9} ${topY - 15} ${topX - 17} ${topY - 18}`} />
+                <path d={`M${topX} ${topY} Q ${topX + 7} ${topY - 16} ${topX + 15} ${topY - 20}`} />
+                <path d={`M${topX} ${topY} Q ${topX - 3} ${topY + 11} ${topX - 10} ${topY + 16}`} />
+              </g>
+            </g>
+          );
+        })}
+
         {/* Flag mast — a small, restrained institutional signature */}
         <line x1="160" y1="272" x2="160" y2="196" stroke="#d4a017" strokeOpacity="0.65" strokeWidth="1.2" />
         <path d="M160 198 L188 204 L160 212 Z" fill="#d4a017" fillOpacity="0.85" />
@@ -518,35 +586,95 @@ export function AboutHeadquartersIllustration() {
  * exactly, so the artwork is never distorted.
  */
 export function SectorBannerArtwork({ sector }: { sector: "HEALTH" | "FINANCE" | "AGRICULTURE" | "UJENZI" }) {
+  /*
+   * Each banner is a scene, not an abstraction: a dusk hospital campus, a
+   * finance district with a rising ledger curve, cultivated fields at dawn and
+   * a construction frame with a tower crane. The reference appearance uses
+   * photography for these four cards; licensed photography is not available and
+   * generic stock imagery is prohibited, so the same subject matter is drawn in
+   * one flat, institutional vector language (brand palette only, no gradients
+   * beyond the sky wash, no external asset).
+   */
+
   if (sector === "HEALTH") {
     return (
       <svg viewBox="0 0 360 156" className="beyu-sector-banner-svg" aria-hidden="true">
         <defs>
-          <linearGradient id="secHealthBg" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#0b1f4d" />
-            <stop offset="70%" stopColor="#12457c" />
-            <stop offset="100%" stopColor="#1a6ba8" />
+          <linearGradient id="secHealthSky" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#07152f" />
+            <stop offset="62%" stopColor="#0b2a5e" />
+            <stop offset="100%" stopColor="#164b86" />
           </linearGradient>
+          <linearGradient id="secHealthGlass" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#2f6fbf" />
+            <stop offset="100%" stopColor="#0a2350" />
+          </linearGradient>
+          <radialGradient id="secHealthGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#f4c84a" stopOpacity="0.3" />
+            <stop offset="100%" stopColor="#f4c84a" stopOpacity="0" />
+          </radialGradient>
         </defs>
-        <rect width="360" height="156" fill="url(#secHealthBg)" />
-        <circle cx="300" cy="34" r="66" fill="#38bdf8" fillOpacity="0.14" />
-        <circle cx="52" cy="140" r="58" fill="#d4a017" fillOpacity="0.1" />
-        {/* Clinical telemetry — continuity of care */}
+        <rect width="360" height="156" fill="url(#secHealthSky)" />
+        <circle cx="292" cy="42" r="64" fill="url(#secHealthGlow)" />
+
+        {/* Distant ward blocks */}
+        <g fill="#0a2148" fillOpacity="0.9">
+          <rect x="16" y="86" width="54" height="44" />
+          <rect x="78" y="96" width="38" height="34" />
+        </g>
+
+        {/* Main hospital block: glass curtain wall, lit wards, gold cornice */}
+        <rect x="132" y="44" width="132" height="86" fill="url(#secHealthGlass)" />
+        <g stroke="#a8c8ef" strokeOpacity="0.3" strokeWidth="1">
+          <line x1="158" y1="44" x2="158" y2="130" />
+          <line x1="184" y1="44" x2="184" y2="130" />
+          <line x1="210" y1="44" x2="210" y2="130" />
+          <line x1="236" y1="44" x2="236" y2="130" />
+          <line x1="132" y1="66" x2="264" y2="66" />
+          <line x1="132" y1="88" x2="264" y2="88" />
+          <line x1="132" y1="110" x2="264" y2="110" />
+        </g>
+        <g fill="#fdf0cd" fillOpacity="0.55">
+          <rect x="162" y="70" width="18" height="12" />
+          <rect x="214" y="92" width="18" height="12" />
+          <rect x="240" y="70" width="18" height="12" />
+        </g>
+        <rect x="132" y="44" width="132" height="3" fill="#d4a017" />
+
+        {/* Cross signage — the reference's plus medallion */}
+        <circle cx="96" cy="62" r="19" fill="#06152f" stroke="#f4c84a" strokeWidth="1.6" />
+        <path d="M96 52 V72 M86 62 H106" stroke="#f4c84a" strokeWidth="3.4" strokeLinecap="round" />
+
+        {/* Palms — stroked trunk and fronds, so they read at card size */}
+        {[
+          { x: 40, y: 132, height: 34 },
+          { x: 312, y: 132, height: 30 },
+        ].map((palm) => {
+          const topX = palm.x - 4;
+          const topY = palm.y - palm.height;
+          return (
+            <g key={palm.x} stroke="#1e5233" strokeLinecap="round" fill="none">
+              <path d={`M${palm.x} ${palm.y} Q ${palm.x - 1} ${palm.y - palm.height * 0.5} ${topX} ${topY}`} strokeWidth="2.6" />
+              <g strokeWidth="1.6">
+                <path d={`M${topX} ${topY} Q ${topX - 10} ${topY - 6} ${topX - 17} ${topY - 1}`} />
+                <path d={`M${topX} ${topY} Q ${topX + 9} ${topY - 8} ${topX + 16} ${topY - 3}`} />
+                <path d={`M${topX} ${topY} Q ${topX - 5} ${topY - 10} ${topX - 10} ${topY - 13}`} />
+                <path d={`M${topX} ${topY} Q ${topX + 4} ${topY - 11} ${topX + 9} ${topY - 14}`} />
+              </g>
+            </g>
+          );
+        })}
+
+        {/* Vital-sign trace across the campus */}
         <path
-          d="M16 116 H92 L106 86 L120 128 L136 62 L152 116 H232 L246 96 L262 116 H344"
+          d="M8 138 H64 L74 126 L84 146 L96 112 L108 138 H180 L190 130 L200 138 H352"
           fill="none"
           stroke="#f0c75a"
-          strokeWidth="2.2"
+          strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
+          strokeOpacity="0.85"
         />
-        <rect x="26" y="26" width="62" height="62" rx="12" fill="#06152f" fillOpacity="0.8" stroke="#d4a017" strokeWidth="1.2" />
-        <path d="M57 42 V72 M42 57 H72" stroke="#ffffff" strokeWidth="5" strokeLinecap="round" />
-        <rect x="110" y="28" width="120" height="18" rx="4" fill="#ffffff" fillOpacity="0.12" />
-        <rect x="110" y="54" width="84" height="10" rx="3" fill="#bae6fd" fillOpacity="0.32" />
-        <rect x="262" y="26" width="72" height="58" rx="10" fill="#08234d" fillOpacity="0.78" stroke="#7fb0f5" strokeOpacity="0.35" strokeWidth="1" />
-        <circle cx="298" cy="55" r="16" fill="none" stroke="#f0c75a" strokeWidth="1.8" />
-        <circle cx="298" cy="55" r="5.5" fill="#38bdf8" />
       </svg>
     );
   }
@@ -555,25 +683,53 @@ export function SectorBannerArtwork({ sector }: { sector: "HEALTH" | "FINANCE" |
     return (
       <svg viewBox="0 0 360 156" className="beyu-sector-banner-svg" aria-hidden="true">
         <defs>
-          <linearGradient id="secFinBg" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#07152f" />
-            <stop offset="65%" stopColor="#0b1f4d" />
-            <stop offset="100%" stopColor="#1b3f82" />
+          <linearGradient id="secFinSky" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#050f24" />
+            <stop offset="70%" stopColor="#0b1f4d" />
+            <stop offset="100%" stopColor="#17356d" />
           </linearGradient>
         </defs>
-        <rect width="360" height="156" fill="url(#secFinBg)" />
-        <circle cx="306" cy="30" r="64" fill="#d4a017" fillOpacity="0.16" />
-        {/* Ledger columns — canonical ledger discipline */}
-        <rect x="34" y="98" width="20" height="44" rx="3" fill="#7fb0f5" fillOpacity="0.45" />
-        <rect x="68" y="82" width="20" height="60" rx="3" fill="#7fb0f5" fillOpacity="0.6" />
-        <rect x="102" y="64" width="20" height="78" rx="3" fill="#d4a017" fillOpacity="0.8" />
-        <rect x="136" y="48" width="20" height="94" rx="3" fill="#f0c75a" />
-        <path d="M30 94 L80 74 L120 58 L162 38 L220 52 L320 26" fill="none" stroke="#f7db8c" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx="320" cy="26" r="4.5" fill="#f7db8c" />
-        <rect x="206" y="66" width="126" height="70" rx="10" fill="#06122c" fillOpacity="0.88" stroke="#d4a017" strokeOpacity="0.55" strokeWidth="1.2" />
-        <line x1="222" y1="88" x2="288" y2="88" stroke="#f0c75a" strokeWidth="2.6" strokeLinecap="round" />
-        <line x1="222" y1="106" x2="316" y2="106" stroke="#8fb6ea" strokeOpacity="0.4" strokeWidth="2.2" strokeLinecap="round" />
-        <line x1="222" y1="120" x2="278" y2="120" stroke="#8fb6ea" strokeOpacity="0.26" strokeWidth="2.2" strokeLinecap="round" />
+        <rect width="360" height="156" fill="url(#secFinSky)" />
+
+        {/* Finance-district skyline */}
+        <g fill="#132c58">
+          <rect x="8" y="62" width="34" height="68" />
+          <rect x="48" y="44" width="26" height="86" />
+          <rect x="80" y="74" width="30" height="56" />
+          <rect x="224" y="54" width="30" height="76" />
+          <rect x="260" y="70" width="24" height="60" />
+          <rect x="290" y="46" width="30" height="84" />
+          <rect x="326" y="80" width="26" height="50" />
+        </g>
+        <g fill="#7fb0f5" fillOpacity="0.24">
+          <rect x="14" y="70" width="4" height="4" />
+          <rect x="24" y="82" width="4" height="4" />
+          <rect x="54" y="54" width="4" height="4" />
+          <rect x="64" y="72" width="4" height="4" />
+          <rect x="296" y="58" width="4" height="4" />
+          <rect x="306" y="78" width="4" height="4" />
+        </g>
+
+        {/* Ledger columns — the growth curve, drawn as disciplined bars */}
+        <g>
+          <rect x="118" y="112" width="18" height="18" fill="#4a7fc1" fillOpacity="0.55" />
+          <rect x="142" y="98" width="18" height="32" fill="#4a7fc1" fillOpacity="0.7" />
+          <rect x="166" y="82" width="18" height="48" fill="#d4a017" fillOpacity="0.75" />
+          <rect x="190" y="64" width="18" height="66" fill="#f4c84a" />
+        </g>
+        <path
+          d="M112 122 L151 104 L175 88 L199 66 L244 52 L318 30"
+          fill="none"
+          stroke="#f7db8c"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <circle cx="318" cy="30" r="4" fill="#f7db8c" />
+        <circle cx="244" cy="52" r="2.6" fill="#f7db8c" fillOpacity="0.8" />
+
+        {/* Reconciliation rule */}
+        <line x1="112" y1="134" x2="318" y2="134" stroke="#d4a017" strokeOpacity="0.55" strokeWidth="1.4" />
       </svg>
     );
   }
@@ -582,27 +738,58 @@ export function SectorBannerArtwork({ sector }: { sector: "HEALTH" | "FINANCE" |
     return (
       <svg viewBox="0 0 360 156" className="beyu-sector-banner-svg" aria-hidden="true">
         <defs>
-          <linearGradient id="secAgriSky" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#0d2f2c" />
-            <stop offset="60%" stopColor="#2b5233" />
-            <stop offset="100%" stopColor="#536d46" />
+          <linearGradient id="secAgriSky" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#12324a" />
+            <stop offset="52%" stopColor="#2c5c52" />
+            <stop offset="100%" stopColor="#7f8f3c" />
           </linearGradient>
+          <linearGradient id="secAgriField" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#3e5f34" />
+            <stop offset="100%" stopColor="#22401f" />
+          </linearGradient>
+          <radialGradient id="secAgriSun" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#fdf0cd" stopOpacity="0.85" />
+            <stop offset="46%" stopColor="#f7db8c" stopOpacity="0.42" />
+            <stop offset="100%" stopColor="#f7db8c" stopOpacity="0" />
+          </radialGradient>
         </defs>
         <rect width="360" height="156" fill="url(#secAgriSky)" />
-        <circle cx="296" cy="40" r="34" fill="#f7db8c" fillOpacity="0.3" />
-        <path d="M0 104 Q90 68 196 96 T360 88 L360 156 L0 156 Z" fill="#1b4023" />
-        <path d="M0 120 Q120 90 232 118 T360 108 L360 156 L0 156 Z" fill="#22462a" />
-        <path d="M0 134 Q140 114 260 134 T360 126 L360 156 L0 156 Z" fill="#0f2b18" />
-        <path d="M20 142 Q120 120 224 142" fill="none" stroke="#f0c75a" strokeOpacity="0.5" strokeWidth="1.4" strokeDasharray="4 5" />
-        <circle cx="62" cy="56" r="26" fill="#071f18" fillOpacity="0.76" stroke="#d4a017" strokeWidth="1.2" />
-        <path
-          d="M62 73 V42 M62 59 C51 57 49 47 57 42 C62 45 63 53 62 59 Z M62 54 C73 52 76 43 68 38 C62 41 61 48 62 54 Z"
-          fill="none"
-          stroke="#f0c75a"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
+        <circle cx="286" cy="44" r="58" fill="url(#secAgriSun)" />
+        <circle cx="286" cy="44" r="19" fill="#fdf0cd" fillOpacity="0.9" />
+
+        {/* Rolling highlands */}
+        <path d="M0 92 Q60 74 118 90 T236 84 T360 92 L360 156 L0 156 Z" fill="#2f4b2b" fillOpacity="0.85" />
+
+        {/* Cultivated rows converging to the horizon */}
+        <path d="M0 156 L118 92 L242 92 L360 156 Z" fill="url(#secAgriField)" />
+        <g stroke="#8ba64a" strokeOpacity="0.5" strokeWidth="1.2">
+          <path d="M20 156 L126 96" />
+          <path d="M70 156 L150 96" />
+          <path d="M120 156 L176 96" />
+          <path d="M170 156 L202 96" />
+          <path d="M220 156 L228 96" />
+          <path d="M270 156 L254 96" />
+          <path d="M320 156 L280 96" />
+          <path d="M352 148 L300 96" />
+        </g>
+
+        {/* Acacia at the field edge */}
+        <g fill="#17301a">
+          <path d="M56 100 V72 M56 74 L40 60 M56 74 L72 60" stroke="#17301a" strokeWidth="2.4" fill="none" />
+          <ellipse cx="56" cy="58" rx="26" ry="7" />
+          <ellipse cx="38" cy="63" rx="13" ry="4" />
+        </g>
+
+        {/* Tractor silhouette */}
+        <g fill="#06180f">
+          <rect x="196" y="112" width="52" height="20" rx="3" />
+          <rect x="206" y="98" width="26" height="16" rx="2" />
+          <circle cx="208" cy="136" r="12" />
+          <circle cx="248" cy="140" r="8" />
+          <rect x="252" y="118" width="18" height="6" rx="3" />
+        </g>
+        <circle cx="208" cy="136" r="4.4" fill="#8ba64a" />
+        <circle cx="248" cy="140" r="3" fill="#8ba64a" />
       </svg>
     );
   }
@@ -610,31 +797,65 @@ export function SectorBannerArtwork({ sector }: { sector: "HEALTH" | "FINANCE" |
   return (
     <svg viewBox="0 0 360 156" className="beyu-sector-banner-svg" aria-hidden="true">
       <defs>
-        <linearGradient id="secUjenziBg" x1="0%" y1="0%" x2="100%" y2="100%">
+        <linearGradient id="secUjenziSky" x1="0%" y1="0%" x2="0%" y2="100%">
           <stop offset="0%" stopColor="#07152f" />
-          <stop offset="62%" stopColor="#16294a" />
-          <stop offset="100%" stopColor="#6f4a12" />
+          <stop offset="64%" stopColor="#132f60" />
+          <stop offset="100%" stopColor="#3b5a86" />
         </linearGradient>
       </defs>
-      <rect width="360" height="156" fill="url(#secUjenziBg)" />
-      <path
-        d="M0 40 H360 M0 80 H360 M0 120 H360 M60 0 V156 M140 0 V156 M220 0 V156 M300 0 V156"
-        stroke="#ffffff"
-        strokeOpacity="0.07"
-        strokeWidth="1"
-      />
-      <rect x="40" y="72" width="42" height="84" fill="#0b1f4d" stroke="#f0c75a" strokeOpacity="0.35" strokeWidth="1" />
-      <rect x="96" y="50" width="54" height="106" fill="#12305f" stroke="#8fb6ea" strokeOpacity="0.35" strokeWidth="1" />
-      <rect x="246" y="66" width="62" height="90" fill="#0b1f4d" stroke="#f0c75a" strokeOpacity="0.35" strokeWidth="1" />
-      <path
-        d="M196 156 V34 H316 M196 34 L158 50 M196 54 L250 34 M288 34 V74"
-        fill="none"
-        stroke="#f0c75a"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <rect x="278" y="74" width="20" height="12" rx="2" fill="#f0c75a" />
+      <rect width="360" height="156" fill="url(#secUjenziSky)" />
+      <circle cx="64" cy="40" r="62" fill="url(#secUjenziGlow)" />
+
+      {/* Building frame under construction: slabs and columns */}
+      <g fill="#12325f" stroke="#8fb6ea" strokeOpacity="0.4" strokeWidth="1">
+        <rect x="196" y="56" width="112" height="78" />
+        <rect x="140" y="86" width="60" height="48" />
+      </g>
+      {/* Scaffold lattice on the annex */}
+      <g stroke="#7fb0f5" strokeOpacity="0.4" strokeWidth="1">
+        <path d="M140 98 L200 122 M200 98 L140 122" />
+      </g>
+      <g stroke="#9dc4f7" strokeOpacity="0.34" strokeWidth="1">
+        <line x1="196" y1="82" x2="308" y2="82" />
+        <line x1="196" y1="108" x2="308" y2="108" />
+        <line x1="224" y1="56" x2="224" y2="134" />
+        <line x1="252" y1="56" x2="252" y2="134" />
+        <line x1="280" y1="56" x2="280" y2="134" />
+      </g>
+      <g fill="#fdf0cd" fillOpacity="0.5">
+        <rect x="230" y="88" width="10" height="10" />
+        <rect x="258" y="62" width="10" height="10" />
+      </g>
+      {/* Diagonal bracing — this is a structure under construction, not a facade */}
+      <g stroke="#f4c84a" strokeOpacity="0.35" strokeWidth="1">
+        <path d="M224 82 L280 108 M280 82 L224 108" />
+        <path d="M224 108 L252 134 M252 108 L224 134" />
+        <path d="M252 56 L280 82 M280 56 L252 82" />
+      </g>
+      {/* Delivered materials on the plot */}
+      <g fill="#f4c84a" fillOpacity="0.55">
+        <rect x="52" y="118" width="56" height="5" rx="1" />
+        <rect x="44" y="126" width="64" height="5" rx="1" />
+        <rect x="58" y="110" width="44" height="5" rx="1" />
+      </g>
+      <rect x="196" y="56" width="112" height="2.4" fill="#d4a017" />
+
+      {/* Tower crane */}
+      <g stroke="#f4c84a" strokeWidth="2.2" strokeLinecap="round" fill="none">
+        <path d="M96 134 V28" />
+        <path d="M40 34 H120" />
+        <path d="M96 28 L120 34 M96 28 L72 34" strokeOpacity="0.6" />
+        <path d="M40 34 V58" strokeOpacity="0.85" />
+      </g>
+      <rect x="34" y="58" width="12" height="10" rx="1.5" fill="#f4c84a" fillOpacity="0.9" />
+      <path d="M96 46 L104 46 L104 52 L96 52 Z" fill="#f4c84a" fillOpacity="0.8" />
+
+      {/* Ground line + scaffold details */}
+      <rect x="0" y="134" width="360" height="22" fill="#071630" fillOpacity="0.9" />
+      <g stroke="#d4a017" strokeOpacity="0.4" strokeWidth="1.4">
+        <line x1="140" y1="134" x2="176" y2="134" />
+        <line x1="196" y1="134" x2="308" y2="134" />
+      </g>
     </svg>
   );
 }

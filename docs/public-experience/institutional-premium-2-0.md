@@ -110,6 +110,31 @@ no static replacement content was added.
 Governance & Trust, Access, Legal) and `aria-labelledby` landmarks; official contact block
 (phone, email, Dar es Salaam, WhatsApp) unchanged.
 
+## REFERENCE-APPEARANCE ALIGNMENT (`Beyu home page .png`)
+
+The reference the institution supplied is a photographic composite. It is used here as
+**art direction for the imagery only** — the page itself remains semantic HTML with
+inline SVG, never an image of a page, and no screenshot is embedded anywhere.
+
+| Reference element | How it is realised in code |
+| --- | --- |
+| Glowing blue globe with a large ivory BEYU medallion and gold orbit arcs | `HeroEcosystemGlobe`: lit sphere (`#4a9ae8 → #061430`), radial atmosphere, ivory disc with gold rim and navy `BEYU` / gold `ECOSYSTEM`, gold great-circle rings, sparse sparkle field |
+| Four Sector OS pills on the orbit arcs | Four bordered cards with circular gold icon badges, joined to the sphere by gold filaments |
+| Africa highlighted, Tanzania as the origin | Continental silhouette inside the sphere, gold Tanzania node + halo, `TANZANIA · EAST AFRICA` caption (this is the institutional differentiator the reference does not carry) |
+| Photographic hospital / finance / farm / construction thumbnails | Four drawn scenes: hospital campus with cross signage and palms; finance-district skyline with ledger columns and growth curve; cultivated rows with acacia and tractor; tower crane over a braced frame with delivered materials |
+| Glass headquarters with palms | `AboutHeadquartersIllustration`: curtain-wall mullions, gold cornice, canopy, landscaped palms, flag mast |
+| Savanna sunset for “Our Institutional Vision” | `VisionSavannaArtwork`: acacia silhouette over a warm horizon behind the copy scrim |
+| Gold wave in the footer | `FooterWaveAccent` (unchanged) |
+
+Why illustrations rather than photographs: no licensed photography exists in the
+repository, and the brief forbids replacing official assets with generic stock imagery.
+Drawing the same subject matter keeps the reference's composition and warmth while
+staying dependency-free, sharp at every density listed in the responsive ladder, and
+consistent with the one illustration language used across the seven destination
+homepages. `REQUIRES HUMAN REVIEW`: if the institution licenses photographs for these
+four cards, they can be swapped in without touching layout — each banner sits in a
+fixed `360 / 156` frame.
+
 ## ARCHITECTURAL PRESERVATION
 
 - Constitutional chain wording unchanged: **Family Trust → BEYU Holding → Country Holdings → Sector Operating Companies**; BEYU OS is the control plane, never a holding company (`TESTED` by `constitutional-chain` assertions and the new schematic test).
