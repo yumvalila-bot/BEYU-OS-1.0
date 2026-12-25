@@ -82,22 +82,36 @@ git diff --stat 92cea2c9 HEAD -- sectors/health/backend   # empty
 git diff --stat 9db38a8  HEAD -- sectors/health/backend   # empty
 ```
 
-The failing step lints only `sectors/health/backend/src`, which no commit here touches. The previous
-run on this branch failed that job *earlier*, at “Initialize containers” — i.e. the job is unstable
-in this repository independently of this work. It is reported as **failing**, not explained away.
+The failing step lints only `sectors/health/backend/src`, which no commit here touches.
 
-**Local reproduction of the exact failing command (`RECORDED`):**
+### Root cause — diagnosed, and it is in `main`, not in this branch
 
-```bash
-cd sectors/health/backend && npm ci          # exit 0
-ESLINT_USE_FLAT_CONFIG=false ./node_modules/.bin/eslint "src/**/*.ts"   # exit 0, no output
-```
+The job's own log is unreadable from this environment (GitHub redirects job logs to
+`blob.core.windows.net`, which the sandbox cannot reach), so the failure was diagnosed from the
+check-run annotations API and from git history instead. **`RECORDED`:**
 
-The identical command that fails in CI passes locally on a clean install of the same lockfile, over
-the same byte-identical sources. The conclusion stated here is deliberately narrow: **the failure is
-not attributable to this branch's changes**, and its cause inside the CI job is **not diagnosed** —
-it is an environment/reproducibility issue in that job which predates this work and is outside this
-mandate. It should be tracked separately.
+| Step | Finding |
+|---|---|
+| `check-runs/159581222632/annotations` | 10 `failure` annotations, all `prettier/prettier` fixes in `sectors/health/backend/src/modules/cornea-bank/cornea-bank.ts` (lines 243, 295, 321–356, …) |
+| `git cat-file HEAD:sectors/health/backend/src/modules/cornea-bank/cornea-bank.ts` | **does not exist** in this branch |
+| `contents?ref=423eda0` (API) | **404** — absent from the pushed commit |
+| `contents?ref=main` (API) | **present** |
+| run `51613842523` event | **`pull_request`** — so `actions/checkout` uses the synthetic merge of this branch **into current `main`** |
+
+The mechanism: CI runs on `pull_request`, the runner therefore lints the **merge commit**
+(branch + `main`), and `main` gained `cornea-bank.ts` (merge `7c06843`, PR #158) which violates the
+backend's own `plugin:prettier/recommended` rule. Every open PR's health-backend job failed on it,
+including this one, for a file this branch does not contain.
+
+`main` has since fixed exactly this: `fab3a81` “fix(ci): clear main Cornea Bank lint findings” and
+`35b5d63` “chore: sync main and retain Cornea Bank lint fix”, merged as `1fa6bb8` (PR #163).
+
+**Correction to an earlier version of this document.** It stated that the failure was “not
+attributed and not diagnosed”, and offered a local reproduction (`eslint` exit 0) as evidence. That
+reproduction was run against *this branch's* backend tree, which does not contain the file — so it
+proved nothing about the CI failure. Both statements are corrected here: the failure is real, it is
+deterministic, it originates in `main`, and it is now fixed upstream of this branch. The honest
+summary is that the earlier local check was the wrong experiment.
 
 ### Second observation: an infrastructure flake on the docs-only commit
 
