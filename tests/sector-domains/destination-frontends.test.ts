@@ -506,7 +506,9 @@ describe("H. one application, one registry, one routing architecture", () => {
     // added. The head is named explicitly so a future migration still has to
     // update this test deliberately.
     // 0107 is Agriculture RLS hardening only; it adds no destination or host architecture.
-    expect(journal.entries.at(-1)?.tag).toBe("0107_agriculture_foundation_force_rls");
+    // 0108 is Enterprise Commerce/Distribution/Telecom (21 additive tables) — also no
+    // destination or frontend architecture, which the directory check below proves.
+    expect(journal.entries.at(-1)?.tag).toBe("0108_enterprise_commerce_distribution_telecom");
     expect(readdirSync(path.join(ROOT, "drizzle")).some((file) => /destination|frontend|sign-?in|host|subdomain/i.test(file) && file > "0074")).toBe(false);
   });
 

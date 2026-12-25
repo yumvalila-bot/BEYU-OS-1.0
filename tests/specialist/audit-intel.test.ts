@@ -888,6 +888,13 @@ describe("audit module — never mutates the ledger it inspects", () => {
       -- audit_log alone). Excluded by exact name so this guard still fails if
       -- the audit module itself ever defines a table.
         and table_name not in ('business_events', 'tax_events', 'event_status_history')
+      -- commerce_order_events (drizzle/0108, Enterprise Commerce) is the commerce
+      -- domain's own append-only order lifecycle ledger — an operational record
+      -- keyed to commerce_orders, guarded by its own no-DELETE trigger and tenant
+      -- RLS, and it writes nothing to audit_log (recordAudit still owns the audit
+      -- chain). Excluded by exact name so this guard still fails if the audit
+      -- module itself ever defines a table.
+        and table_name not in ('commerce_order_events')
       order by table_name
     `)).map((r) => r.table_name);
     // The ledger-domain tables: baseline + internal_event_receipts (Phase 8
