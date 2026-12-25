@@ -757,6 +757,13 @@
       "when": 1797338780695,
       "tag": "0107_agriculture_foundation_force_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 108,
+      "version": "7",
+      "when": 1798055000000,
+      "tag": "0108_enterprise_commerce_distribution_telecom",
+      "breakpoints": true
     }
   ]
 }

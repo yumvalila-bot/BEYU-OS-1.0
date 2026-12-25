@@ -400,7 +400,7 @@ jobs:
         # approval, NOT a certification, and it authorizes nothing.
         run: npm run verify:scg
 
-      - name: Apply canonical root migrations 0000-0107
+      - name: Apply canonical root migrations 0000-0108
         # scripts/migrate.ts is the only migration runner. It records every
         # applied version plus a sha256 checksum in beyu_migrations and prints a
         # schema drift fingerprint before and after. drizzle-kit push is never
@@ -410,7 +410,7 @@ jobs:
           set -euo pipefail
           npm run migrate 2>&1 | tee /tmp/root-migrate.log
 
-      - name: Verify migrations 0000-0107 are all recorded
+      - name: Verify migrations 0000-0108 are all recorded
         shell: bash
         run: |
           set -euo pipefail
@@ -1389,6 +1389,13 @@ jobs:
 
       - name: Migration integrity — includes 0046 release governance
         run: npx tsx scripts/migration/integrity.ts
+
+      # A3 — NOELIA skill registry integrity. DB-free, no network, no credentials.
+      # Fails when the catalogue drifts from the code: a duplicate skill code, a
+      # capability nobody registers, an out-of-order lifecycle, a completion with
+      # no evidence, or an evidence pointer whose file no longer exists.
+      - name: NOELIA skill registry integrity gate
+        run: npm run verify:skills
 
       - name: P3/P4 release governance tests (DB-free)
         run: npx vitest run tests/release/ tests/architecture/p3-release-governance.test.ts tests/architecture/p4-release-control.test.ts --reporter=verbose
