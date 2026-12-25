@@ -17,6 +17,10 @@ export class StartEncounterDto {
   department_id?: string;
 
   @IsOptional()
+  @IsUUID(4)
+  facility_id?: string;
+
+  @IsOptional()
   @IsIn(["ambulatory", "inpatient", "emergency", "teleconsult", "domiciliary"])
   kind?:
     "ambulatory" | "inpatient" | "emergency" | "teleconsult" | "domiciliary";

@@ -240,7 +240,11 @@ export function verifyHistory(record: TissueRecord): boolean {
 /** Deterministic, PHI-free tissue identifier. Sequence is caller-supplied. */
 export function makeTissueId(facilityCode: string, sequence: number): string {
   const base = `CB-${facilityCode.toUpperCase()}-${sequence.toString(36).toUpperCase().padStart(6, "0")}`;
-  const checksum = createHash("sha256").update(base).digest("hex").slice(0, 4).toUpperCase();
+  const checksum = createHash("sha256")
+    .update(base)
+    .digest("hex")
+    .slice(0, 4)
+    .toUpperCase();
   return `${base}-${checksum}`;
 }
 
@@ -292,7 +296,14 @@ export function recordConsent(
     ...record,
     consent: { recorded: true, recordedBy: actor.actorId, recordedAt: at },
   };
-  return appendEvent(withConsent, "CONSENT_RECORDED", "CONSENT", actor, at, detail);
+  return appendEvent(
+    withConsent,
+    "CONSENT_RECORDED",
+    "CONSENT",
+    actor,
+    at,
+    detail,
+  );
 }
 
 export function recordScreen(
@@ -318,16 +329,26 @@ export function recordScreen(
   }
   const next: TissueRecord = {
     ...record,
-    screens: [...record.screens, { screen, result, recordedBy: actor.actorId, recordedAt: at }],
+    screens: [
+      ...record.screens,
+      { screen, result, recordedBy: actor.actorId, recordedAt: at },
+    ],
   };
-  return appendEvent(next, "SCREEN_RECORDED", "CONSENT", actor, at, { screen, result });
+  return appendEvent(next, "SCREEN_RECORDED", "CONSENT", actor, at, {
+    screen,
+    result,
+  });
 }
 
 /**
  * Advance CONSENT -> ELIGIBILITY. Fail-closed: consent must be recorded and
  * every required screen must be present. Any reactive screen quarantines.
  */
-export function assessEligibility(record: TissueRecord, actor: Actor, at: string): TissueRecord {
+export function assessEligibility(
+  record: TissueRecord,
+  actor: Actor,
+  at: string,
+): TissueRecord {
   assertTenant(record, actor);
   assertNotTerminal(record);
   if (record.status !== "CONSENT") {
@@ -337,7 +358,10 @@ export function assessEligibility(record: TissueRecord, actor: Actor, at: string
     );
   }
   if (!record.consent?.recorded) {
-    throw new CorneaBankError("CONSENT_REQUIRED", "Consent must be recorded before eligibility.");
+    throw new CorneaBankError(
+      "CONSENT_REQUIRED",
+      "Consent must be recorded before eligibility.",
+    );
   }
   const missing = REQUIRED_SCREENS.filter(
     (s) => !record.screens.some((r) => r.screen === s),
@@ -349,11 +373,25 @@ export function assessEligibility(record: TissueRecord, actor: Actor, at: string
     );
   }
   if (record.screens.some((r) => r.result !== "NEGATIVE")) {
-    return appendEvent(record, "ELIGIBILITY_REJECTED_REACTIVE_SCREEN", "QUARANTINED", actor, at, {
-      reason: "reactive_or_indeterminate_screen",
-    });
+    return appendEvent(
+      record,
+      "ELIGIBILITY_REJECTED_REACTIVE_SCREEN",
+      "QUARANTINED",
+      actor,
+      at,
+      {
+        reason: "reactive_or_indeterminate_screen",
+      },
+    );
   }
-  return appendEvent(record, "ELIGIBILITY_ASSESSED", "ELIGIBILITY", actor, at, {});
+  return appendEvent(
+    record,
+    "ELIGIBILITY_ASSESSED",
+    "ELIGIBILITY",
+    actor,
+    at,
+    {},
+  );
 }
 
 function advance(
@@ -379,8 +417,19 @@ function advance(
 export const authorizeRetrieval = (r: TissueRecord, a: Actor, at: string) =>
   advance(r, a, at, "ELIGIBILITY", "RETRIEVAL", "RETRIEVAL_AUTHORIZED");
 
-export function completeProcessing(record: TissueRecord, actor: Actor, at: string): TissueRecord {
-  const next = advance(record, actor, at, "RETRIEVAL", "PROCESSING", "PROCESSING_COMPLETED");
+export function completeProcessing(
+  record: TissueRecord,
+  actor: Actor,
+  at: string,
+): TissueRecord {
+  const next = advance(
+    record,
+    actor,
+    at,
+    "RETRIEVAL",
+    "PROCESSING",
+    "PROCESSING_COMPLETED",
+  );
   return { ...next, processingBy: actor.actorId };
 }
 
@@ -391,7 +440,10 @@ export function storeTissue(
   storageLocation: string,
 ): TissueRecord {
   if (!storageLocation) {
-    throw new CorneaBankError("INVALID_TRANSITION", "storageLocation is required.");
+    throw new CorneaBankError(
+      "INVALID_TRANSITION",
+      "storageLocation is required.",
+    );
   }
   const next = advance(
     record,
@@ -429,7 +481,11 @@ export function requestRelease(
  * automated/AI actors, unauthorized roles, and reviewers who processed or
  * requested the tissue are all rejected.
  */
-export function releaseTissue(record: TissueRecord, actor: Actor, at: string): TissueRecord {
+export function releaseTissue(
+  record: TissueRecord,
+  actor: Actor,
+  at: string,
+): TissueRecord {
   assertTenant(record, actor);
   assertNotTerminal(record);
   if (isSystemOrAiActor(actor)) {
@@ -450,7 +506,10 @@ export function releaseTissue(record: TissueRecord, actor: Actor, at: string): T
       `Role ${actor.role} may not release tissue.`,
     );
   }
-  if (actor.actorId === record.processingBy || actor.actorId === record.requestingBy) {
+  if (
+    actor.actorId === record.processingBy ||
+    actor.actorId === record.requestingBy
+  ) {
     throw new CorneaBankError(
       "RELEASE_REQUIRES_INDEPENDENT_HUMAN",
       "Release reviewer must be independent of the processing and requesting actors.",
@@ -460,11 +519,25 @@ export function releaseTissue(record: TissueRecord, actor: Actor, at: string): T
   return { ...next, releasedBy: actor.actorId };
 }
 
-export const allocateTissue = (r: TissueRecord, a: Actor, at: string, recipientRef: string) =>
-  advance(r, a, at, "RELEASE", "ALLOCATION", "TISSUE_ALLOCATED", { recipientRef });
+export const allocateTissue = (
+  r: TissueRecord,
+  a: Actor,
+  at: string,
+  recipientRef: string,
+) =>
+  advance(r, a, at, "RELEASE", "ALLOCATION", "TISSUE_ALLOCATED", {
+    recipientRef,
+  });
 
 export const recordTransplantation = (r: TissueRecord, a: Actor, at: string) =>
-  advance(r, a, at, "ALLOCATION", "TRANSPLANTATION", "TRANSPLANTATION_RECORDED");
+  advance(
+    r,
+    a,
+    at,
+    "ALLOCATION",
+    "TRANSPLANTATION",
+    "TRANSPLANTATION_RECORDED",
+  );
 
 export const recordFollowUp = (r: TissueRecord, a: Actor, at: string) =>
   advance(r, a, at, "TRANSPLANTATION", "FOLLOW_UP", "FOLLOW_UP_RECORDED");
@@ -478,13 +551,23 @@ export function quarantine(
 ): TissueRecord {
   assertTenant(record, actor);
   assertNotTerminal(record);
-  if (!reason) throw new CorneaBankError("INVALID_TRANSITION", "Quarantine requires a reason.");
-  return appendEvent(record, "TISSUE_QUARANTINED", "QUARANTINED", actor, at, { reason });
+  if (!reason)
+    throw new CorneaBankError(
+      "INVALID_TRANSITION",
+      "Quarantine requires a reason.",
+    );
+  return appendEvent(record, "TISSUE_QUARANTINED", "QUARANTINED", actor, at, {
+    reason,
+  });
 }
 
 /** Temperature excursion always quarantines — enforced, not advisory. */
-export const recordTemperatureExcursion = (r: TissueRecord, a: Actor, at: string, detail: Record<string, unknown>) =>
-  quarantine(r, a, at, "temperature_excursion");
+export const recordTemperatureExcursion = (
+  r: TissueRecord,
+  a: Actor,
+  at: string,
+  _detail: Record<string, unknown>,
+) => quarantine(r, a, at, "temperature_excursion");
 
 /** Recall: quarantine every non-terminal tissue matching a donor reference. */
 export function recallByDonor(
@@ -500,7 +583,12 @@ export function recallByDonor(
   );
 }
 
-export function rejectTissue(record: TissueRecord, actor: Actor, at: string, reason: string): TissueRecord {
+export function rejectTissue(
+  record: TissueRecord,
+  actor: Actor,
+  at: string,
+  reason: string,
+): TissueRecord {
   assertTenant(record, actor);
   assertNotTerminal(record);
   if (record.status === "QUARANTINED" || record.status === "RELEASE") {
@@ -509,8 +597,14 @@ export function rejectTissue(record: TissueRecord, actor: Actor, at: string, rea
       `Tissue in ${record.status} cannot be rejected; quarantine or disposal paths apply.`,
     );
   }
-  if (!reason) throw new CorneaBankError("INVALID_TRANSITION", "Rejection requires a reason.");
-  return appendEvent(record, "TISSUE_REJECTED", "REJECTED", actor, at, { reason });
+  if (!reason)
+    throw new CorneaBankError(
+      "INVALID_TRANSITION",
+      "Rejection requires a reason.",
+    );
+  return appendEvent(record, "TISSUE_REJECTED", "REJECTED", actor, at, {
+    reason,
+  });
 }
 
 export function disposeTissue(
@@ -533,6 +627,12 @@ export function disposeTissue(
       `Disposal requires QUARANTINED or REJECTED, got ${record.status}.`,
     );
   }
-  if (!reason) throw new CorneaBankError("INVALID_TRANSITION", "Disposal requires a reason.");
-  return appendEvent(record, "TISSUE_DISPOSED", "DISPOSED", actor, at, { reason });
+  if (!reason)
+    throw new CorneaBankError(
+      "INVALID_TRANSITION",
+      "Disposal requires a reason.",
+    );
+  return appendEvent(record, "TISSUE_DISPOSED", "DISPOSED", actor, at, {
+    reason,
+  });
 }
