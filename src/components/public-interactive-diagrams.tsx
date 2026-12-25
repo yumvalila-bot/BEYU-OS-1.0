@@ -341,7 +341,18 @@ export function ConstitutionalChainSchematic() {
  */
 export function HiveGovernanceSchematic() {
   return (
-    <div className="beyu-hive-diagram-wrap">
+    <div
+      className="beyu-hive-diagram-wrap"
+      /*
+       * Below 767px this wrapper is the diagram's own horizontal scroll
+       * container (the alternative was shrinking 10px labels to ~5px). A
+       * scrollable region must be reachable by keyboard, so it carries an
+       * explicit tab stop and a group name — axe `scrollable-region-focusable`.
+       */
+      tabIndex={0}
+      role="group"
+      aria-label="Governance schematic, scroll horizontally to reach every gate"
+    >
       <svg
         viewBox="0 0 600 320"
         className="beyu-hive-svg"
@@ -438,7 +449,12 @@ export function HiveGovernanceSchematic() {
  */
 export function EcosystemTopologySchematic() {
   return (
-    <div className="beyu-topology-wrap">
+    <div
+      className="beyu-topology-wrap"
+      tabIndex={0}
+      role="group"
+      aria-label="Ecosystem topology, scroll horizontally to reach every destination"
+    >
       <svg
         viewBox="0 0 760 330"
         className="beyu-topology-svg"

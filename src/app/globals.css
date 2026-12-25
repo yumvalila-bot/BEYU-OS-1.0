@@ -4569,6 +4569,12 @@ a.beyu-dest-directory-card:hover {
     min-width: 620px;
     max-width: none;
   }
+  /* The scroll containers are keyboard reachable, so the focus ring must show. */
+  .beyu-home-shell .beyu-topology-wrap:focus-visible,
+  .beyu-home-shell .beyu-hive-diagram-wrap:focus-visible {
+    outline: 2px solid var(--home-gold);
+    outline-offset: 3px;
+  }
   .beyu-home-shell .beyu-topbar-inner {
     min-height: 72px;
   }

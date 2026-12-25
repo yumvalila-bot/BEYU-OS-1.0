@@ -170,8 +170,11 @@ The browser gate that could not run locally did run in CI and found two real def
 | --- | --- | --- |
 | Inactive ecosystem pill boundary | `rgba(238,244,252,0.28)` over `#071535` = **2.35:1** (floor is 3:1) — the premium layer had lowered the documented 0.4 value | restored to `0.4` → composite `#636e85` = **3.51:1**; pinned by a guard test |
 | Sign In containment at 320 px | right edge **341.875 px** (limit 320) — the premium layer's taller bar, 20 px gap and 22 px brand outranked the legacy `<=400px` rules | compact values restated inside the layer at `<=600px` and `<=400px`; pinned by a guard test |
+| `scrollable-region-focusable` (axe, serious) | second run: `.beyu-topology-wrap` / `.beyu-hive-diagram-wrap` became horizontal scroll containers below 767 px without a keyboard entry point | both wrappers now carry `tabIndex={0}`, `role="group"`, a scroll hint and a visible `:focus-visible` ring; pinned by a guard test |
 
-No axe violation was reported: all eight WCAG sweeps passed before and after.
+Runs after each fix: `51767370788` → 65 passed / 9 failed; next run → 73 passed / 1 failed
+(the axe `scrollable-region-focusable` finding above); the confirmation run follows the
+`scrollable-region-focusable` fix.
 
 ## ACCESSIBILITY RESULTS
 

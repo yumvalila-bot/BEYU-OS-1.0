@@ -188,6 +188,15 @@ describe("Institutional Premium 2.0 — browser-gate regressions", () => {
     expect(css).not.toContain("rgba(238, 244, 252, 0.28)");
   });
 
+  it("keeps the mobile scrollable diagram regions keyboard reachable", () => {
+    // Axe `scrollable-region-focusable`: the wrappers become horizontal scroll
+    // containers below 767px, so each one needs a tab stop and a group name.
+    expect(diagrams).toMatch(/className="beyu-topology-wrap"[\s\S]{0,400}?tabIndex=\{0\}/);
+    expect(diagrams).toMatch(/className="beyu-hive-diagram-wrap"[\s\S]{0,700}?tabIndex=\{0\}/);
+    expect(diagrams).toContain('role="group"');
+    expect(css).toContain(".beyu-home-shell .beyu-topology-wrap:focus-visible");
+  });
+
   it("restates the compact chrome so Sign In stays inside a 320px viewport", () => {
     expect(css).toMatch(
       /@media \(max-width: 600px\) \{\s*\.beyu-home-shell \.beyu-topbar-inner \{\s*min-height: 68px;\s*gap: 10px;/,
