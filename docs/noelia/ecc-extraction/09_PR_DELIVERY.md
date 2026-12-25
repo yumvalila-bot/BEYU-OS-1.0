@@ -116,7 +116,7 @@ summary is that the earlier local check was the wrong experiment.
 ### Retry result
 
 Pushing a documentation commit re-created the PR merge ref against the fixed `main`. Run
-**`51762992813`** (head `3ee090d`):
+**`51763768544`** (head `200829b`, PR merge ref against `main` `1fa6bb8`):
 
 ```
 success :: Health OS backend — real PostgreSQL gate
@@ -127,10 +127,12 @@ success :: Committed secret scan
 success :: Production dependency audit ×3
 ```
 
-The Health OS backend job that had failed twice now passes, which confirms the diagnosis: the fault
-was `main`'s formatting, not this branch. The root PostgreSQL gate was **success** on the preceding
-run `51613842523`; on the final run it was still executing the browser suites when this document was
-committed, so its status is recorded as **in progress / PENDING** rather than claimed green.
+The Health OS backend job that had failed twice now passes with **no change to this branch's code**,
+which confirms the diagnosis: the fault was `main`'s formatting, not this branch. The root
+PostgreSQL gate was **success** on run `51613842523` over the same code; on the final run it was
+still executing the browser and responsive suites when this document was committed, so it is
+recorded as **PENDING** rather than claimed green. (A prior retry, `51762992813`, showed the same
+two green results and was cancelled by the following push — recorded for completeness.)
 
 ### Second observation: an infrastructure flake on the docs-only commit
 
