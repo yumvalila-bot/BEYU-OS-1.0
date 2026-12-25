@@ -46,7 +46,12 @@ export class ClinicalSafetyGuard implements CanActivate {
     const req = ctx.switchToHttp().getRequest();
     const actor = this.tenantCtx.current();
     const body = req.body ?? {};
-    const facilityId = body.facilityId ?? actor?.facilityId ?? null;
+    const suppliedFacility = body.facility_id ?? body.facilityId;
+    if (suppliedFacility && suppliedFacility !== actor?.facilityId)
+      throw new ForbiddenException(
+        "Facility mismatch or unverified facility context",
+      );
+    const facilityId = actor?.facilityId ?? null;
     const handler = ctx.getHandler();
     const controller = ctx.getClass();
     const action = `${controller.name}.${handler.name}`;
@@ -100,14 +105,18 @@ export class ClinicalSafetyGuard implements CanActivate {
         });
         break;
       case "ophthalmology":
-        result = await this.gates.ophthalmologyDispense({
-          ...gateInput("optical_dispense"),
-          prescriptionValid: body.prescriptionValid !== false,
-          practitionerScopeOk: body.practitionerScopeAuthorized !== false,
-          deviceLinked: body.deviceLinked !== false,
-          deviceTraceability: body.deviceTraceable !== false,
-          dispensingVerified: body.dispensingVerified !== false,
-        });
+        result =
+          handler.name === "sign"
+            ? await this.gates.ophthalmologySign(gateInput("optical_sign"))
+            : await this.gates.ophthalmologyDispense({
+                ...gateInput("optical_dispense"),
+                prescriptionValid: body.prescriptionValid === true,
+                // Scope is verified by HCM inside the gate; an explicit false still denies.
+                practitionerScopeOk: body.practitionerScopeAuthorized !== false,
+                deviceLinked: body.deviceLinked === true,
+                deviceTraceability: body.deviceTraceable === true,
+                dispensingVerified: body.dispensingVerified === true,
+              });
         break;
       case "dialysis":
         result = await this.gates.dialysisTreatment({
