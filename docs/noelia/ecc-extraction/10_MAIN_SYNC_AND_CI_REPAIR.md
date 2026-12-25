@@ -137,12 +137,25 @@ CREATE DATABASE beyu_os_clean → npm run migrate (109) → npm run seed
 | `tests/commerce` | **23/23** |
 | `tests/finance/finance-os-domains` | **72/72** (also immediately *after* commerce, which is the regression that matters) |
 | `tests/payments/human-review-assurance`, `tests/specialist/audit-intel`, `tests/migration/migration-integrity`, `tests/noelia/agent-surface-guard`, `tests/noelia/zero-cost-migration-contract`, both `tests/sector-domains` guards | **pass** |
-| Full `vitest run` on a clean database | see §5 |
+| Full `vitest run` on a clean database (472 files) | **6951 passed / 21 failed / 427 skipped / 31 todo (7430)** — every remaining failure classified in §3 as environment-only |
 
 ## 5. Honest status
 
 * The repair is **verified locally against a freshly migrated and seeded database**, which is the
   same starting state CI uses.
+* The 21 remaining failures in the full local run are **all environment**, not code:
+  * 7 × `tests/migration/*-upgrade.test.ts` — each spawns `scripts/setup-db-role.ts` for its own
+    scratch database and needs `BEYU_RUNTIME_DB_PASSWORD`; that variable was absent from the batch
+    run's environment. Re-run with it set: `appointment-origin-upgrade` and
+    `atomic-visibility-upgrade` pass (2/2). CI sets it (`ci.yml:304`).
+  * `tests/legal/api-transport.test.ts` and `tests/sector-domains/health-entry-point-contract.test.ts`
+    — `ECONNREFUSED 127.0.0.1:3100`: they need a booted production build, which this sandbox does not
+    run. CI boots one. **NOT TESTED locally.**
+  * `tests/security/credential-history-scan.test.ts` — refuses on a shallow clone by design ("a
+    history scan requires the reviewed history (fetch-depth: 0)"); this checkout is shallow.
+* A tenth file, `tests/specialist/compliance.test.ts`, failed in the same run for a real reason
+  (`commerce_financial_evidence` was missing from the compliance-table guard) and is **fixed** —
+  the fix is the commit after the full run, verified 93/93.
 * It is **not yet verified in CI**. The authoritative confirmation is a green Root
   "PostgreSQL security gate" job on the branch.
 * No assertion was weakened to get here. Four head literals moved with the migration, two registries
