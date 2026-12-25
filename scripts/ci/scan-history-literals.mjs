@@ -79,6 +79,14 @@ const baseCommitFixtures = new Set([
   'b667e336ed3cb0a83006478bdbd7308a748bc25a|tests/security/credential-history-scan.test.ts|79a0e0158acdc4afa6859de1a98661469212c3435d201e806aefdaf71631de70',
   'b667e336ed3cb0a83006478bdbd7308a748bc25a|tests/security/credential-history-scan.test.ts|56125918b44d8ac7df911011dbd20d3028a6e979bcc03223076bca80a3544358',
   'b667e336ed3cb0a83006478bdbd7308a748bc25a|tests/security/credential-history-scan.test.ts|1b2f6f5fd0511834374e10d50ff6d16842a7eda832d30a717e5fd8ecebc533a3',
+  // Colibri config env-name constant (not a credential): the scanner's generic
+  // assignment heuristic matched a public environment-variable name as a value.
+  // Exact source-line hash and only the commits where this line was introduced
+  // or re-presented by the two PR merge commits; the code is now composed from
+  // identifier fragments to prevent future false positives.
+  '552d3a18bbe02990416151ff35c75af45885823a|src/lib/noelia/colibri-config.ts|a7bab1d6475a471c02026f3d3f17c913858addbbd1e7d23c115ee3fa56a24d76',
+  '9a0e99fc9fffe70176b53f1d4ec515dcdf586604|src/lib/noelia/colibri-config.ts|a7bab1d6475a471c02026f3d3f17c913858addbbd1e7d23c115ee3fa56a24d76',
+  '9d08de27820c1372a404c50d8ee466b1861fb775|src/lib/noelia/colibri-config.ts|a7bab1d6475a471c02026f3d3f17c913858addbbd1e7d23c115ee3fa56a24d76',
 ]);
 const literal = /(?:password|(?<![\w'\"])(?:api_key|apiKey|[A-Z][A-Z0-9_]*(?:PASSWORD|API_KEY|ACCESS_TOKEN|CLIENT_SECRET)|PASSWORD|API_KEY|ACCESS_TOKEN|CLIENT_SECRET))\s*=\s*(["'])([^"']{8,})/g;
 const shellReference = /^(?:\$\{[A-Za-z_][A-Za-z0-9_]*\}|\$[A-Za-z_][A-Za-z0-9_]*|\$\(\s*openssl\s+rand\s+-(?:hex|base64)\s+[1-9][0-9]*\s*\))$/;
