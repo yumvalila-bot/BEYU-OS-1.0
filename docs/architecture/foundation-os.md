@@ -52,7 +52,27 @@ Named grants only (A-06-1). Foundation permissions are **not** granted via `Obje
 
 HTTP: GET requires the domain read capability; POST/PATCH/DELETE require the domain manage capability.
 
-Canonical Foundation identity (BEYU OS, not a second identity system):
+### 2.1 Family Office oversight boundary
+
+The Family Office's read-only Foundation grants support its Foundation oversight remit and
+coordination; they do not confer a right to direct the Foundation or decide its charitable matters.
+The current grant list is not a blanket entitlement to every Foundation record. Each request must
+still pass the named permission, resolved principal, tenant/entity scope, classification, purpose
+limitation and applicable confidentiality / agreement checks. Do not expand the Family Office role's
+Foundation permissions in this documentation change.
+
+The Family Office may receive agreed governance, financial-stewardship and impact reports; raise a
+documented concern; request an authorized review; and escalate a suspected breach to the Foundation's
+own governing body or the competent regulator where legally required. It may not approve, veto or
+select grants; direct programmes; appoint or remove Foundation governors; use Foundation assets;
+or override the Foundation governing body's independent judgment.
+
+The Foundation governing body retains its duties to the Foundation's charitable purposes and
+applicable law. A Family Office request is not a Foundation instruction. Any shared service,
+data disclosure, funding or related-party arrangement requires its own written agreement, conflict
+controls, independent approval where required, and separate accounting.
+
+## 3. Canonical Foundation identity (BEYU OS, not a second identity system)
 
 | Principal | Tenant | Entity | Foundation write |
 | --- | --- | --- | --- |
@@ -66,7 +86,7 @@ Canonical Foundation identity (BEYU OS, not a second identity system):
 
 Web: `/os/foundation` is a BEYU kernel module (`foundation:registry.read`), listed in OS nav. It is **not** a federated launcher OS. `tests/authorization/os-authorization.test.ts` remains the BEYU+HEALTH launcher contract.
 
-## 2.1 Row Level Security
+## 3.1 Row Level Security
 
 Every BEYU Foundation operations substrate is RLS-bound. The policy is identical on all 40
 tables and is the **canonical kernel primitive**, not a Foundation-specific one:
@@ -118,12 +138,12 @@ Post-0069 measurement (same probe, same role): foreign and empty contexts return
 **0** rows; the owner context still returns 3.
 
 The executable proof is `tests/security/foundation-rls-isolation.test.ts`, which
-asserts the structural coverage of all 40 substrates *and* the behavioural
+asserts the structural coverage of all 40 substrates **and** the behavioural
 isolation (cross-tenant read, cross-tenant insert under `WITH CHECK`, cross-tenant
 update, cross-tenant delete, join traversal, and `SET LOCAL` non-leakage across
 transactions). Reverting the policy makes 11 of its 12 assertions fail.
 
-## 3. Finance boundary
+## 4. Finance boundary
 
 ```
 Grant awarded
@@ -143,7 +163,7 @@ Structure simulation (`project()`) persists NOTHING. It is a read-side SIMULATIO
 
 Interop: `DOM-FOUNDATION` is PARTIAL. Connectivity edge `FOUNDATION → FINANCE` is EVENT. Failure mode `DATA_NOT_AVAILABLE`. Continuity: no sector-side financial truth.
 
-## 4. Data model (unique keys)
+## 5. Data model (unique keys)
 
 | Table | Unique |
 | --- | --- |
@@ -158,7 +178,7 @@ Interop: `DOM-FOUNDATION` is PARTIAL. Connectivity edge `FOUNDATION → FINANCE`
 
 Default timezone `Africa/Dar_es_Salaam`, default country `TZ`. Tenant isolation is RLS plus application `tenantId` predicates. Tables without `(tenant_id, ...)` uniques scope through their `foundation_id → foundations.tenant_id` ancestry.
 
-## 5. API
+## 6. API
 
 Base: `/api/v1/foundation/*`. Guarded (`src/lib/api-guard.ts` + `src/lib/api.ts`) with named foundation capabilities.
 
@@ -174,7 +194,7 @@ Actor mapping (`foundationActor`): `principal.userId` / `tenantId` / `traceId` /
 
 Interop IDs: `/^[A-Za-z0-9_-]{8,128}$/` for `traceId` / `globalUserId` / `principalId` / `messageId`.
 
-## 6. Noelia / HIVE
+## 7. Noelia / HIVE
 
 - Tools: `foundation.registry.summary`, `foundation.compliance.summary`, `foundation.grants.summary`, `foundation.funds.summary`, `foundation.formation.summary` + structure simulate
 - Permission: matching `foundation:<domain>.read` (simulate: `foundation:structure.simulate`)
@@ -183,14 +203,14 @@ Interop IDs: `/^[A-Za-z0-9_-]{8,128}$/` for `traceId` / `globalUserId` / `princi
 - Noelia does **not** gain a `"FOUNDATION"` engine identity
 - Noelia cannot post, fund, disburse, or accept risk
 
-## 7. Clients
+## 8. Clients
 
 | Surface | How |
 | --- | --- |
 | Web | `src/app/os/foundation/page.tsx` + 12 capability-guarded subpages (SSR, `requireAccess`, tenant context) |
 | Phone / tablet / desktop Flutter | `FoundationOSScreen` (Card/module). Reached from BEYU OS modules and from `OSCode.foundation` in the OS shell. Not a federated launcher OS. |
 
-## 8. Tests
+## 9. Tests
 
 - `tests/security/foundation-rls-isolation.test.ts` — runtime-role RLS: structural coverage of all 40 Foundation substrates, plus cross-tenant read / insert / update / delete, join traversal, `SET LOCAL` non-leakage (12)
 - `tests/foundation/engines.test.ts` — lifecycle, formation, jurisdiction, deadline, escalation, i18n, evidence, simulator (27)
@@ -200,11 +220,11 @@ Interop IDs: `/^[A-Za-z0-9_-]{8,128}$/` for `traceId` / `globalUserId` / `princi
 - `tests/foundation/http.test.ts` — transport, RBAC matrix, wrong-tenant denial, forgery attempts, UI parity (18; requires a running server)
 - Merge-hardening: bootstrap enrollment suites restore the seeded admin in `afterAll`; specialist migration-count pins attribute both `0034_agriculture_os` and `0035_foundation_os`
 
-## 9. Operations
+## 10. Operations
 
 Outage containment is paper + queue. Never unlock CAP_POSTING to "recover" grants or disbursements.
 
-## 10. Explicit non-goals
+## 11. Explicit non-goals
 
 - No competing ledger, GlobalUserID, HCM master, or Noelia identity
 - No `authorizeCapitalRequestGovernance` / posting-engine calls from foundation code
