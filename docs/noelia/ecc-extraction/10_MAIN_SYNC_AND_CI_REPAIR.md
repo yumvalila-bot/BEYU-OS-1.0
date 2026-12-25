@@ -189,3 +189,8 @@ CREATE DATABASE beyu_os_clean → npm run migrate (109) → npm run seed
   gained entries the code already had, one leak was closed, and one foreign key was classified as
   financial truth so the reset refuses rather than detaches.
 * No dependency, schema change, migration, secret, deploy or production action was involved.
+* Run `51863192848` (head `757e217`) failed its Root job at **"Initialize containers"** — the
+  PostgreSQL service container did not start. That is the same infrastructure flake this repository
+  showed earlier (run `51592765180` failed the identically-named step): no test ran, so it is not
+  evidence about the code either way. GitHub refused to re-run that attempt ("cannot be rerun"), so
+  the next commit re-triggers a fresh run.
