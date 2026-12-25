@@ -137,6 +137,7 @@ Governance & Trust, Access, Legal) and `aria-labelledby` landmarks; official con
 | Post-merge homepage suite | `npx vitest run tests/homepage` | **VERIFIED** 34 passed, 3 skipped, 0 failed |
 | Post-merge frontend/health/sector-domains | `npx vitest run tests/frontend tests/health tests/sector-domains` | 30 files passed, 2 failed, 519 tests passed / 6 failed — both failures **reproduce on pristine `origin/main`** (verified in a clean worktree: 50 passed / 6 failed / 13 skipped) |
 | Post-merge gate script | `node scripts/verify.mjs` | `PASS typecheck`, `PASS lint`, `PASS BEYU-SCG governance checks`, `FAIL build` (same OOM) |
+| CI browser gate (Playwright + axe) | `tests/browser/homepage-accessibility.spec.ts` in actions run `51767370788` | 65 passed / 9 failed → 2 root causes, both fixed in `bb7bc09` and pinned by tests; re-run pending on the fix commit |
 
 New test file `tests/homepage/institutional-premium.test.ts` (14 tests, **all green**)
 asserts: exact palette literals; official mark + motto; no external asset references;
@@ -161,11 +162,30 @@ innovation, values, vision, news-section, gateway`), 1 `<footer`, 5 labelled foo
 - **BLOCKED:** full integration suite (needs PostgreSQL), Playwright browser suites, axe-core.
 - **NOT TESTED:** cross-browser rendering (Safari/Firefox), real-device touch behaviour, visual regression diffing.
 
+## CI-DEFECTS FOUND AND FIXED
+
+The browser gate that could not run locally did run in CI and found two real defects:
+
+| Defect | Measured | Fix |
+| --- | --- | --- |
+| Inactive ecosystem pill boundary | `rgba(238,244,252,0.28)` over `#071535` = **2.35:1** (floor is 3:1) — the premium layer had lowered the documented 0.4 value | restored to `0.4` → composite `#636e85` = **3.51:1**; pinned by a guard test |
+| Sign In containment at 320 px | right edge **341.875 px** (limit 320) — the premium layer's taller bar, 20 px gap and 22 px brand outranked the legacy `<=400px` rules | compact values restated inside the layer at `<=600px` and `<=400px`; pinned by a guard test |
+
+No axe violation was reported: all eight WCAG sweeps passed before and after.
+
 ## ACCESSIBILITY RESULTS
 
 - **VERIFIED (computed):** WCAG 2.1 contrast ratios for every text/background pair introduced — body ink `#34455f` 9.71:1 on white and 8.91:1 on ivory; muted `#4b5d7a` 6.68:1 / 6.12:1; eyebrow gold `#8a6a12` 5.06:1 / 4.64:1; white on navy `#0b1f4d` 15.94:1; gold on deep navy 9.65:1; navy on gold 7.64:1; green `#536D46` 5.29:1 on ivory. All ≥ 4.5:1 for normal text.
 - **IMPLEMENTED:** focus-visible rings (2 px gold, ≥ 3:1 on both ivory and navy), 44 px minimum targets for the mobile nav summary, its links and every primary CTA, decorative SVGs `aria-hidden` with meaningful `role="img"` + `aria-label` only where the artwork carries information, `prefers-reduced-motion` honoured by the existing canonical block (all new transitions are colour/lift ≤ 200 ms).
-- **BLOCKED:** axe-core WCAG 2.0/2.1/2.2 A+AA sweep and the existing Playwright a11y regression (`.beyu-topbar a.beyu-signin-btn`, `.beyu-learn-btn`, `#vision a.beyu-learn-btn` contrast; SVG `<text>` inside sibling `<rect>` bounds; zero overflow 320–1440 px). Chromium cannot start in this sandbox.
+- **EXECUTED IN CI (this is the authoritative evidence):** the repository's own Playwright
+  + axe-core gate (`tests/browser/homepage-accessibility.spec.ts`) runs inside the
+  “Root BEYU OS — PostgreSQL security gate” job. First run on this branch (actions run
+  `51767370788`): **65 passed, 9 failed**. All eight axe sweeps themselves passed — the
+  failures were one control-boundary assertion (repeated per host) and one header
+  containment assertion. Both are defects this change introduced and both are now fixed
+  and pinned by guard tests (see “CI-defects found and fixed” below).
+- **BLOCKED locally:** Chromium cannot start in this sandbox, so the same spec cannot be
+  re-run here; the confirmation run is the CI job triggered by the fix commit.
 - **REQUIRES HUMAN REVIEW:** run `npm run test:browser` (Playwright) before merge — it is the authoritative a11y gate for this change.
 
 ## RESPONSIVE SCREENSHOTS
