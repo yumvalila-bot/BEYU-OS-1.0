@@ -56,12 +56,12 @@ Workflow: **BEYU OS CI — PostgreSQL-backed security gate** (run `51603479081`,
 
 | Job | Result |
 |---|---|
-| **P3 Release Governance — DB-free verification** (contains the new gate) | **success** — step 7 “NOELIA skill registry integrity gate” **success** |
+| **P3 Release Governance — DB-free verification** (contains the new gate) | **success** — step 7 “NOELIA skill registry integrity gate” **success** on both `51603479081` and `51762992813` |
 | Committed secret scan | success |
 | Production dependency audit ×3 | success |
 | Health OS frontend verification | success |
-| Health OS backend — real PostgreSQL gate | **failure at step 19** “Lint Health OS backend without mutating files” |
-| Root BEYU OS — PostgreSQL security gate | see note below |
+| Health OS backend — real PostgreSQL gate | failure on the first runs (main's cornea-bank lint, §below) → **success** after the retry against the fixed `main` (`51762992813`) |
+| Root BEYU OS — PostgreSQL security gate | **success** on `51613842523` (includes the browser, responsive and canonical-identity suites) |
 
 ### The new step ran in CI
 
@@ -112,6 +112,25 @@ reproduction was run against *this branch's* backend tree, which does not contai
 proved nothing about the CI failure. Both statements are corrected here: the failure is real, it is
 deterministic, it originates in `main`, and it is now fixed upstream of this branch. The honest
 summary is that the earlier local check was the wrong experiment.
+
+### Retry result
+
+Pushing a documentation commit re-created the PR merge ref against the fixed `main`. Run
+**`51762992813`** (head `3ee090d`):
+
+```
+success :: Health OS backend — real PostgreSQL gate
+success :: P3 Release Governance — DB-free verification
+success :: NOELIA skill registry integrity gate          (step inside P3)
+success :: Health OS frontend verification
+success :: Committed secret scan
+success :: Production dependency audit ×3
+```
+
+The Health OS backend job that had failed twice now passes, which confirms the diagnosis: the fault
+was `main`'s formatting, not this branch. The root PostgreSQL gate was **success** on the preceding
+run `51613842523`; on the final run it was still executing the browser suites when this document was
+committed, so its status is recorded as **in progress / PENDING** rather than claimed green.
 
 ### Second observation: an infrastructure flake on the docs-only commit
 
