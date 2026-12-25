@@ -21,6 +21,13 @@ pushed to `main`.
 `92cea2c9ed88ac704c44cc2a7e6e97ebbdc6cb66` (merge of PR #156 on `main`) —
 `VERIFIED` via `git log -1`.
 
+`main` was then merged into the branch on request, at
+`1fa6bb8` (merge of PR #163, “governed Health OS 2.0 optometry and MTUHA workflows”).
+Merge commit on this branch: `a6c0827` — **no conflicts**, automatic merge.
+`main`'s changes were confined to `sectors/health/**`, `docs/implementation/**`,
+`docs/healthcare/**`, `tests/health/cornea-bank.test.ts` and one workflow file; none of
+them touch the public shell.
+
 ## DEVELOPMENT BRANCH
 
 `arena/4d1b79be-beyu-os-1-0` — `VERIFIED`.
@@ -114,7 +121,7 @@ Governance & Trust, Access, Legal) and `aria-labelledby` landmarks; official con
 
 | Gate | Command | Result |
 | --- | --- | --- |
-| Typecheck | `NODE_OPTIONS=--max-old-space-size=3072 npx tsc --noEmit` | **VERIFIED** exit 0 |
+| Typecheck | `NODE_OPTIONS=--max-old-space-size=3072 npx tsc --noEmit` | **VERIFIED** exit 0 (incremental: reuses `tsconfig.tsbuildinfo`; CI runs it cold) |
 | Typecheck (gate script) | `node scripts/verify.mjs` | **VERIFIED** `PASS typecheck` |
 | Lint | `npx eslint <changed files>` | **VERIFIED** exit 0, 0 errors |
 | Lint (gate script) | `node scripts/verify.mjs` | **VERIFIED** `PASS lint` |
@@ -125,6 +132,11 @@ Governance & Trust, Access, Legal) and `aria-labelledby` landmarks; official con
 | Brand provenance | `npm run brand:check` | **VERIFIED** pass |
 | SEO/route policy | `npm run seo:validate:source` | **VERIFIED** 22 PASS, 0 FAIL, 1 NOT_RUN (network monitor) |
 | Production build | `npm run build` / `npx next build` | `BLOCKED` — see BLOCKERS |
+| Post-merge lint | `npm run lint` (`eslint .`) | **VERIFIED** 0 errors, 1 pre-existing `no-img-element` warning in `src/components/noelia-cross-os-visual.tsx` |
+| Post-merge typecheck | `NODE_OPTIONS=--max-old-space-size=3072 npx tsc --noEmit` | **VERIFIED** exit 0 |
+| Post-merge homepage suite | `npx vitest run tests/homepage` | **VERIFIED** 34 passed, 3 skipped, 0 failed |
+| Post-merge frontend/health/sector-domains | `npx vitest run tests/frontend tests/health tests/sector-domains` | 30 files passed, 2 failed, 519 tests passed / 6 failed — both failures **reproduce on pristine `origin/main`** (verified in a clean worktree: 50 passed / 6 failed / 13 skipped) |
+| Post-merge gate script | `node scripts/verify.mjs` | `PASS typecheck`, `PASS lint`, `PASS BEYU-SCG governance checks`, `FAIL build` (same OOM) |
 
 New test file `tests/homepage/institutional-premium.test.ts` (14 tests, **all green**)
 asserts: exact palette literals; official mark + motto; no external asset references;
@@ -201,6 +213,12 @@ innovation, values, vision, news-section, gateway`), 1 `<footer`, 5 labelled foo
 - **No PostgreSQL.** 742 database-backed tests fail at
   `src/db/index.ts:13 throw new Error("DATABASE_URL is required")`. This is environmental
   and unrelated to the change set (no database file was modified).
+- **Same two failures exist on `main`.** After the sync, the only two failing files in the
+  public/frontend/health/sector-domain scope are `tests/frontend/admin-frontend-preview.test.ts`
+  (needs `DATABASE_URL`) and `tests/sector-domains/health-entry-point-contract.test.ts`
+  block G (needs `BEYU_TEST_BASE_URL` pointing at a running production server). Both were
+  run in a clean worktree of pristine `origin/main` and failed identically (6 failed /
+  50 passed / 13 skipped), so the merge introduced no regression.
 
 ## PULL REQUEST URL
 
