@@ -17,6 +17,7 @@ import { TenantContext } from "../../../common/security/tenant-context";
 import { CircuitBreaker } from "../../../modules/integrations/circuit-breaker";
 import { AuditService } from "../../../modules/audit/audit.service";
 import { inTx } from "../../../common/db/crud-factory";
+import { currentTx } from "../../../common/db/base.repository";
 import { BeyuBaseAdapter } from "../adapters/beyu-base.adapter";
 import type {
   CanonicalActorContext,
@@ -72,7 +73,7 @@ export class HcmAdapter extends BeyuBaseAdapter {
     // from bubbling up as 500.
     const uuidRegex =
       /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    if (actor.globalUserId && !uuidRegex.test(String(actor.globalUserId))) {
+    if (!actor.globalUserId || !uuidRegex.test(String(actor.globalUserId))) {
       return {
         authorized: false,
         reason: "HCM_INVALID_GLOBAL_USER_ID",
@@ -174,20 +175,22 @@ export class HcmAdapter extends BeyuBaseAdapter {
     q: HcmPractitionerQuery,
     flags: { externalVerificationRequired?: boolean } = {},
   ): Promise<HcmPractitionerRecord> {
-    const rows = await this.db.query<any>(
+    const rows = await (currentTx() ?? this.db).query<any>(
       `SELECT practitioner_id, global_user_id, license_number, licensing_authority,
-              license_status, scope_of_practice, cadre, department,
+              license_status, license_expiry_date, scope_of_practice, cadre, department,
               facility_ids, employment_status, cpd_status,
               supervisor_global_user_id, employment_start, employment_end
          FROM health.practitioners
         WHERE ($1::uuid IS NULL OR global_user_id = $1::uuid)
           AND ($2::text IS NULL OR practitioner_id::text = $2)
           AND ($3::text IS NULL OR license_number = $3)
+          AND tenant_id = $4::uuid
         LIMIT 1`,
       [
         q.globalUserId ?? null,
         q.practitionerId ?? null,
         q.licenceNumber ?? null,
+        q.actor.tenantId,
       ],
     );
     const r = rows[0];
@@ -198,6 +201,20 @@ export class HcmAdapter extends BeyuBaseAdapter {
       (r?.license_status as PractitionerLicenceState) ?? "blocked";
     if (r && r.license_status === "verified_pending")
       licenceState = "unverified";
+    const expiry =
+      r?.license_expiry_date instanceof Date
+        ? r.license_expiry_date.toISOString().slice(0, 10)
+        : r?.license_expiry_date
+          ? String(r.license_expiry_date).slice(0, 10)
+          : null;
+    if (
+      expiry &&
+      ["verified", "verified_pending", "unverified"].includes(
+        String(r.license_status),
+      ) &&
+      new Date(`${expiry}T23:59:59.999Z`).getTime() < Date.now()
+    )
+      licenceState = "expired";
     // When no record found and the caller did not provide a licence number,
     // we cannot assume licensure -> blocked.
     if (!r && !q.licenceNumber) licenceState = "blocked";
@@ -219,8 +236,7 @@ export class HcmAdapter extends BeyuBaseAdapter {
       scopeOfPractice: Array.isArray(r?.scope_of_practice)
         ? r.scope_of_practice
         : [],
-      credentialStatus:
-        r?.license_status === "verified" ? "verified" : "unverified",
+      credentialStatus: licenceState === "verified" ? "verified" : "unverified",
       cpdStatus: (r?.cpd_status as any) ?? "unknown",
       supervisorGlobalUserId: r?.supervisor_global_user_id ?? null,
       employmentStart: r?.employment_start
@@ -259,7 +275,7 @@ export class HcmAdapter extends BeyuBaseAdapter {
   }
 
   private highRiskAction(action: string): boolean {
-    return /^pharmacy\.dispense\.controlled|lab\.critical_result|radiology\.critical|prescription\.controlled|surgery|anesthesia|governance\.override|legal_hold|billing\.finalize/i.test(
+    return /^ophthalmology\.(sign|dispense)|pharmacy\.dispense\.controlled|lab\.critical_result|radiology\.critical|prescription\.controlled|surgery|anesthesia|governance\.override|legal_hold|billing\.finalize/i.test(
       action,
     );
   }

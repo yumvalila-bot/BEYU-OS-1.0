@@ -5,7 +5,7 @@ import { LineChart, BarChart, DonutChart, ProgressBar } from "../components/Char
 import { PATIENTS, TENANTS } from "../data/mock";
 import { DocumentViewer, DocList } from "../components/DocumentViewer";
 import { docsForModule, type BeyuDoc } from "../data/documents";
-import { OnDutyStrip, TeamRoster, StaffChip, CredentialAlertBanner } from "../components/HRWidgets";
+import { OnDutyStrip, StaffChip, CredentialAlertBanner } from "../components/HRWidgets";
 import { byId, byCadre, expiringCredentials, HR_KPIS } from "../services/hr";
 import { PriorityBadge, PriorityLegend } from "../components/Flow";
 
@@ -961,103 +961,7 @@ export function HiveAIScreen() {
 
 /* ────────────────────────────── HIS / MTUHA ────────────────────────────── */
 
-export function HISMTUHAScreen() {
-  return (
-    <div className="p-6 lg:p-8">
-      <PageHeader
-        title="HIS / MTUHA Reports"
-        subtitle="Tanzania Health Information System · monthly statutory submissions"
-        actions={<button className="btn-gold text-sm">⚡ Generate Monthly Pack</button>}
-      />
-
-      <div className="grid md:grid-cols-4 gap-4 mb-6">
-        {[
-          { l: "Forms Due", v: "12", d: "this month" },
-          { l: "Submitted", v: "9", d: "75% complete" },
-          { l: "Pending", v: "3", d: "before 5th" },
-          { l: "DHIS2 Sync", v: "OK", d: "last 2h ago" },
-        ].map((k) => (
-          <div key={k.l} className="card p-5">
-            <div className="text-[11px] text-slate-500">{k.l}</div>
-            <div className="font-display text-3xl text-navy-800 mt-1">{k.v}</div>
-            <div className="text-[11px] text-slate-500 mt-1">{k.d}</div>
-          </div>
-        ))}
-      </div>
-
-      <div className="grid lg:grid-cols-2 gap-4">
-        <div className="card overflow-x-auto">
-          <div className="px-5 py-3 border-b border-slate-100 font-display text-lg text-navy-800">MTUHA Forms — April 2026</div>
-          <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-[11px] tracking-wider text-slate-500">
-              <tr>
-                <th className="text-left px-4 py-2.5">FORM</th>
-                <th className="text-left px-4 py-2.5">TITLE</th>
-                <th className="text-left px-4 py-2.5">STATUS</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[
-                { id: "MTUHA-1", t: "OPD attendance register", s: "Submitted" },
-                { id: "MTUHA-2", t: "IPD admission & discharge", s: "Submitted" },
-                { id: "MTUHA-3", t: "Antenatal care register", s: "Submitted" },
-                { id: "MTUHA-4", t: "Labour & delivery register", s: "Submitted" },
-                { id: "MTUHA-5", t: "Postnatal care register", s: "Pending" },
-                { id: "MTUHA-6", t: "Immunization (EPI)", s: "Submitted" },
-                { id: "MTUHA-7", t: "Family planning", s: "Submitted" },
-                { id: "MTUHA-8", t: "HIV / AIDS care & treatment", s: "Submitted" },
-                { id: "MTUHA-9", t: "TB & Leprosy", s: "Pending" },
-                { id: "MTUHA-10", t: "Malaria surveillance", s: "Submitted" },
-                { id: "MTUHA-11", t: "Notifiable diseases (IDSR)", s: "Submitted" },
-                { id: "MTUHA-12", t: "Death notification", s: "Pending" },
-              ].map((r) => (
-                <tr key={r.id} className="border-b border-slate-100">
-                  <td className="px-4 py-3 font-mono text-xs text-navy-800">{r.id}</td>
-                  <td className="px-4 py-3 text-slate-700 text-sm">{r.t}</td>
-                  <td className="px-4 py-3">
-                    <span className={`text-[11px] px-2 py-0.5 rounded ${r.s === "Submitted" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`}>{r.s}</span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="space-y-4">
-          <div className="card p-5">
-            <div className="font-display text-lg text-navy-800 mb-3">Notifiable Diseases (IDSR)</div>
-            <BarChart
-              data={[
-                { name: "Malaria", value: 184 },
-                { name: "Diarrhea", value: 92 },
-                { name: "Pneumonia", value: 64 },
-                { name: "TB", value: 18 },
-                { name: "Measles", value: 4 },
-                { name: "Cholera", value: 0 },
-              ]}
-              height={200}
-            />
-          </div>
-
-          <div className="card p-5">
-            <div className="font-display text-lg text-navy-800 mb-3">DHIS2 Integration</div>
-            <div className="space-y-2 text-xs">
-              <div className="flex justify-between"><span className="text-slate-500">Endpoint</span><span className="font-mono text-navy-800">https://dhis2.moh.go.tz/api</span></div>
-              <div className="flex justify-between"><span className="text-slate-500">Auth</span><span className="font-mono text-emerald-600">OAuth2 active</span></div>
-              <div className="flex justify-between"><span className="text-slate-500">Last successful push</span><span className="font-mono text-navy-800">2h ago · 184 records</span></div>
-              <div className="flex justify-between"><span className="text-slate-500">Pending queue</span><span className="font-mono text-amber-600">0 records</span></div>
-            </div>
-            <button className="btn-primary w-full mt-3 text-xs !py-2">Force Sync Now</button>
-          </div>
-        </div>
-      </div>
-
-      <div className="mt-4">
-        <TeamRoster department="Human Resources" title="MTUHA Reporting Officers" max={5} />
-      </div>
-    </div>
-  );
-}
+export { HISMTUHAScreen } from "./Reporting";
 
 /* ────────────────────────────── TENANT MIGRATION ────────────────────────────── */
 
