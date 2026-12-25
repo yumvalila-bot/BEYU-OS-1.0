@@ -133,7 +133,7 @@ export function ConstitutionalArchitectureExplorer() {
             </linearGradient>
           </defs>
 
-          <rect x="4" y="4" width="552" height="242" rx="16" fill="url(#beyuArchNavy)" stroke="#D4A017" strokeOpacity="0.45" strokeWidth="1.5" />
+          <rect x="4" y="4" width="552" height="242" rx="6" fill="url(#beyuArchNavy)" stroke="#D4A017" strokeOpacity="0.45" strokeWidth="1.1" />
 
           {/* Layer 1 Band */}
           <g opacity={activeLayer.id === "control-plane" ? 1 : 0.62}>
@@ -237,12 +237,122 @@ export function ConstitutionalArchitectureExplorer() {
 }
 
 /**
+ * The constitutional chain of authority — BEYU Family Trust → BEYU Holding
+ * Company → Country Holding Companies → Sector Operating Companies.
+ *
+ * WHY HTML, NOT SVG. This diagram is the institutional org chart, so it has to
+ * stay readable at 360px and it has to be legible to a screen reader. Building it
+ * from an ordered list plus CSS gives four real semantic tiers (a numbered
+ * `<ol>`), text that reflows instead of scaling down, and no duplicated artwork
+ * narration. Every claim below is a governance-boundary statement, never a
+ * financial, legal-completion or performance claim.
+ *
+ * The BEYU OS band is rendered as a CONTROL PLANE across the chain — it sits
+ * under all four tiers and is explicitly labelled as not being a holding
+ * company, because "BEYU OS is a company" is the one misreading this diagram
+ * exists to prevent.
+ */
+export function ConstitutionalChainSchematic() {
+  const tiers = [
+    {
+      index: "Tier 01",
+      name: "BEYU Family Trust",
+      role: "Founding fiduciary authority",
+      detail:
+        "The trust deed, beneficiaries and trustee obligations from which all institutional authority is derived. Authority originates here as a recorded human governance decision.",
+    },
+    {
+      index: "Tier 02",
+      name: "BEYU Holding Company",
+      role: "Group holding institution",
+      detail:
+        "The group holding company through which the trust exercises stewardship: charters, board resolutions, reserved matters, capital allocation and group-wide policy.",
+    },
+    {
+      index: "Tier 03",
+      name: "Country Holding Companies",
+      role: "Jurisdictional holding layer",
+      detail:
+        "The per-country holding company intended to hold local interests and defer to local statutory, tax and regulatory obligation within the group framework.",
+    },
+    {
+      index: "Tier 04",
+      name: "Sector Operating Companies",
+      role: "Operating institutions",
+      detail:
+        "The operating companies through which healthcare, finance, agriculture and engineering construction are actually delivered. Each Sector Operating System runs inside this tier.",
+    },
+  ] as const;
+
+  const controlLayers = [
+    {
+      title: "Constitutional control plane",
+      detail: "Charters, delegated authority, policy gates and Segregation of Duties recorded as institutional truth.",
+    },
+    {
+      title: "Enterprise operating kernel",
+      detail: "One GlobalUserID, tenant and entity isolation, forced Row Level Security and hash-chained audit provenance.",
+    },
+    {
+      title: "Governed intelligence layer",
+      detail: "NOELIA on the HIVE runtime: permission-aware, advisory by design, human-authorised for material actions.",
+    },
+  ] as const;
+
+  return (
+    <div className="beyu-chain">
+      <ol className="beyu-chain-list">
+        {tiers.map((tier) => (
+          <li key={tier.index} className="beyu-chain-tier">
+            <span className="beyu-chain-index">{tier.index}</span>
+            <h3 className="beyu-chain-name">{tier.name}</h3>
+            <p className="beyu-chain-role">{tier.role}</p>
+            <p className="beyu-chain-detail">{tier.detail}</p>
+          </li>
+        ))}
+      </ol>
+
+      <div className="beyu-chain-control">
+        <div className="beyu-chain-control-head">
+          <span className="beyu-chain-control-eyebrow">CONSTITUTIONAL CONTROL PLANE · NOT A HOLDING COMPANY</span>
+          <h3 className="beyu-chain-control-title">BEYU OS</h3>
+          <p className="beyu-chain-control-note">
+            BEYU OS runs beneath all four tiers as the constitutional control plane, the enterprise operating kernel and
+            the governed intelligence layer. It is not a holding company, it holds no institutional authority of its
+            own, and it can neither mint nor widen the authority conferred by the tiers above it.
+          </p>
+        </div>
+        <ul className="beyu-chain-control-layers">
+          {controlLayers.map((layer) => (
+            <li key={layer.title}>
+              <strong>{layer.title}</strong>
+              <span>{layer.detail}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+/**
  * Custom vector diagram of the HIVE Orchestration & NOELIA Single-Identity
  * Governance Boundary. Pure inline SVG — zero external dependencies.
  */
 export function HiveGovernanceSchematic() {
   return (
-    <div className="beyu-hive-diagram-wrap">
+    <div
+      className="beyu-hive-diagram-wrap"
+      /*
+       * Below 767px this wrapper is the diagram's own horizontal scroll
+       * container (the alternative was shrinking 10px labels to ~5px). A
+       * scrollable region must be reachable by keyboard, so it carries an
+       * explicit tab stop and a group name — axe `scrollable-region-focusable`.
+       */
+      tabIndex={0}
+      role="group"
+      aria-label="Governance schematic, scroll horizontally to reach every gate"
+    >
       <svg
         viewBox="0 0 600 320"
         className="beyu-hive-svg"
@@ -261,7 +371,7 @@ export function HiveGovernanceSchematic() {
           </radialGradient>
         </defs>
 
-        <rect width="600" height="320" rx="18" fill="url(#hiveBg)" stroke="#D4A017" strokeOpacity="0.4" strokeWidth="1.5" />
+        <rect width="600" height="320" rx="6" fill="url(#hiveBg)" stroke="#D4A017" strokeOpacity="0.4" strokeWidth="1.1" />
         <circle cx="300" cy="160" r="128" fill="url(#hiveCoreGlow)" />
 
         {/* Hexagonal HIVE cell lattice */}
@@ -300,25 +410,25 @@ export function HiveGovernanceSchematic() {
         </text>
 
         {/* Gate 1: Top-left */}
-        <rect x="20" y="54" width="158" height="62" rx="11" fill="#0D2354" stroke="#60A5FA" strokeOpacity="0.65" strokeWidth="1.2" />
+        <rect x="20" y="54" width="158" height="62" rx="4" fill="#0D2354" stroke="#60A5FA" strokeOpacity="0.55" strokeWidth="1" />
         <text x="34" y="77" fill="#F4C84A" fontSize="9.5" fontWeight="800" letterSpacing="0.7">01 · IDENTITY</text>
         <text x="34" y="94" fill="#FFFFFF" fontSize="11" fontWeight="700">RBAC + ABAC Scope</text>
         <text x="34" y="108" fill="#BFD3F7" fontSize="9">Caller permissions only</text>
 
         {/* Gate 2: Top-right */}
-        <rect x="422" y="54" width="158" height="62" rx="11" fill="#0D2354" stroke="#60A5FA" strokeOpacity="0.65" strokeWidth="1.2" />
+        <rect x="422" y="54" width="158" height="62" rx="4" fill="#0D2354" stroke="#60A5FA" strokeOpacity="0.55" strokeWidth="1" />
         <text x="436" y="77" fill="#F4C84A" fontSize="9.5" fontWeight="800" letterSpacing="0.7">02 · DATA TIER</text>
         <text x="436" y="94" fill="#FFFFFF" fontSize="11" fontWeight="700">Tenant &amp; RLS Guard</text>
         <text x="436" y="108" fill="#BFD3F7" fontSize="9">Classification enforced</text>
 
         {/* Gate 3: Bottom-left */}
-        <rect x="20" y="204" width="158" height="62" rx="11" fill="#0D2354" stroke="#9ED384" strokeOpacity="0.7" strokeWidth="1.2" />
+        <rect x="20" y="204" width="158" height="62" rx="4" fill="#0D2354" stroke="#9ED384" strokeOpacity="0.6" strokeWidth="1" />
         <text x="34" y="227" fill="#9ED384" fontSize="9.5" fontWeight="800" letterSpacing="0.7">03 · PROVENANCE</text>
         <text x="34" y="244" fill="#FFFFFF" fontSize="11" fontWeight="700">Hash-Chained Audit</text>
         <text x="34" y="258" fill="#BFD3F7" fontSize="9">Every prompt &amp; tool logged</text>
 
         {/* Gate 4: Bottom-right */}
-        <rect x="422" y="204" width="158" height="62" rx="11" fill="#0D2354" stroke="#F4C84A" strokeOpacity="0.8" strokeWidth="1.2" />
+        <rect x="422" y="204" width="158" height="62" rx="4" fill="#0D2354" stroke="#F4C84A" strokeOpacity="0.7" strokeWidth="1" />
         <text x="436" y="227" fill="#F4C84A" fontSize="9.5" fontWeight="800" letterSpacing="0.7">04 · AUTHORITY</text>
         <text x="436" y="244" fill="#FFFFFF" fontSize="11" fontWeight="700">Human Approval</text>
         <text x="436" y="258" fill="#BFD3F7" fontSize="9">Advisory; never autonomous</text>
@@ -339,7 +449,12 @@ export function HiveGovernanceSchematic() {
  */
 export function EcosystemTopologySchematic() {
   return (
-    <div className="beyu-topology-wrap">
+    <div
+      className="beyu-topology-wrap"
+      tabIndex={0}
+      role="group"
+      aria-label="Ecosystem topology, scroll horizontally to reach every destination"
+    >
       <svg
         viewBox="0 0 760 330"
         className="beyu-topology-svg"
@@ -353,10 +468,10 @@ export function EcosystemTopologySchematic() {
           </linearGradient>
         </defs>
 
-        <rect width="760" height="330" rx="18" fill="url(#topoBg)" stroke="#D7E2F0" strokeWidth="1.5" />
+        <rect width="760" height="330" rx="6" fill="url(#topoBg)" stroke="#D7E2F0" strokeWidth="1" />
 
         {/* Central BEYU Control Plane Hub */}
-        <rect x="255" y="22" width="250" height="62" rx="14" fill="#0B1F4D" stroke="#D4A017" strokeWidth="2" />
+        <rect x="255" y="22" width="250" height="62" rx="5" fill="#0B1F4D" stroke="#D4A017" strokeWidth="1.4" />
         <text x="380" y="47" textAnchor="middle" fill="#F4C84A" fontSize="10" fontWeight="800" letterSpacing="1.4">
           CONSTITUTIONAL CONTROL PLANE
         </text>
@@ -375,7 +490,7 @@ export function EcosystemTopologySchematic() {
           { x: 572, title: "Ujenzi OS", sub: "Engineering & Sites", tag: "SECTOR OS · 04", color: "#1B3358" },
         ].map((item) => (
           <g key={item.title} transform={`translate(${item.x}, 134)`}>
-            <rect width="164" height="72" rx="12" fill={item.color} stroke="#D4A017" strokeOpacity="0.65" strokeWidth="1.4" />
+            <rect width="164" height="72" rx="4" fill={item.color} stroke="#D4A017" strokeOpacity="0.6" strokeWidth="1.1" />
             <text x="16" y="23" fill="#F4C84A" fontSize="9" fontWeight="800" letterSpacing="1">
               {item.tag}
             </text>
@@ -393,7 +508,7 @@ export function EcosystemTopologySchematic() {
 
         {/* Non-OS Destinations — Explicitly Typed */}
         <g transform="translate(24, 246)">
-          <rect width="222" height="64" rx="12" fill="#FFFFFF" stroke="#536D46" strokeWidth="1.6" />
+          <rect width="222" height="64" rx="4" fill="#FFFFFF" stroke="#536D46" strokeWidth="1.3" />
           <text x="14" y="22" fill="#3D5632" fontSize="8.4" fontWeight="800" letterSpacing="0.6">
             SISTER NONPROFIT ORGANIZATION
           </text>
@@ -406,7 +521,7 @@ export function EcosystemTopologySchematic() {
         </g>
 
         <g transform="translate(269, 246)">
-          <rect width="222" height="64" rx="12" fill="#FFFFFF" stroke="#D4A017" strokeWidth="1.6" />
+          <rect width="222" height="64" rx="4" fill="#FFFFFF" stroke="#D4A017" strokeWidth="1.3" />
           <text x="14" y="22" fill="#8A6A12" fontSize="8.4" fontWeight="800" letterSpacing="0.6">
             SHARED CAPABILITY (6 CATEGORIES)
           </text>
@@ -419,7 +534,7 @@ export function EcosystemTopologySchematic() {
         </g>
 
         <g transform="translate(514, 246)">
-          <rect width="222" height="64" rx="12" fill="#FFFFFF" stroke="#0B1F4D" strokeWidth="1.6" />
+          <rect width="222" height="64" rx="4" fill="#FFFFFF" stroke="#0B1F4D" strokeWidth="1.3" />
           <text x="14" y="22" fill="#0B1F4D" fontSize="8.4" fontWeight="800" letterSpacing="0.6">
             GOVERNED AI INTERFACE (HIVE)
           </text>

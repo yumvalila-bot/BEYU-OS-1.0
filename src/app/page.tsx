@@ -33,13 +33,16 @@ import { JsonLd } from "@/components/seo/json-ld";
 import {
   AboutHeadquartersIllustration,
   CapabilityIcon,
+  EcosystemEmblem,
   HeroEcosystemGlobe,
+  HeroEcosystemGlobeCompact,
   JourneyHandshakeBadge,
   NewsMegaphoneIcon,
   QuickAccessIcon,
   SectorBannerArtwork,
   SignInLockIcon,
   VisionSavannaArtwork,
+  type EcosystemEmblemKind,
 } from "@/components/homepage-artwork";
 import {
   SectionHeader,
@@ -47,6 +50,7 @@ import {
 } from "@/components/public-design-system";
 import {
   ConstitutionalArchitectureExplorer,
+  ConstitutionalChainSchematic,
   EcosystemTopologySchematic,
   HiveGovernanceSchematic,
   ValueEmblemIcon,
@@ -176,19 +180,92 @@ const SECTOR_BANNER_MAP = {
 } as const;
 
 /**
+ * One emblem grammar for every public destination. The four Sector Operating
+ * Systems, the independent nonprofit sister organisation, the Family Office
+ * shared capability, NOELIA and the directory are drawn in the same circle at
+ * the same weight, so the ecosystem reads as one institution.
+ */
+const DESTINATION_EMBLEM: Record<string, EcosystemEmblemKind> = {
+  HEALTH: "health",
+  FINANCE: "finance",
+  AGRICULTURE: "agriculture",
+  UJENZI: "ujenzi",
+  FOUNDATION: "foundation",
+  FAMILY_OFFICE: "family-office",
+  NOELIA_AI: "noelia",
+};
+
+/**
+ * Enterprise intelligence & impact — stated as controls, never as performance.
+ *
+ * DELIBERATE OMISSION. BEYU's public homepage publishes no financial results,
+ * asset values, investment returns, project counts, partnership counts or impact
+ * statistics: none of those are sourced from a governed public record here, and
+ * an institutional homepage must not invent them. What is presented is the
+ * control architecture that will make verified figures trustworthy when the
+ * governed reporting surfaces publish them.
+ */
+const STEWARDSHIP_CONTROLS = [
+  {
+    key: "financial" as const,
+    icon: "audit" as const,
+    title: "Financial control",
+    detail:
+      "One canonical ledger per entity, treasury discipline, Segregation of Duties between preparation and approval, and period-close evidence — so financial truth cannot be altered in silence.",
+  },
+  {
+    key: "operational" as const,
+    icon: "risk" as const,
+    title: "Operational intelligence",
+    detail:
+      "Multi-Company Management, canonical HCM employee master records and forced Row Level Security keep every request inside its own tenant, entity and data classification.",
+  },
+  {
+    key: "accountability" as const,
+    icon: "governance" as const,
+    title: "Institutional accountability",
+    detail:
+      "Charters, board resolutions and delegated authority are recorded once and re-evaluated on every request, with hash-chained audit provenance and mandatory human authorisation for material actions.",
+  },
+] as const;
+
+/** Institutional introduction pillars — permanence, not marketing. */
+const INTRODUCTION_PILLARS = [
+  {
+    title: "Long-term stewardship",
+    detail: "Institutions designed for generational continuity rather than a single reporting cycle.",
+  },
+  {
+    title: "Governance before growth",
+    detail: "Authority is conferred by recorded human decision and enforced on every request.",
+  },
+  {
+    title: "Sustainable development",
+    detail: "Healthcare, finance, agriculture and infrastructure developed within one accountable ecosystem.",
+  },
+] as const;
+
+/**
  * The CANONICAL PUBLIC HOMEPAGE (`www.beyu.co.tz` / central control plane).
  *
- * Implements the complete 10-stage institutional sequence (A–J):
- *   A. Hero Section (Official BEYU emblem + "Bridging Care. Building Trust.")
- *   B. Institutional Introduction (Purpose, identity, African roots, global reach)
- *   C. BEYU Institutional Architecture (3-layer interactive explorer + schematic)
- *   D. The BEYU Ecosystem (Shared capabilities + 8-destination topology)
- *   E. Sector & Destination Directory (4 Sector OSs + Foundation + Surfaces)
- *   F. Innovation & NOELIA + HIVE Governance Schematic (byte-exact portrait)
- *   G. Institutional Values & Philosophy (Trust, Care, Integrity, Innovation, Impact)
- *   H. Impact & Community Commitment (BEYU Foundation + Quick Access)
- *   I. News, Insights & Announcements (Live `/api/public/content` feed only)
- *   J. Institutional Footer & Contact
+ * Institutional Premium 2.0 composition. The ten-stage sequence (A–J) is
+ * preserved exactly as the acceptance brief defines it, and the visual language
+ * is now one system rather than ten sections:
+ *
+ *   A. Executive hero — Africa-centred ecosystem globe, Tanzania highlighted
+ *   B. Institutional introduction — editorial stewardship statement
+ *   C. Constitutional architecture — four tiers of authority + three BEYU OS layers
+ *   D. The BEYU Ecosystem — topology, shared capabilities, one NOELIA identity
+ *   E. Sector Operating Systems — constitutionally closed at four
+ *   F. Enterprise intelligence & impact — stated as controls, never as claims
+ *   G. NOELIA & HIVE — governed intelligence under human authority
+ *   H. Institutional values — Trust, Care, Integrity, Innovation, Impact
+ *   I. Foundation & impact + live governed news (API-driven, never fabricated)
+ *   J. Institutional footer — grouped navigation and official contact details
+ *
+ * PRESENTATION ONLY. This module reads session state to decide *which* public
+ * surface to render, exactly as before; nothing here grants, widens or records
+ * authority.
  */
 export function MarketingPage({
   entryHref,
@@ -247,8 +324,10 @@ export function MarketingPage({
               <a href="#architecture">Constitutional Architecture</a>
               <a href="#sector-os">Sector Operating Systems</a>
               <a href="#capabilities">Shared Capabilities</a>
+              <a href="#stewardship">Enterprise Intelligence</a>
               <a href="#noelia">NOELIA Intelligence</a>
               <a href="#values">Values &amp; Philosophy</a>
+              <a href="#vision">Foundation &amp; Impact</a>
               <a href="#gateway">Digital Gateway</a>
               <span className="beyu-mobile-group-label">Ecosystem Destinations</span>
               {ecosystemDestinations.map((item) => (
@@ -278,16 +357,16 @@ export function MarketingPage({
       </header>
 
       <main id="main-content">
-        {/* A. Hero Section */}
+        {/* A. Executive hero */}
         <section className="beyu-hero" aria-labelledby="beyu-home-title">
           <div className="beyu-home-inner beyu-hero-inner">
             <div className="beyu-hero-copy">
-              <div className="beyu-hero-emblem-pill">
+              <p className="beyu-hero-emblem-pill">
                 <span className="beyu-hero-emblem-mark">
                   <BeyuOsLogo size={22} decorative />
                 </span>
                 <span>CONSTITUTIONAL ENTERPRISE INSTITUTION · TANZANIA</span>
-              </div>
+              </p>
               <h1 id="beyu-home-title">
                 Bridging Care.
                 <span>Building Trust.</span>
@@ -295,7 +374,7 @@ export function MarketingPage({
               <p className="beyu-hero-kicker">A Constitutional Enterprise Operating Ecosystem.</p>
               <p className="beyu-hero-text">
                 BEYU unites institutional governance, multi-company stewardship, shared enterprise capabilities,
-                four governed Sector Operating Systems, an independent nonprofit sister organization, and
+                four governed Sector Operating Systems, an independent nonprofit sister organisation, and
                 human-accountable intelligence under one constitutional architecture.
               </p>
               <div className="beyu-hero-actions">
@@ -306,57 +385,95 @@ export function MarketingPage({
                   Explore Destinations <span aria-hidden="true">›</span>
                 </a>
               </div>
+              <ul className="beyu-hero-assurance" aria-label="Institutional invariants">
+                <li>Human-authorised authority</li>
+                <li>Server-enforced access</li>
+                <li>Auditable provenance</li>
+              </ul>
             </div>
 
             <HeroEcosystemGlobe />
+            <HeroEcosystemGlobeCompact />
           </div>
         </section>
 
-        {/* B. Institutional Introduction */}
-        <section className="beyu-about-section" id="about">
+        {/* B. Institutional introduction */}
+        <section className="beyu-about-section" id="about" aria-labelledby="about-heading">
           <div className="beyu-home-inner beyu-about-grid">
             <ScrollReveal className="beyu-about-copy">
               <p className="beyu-ds-eyebrow">INSTITUTIONAL IDENTITY &amp; PURPOSE</p>
-              <h2 className="beyu-section-title">Built in Africa for Generational Institutional Stewardship</h2>
+              <h2 id="about-heading" className="beyu-section-title">
+                Built in Africa for Generational Institutional Stewardship
+              </h2>
               <div className="beyu-bar" />
-              <p>
+              <p className="beyu-about-lead">
                 Headquartered in Dar es Salaam, Tanzania, BEYU is designed as a durable African enterprise
-                institution that pairs human care with verifiable digital governance. Rather than operating
-                disconnected silos, BEYU governs identity, authority, financial integrity, workforce records,
-                and audit provenance once — while keeping each operating sector disciplined within its own domain.
+                institution that pairs human care with verifiable digital governance.
               </p>
               <p>
-                Across healthcare, finance, agriculture, engineering construction, family stewardship, and sister
-                nonprofit programmes, BEYU ensures that institutional growth strengthens accountability rather than
-                diluting it.
+                Rather than operating disconnected silos, BEYU governs identity, authority, financial integrity,
+                workforce records, and audit provenance once — while keeping each operating sector disciplined
+                within its own domain. Across healthcare, finance, agriculture, engineering construction, family
+                stewardship, and sister nonprofit programmes, institutional growth strengthens accountability
+                rather than diluting it.
               </p>
+
+              <ul className="beyu-about-pillars">
+                {INTRODUCTION_PILLARS.map((pillar) => (
+                  <li key={pillar.title}>
+                    <strong>{pillar.title}</strong>
+                    <span>{pillar.detail}</span>
+                  </li>
+                ))}
+              </ul>
+
               <div className="beyu-hero-actions">
-                <Link href="/about" className="beyu-learn-btn">
+                <Link href="/about" className="beyu-learn-btn" style={{ marginTop: 0 }}>
                   About BEYU <span aria-hidden="true">›</span>
                 </Link>
-                <Link href="/our-story" className="beyu-ds-btn-outline-navy" style={{ marginTop: 20 }}>
+                <Link href="/our-story" className="beyu-ds-btn-outline-navy">
                   Our Story <span aria-hidden="true">›</span>
                 </Link>
               </div>
             </ScrollReveal>
 
-            <ScrollReveal delayMs={80}>
+            <ScrollReveal delayMs={80} className="beyu-about-figure">
               <AboutHeadquartersIllustration />
+              <p className="beyu-about-caption">Institutional headquarters · Dar es Salaam, Tanzania</p>
             </ScrollReveal>
           </div>
         </section>
 
-        {/* C. BEYU Institutional Architecture (3 Foundational Layers) */}
-        <section className="beyu-ds-section beyu-ds-tone-ivory" id="architecture" aria-labelledby="architecture-heading">
+        {/* C. Constitutional architecture */}
+        <section
+          className="beyu-ds-section beyu-ds-tone-ivory beyu-architecture-section"
+          id="architecture"
+          aria-labelledby="architecture-heading"
+        >
           <div className="beyu-home-inner">
             <ScrollReveal>
               <SectionHeader
                 id="architecture-heading"
                 eyebrow="CONSTITUTIONAL ARCHITECTURE"
-                title="Three Foundational Layers. One Verifiable Chain of Authority."
-                subtitle="BEYU is built on three distinct architectural layers — the Constitutional Control Plane, the Enterprise Operating Kernel, and the Governed Intelligence Layer — ensuring every action traces back to human governance."
+                title="Four Tiers of Authority. Three Foundational Layers. One Verifiable Chain."
+                subtitle="BEYU Family Trust → BEYU Holding Company → Country Holding Companies → Sector Operating Companies, operated through BEYU OS as the constitutional control plane, the enterprise operating kernel and the governed intelligence layer."
               />
-              <ConstitutionalArchitectureExplorer />
+              <ConstitutionalChainSchematic />
+
+              <div className="beyu-architecture-layers">
+                <h3 className="beyu-architecture-layers-title">The three foundational layers of BEYU OS</h3>
+                <p className="beyu-architecture-layers-note">
+                  One operating architecture: institutional sovereignty, then enterprise enforcement, then governed
+                  intelligence — each layer subordinate to the tier above it.
+                </p>
+                <ConstitutionalArchitectureExplorer />
+              </div>
+
+              <p className="beyu-architecture-footnote">
+                The four-tier chain is the intended constitutional architecture. Legal formation, intercompany terms
+                and jurisdictional treatment remain subject to professional legal, tax and regulatory review; nothing
+                on this page represents an entity as incorporated or operating where it is not.
+              </p>
             </ScrollReveal>
           </div>
         </section>
@@ -367,13 +484,13 @@ export function MarketingPage({
             <ScrollReveal>
               <SectionHeader
                 eyebrow="UNIFIED OPERATING ECOSYSTEM"
-                title="Shared Enterprise Capabilities & Institutional Topology"
-                subtitle="Powering the BEYU ecosystem with integrated capabilities."
+                title="One Institution. One Governed Topology."
+                subtitle="Powering the BEYU ecosystem with integrated capabilities. Four Sector Operating Systems, an independent nonprofit sister organisation, the Family Office shared capability and one intelligence identity — all served from one constitutional catalogue."
               />
               <EcosystemTopologySchematic />
             </ScrollReveal>
 
-            <div className="beyu-capability-shell" id="technology" style={{ marginTop: 28 }}>
+            <div className="beyu-capability-shell" id="technology" style={{ marginTop: 32 }}>
               <div className="beyu-capabilities-panel">
                 <h3 className="beyu-section-title beyu-section-title-sm">Shared Enterprise Capabilities</h3>
                 <p className="beyu-cap-subtitle">
@@ -417,7 +534,7 @@ export function MarketingPage({
                 </p>
               </div>
 
-              {/* F (Part 1). Canonical NOELIA Portrait Card */}
+              {/* NOELIA — the one canonical intelligence identity */}
               <aside className="beyu-noelia-panel" id="noelia" aria-labelledby="noelia-card-heading">
                 <div className="beyu-noelia-portrait">
                   {/*
@@ -435,15 +552,23 @@ export function MarketingPage({
                     draggable={false}
                     className="beyu-noelia-image"
                   />
+                  <span className="beyu-noelia-frame" aria-hidden="true" />
                 </div>
                 <div className="beyu-noelia-copy">
+                  <p className="beyu-noelia-eyebrow">GOVERNED INTELLIGENCE</p>
                   <h2 id="noelia-card-heading">NOELIA</h2>
                   <p className="beyu-noelia-pillars">Intelligence • Governance • Care</p>
-                  <div className="beyu-noelia-tag">
-                    Your governed AI assistant, supporting the BEYU ecosystem on the HIVE runtime — permission-aware,
-                    advisory by design, and subject to human accountability.
-                  </div>
-                  <div className="beyu-hero-actions" style={{ marginTop: 18 }}>
+                  <p className="beyu-noelia-tag">
+                    The single canonical AI identity of BEYU, supported by the HIVE runtime — permission-aware,
+                    advisory by design, and subject to human accountability. No competing autonomous personas exist.
+                  </p>
+                  <ul className="beyu-noelia-badges">
+                    <li>Single canonical identity</li>
+                    <li>HIVE sole orchestrator</li>
+                    <li>Permission-aware</li>
+                    <li>Human authorisation</li>
+                  </ul>
+                  <div className="beyu-hero-actions" style={{ marginTop: 20 }}>
                     <a href={entryHref(NOELIA_SURFACE)} className="beyu-noelia-cta" style={{ marginTop: 0 }}>
                       Open Noelia AI <span aria-hidden="true">›</span>
                     </a>
@@ -457,13 +582,15 @@ export function MarketingPage({
           </div>
         </section>
 
-        {/* E. Four Sector Operating Systems + Connected Destination Directory */}
-        <section className="beyu-systems-section" id="sector-os">
+        {/* E. Four Sector Operating Systems */}
+        <section className="beyu-systems-section" id="sector-os" aria-labelledby="sector-os-heading">
           <div className="beyu-home-inner">
             <ScrollReveal>
               <div className="beyu-section-header-center">
                 <p className="beyu-ds-eyebrow">SECTOR OPERATING SYSTEMS</p>
-                <h2 className="beyu-section-title">One Ecosystem. Four Sector Operating Systems.</h2>
+                <h2 id="sector-os-heading" className="beyu-section-title">
+                  One Ecosystem. Four Sector Operating Systems.
+                </h2>
                 <div className="beyu-bar beyu-bar-center" />
                 <p className="beyu-ds-subtitle" style={{ maxWidth: 680, marginInline: "auto" }}>
                   The Sector OS catalogue is constitutionally closed at four operating systems, each served on its
@@ -482,6 +609,7 @@ export function MarketingPage({
                       />
                     </div>
                     <div className="beyu-system-card-body">
+                      <p className="beyu-system-index">Sector 0{index + 1}</p>
                       <h3 className="beyu-system-label">{os.name}</h3>
                       <p>{os.highlights[0]}</p>
                       <a href={entryHref(os)} className="beyu-system-cta">
@@ -495,29 +623,63 @@ export function MarketingPage({
           </div>
         </section>
 
-        {/* F (Part 2). Innovation, NOELIA & HIVE Runtime Governance */}
-        <section className="beyu-ds-section beyu-ds-tone-ivory" id="innovation" aria-labelledby="innovation-heading">
+        {/* F. Enterprise intelligence & impact — controls, not claims */}
+        <section
+          className="beyu-ds-section beyu-ds-tone-ivory beyu-stewardship-section"
+          id="stewardship"
+          aria-labelledby="stewardship-heading"
+        >
           <div className="beyu-home-inner">
             <ScrollReveal>
-              <div className="beyu-about-grid">
+              <SectionHeader
+                id="stewardship-heading"
+                eyebrow="ENTERPRISE INTELLIGENCE & IMPACT"
+                title="Stewardship Stated as Controls, Never as Claims."
+                subtitle="BEYU publishes no unverified financial performance, asset values, investment returns, project counts, partnership counts or impact statistics. What it does publish is the control architecture that makes institutional figures trustworthy when governed reporting surfaces release them."
+              />
+              <div className="beyu-stewardship-grid">
+                {STEWARDSHIP_CONTROLS.map((control) => (
+                  <article key={control.key} className="beyu-stewardship-card">
+                    <span className="beyu-stewardship-icon" aria-hidden="true">
+                      <CapabilityIcon kind={control.icon} />
+                    </span>
+                    <h3>{control.title}</h3>
+                    <p>{control.detail}</p>
+                  </article>
+                ))}
+              </div>
+              <p className="beyu-stewardship-note">
+                Where an institutional figure is not sourced from an independently approved, PUBLISHED record, BEYU
+                does not present it — a discipline the live news and announcements feed on this page follows as well.
+              </p>
+            </ScrollReveal>
+          </div>
+        </section>
+
+        {/* G. NOELIA & HIVE runtime governance */}
+        <section className="beyu-ds-section beyu-ds-tone-light beyu-innovation-section" id="innovation" aria-labelledby="innovation-heading">
+          <div className="beyu-home-inner">
+            <ScrollReveal>
+              <div className="beyu-about-grid beyu-innovation-grid">
                 <div>
                   <p className="beyu-ds-eyebrow">INNOVATION &amp; GOVERNED INTELLIGENCE</p>
                   <h2 id="innovation-heading" className="beyu-section-title">
                     NOELIA on the HIVE Runtime: Responsible AI Under Human Authority
                   </h2>
                   <div className="beyu-bar" />
-                  <p style={{ marginTop: 16, color: "#243656", fontSize: "15px", lineHeight: 1.7 }}>
+                  <p className="beyu-innovation-lead">
                     BEYU treats enterprise intelligence as a governed institutional discipline rather than an
                     unbounded chatbot. <strong>NOELIA</strong> is the single intelligence identity across the entire
-                    BEYU ecosystem — orchestrated by the <strong>HIVE</strong> runtime, restricted to the caller&apos;s
-                    verified permissions, and audited end-to-end.
+                    BEYU ecosystem — orchestrated by the <strong>HIVE</strong> runtime as its sole orchestrator,
+                    restricted to the caller&apos;s verified permissions, and audited end-to-end.
                   </p>
-                  <ul className="beyu-arch-detail-list" style={{ marginTop: 14 }}>
+                  <ul className="beyu-arch-detail-list beyu-innovation-list">
                     <li>One canonical NOELIA identity across all destinations — zero fragmented AI personas.</li>
                     <li>Permission-scoped retrieval and data-classification enforcement before any tool runs.</li>
                     <li>Advisory by design: material institutional or financial actions always require human approval.</li>
+                    <li>HIVE executes; it never widens authority, and it never acts without an authorised human.</li>
                   </ul>
-                  <div className="beyu-hero-actions" style={{ marginTop: 22 }}>
+                  <div className="beyu-hero-actions" style={{ marginTop: 24 }}>
                     <Link href="/innovation" className="beyu-learn-btn" style={{ marginTop: 0 }}>
                       Explore Innovation <span aria-hidden="true">›</span>
                     </Link>
@@ -533,8 +695,8 @@ export function MarketingPage({
           </div>
         </section>
 
-        {/* G. Institutional Values & Philosophy */}
-        <section className="beyu-ds-section beyu-ds-tone-light" id="values" aria-labelledby="values-heading">
+        {/* H. Institutional values & philosophy */}
+        <section className="beyu-ds-section beyu-ds-tone-ivory beyu-values-section" id="values" aria-labelledby="values-heading">
           <div className="beyu-home-inner">
             <ScrollReveal>
               <SectionHeader
@@ -544,14 +706,15 @@ export function MarketingPage({
                 title="Five Enduring Institutional Pillars"
                 subtitle="Guided by our motto — Bridging Care. Building Trust. — every BEYU system, charter, and workflow reflects five non-negotiable institutional commitments."
               />
-              <div className="beyu-ds-grid-5">
-                {INSTITUTIONAL_VALUES.map((pillar) => (
+              <div className="beyu-ds-grid-5 beyu-values-grid">
+                {INSTITUTIONAL_VALUES.map((pillar, index) => (
                   <ValuePillarCard
                     key={pillar.key}
                     title={pillar.title}
                     statement={pillar.statement}
                     detail={pillar.detail}
                     icon={<ValueEmblemIcon value={pillar.key} />}
+                    ordinal={`0${index + 1}`}
                   />
                 ))}
               </div>
@@ -559,18 +722,19 @@ export function MarketingPage({
           </div>
         </section>
 
-        {/* H. Impact, BEYU Foundation & Quick Access */}
-        <section className="beyu-vision-section" id="vision">
+        {/* I. Foundation, community commitment & quick access */}
+        <section className="beyu-vision-section" id="vision" aria-labelledby="vision-heading">
           <div className="beyu-home-inner beyu-vision-grid">
             <div className="beyu-vision-card">
               <VisionSavannaArtwork />
               <div className="beyu-vision-content">
-                <p className="beyu-vision-eyebrow">FOUNDATION &amp; COMMUNITY COMMITMENT</p>
-                <h2>Rooted in Africa. Stewarded for Public Benefit.</h2>
+                <p className="beyu-vision-eyebrow">BEYU FOUNDATION · INDEPENDENT NONPROFIT SISTER ORGANISATION</p>
+                <h2 id="vision-heading">Rooted in Africa. Stewarded for Public Benefit.</h2>
                 <p className="beyu-vision-text">
                   Alongside BEYU&apos;s commercial operating systems, <strong>BEYU Foundation</strong> operates as an
-                  independent nonprofit sister organization advancing healthcare access, food security, and community
-                  stewardship under strict safeguarding and fiduciary transparency.
+                  independent nonprofit sister organisation — not a subsidiary and not a commercial operating company
+                  — advancing healthcare access, food security, and community stewardship under strict safeguarding
+                  and fiduciary transparency.
                 </p>
                 <div className="beyu-hero-actions" style={{ marginTop: 0 }}>
                   <Link href="/foundation" className="beyu-primary-btn">
@@ -636,15 +800,17 @@ export function MarketingPage({
           </div>
         </section>
 
-        {/* I. Live Governed News & Announcements + Institutional Engagement */}
-        <section className="beyu-news-section" id="news-section">
+        {/* J. Live governed news & institutional engagement */}
+        <section className="beyu-news-section" id="news-section" aria-labelledby="news-heading">
           <div className="beyu-home-inner beyu-news-layout">
             <div className="beyu-news-column">
               <div className="beyu-news-header">
                 <div>
                   <div className="beyu-news-heading-row">
                     <NewsMegaphoneIcon />
-                    <h2 className="beyu-section-title beyu-section-title-sm">Latest News &amp; Announcements</h2>
+                    <h2 id="news-heading" className="beyu-section-title beyu-section-title-sm">
+                      Latest News &amp; Announcements
+                    </h2>
                   </div>
                   <div className="beyu-bar" />
                 </div>
@@ -679,12 +845,14 @@ export function MarketingPage({
           </div>
         </section>
 
-        {/* E (Part 2). Governed Digital Gateway Directory — All Connected Destinations */}
-        <section className="beyu-gateway-section" id="gateway">
+        {/* Governed digital gateway — every connected destination */}
+        <section className="beyu-gateway-section" id="gateway" aria-labelledby="gateway-heading">
           <div className="beyu-home-inner">
             <div className="beyu-gateway-heading">
               <p className="beyu-gateway-eyebrow">BEYU DIGITAL GATEWAY</p>
-              <h2 className="beyu-section-title beyu-section-title-sm">One Institution. Connected Destinations.</h2>
+              <h2 id="gateway-heading" className="beyu-section-title beyu-section-title-sm">
+                One Institution. Connected Destinations.
+              </h2>
               <p>
                 Select an institutional destination. Each destination opens its governed public homepage or entry
                 point and enforces server-side identity, MFA, and tenant access controls before any workspace opens.
@@ -693,8 +861,11 @@ export function MarketingPage({
             <div className="beyu-gateway-grid">
               {GATEWAY_DESTINATIONS.map((destination, index) => (
                 <a key={destination.code} className="beyu-gateway-card" href={entryHref(destination)}>
-                  <span className="beyu-gateway-index">
-                    {String(index + 1).padStart(2, "0")} · {DESTINATION_TYPE_LABEL[destination.destinationType]}
+                  <span className="beyu-gateway-card-top">
+                    <EcosystemEmblem kind={DESTINATION_EMBLEM[destination.code] ?? "directory"} />
+                    <span className="beyu-gateway-index">
+                      {String(index + 1).padStart(2, "0")} · {DESTINATION_TYPE_LABEL[destination.destinationType]}
+                    </span>
                   </span>
                   <strong>{destination.name}</strong>
                   <small>{destination.headline}</small>
@@ -702,7 +873,10 @@ export function MarketingPage({
                 </a>
               ))}
               <Link className="beyu-gateway-card" href="/sectors">
-                <span className="beyu-gateway-index">08 · DIRECTORY</span>
+                <span className="beyu-gateway-card-top">
+                  <EcosystemEmblem kind="directory" />
+                  <span className="beyu-gateway-index">08 · DIRECTORY</span>
+                </span>
                 <strong>Full Ecosystem Directory</strong>
                 <small>Compare mandates, constitutional boundaries, and entry points across all eight hosts.</small>
                 <b>View full directory ›</b>
@@ -712,13 +886,13 @@ export function MarketingPage({
         </section>
       </main>
 
-      {/* J. Deep-navy institutional footer with signature gold & blue horizon wave */}
+      {/* Institutional footer with grouping, governance and official contact */}
       <div id="contact">
         <PublicInstitutionalFooter
           currentCode="BEYU"
           entryHref={entryHref}
           apexHref={apexHref}
-          overviewTitle="About BEYU"
+          overviewTitle="The Institution"
           overviewLinks={[
             { href: "/about", label: "About BEYU" },
             { href: "/our-story", label: "Our Story" },
@@ -727,13 +901,22 @@ export function MarketingPage({
             { href: "/innovation", label: "Innovation & NOELIA" },
             { href: "/contact", label: "Contact BEYU" },
           ]}
+          governanceLinks={
+            <>
+              <li><Link href="/governance">Governance &amp; Structure</Link></li>
+              <li><Link href="/security">Security &amp; Disclosure</Link></li>
+              <li><Link href="/innovation">Innovation &amp; Architecture</Link></li>
+              <li><Link href="/noelia">NOELIA Governance</Link></li>
+              <li><Link href="/foundation">Foundation Independence</Link></li>
+            </>
+          }
           legalContent={
             <>
               <li><Link href="/privacy">Privacy Policy</Link></li>
               <li><Link href="/terms">Terms of Use</Link></li>
               <li><Link href="/security">Security &amp; Disclosure</Link></li>
-              <li><Link href="/foundation">Foundation &amp; Impact</Link></li>
               <li><Link href="/family-office">Family Office</Link></li>
+              <li><Link href="/news">News &amp; Events</Link></li>
               <li><a href="#gateway">Digital Gateway</a></li>
             </>
           }
