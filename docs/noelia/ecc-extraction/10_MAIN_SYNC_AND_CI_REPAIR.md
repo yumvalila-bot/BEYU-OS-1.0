@@ -112,6 +112,31 @@ commerce_orders.payment_transaction_id -> payment_transactions     (new)
 + 13 pre-existing children, all already classified
 ```
 
+### 2.5 The credential-history guard's own parser (found by CI, then fixed)
+
+CI run `51857304775` (head `2159731`) came back with **two** failures — `compliance.test.ts` and this
+one. The second is a defect inside the guard itself:
+
+```
+tests/security/credential-history-scan.test.ts:50
+  expected [ Array(1) ] to have a length of 3 but got 1
+```
+
+The test extracts the scanner's exception table with `/'([^']+)'/g` and asserts each entry is a
+`commit|path|line-hash` triple. The table is **commented inline**, and one comment contains an
+apostrophe ("the scanner's generic assignment heuristic…"). The naive quoted-string scan read that
+apostrophe as the start of an entry, producing one pipe-less "entry" — so the guard failed for a
+reason that had nothing to do with the exceptions.
+
+Fix: strip `//` commentary from the table body **before** extracting entries, and extend the pinned
+commit set to the five commits the table actually covers (the two original fixture commits plus the
+three that carry the Colibri false-positive exception, `552d3a18`/`9a0e99fc`/`9d08de27` — the code
+already carried those entries, the pinned expectation had not been updated).
+
+Verified by re-parsing the table directly (**13 entries, 0 non-triples**, every path and hash
+well-formed, exactly five commits) and by running the suite on a **full** history (`git fetch
+--unshallow`): **9/9 passing**, including the scanner-is-green assertion.
+
 ## 3. Environment-only failures (not defects, not "fixed" by editing tests)
 
 | Symptom | Cause | Resolution |
@@ -152,7 +177,9 @@ CREATE DATABASE beyu_os_clean → npm run migrate (109) → npm run seed
     — `ECONNREFUSED 127.0.0.1:3100`: they need a booted production build, which this sandbox does not
     run. CI boots one. **NOT TESTED locally.**
   * `tests/security/credential-history-scan.test.ts` — refuses on a shallow clone by design ("a
-    history scan requires the reviewed history (fetch-depth: 0)"); this checkout is shallow.
+    history scan requires the reviewed history (fetch-depth: 0)"). This checkout was shallow; after
+    `git fetch --unshallow` the suite passes **9/9**, which is also how the §2.5 parser defect was
+    confirmed and then verified fixed.
 * A tenth file, `tests/specialist/compliance.test.ts`, failed in the same run for a real reason
   (`commerce_financial_evidence` was missing from the compliance-table guard) and is **fixed** —
   the fix is the commit after the full run, verified 93/93.
