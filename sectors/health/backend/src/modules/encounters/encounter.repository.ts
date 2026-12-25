@@ -11,6 +11,7 @@ export interface Encounter extends Record<string, unknown> {
   appointment_id: string | null;
   provider_id: string | null;
   department_id: string | null;
+  facility_id: string | null;
   kind: string;
   status: string;
   chief_complaint: string | null;
@@ -33,6 +34,7 @@ export interface CreateEncounterInput {
   appointment_id?: string;
   provider_id?: string;
   department_id?: string;
+  facility_id?: string;
   kind?:
     "ambulatory" | "inpatient" | "emergency" | "teleconsult" | "domiciliary";
   chief_complaint?: string;
@@ -96,8 +98,8 @@ export class EncounterRepository extends BaseRepository {
         `INSERT INTO health.encounters (
             tenant_id, encounter_no, patient_id, appointment_id, provider_id, department_id,
             kind, chief_complaint, triage_level, status,
-            created_by, updated_by, correlation_id
-         ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,'in_progress',$10,$10,$11)
+            created_by, updated_by, correlation_id, facility_id
+         ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,'in_progress',$10,$10,$11,$12)
          RETURNING *`,
         [
           tenantId,
@@ -111,6 +113,7 @@ export class EncounterRepository extends BaseRepository {
           input.triage_level ?? null,
           actor,
           cid,
+          input.facility_id ?? this.tenantContext.current()?.facilityId ?? null,
         ],
       ),
     );
