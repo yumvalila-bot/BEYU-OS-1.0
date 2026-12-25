@@ -103,6 +103,7 @@ describe("canonical constitutional hierarchy", () => {
       "Holograph — Spatial Visualization & Twins",
       "Family Office",
       "Communications",
+      "Enterprise Commerce",
       "Noelia / HIVE",
     ]);
     expect(

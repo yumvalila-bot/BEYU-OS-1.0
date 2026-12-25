@@ -63,6 +63,12 @@ describe("credential literal scanning", () => {
       new Set([
         "7febb5ac90a30aead3c8dc0a83ae66ba29284e9c",
         "b667e336ed3cb0a83006478bdbd7308a748bc25a",
+        // Colibri env-name constant false-positive exception (scanner, main):
+        // exact line-hash triples for the two PR merge commits and the commit
+        // that introduced the line.
+        "552d3a18bbe02990416151ff35c75af45885823a",
+        "9a0e99fc9fffe70176b53f1d4ec515dcdf586604",
+        "9d08de27820c1372a404c50d8ee466b1861fb775",
       ]),
     );
   });

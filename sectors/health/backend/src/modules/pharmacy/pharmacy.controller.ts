@@ -61,6 +61,7 @@ export class PharmacyController {
       controlledSubstance?: boolean;
       secondReviewerGlobalUserId?: string;
       facilityId?: string;
+      facility_id?: string;
       metadata?: Record<string, unknown>;
     },
   ) {

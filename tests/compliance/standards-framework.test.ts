@@ -319,9 +319,10 @@ describe("migration 0087 — discipline and boundary enforcement", () => {
     // which 0088 does not modify. 0105 (HCM credentials, no standards content)
     // and 0106 (the digital-health register extension of this catalogue) moved
     // the journal head again. 0107 hardens FORCE RLS on existing Agriculture
-    // tables and does not modify the standards migrations; the assertions remain
+    // tables and 0108 adds the Enterprise Commerce, Distribution & Telecom
+    // tables without modifying the standards migrations; the assertions remain
     // valid for 0087.
-    expect(journal.entries.at(-1)?.tag).toBe("0107_agriculture_foundation_force_rls");
+    expect(journal.entries.at(-1)?.tag).toBe("0108_enterprise_commerce_distribution_telecom");
   });
 
   it("every statement ends with exactly one statement-breakpoint and no comment carries one", () => {

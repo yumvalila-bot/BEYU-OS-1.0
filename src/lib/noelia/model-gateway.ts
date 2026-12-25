@@ -13,6 +13,8 @@ import {
 } from "./model-provider";
 import { BeyuOllamaProvider, modelIsInstalled } from "./ollama-provider";
 import { resolveOllamaRuntimeConfig, resolveOllamaSafeguardConfig, type OllamaRuntimeConfig } from "./ollama-config";
+import { BeyuColibriProvider } from "./colibri-provider";
+import { resolveColibriRuntimeConfig, type ColibriRuntimeConfig } from "./colibri-config";
 import { evaluateZeroCost, resolveZeroCostPolicyConfig, type ProviderCostDeclaration } from "./zero-cost-policy";
 import type { NoeliaRouteRequest } from "./ai-platform";
 import type { NoeliaToolOutput, ToolInvocationContext } from "./types";
@@ -52,6 +54,8 @@ export function defaultGovernedModelProviders(env: NodeJS.ProcessEnv = process.e
   if (ollamaConfig.enabled) providers.push(new BeyuOllamaProvider(ollamaConfig));
   const safeguardConfig = resolveOllamaSafeguardConfig(ollamaConfig);
   if (safeguardConfig) providers.push(new BeyuOllamaProvider(safeguardConfig));
+  const colibriConfig = resolveColibriRuntimeConfig(env);
+  if (colibriConfig.enabled) providers.push(new BeyuColibriProvider(colibriConfig, { env }));
   return providers;
 }
 
@@ -72,17 +76,21 @@ export type GovernedGatewayOptions = {
   providers?: AIModelProvider[];
   /** Configuration for the mounted Ollama runtime (defaults to the environment). */
   ollamaConfig?: OllamaRuntimeConfig | null;
+  /** Configuration for the mounted Colibri runtime (defaults to the environment). */
+  colibriConfig?: ColibriRuntimeConfig | null;
 };
 
 export class BeyuNoeliaModelGateway {
   private readonly providers: Map<string, AIModelProvider>;
   private readonly ollamaConfig: OllamaRuntimeConfig | null;
+  private readonly colibriConfig: ColibriRuntimeConfig | null;
 
   constructor(options?: AIModelProvider[] | GovernedGatewayOptions) {
     // Backwards compatible: the original constructor took an optional provider array.
     const resolved: GovernedGatewayOptions = Array.isArray(options) ? { providers: options } : options ?? {};
     this.providers = new Map((resolved.providers ?? defaultGovernedModelProviders()).map((provider) => [provider.id, provider]));
     this.ollamaConfig = resolved.ollamaConfig ?? resolveOllamaRuntimeConfig();
+    this.colibriConfig = resolved.colibriConfig ?? resolveColibriRuntimeConfig();
   }
 
   private requireContext(): void {
@@ -355,7 +363,12 @@ export class BeyuNoeliaModelGateway {
 
     // Defence in depth: the classification ceiling is re-checked here, before
     // the adapter is invoked, so a misconfigured adapter can never widen it.
-    if (this.ollamaConfig && classificationRank(request.classification) > classificationRank(this.ollamaConfig.maxClassification)) {
+    const runtimeCeiling = provider instanceof BeyuColibriProvider
+      ? this.colibriConfig?.maxClassification
+      : provider instanceof BeyuOllamaProvider
+        ? this.ollamaConfig?.maxClassification
+        : undefined;
+    if (runtimeCeiling && classificationRank(request.classification) > classificationRank(runtimeCeiling)) {
       return {
         requestId: request.requestId,
         routingId: request.routingId,
@@ -366,9 +379,9 @@ export class BeyuNoeliaModelGateway {
         modelKind: provider.kind,
         status: "DENIED",
         output: null,
-        error: `GOVERNED_MODEL_CLASSIFICATION_LIMIT: ${request.classification} exceeds the configured runtime ceiling ${this.ollamaConfig.maxClassification}.`,
+        error: `GOVERNED_MODEL_CLASSIFICATION_LIMIT: ${request.classification} exceeds the configured runtime ceiling ${runtimeCeiling}.`,
         safety: { blocked: true, reasons: ["classification-limit"] },
-        metadata: { blockedBy: "MODEL_GATEWAY", ceiling: this.ollamaConfig.maxClassification },
+        metadata: { blockedBy: "MODEL_GATEWAY", ceiling: runtimeCeiling },
         executedAt: new Date().toISOString(),
       };
     }
