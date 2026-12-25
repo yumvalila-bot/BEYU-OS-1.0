@@ -6,6 +6,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { setFacility } from "../services/health-api";
 import {
   login as apiLogin,
   logout as apiLogout,
@@ -49,12 +50,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (email: string, password: string) => {
     const u = await apiLogin(email, password);
+    setFacility(null);
     setUser(u);
     setStatus("authenticated");
     return u;
   }, []);
 
   const logout = useCallback(async () => {
+    setFacility(null);
     await apiLogout();
     setUser(null);
     setStatus("unauthenticated");
