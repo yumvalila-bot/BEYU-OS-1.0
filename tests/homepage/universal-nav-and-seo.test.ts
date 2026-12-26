@@ -9,6 +9,7 @@ import {
 } from "@/lib/canonical-hosts";
 import { buildPublicSectorNavigation } from "@/components/public-navigation";
 import { PUBLIC_SECTORS } from "@/lib/public-site-content";
+import { SEO_DESTINATION_REGISTRY } from "@/lib/seo/seo-registry";
 import { baseUrl } from "../helpers/http";
 
 const PUBLIC_UNDERSCORE_PRODUCT_NAMES = [
@@ -32,12 +33,33 @@ const PUBLIC_UNDERSCORE_PRODUCT_NAMES = [
  * hostnames still resolve, but they serve the institutional sign-in with
  * NEUTRAL, noindex metadata — see `WITHDRAWN_HOSTS` below.
  */
+/**
+ * The approved public hosts and the `<title>` each must serve.
+ *
+ * The titles used to be the catalogue names ("Health OS"); they are now the
+ * sector's public name and its own promise, which is what a search result or a
+ * browser tab shows a stranger. The literals are kept here so the assertion pins
+ * the RENDERED value, and they are checked against the SEO registry in the test
+ * below so the two cannot drift apart silently.
+ */
 const APPROVED_PUBLIC_HOSTS = [
   { host: "www.beyu.co.tz", title: "BEYU — Bridging Care. Building Trust." },
-  { host: "health.beyu.co.tz", title: "Health OS" },
-  { host: "finance.beyu.co.tz", title: "Finance OS" },
-  { host: "agriculture.beyu.co.tz", title: "Agriculture OS" },
-  { host: "ujenzi.beyu.co.tz", title: "Ujenzi OS" },
+  { host: "health.beyu.co.tz", title: "BEYU Health — care built around dignity", code: "HEALTH" },
+  {
+    host: "finance.beyu.co.tz",
+    title: "BEYU Finance — financial services built on stewardship",
+    code: "FINANCE",
+  },
+  {
+    host: "agriculture.beyu.co.tz",
+    title: "BEYU Agriculture — food security and lasting livelihoods",
+    code: "AGRICULTURE",
+  },
+  {
+    host: "ujenzi.beyu.co.tz",
+    title: "BEYU Ujenzi — construction and infrastructure built to endure",
+    code: "UJENZI",
+  },
 ] as const;
 
 /** Hostnames that resolve but are not approved for public presentation. */
@@ -105,6 +127,21 @@ describe("universal 8-destination navigation and host-aware SEO contract", () =>
     // Nothing that is withheld may appear in the public navigation.
     for (const withheld of ["FOUNDATION", "FAMILY_OFFICE", "NOELIA_AI"] as const) {
       expect(items.some((item) => item.code === withheld), withheld).toBe(false);
+    }
+  });
+
+  it("serves the title the SEO registry publishes for each sector", () => {
+    /*
+      The registry is the single source of the public title, and the rendered
+      `<title>` is asserted against these literals above. This ties the two
+      together: a registry edit that is not carried into the host list (or the
+      reverse) fails here rather than in production.
+    */
+    for (const entry of APPROVED_PUBLIC_HOSTS) {
+      if (!("code" in entry)) continue;
+      expect(SEO_DESTINATION_REGISTRY[entry.code].homepageTitle, entry.host).toBe(entry.title);
+      expect(entry.title, entry.host).toContain(SEO_DESTINATION_REGISTRY[entry.code].displayName);
+      expect(entry.title, entry.host).not.toMatch(/\bOS\b/);
     }
   });
 
