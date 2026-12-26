@@ -159,6 +159,22 @@ test.describe("public homepage automated accessibility", () => {
         for (const viewport of viewports) {
           await page.setViewportSize(viewport);
           await page.goto(`${base.protocol}//${host}/`, { waitUntil: "networkidle" });
+          // The colour-scheme preference is applied by a client effect, so on a
+          // cold development server `networkidle` can resolve before the client
+          // chunks have compiled and hydrated. Wait for the initializer's own
+          // marker instead of racing it, otherwise this fails with an empty
+          // class attribute that says nothing about the design.
+          await page
+            .waitForFunction(
+              () => document.documentElement.dataset.beyuTheme !== undefined,
+              null,
+              { timeout: 30_000 },
+            )
+            .catch(() => {
+              throw new Error(
+                `device preference initializer never ran for ${label || "central"} ${theme} ${viewport.label}`,
+              );
+            });
           if (theme === "dark") {
             await expect(page.locator("html")).toHaveClass(/dark/);
           } else {
@@ -211,13 +227,27 @@ test.describe("public homepage automated accessibility", () => {
       for (const selector of [
         ".beyu-topbar a.beyu-signin-btn",
         ".beyu-learn-btn",
-        "#sectors a.beyu-learn-btn",
+        // X10 renders the sector entry point as a card CTA, not a learn button.
+        "#sectors a.beyu-x10-sector-cta",
       ]) {
         const el = page.locator(selector).first();
         await expect(el).toBeVisible();
         const colors = await el.evaluate((node) => {
           const style = getComputedStyle(node);
-          return { color: style.color, bg: style.backgroundColor };
+          // Link-style CTAs are transparent, so a naive read of their own
+          // `backgroundColor` reports `rgba(0, 0, 0, 0)` and computes the ratio
+          // against black. Resolve the first opaque ancestor surface instead.
+          let probe: Element | null = node;
+          let bg = "rgba(0, 0, 0, 0)";
+          while (probe) {
+            const candidate = getComputedStyle(probe).backgroundColor;
+            if (candidate !== "rgba(0, 0, 0, 0)" && candidate !== "transparent") {
+              bg = candidate;
+              break;
+            }
+            probe = probe.parentElement;
+          }
+          return { color: style.color, bg };
         });
         expect(contrast(rgba(colors.color), rgba(colors.bg)), `${theme} ${selector} contrast`).toBeGreaterThanOrEqual(4.5);
       }

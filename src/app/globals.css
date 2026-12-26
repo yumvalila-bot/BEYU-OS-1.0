@@ -4100,7 +4100,10 @@ a.beyu-dest-directory-card:hover {
 }
 
 .beyu-home-shell .beyu-ds-value-ordinal {
-  color: rgba(11, 31, 77, 0.22);
+  /* 20px/700 counts as large text (3:1), but 0.62 navy reaches 4.67:1 on white
+     and 4.29:1 on ivory, so the ordinal is legible as real text too. The old
+     0.22 alpha resolved to 1.58:1 and failed the axe gate. */
+  color: rgba(11, 31, 77, 0.62);
   font-family: var(--home-display-font);
   font-size: 20px;
   font-weight: 700;
@@ -5062,7 +5065,10 @@ a.beyu-dest-directory-card:hover {
 
 .beyu-x10-sector-index {
   margin: 0;
-  color: rgba(138, 106, 18, 0.85);
+  /* Solid, not translucent: at 12px/700 the ordinal is normal-size text and
+     needs 4.5:1. `#7a5c10` on white is 6.2:1 and on ivory 5.7:1 (axe-core
+     flagged the previous rgba(138, 106, 18, 0.85) at 3.85:1). */
+  color: #7a5c10;
   font-family: var(--beyu-font-display);
   font-size: 12px;
   font-weight: 700;

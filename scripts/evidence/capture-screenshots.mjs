@@ -41,6 +41,13 @@ for (let index = 2; index < process.argv.length; index += 2) {
 }
 
 const BASE = new URL(args.get("base") ?? "http://127.0.0.1:3100");
+/**
+ * The dev server does not listen on :80, so the port has to travel with the
+ * canonical host in both the request URL and the Chromium resolver mapping.
+ * Omitting it produced `ERR_CONNECTION_REFUSED` for all 90 captures in CI while
+ * still "succeeding" locally behind a proxying shim.
+ */
+const PORT = BASE.port ? `:${BASE.port}` : "";
 const DOMAIN = args.get("domain") ?? "beyu.co.tz";
 const OUT = args.get("out") ?? join("tmp", "x10-evidence");
 const ONLY = args.get("only"); // optional substring filter, for debugging
@@ -107,7 +114,7 @@ const browser = await chromium.launch({
     "--no-sandbox",
     "--disable-dev-shm-usage",
     "--no-proxy-server",
-    `--host-resolver-rules=MAP ${DOMAIN} 127.0.0.1, MAP *.${DOMAIN} 127.0.0.1`,
+    `--host-resolver-rules=MAP ${DOMAIN} 127.0.0.1${PORT}, MAP *.${DOMAIN} 127.0.0.1${PORT}`,
   ],
 });
 
@@ -125,7 +132,7 @@ for (const surface of SURFACES) {
         reducedMotion: "reduce",
       });
       const page = await context.newPage();
-      const url = `${BASE.protocol}//${surface.host}${surface.path}`;
+      const url = `${BASE.protocol}//${surface.host}${PORT}${surface.path}`;
       let record = {
         surface: surface.label,
         theme,
@@ -282,7 +289,7 @@ writeFileSync(join(OUT, "screenshot-matrix.json"), `${JSON.stringify(results, nu
 const summary = `# Screenshot matrix — generated
 
 Captured by \`scripts/evidence/capture-screenshots.mjs\` against \`${BASE.origin}\`
-(canonical domain \`${DOMAIN}\` mapped to 127.0.0.1) — ${results.length} captures
+(canonical domain \`${DOMAIN}\` mapped to 127.0.0.1${PORT}) — ${results.length} captures
 across ${SURFACES.length} surfaces × ${THEMES.length} colour schemes × ${VIEWPORTS.length} viewports.
 
 Viewports: ${VIEWPORTS.map((viewport) => viewport.label).join(", ")}.
