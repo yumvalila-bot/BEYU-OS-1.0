@@ -262,7 +262,8 @@ type scale; a dark theme that is composed; 90/90 geometry combinations clean;
 | V-05 | "Investor contact" label | low | open — owner preference |
 | V-10 | Utility bar dense at 320 px | low | open — CSS decision below 360 px |
 
-**Visual verdict: READY FOR HUMAN REVIEW, with the sign-in excluded.** The eleven
-public pages in the register are coherent, measured and honest. The sign-in is a
-defect that happens to be a public page, it is now named, and the part of it that
-was a disclosure rather than a design choice is closed.
+**Visual verdict: READY FOR HUMAN REVIEW, with the sign-in excluded.** The nine
+registered public routes and the four approved sector homepages are coherent,
+measured and honest. The sign-in is a defect that happens to be a public page, it is
+now named, and the part of it that was a disclosure rather than a design choice is
+closed.

@@ -125,5 +125,7 @@ instances.
   read: **no withheld material, in any channel**.
 * The two channels that could silently republish a withheld route — sitemap and
   robots — are now **measured and gated**, not assumed.
-* The boundary is enforced server-side and locked by **92 assertions** across two
-  suites (56 confidentiality + 36 access preservation).
+* The boundary is enforced server-side and locked by **105 assertions** across three
+  suites: 56 confidentiality, 36 access preservation, 13 public naming (the sign-in
+  heading, the form's accessible name and default, the catalogue sub-line, and the
+  robots prefix split).

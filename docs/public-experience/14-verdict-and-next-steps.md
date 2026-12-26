@@ -3,7 +3,7 @@
 ## Verdict
 
 > ## READY FOR HUMAN REVIEW
-> ### for the eleven registered public pages only — the sign-in is excluded, see below
+> ### for the nine registered public routes and the four approved sector homepages only — the sign-in is excluded, see the next section
 
 The rendered verification that the first verdict could not perform has now been
 performed, in a real browser, against the artefact that ships. The confidentiality
