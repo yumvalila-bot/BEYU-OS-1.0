@@ -287,14 +287,26 @@ What the adapter does for gpt-oss:
 * never reads, returns or stores the reasoning trace (`message.thinking`);
 * before the first prompt, and in `verifyInference()`, checks `POST /api/show`
   (family `gptoss`, thinking capability, no remote origin) and sends no prompt
-  if that fails.
+  if that fails. Other models get the same check for remote origin only.
 
-**Known limit:** for other models, a cloud model copied to a local-looking name
-(`ollama cp gpt-oss:120b-cloud my-model`) passes the tag check. `health()` and
-`verifyInference()` report it, but NOELIA builds a new adapter for every request,
-so **each request still sends its prompt** before the forwarded response is
-detected and discarded. `OLLAMA_NO_CLOUD=1` on the daemon closes this; do not
-copy cloud models to local names.
+**Every model, every request.** Before any prompt is sent, for every configured
+model (not only gpt-oss), the adapter checks `POST /api/show` and refuses the
+request if the runtime reports a remote origin. This closes the case of a cloud
+model copied to a local-looking name (`ollama cp gpt-oss:120b-cloud my-model`):
+the prompt is not sent. The check depends on the daemon reporting its remote
+origin on `/api/show`, so `OLLAMA_NO_CLOUD=1` on the daemon stays as defence in
+depth, and cloud models should still not be copied to local names.
+
+**Cancellation and time limits.** When the HTTP client disconnects, the governed
+model call is cancelled: no further attempt starts, nothing more is sent, and the
+request is reported `OLLAMA_CANCELLED`. A stalled runtime is bounded by
+`NOELIA_OLLAMA_TIMEOUT_MS` per attempt. The worst case for one request is
+`NOELIA_OLLAMA_MAX_ATTEMPTS` × that timeout, plus the artifact check.
+
+**Telemetry.** Each generative execution writes one `noelia_ai_telemetry` row:
+outcome, model, provider, token counts, safety flags and, on failure, the stable
+error code. It never holds the question, the prompt or the model's text. The
+deterministic analyst is not a model runtime and writes no row.
 
 Tool calling is **not** enabled: the adapter cannot call tools.
 

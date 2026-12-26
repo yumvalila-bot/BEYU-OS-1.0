@@ -26,6 +26,7 @@ import {
   testConfig,
   testEnv,
   textResponse,
+  withLocalShow,
 } from "./ollama-fixtures";
 
 /**
@@ -270,7 +271,8 @@ describe("Ollama inference verification", () => {
     expect(verification.ok).toBe(true);
     expect(verification.status).toBe("VERIFIED");
     expect((await provider.providerStatus(context())).status).toBe("VERIFIED");
-    expect(client.callCount).toBe(2);
+    // tags (connectivity) + show (local-artifact check) + chat (round-trip).
+    expect(client.callCount).toBe(3);
     // The verification probe is fixed, bounded and non-sensitive.
     const body = client.chatBody();
     expect(body?.stream).toBe(false);
@@ -339,7 +341,7 @@ describe("Ollama governed generation", () => {
     });
     const response = await provider.run(request());
     expect(response.status).toBe("COMPLETED");
-    expect(client.requests[0].url).toBe("http://127.0.0.1:11500/api/chat");
+    expect(client.requests.find((r) => r.url.endsWith("/api/chat"))?.url).toBe("http://127.0.0.1:11500/api/chat");
     expect(client.chatBody()?.model).toBe("custom:7b");
     // A runtime that reports a different model is recorded, never silently accepted.
     expect(response.metadata.modelMatchesSelection).toBe(false);
@@ -373,7 +375,8 @@ describe("Ollama governed generation", () => {
     const { provider } = providerWith(client, { [ENV_OLLAMA_MAX_CLASSIFICATION]: "INTERNAL" });
     const response = await provider.run(request({ classification: "INTERNAL" }));
     expect(response.status).toBe("COMPLETED");
-    expect(client.callCount).toBe(1);
+    // show (artifact check) + chat.
+    expect(client.callCount).toBe(2);
   });
 
   it("DENIES an oversized prompt and makes NO network call", async () => {
@@ -409,6 +412,46 @@ describe("Ollama governed generation", () => {
     expect(client.callCount).toBe(1);
   });
 
+  it("sends NOTHING when the caller has already cancelled", async () => {
+    const client = new RecordingHttpClient(async () => jsonResponse(chatPayload()));
+    const { provider } = providerWith(client, { [ENV_OLLAMA_MAX_ATTEMPTS]: "3" });
+    const controller = new AbortController();
+    controller.abort();
+    const response = await provider.run(request({ signal: controller.signal }));
+    expect(response.status).toBe("FAIL_CLOSED");
+    expect(response.error).toMatch(/OLLAMA_CANCELLED/);
+    expect(client.callCount).toBe(0);
+  });
+
+  it("stops an in-flight generation when the caller cancels: reported as CANCELLED, not TIMEOUT, never retried", async () => {
+    let chatStarted!: () => void;
+    const started = new Promise<void>((resolve) => (chatStarted = resolve));
+    const client = new RecordingHttpClient(
+      withLocalShow(
+        (req) =>
+          new Promise<never>((_resolve, reject) => {
+            chatStarted();
+            // The runtime stalls; only the signal ends the request.
+            req.signal?.addEventListener("abort", () => {
+              const error = new Error("aborted") as Error & { name: string };
+              error.name = "AbortError";
+              reject(error);
+            });
+          }),
+      ),
+    );
+    const { provider } = providerWith(client, { [ENV_OLLAMA_MAX_ATTEMPTS]: "3", [ENV_OLLAMA_TIMEOUT_MS]: "60000" });
+    const controller = new AbortController();
+    const pending = provider.run(request({ signal: controller.signal }));
+    await started;
+    controller.abort();
+    const response = await pending;
+    expect(response.status).toBe("FAIL_CLOSED");
+    expect(response.error).toMatch(/OLLAMA_CANCELLED/);
+    expect(response.error).not.toMatch(/OLLAMA_TIMEOUT/);
+    expect(client.requests.filter((r) => r.url.endsWith("/api/chat"))).toHaveLength(1);
+  });
+
   it("fails closed on a non-success HTTP status without leaking the upstream body", async () => {
     const client = new RecordingHttpClient(async () => textResponse("traceback: /opt/secret/path.py", 404));
     const { provider } = providerWith(client);
@@ -420,28 +463,51 @@ describe("Ollama governed generation", () => {
   });
 
   it("retries ONLY transient 5xx statuses within the bounded attempt budget", async () => {
-    const flaky = new RecordingHttpClient(async (_req, index) =>
-      index === 0 ? textResponse("starting", 503) : jsonResponse(chatPayload()),
+    let chatAttempts = 0;
+    const flaky = new RecordingHttpClient(
+      withLocalShow(async () => {
+        chatAttempts += 1;
+        return chatAttempts === 1 ? textResponse("starting", 503) : jsonResponse(chatPayload());
+      }),
     );
     const { provider } = providerWith(flaky, { [ENV_OLLAMA_MAX_ATTEMPTS]: "2" });
     const recovered = await provider.run(request());
     expect(recovered.status).toBe("COMPLETED");
-    expect(flaky.callCount).toBe(2);
+    // Two chat attempts; the artifact check is made once per request.
+    expect(chatAttempts).toBe(2);
 
-    const persistent = new RecordingHttpClient(async () => textResponse("down", 503));
+    const persistent = new RecordingHttpClient(withLocalShow(async () => textResponse("down", 503)));
     const { provider: failing } = providerWith(persistent, { [ENV_OLLAMA_MAX_ATTEMPTS]: "2" });
     const exhausted = await failing.run(request());
     expect(exhausted.status).toBe("FAIL_CLOSED");
     expect(exhausted.error).toMatch(/OLLAMA_HTTP_ERROR_503/);
-    expect(persistent.callCount).toBe(2);
+    // show once + chat twice.
+    expect(persistent.callCount).toBe(3);
+  });
+
+  it("sends NO prompt to a non-gpt-oss model that the runtime reports as hosted (cloud copy)", async () => {
+    // A hosted model copied to a local name still reports its remote origin on
+    // /api/show. Every model, not only gpt-oss, must be refused before the prompt.
+    const client = new RecordingHttpClient(async (req) =>
+      req.url.endsWith("/api/show")
+        ? jsonResponse({ details: { family: "llama" }, capabilities: ["completion"], remote_model: "llama-hosted", remote_host: "ollama.com" })
+        : jsonResponse(chatPayload()),
+    );
+    const { provider } = providerWith(client);
+    const response = await provider.run(request({ prompt: "secret-probe-text" }));
+    expect(response.status).toBe("FAIL_CLOSED");
+    expect(response.error).toMatch(/OLLAMA_REMOTE_INFERENCE_DETECTED/);
+    expect(client.requests.filter((r) => r.url.endsWith("/api/chat"))).toHaveLength(0);
+    expect(JSON.stringify(client.requests)).not.toContain("secret-probe-text");
   });
 
   it("fails closed on malformed JSON and on an unexpected response shape, without retrying", async () => {
-    const malformedJson = new RecordingHttpClient(async () => textResponse("not json at all", 200));
+    const malformedJson = new RecordingHttpClient(withLocalShow(async () => textResponse("not json at all", 200)));
     const jsonCase = await providerWith(malformedJson, { [ENV_OLLAMA_MAX_ATTEMPTS]: "3" }).provider.run(request());
     expect(jsonCase.status).toBe("FAIL_CLOSED");
     expect(jsonCase.error).toMatch(/OLLAMA_MALFORMED_RESPONSE/);
-    expect(malformedJson.callCount).toBe(1);
+    // One chat attempt: the malformed reply is not retried.
+    expect(malformedJson.requests.filter((r) => r.url.endsWith("/api/chat"))).toHaveLength(1);
 
     const shapes = [
       { message: {} },
@@ -450,12 +516,12 @@ describe("Ollama governed generation", () => {
       { done: true },
     ];
     for (const shape of shapes) {
-      const client = new RecordingHttpClient(async () => jsonResponse(shape));
+      const client = new RecordingHttpClient(withLocalShow(async () => jsonResponse(shape)));
       const response = await providerWith(client).provider.run(request());
       expect(response.status).toBe("FAIL_CLOSED");
       expect(response.error).toMatch(/OLLAMA_MALFORMED_RESPONSE/);
       expect(response.output).toBeNull();
-      expect(client.callCount).toBe(1);
+      expect(client.requests.filter((r) => r.url.endsWith("/api/chat"))).toHaveLength(1);
     }
   });
 

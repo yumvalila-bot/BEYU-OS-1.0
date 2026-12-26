@@ -124,6 +124,8 @@ export type AIModelRequest = ModelExecutionRequest & {
   purpose?: AIModelPurpose;
   /** JSON schema the runtime is asked to constrain the final answer to. */
   responseSchema?: Record<string, unknown> | null;
+  /** Caller cancellation (for example, the HTTP client disconnected). */
+  signal?: AbortSignal;
 };
 
 export type AIModelResponse = {

@@ -30,6 +30,8 @@ export async function POST(request: Request) {
         question: body.question,
         traceId: ctx.traceId,
         target: body.context,
+        // A client that disconnects cancels the governed model call.
+        signal: ctx.request.signal,
       });
       return apiOk(answer, ctx.traceId);
     },

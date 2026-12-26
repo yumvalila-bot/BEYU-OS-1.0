@@ -10,7 +10,7 @@ vi.mock("@/lib/noelia/execution-control", () => ({
 
 import { and, eq } from "drizzle-orm";
 import { db, withDatabaseTransactionContext } from "@/db";
-import { modelRegistry, noeliaKillSwitch, noeliaProviders } from "@/db/schema";
+import { modelRegistry, noeliaAiTelemetry, noeliaKillSwitch, noeliaProviders } from "@/db/schema";
 import type { Principal } from "@/lib/authz";
 import { BeyuNoeliaAiPlatformService } from "@/lib/noelia/ai-platform";
 import { BeyuNoeliaModelGateway, defaultGovernedModelProviders } from "@/lib/noelia/model-gateway";
@@ -21,7 +21,7 @@ import { NoeliaToolRegistry } from "@/lib/noelia/tool-registry";
 import type { NoeliaEvidencePort, NoeliaPolicyPort, ToolInvocationContext } from "@/lib/noelia/types";
 import { withTenantDatabaseContext } from "@/lib/tenant-scope";
 import { principal } from "./fixtures";
-import { RecordingHttpClient, chatPayload, jsonResponse, refusingClient, tagsPayload, testConfig } from "./ollama-fixtures";
+import { RecordingHttpClient, chatPayload, jsonResponse, refusingClient, tagsPayload, testConfig, localShowPayload } from "./ollama-fixtures";
 
 /**
  * Governed gateway / HIVE runtime integration for the Ollama runtime.
@@ -199,8 +199,12 @@ function gatewayWithOllama(
   return { gateway, client };
 }
 
-const healthyOllama = async (request: { url: string }) =>
-  request.url.endsWith("/api/tags") ? jsonResponse(tagsPayload(["qwen2.5:0.5b"])) : jsonResponse(chatPayload({ content: "GOVERNED OLLAMA OUTPUT" }));
+const healthyOllama = async (request: { url: string }) => {
+  if (request.url.endsWith("/api/tags")) return jsonResponse(tagsPayload(["qwen2.5:0.5b"]));
+  // Every governed call first confirms the artifact is local (/api/show).
+  if (request.url.endsWith("/api/show")) return jsonResponse(localShowPayload());
+  return jsonResponse(chatPayload({ content: "GOVERNED OLLAMA OUTPUT" }));
+};
 
 describe("Ollama runtime mounting is explicitly governed", () => {
   it("mounts the Ollama adapter ONLY when NOELIA_MODEL_PROVIDER=OLLAMA", () => {
@@ -393,7 +397,8 @@ describe("Governed gateway: generative execution through the registry-approved r
       expect(result.output?.attestationDigest).toBeUndefined();
       expect(result.usage?.inferenceCount).toBe(1);
       expect(result.metadata.governedGenerativePath).toBe(true);
-      expect(client.callCount).toBe(1);
+      // Exactly one generation call (the /api/show artifact check is separate).
+      expect(client.requests.filter((r) => r.url.endsWith("/api/chat"))).toHaveLength(1);
 
       const body = client.chatBody();
       expect((body?.messages as Array<{ content: string }>)[1].content).toBe("What is the governed posture?");
@@ -813,7 +818,7 @@ describe("HIVE runtime: authorization precedes inference", () => {
       expect(answer.model).toBe(OLLAMA_MODEL_ID);
       expect(answer.provider).toBe("ollama-self-hosted-runtime");
       expect(answer.routingDecisionId).toMatch(/^ART_/);
-      expect(client.callCount).toBe(1);
+      expect(client.requests.filter((r) => r.url.endsWith("/api/chat"))).toHaveLength(1);
 
       // Generated text is exposed ONLY as untrusted, provenance-tagged inference.
       expect(answer.modelOutput?.untrusted).toBe(true);
@@ -822,6 +827,22 @@ describe("HIVE runtime: authorization precedes inference", () => {
       expect(answer.modelOutput?.provenance.providerId).toBe(OLLAMA_PROVIDER_ID);
       expect(answer.modelOutput?.provenance.runtime).toBe("OLLAMA");
       expect(answer.modelOutput?.usage?.totalTokens).toBe(19);
+
+      // Telemetry: one generative-route row, outcome and attribution only.
+      const rows = await db
+        .select()
+        .from(noeliaAiTelemetry)
+        .where(eq(noeliaAiTelemetry.traceId, "TRACE_OLLAMA_E2E"));
+      expect(rows).toHaveLength(1);
+      const row = rows[0];
+      expect(row.status).toBe("SUCCESS");
+      expect(row.modelId).toBe(OLLAMA_MODEL_ID);
+      expect(row.providerId).toBe(OLLAMA_PROVIDER_ID);
+      expect(row.totalTokens).toBe(19);
+      expect(row.policyDecision).toBe("ALLOWED");
+      // Never the prompt or the model's text.
+      expect(JSON.stringify(row)).not.toContain("Which risks currently exceed appetite?");
+      expect(JSON.stringify(row)).not.toContain("GOVERNED OLLAMA OUTPUT");
 
       // The governed narrative remains the authoritative tool-derived evidence,
       // never the model text.
@@ -853,7 +874,7 @@ describe("HIVE runtime: authorization precedes inference", () => {
       const telemetrySafe = JSON.stringify({ metadata: result.metadata, error: result.error, usage: result.usage });
       expect(telemetrySafe).not.toContain(secretPrompt);
       expect(telemetrySafe).not.toContain("localhost:11434");
-      expect(client.callCount).toBe(1);
+      expect(client.requests.filter((r) => r.url.endsWith("/api/chat"))).toHaveLength(1);
     });
   });
 });

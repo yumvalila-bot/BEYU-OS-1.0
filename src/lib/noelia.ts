@@ -129,6 +129,7 @@ export async function askNoelia(params: {
   question: string;
   traceId: string;
   target?: Partial<NoeliaTargetContext> | null;
+  signal?: AbortSignal;
 }): Promise<NoeliaAnswer> {
   return withTenantDatabaseContext(params.principal, async () => {
     const scope = await resolveNoeliaAuthorizedScope(params.principal);
@@ -145,6 +146,7 @@ export async function askNoelia(params: {
       traceId: params.traceId,
       target,
       scope,
+      signal: params.signal,
     });
   });
 }

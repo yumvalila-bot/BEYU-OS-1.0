@@ -126,6 +126,7 @@ const HTTP_CODE = {
   NOT_A_CLASSIFIER: "OLLAMA_MODEL_NOT_A_SAFETY_CLASSIFIER",
   POLICY_REQUIRED: "OLLAMA_SAFETY_POLICY_REQUIRED",
   ARTIFACT_MISMATCH: "OLLAMA_MODEL_ARTIFACT_MISMATCH",
+  CANCELLED: "OLLAMA_CANCELLED",
 } as const;
 
 const TRANSIENT_HTTP_STATUSES = new Set([502, 503, 504]);
@@ -348,15 +349,15 @@ export class BeyuOllamaProvider implements AIModelProvider {
     }
 
     const artifactEvidence: string[] = [];
-    if (this.gptOss && !this.config.cloudMode) {
+    if (!this.config.cloudMode) {
       const artifact = await this.inspectArtifact();
       if (!artifact.ok) {
         const evidence = [...connectivity.evidence, `verify:${artifact.code}`];
-        const detail = `${artifact.code}: the installed model was not confirmed as a local gpt-oss artifact; no inference was attempted.`;
+        const detail = `${artifact.code}: the installed model was not confirmed as a local artifact; no inference was attempted.`;
         this.observe("DEGRADED", detail, evidence, checkedAt);
         return { ok: false, status: "DEGRADED", detail, evidence, checkedAt };
       }
-      artifactEvidence.push("verify:gpt-oss-artifact-confirmed");
+      artifactEvidence.push(this.gptOss ? "verify:gpt-oss-artifact-confirmed" : "verify:local-artifact-confirmed");
     }
 
     const outcome = await this.chat({
@@ -497,13 +498,13 @@ export class BeyuOllamaProvider implements AIModelProvider {
       );
     }
 
-    if (this.gptOss && !this.config.cloudMode && !this.artifactConfirmed) {
-      const artifact = await this.inspectArtifact();
+    if (!this.config.cloudMode && !this.artifactConfirmed) {
+      const artifact = await this.inspectArtifact(request.signal);
       if (!artifact.ok) {
         return this.blocked(
           base,
           "FAIL_CLOSED",
-          `${artifact.code}: the installed model was not confirmed as a local gpt-oss artifact; no prompt was sent.`,
+          `${artifact.code}: the installed model was not confirmed as a local artifact; no prompt was sent.`,
           {},
           artifact.code,
         );
@@ -513,6 +514,7 @@ export class BeyuOllamaProvider implements AIModelProvider {
     const outcome = await this.chat({
       systemPolicy: prompt.systemPolicy,
       userPrompt: prompt.userPrompt,
+      signal: request.signal,
       temperature: request.temperature ?? 0.2,
       // Reasoning models need room for reasoning AND the answer.
       maxTokens: request.maxTokens ?? (this.gptOss ? 2048 : 1024),
@@ -662,10 +664,12 @@ export class BeyuOllamaProvider implements AIModelProvider {
   }
 
   /**
-   * gpt-oss only: confirm the installed tag is a local gpt-oss artifact before
-   * any prompt is sent. POST /api/show carries the model name and nothing else.
+   * Before any prompt is sent (every model, not only gpt-oss): confirm the
+   * installed tag is served locally. A model copied to a local name from a
+   * hosted one would otherwise receive every prompt. gpt-oss additionally must
+   * be a gpt-oss artifact. POST /api/show carries the model name and nothing else.
    */
-  private async inspectArtifact(): Promise<{ ok: true } | { ok: false; code: string }> {
+  private async inspectArtifact(signal?: AbortSignal): Promise<{ ok: true } | { ok: false; code: string }> {
     const outcome = await this.request({
       url: `${this.config.baseUrl}/api/show`,
       method: "POST",
@@ -673,9 +677,10 @@ export class BeyuOllamaProvider implements AIModelProvider {
       body: JSON.stringify({ model: this.config.model }),
       timeoutMs: this.config.timeoutMs,
       attempts: 1,
+      signal,
     });
     if (!outcome.ok) return { ok: false, code: outcome.failure.code };
-    const artifact = inspectGptOssArtifact(outcome.text);
+    const artifact = inspectLocalArtifact(outcome.text, this.gptOss !== null);
     if (!artifact.ok && artifact.code === HTTP_CODE.REMOTE_INFERENCE) this.remoteBacked = true;
     this.artifactConfirmed = artifact.ok;
     return artifact;
@@ -792,6 +797,7 @@ export class BeyuOllamaProvider implements AIModelProvider {
     temperature: number;
     maxTokens: number;
     format?: Record<string, unknown> | null;
+    signal?: AbortSignal;
   }): Promise<
     | {
         ok: true;
@@ -827,6 +833,7 @@ export class BeyuOllamaProvider implements AIModelProvider {
       body,
       timeoutMs: this.config.timeoutMs,
       attempts: this.config.maxAttempts,
+      signal: input.signal,
     });
 
     if (!outcome.ok) return { ok: false, failure: outcome.failure, attempts: outcome.attempts };
@@ -874,14 +881,24 @@ export class BeyuOllamaProvider implements AIModelProvider {
     body?: string;
     timeoutMs: number;
     attempts: number;
+    signal?: AbortSignal;
   }): Promise<{ ok: true; text: string; attempts: number } | { ok: false; failure: OllamaFailure; attempts: number }> {
     let attemptsUsed = 0;
     let lastFailure: OllamaFailure = failure(HTTP_CODE.UNREACHABLE, "The runtime could not be reached.", "NETWORK", true);
+    const cancelled = (): { ok: false; failure: OllamaFailure; attempts: number } => ({
+      ok: false,
+      failure: failure(HTTP_CODE.CANCELLED, "The caller cancelled the request; nothing further was sent.", "NETWORK"),
+      attempts: attemptsUsed,
+    });
 
     while (attemptsUsed < Math.max(1, input.attempts)) {
+      // A cancelled caller never starts another attempt.
+      if (input.signal?.aborted) return cancelled();
       attemptsUsed += 1;
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), input.timeoutMs);
+      const onCallerAbort = () => controller.abort();
+      input.signal?.addEventListener("abort", onCallerAbort, { once: true });
       try {
         const response = await this.http({
           url: input.url,
@@ -920,6 +937,7 @@ export class BeyuOllamaProvider implements AIModelProvider {
         return { ok: true, text: read.text, attempts: attemptsUsed };
       } catch (err) {
         if (isAbortError(err)) {
+          if (input.signal?.aborted) return cancelled();
           lastFailure = failure(HTTP_CODE.TIMEOUT, "The runtime did not answer within the configured timeout.", "TIMEOUT");
           return { ok: false, failure: lastFailure, attempts: attemptsUsed };
         }
@@ -930,6 +948,7 @@ export class BeyuOllamaProvider implements AIModelProvider {
         return { ok: false, failure: lastFailure, attempts: attemptsUsed };
       } finally {
         clearTimeout(timer);
+        input.signal?.removeEventListener("abort", onCallerAbort);
       }
     }
 
@@ -990,6 +1009,24 @@ export function isRemoteBackedModel(tagsText: string, model: string): boolean {
     const name = typeof entry?.name === "string" ? entry.name : entry?.model;
     return typeof name === "string" && modelIsInstalled([name], model) && hasRemoteOrigin(entry ?? {});
   });
+}
+
+/**
+ * Verdict on a POST /api/show payload before a prompt is sent. A remote origin
+ * always fails. The gpt-oss family check applies only when the model is
+ * configured as gpt-oss.
+ */
+export function inspectLocalArtifact(showText: string, expectGptOss: boolean): { ok: true } | { ok: false; code: string } {
+  let show: { details?: { family?: unknown } | null; capabilities?: unknown; remote_model?: unknown; remote_host?: unknown };
+  try {
+    show = JSON.parse(showText) as typeof show;
+  } catch {
+    return { ok: false, code: HTTP_CODE.MALFORMED };
+  }
+  if (!show || typeof show !== "object") return { ok: false, code: HTTP_CODE.MALFORMED };
+  if (hasRemoteOrigin(show)) return { ok: false, code: HTTP_CODE.REMOTE_INFERENCE };
+  if (!expectGptOss) return { ok: true };
+  return inspectGptOssArtifact(showText);
 }
 
 /** Verdict on a POST /api/show payload for a model configured as gpt-oss. */

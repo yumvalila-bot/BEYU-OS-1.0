@@ -70,6 +70,8 @@ export type GovernedGenerativePrompt = {
   /** Set only by the safety classifier path (safety-classifier.ts). */
   purpose?: AIModelPurpose;
   responseSchema?: Record<string, unknown> | null;
+  /** Caller cancellation. Forwarded to the provider; never retried. */
+  signal?: AbortSignal | null;
 };
 
 export type GovernedGatewayOptions = {
@@ -403,6 +405,7 @@ export class BeyuNoeliaModelGateway {
         streaming: false,
         purpose: generative!.purpose,
         responseSchema: generative!.responseSchema ?? null,
+        signal: generative!.signal ?? undefined,
       });
       // The same rule for what the runtime SAYS it served: discard the output.
       const reported = response.metadata.runtimeReportedModel;

@@ -6,6 +6,7 @@ import { NoeliaToolRegistry } from "./tool-registry";
 import { BeyuNoeliaAiPlatformService, type NoeliaRouteVerdict } from "./ai-platform";
 import { type ModelExecutionResult, toGovernedRoute, type NoeliaTargetedRouteRequest } from "./model-provider";
 import { BeyuNoeliaModelGateway } from "./model-gateway";
+import { BeyuNoeliaObservabilityService, type TelemetryRecordStatus } from "./observability";
 import { OutputGovernor, PromptGovernor } from "./governance";
 import type {
   NoeliaAnalysisType,
@@ -356,6 +357,7 @@ export class NoeliaRuntime {
       traceId: string;
       target: NoeliaTargetContext;
       scope: NoeliaAuthorizedScope;
+      signal?: AbortSignal;
     },
     engine: NoeliaEngine,
     task: string,
@@ -486,6 +488,7 @@ export class NoeliaRuntime {
     // whether the SELECTED runtime is a generative one. When the deterministic
     // analyst is selected (the default), the prompt is ignored and behaviour is
     // identical to before. No provider or model substitution ever occurs here.
+    const modelCallStartedAt = Date.now();
     const execution = await this.modelPorts.gateway.executeGoverned(
       context,
       governedRoute,
@@ -508,8 +511,46 @@ export class NoeliaRuntime {
         userPrompt: task,
         temperature: null,
         maxTokens: null,
+        signal: input.signal ?? null,
       },
     );
+
+    // Generative executions only: the deterministic analyst runs on every
+    // question and is not a model runtime. Telemetry carries outcome and
+    // attribution, never the prompt or the model's text.
+    if (execution.modelKind !== "DETERMINISTIC_ANALYST") {
+      await new BeyuNoeliaObservabilityService().recordTelemetry({
+        principal: input.principal,
+        traceId: input.traceId,
+        requestId: route.requestId,
+        tenantId: input.target.tenantId,
+        legalEntityId: input.target.legalEntityId,
+        countryCode: input.target.countryCode,
+        osId: null,
+        // A routing category, never the caller's text: `task` is the question.
+        task: String(engine),
+        capability: this.capabilityFor(engine),
+        status: telemetryStatusFor(execution.status),
+        latencyMs: Date.now() - modelCallStartedAt,
+        modelId: execution.modelId,
+        modelVersion: execution.modelVersion,
+        providerId: execution.providerId,
+        inputTokens: execution.usage?.inputTokens ?? null,
+        outputTokens: execution.usage?.outputTokens ?? null,
+        totalTokens: execution.usage?.totalTokens ?? null,
+        estimatedCostMicroUsd:
+          execution.usage?.estimatedCostMicroUsd != null ? String(execution.usage.estimatedCostMicroUsd) : null,
+        safetyBlocked: execution.safety?.blocked ?? false,
+        safetyReasons: execution.safety?.reasons ?? [],
+        policyDecision: execution.status === "COMPLETED" ? "ALLOWED" : "NOT_ALLOWED",
+        payload: {
+          generativeRoute: true,
+          // Only the stable failure code (for example OLLAMA_TIMEOUT), never text.
+          failureCode: execution.error?.match(/^([A-Z][A-Z0-9_]+)/)?.[1] ?? null,
+          finishReason: execution.finishReason ?? null,
+        },
+      });
+    }
 
     if (execution.status !== "COMPLETED") {
       return {
@@ -601,6 +642,8 @@ export class NoeliaRuntime {
     traceId: string;
     target: NoeliaTargetContext;
     scope: NoeliaAuthorizedScope;
+    /** The caller's cancellation (for example, a disconnected HTTP client). */
+    signal?: AbortSignal;
   }): Promise<NoeliaAnswer> {
     const started = Date.now();
     const engine = routeEngine(input.question);
@@ -1020,5 +1063,23 @@ export class NoeliaRuntime {
       routingDecisionId: answerWithoutIds.routingDecisionId ?? undefined,
     });
     return { decisionId, latencyMs, ...answerWithoutIds, ...this.modelOutputAttribution(modelExecution.execution) };
+  }
+}
+
+/** Maps the gateway's execution status onto the telemetry vocabulary. */
+function telemetryStatusFor(status: ModelExecutionResult["status"]): TelemetryRecordStatus {
+  switch (status) {
+    case "COMPLETED":
+      return "SUCCESS";
+    case "DENIED":
+      return "DENIED";
+    case "FAIL_CLOSED":
+      return "FAIL_CLOSED";
+    case "BLOCKED":
+      return "BLOCKED";
+    case "NOT_SUPPORTED":
+      return "NOT_SUPPORTED";
+    default:
+      return "ERROR";
   }
 }

@@ -84,6 +84,21 @@ export function streamingResponse(chunks: string[], status = 200): OllamaHttpRes
   };
 }
 
+/**
+ * A realistic /api/show payload for a LOCAL artifact (no remote origin fields).
+ * Every governed call now confirms the artifact before the prompt is sent.
+ */
+export function localShowPayload(family = "qwen2") {
+  return { details: { family }, capabilities: ["completion"] };
+}
+
+/** Answers POST /api/show locally and delegates every other request to `handler`. */
+export function withLocalShow(
+  handler: (request: OllamaHttpRequest, index: number) => Promise<OllamaHttpResponse>,
+): (request: OllamaHttpRequest, index: number) => Promise<OllamaHttpResponse> {
+  return (request, index) => (request.url.endsWith("/api/show") ? Promise.resolve(jsonResponse(localShowPayload())) : handler(request, index));
+}
+
 /** A realistic /api/tags payload. */
 export function tagsPayload(models: string[], extra: string[] = []) {
   return {

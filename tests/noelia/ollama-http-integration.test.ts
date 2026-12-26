@@ -39,6 +39,20 @@ beforeAll(async () => {
       return;
     }
 
+    if (url === "/api/show") {
+      // A local artifact: no remote origin fields, like a real non-cloud Ollama.
+      const body = JSON.parse(await readBody(request)) as { model?: string };
+      const isGptOss = (body.model ?? "").startsWith("gpt-oss");
+      response.writeHead(200, { "content-type": "application/json" });
+      response.end(
+        JSON.stringify({
+          details: { family: isGptOss ? "gptoss" : "qwen2" },
+          capabilities: isGptOss ? ["completion", "thinking"] : ["completion"],
+        }),
+      );
+      return;
+    }
+
     if (url === "/api/chat") {
       const body = JSON.parse(await readBody(request)) as { model?: string; messages?: Array<{ content: string }> };
       const prompt = body.messages?.at(-1)?.content ?? "";

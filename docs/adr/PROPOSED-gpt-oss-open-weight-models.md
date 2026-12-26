@@ -37,9 +37,12 @@ Ollama adapter. Two facts make "point it at gpt-oss" unsafe as it stood:
 * Running these models needs about 16 GB (20b) or 80 GB (120b) of GPU or
   unified memory.
 * Behaviour with a real gpt-oss model is unverified.
-* For non-gpt-oss models, a cloud model copied to a local name still receives
-  the prompt of every request (adapters are built per request); the response is
-  then discarded. `OLLAMA_NO_CLOUD=1` on the daemon closes this.
+* Every configured model, not only gpt-oss, is checked with `POST /api/show`
+  before a prompt is sent. A cloud model copied to a local name is refused.
+  This depends on the daemon reporting its remote origin; `OLLAMA_NO_CLOUD=1`
+  on the daemon stays as defence in depth.
+* Each request costs one extra `/api/show` call, and the verdict is not cached
+  across requests because adapters are built per request.
 
 ## Alternatives
 
