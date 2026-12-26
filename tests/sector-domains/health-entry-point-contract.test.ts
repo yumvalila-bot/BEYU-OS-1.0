@@ -608,7 +608,8 @@ describe("G. the running server — the real production build", () => {
       expect(healthRoot.body).not.toContain('id="beyu-signin-password"');
       expect(healthRoot.body).not.toContain('aria-label="Sign in to BEYU"');
       // The CENTRAL public gateway is not rendered on a destination host.
-      expect(healthRoot.body).not.toContain("beyu-system-card");
+      expect(healthRoot.body).not.toContain('id="beyu-home-title"');
+      expect(healthRoot.body).not.toContain("beyu-x10-hero-title");
 
       // The Health DESTINATION sign-in — the destination headline and the Health
       // authentication surface — lives at `/sign-in` on the same host, and is
@@ -616,13 +617,14 @@ describe("G. the running server — the real production build", () => {
       const healthSignIn = await getWithHost("/sign-in", "health.beyu.co.tz");
       expect(healthSignIn.status).toBe(200);
       // The public gateway (the central marketing homepage) is not rendered.
-      expect(healthSignIn.body).not.toContain("beyu-system-card");
+      expect(healthSignIn.body).not.toContain('id="beyu-home-title"');
 
       const homepage = await getWithHost("/", "www.beyu.co.tz");
       expect(homepage.status).toBe(200);
       expect(homepage.body).not.toContain("Sign in to BEYU Health");
       // The control plane landing is the public gateway — the marketing page.
-      expect(homepage.body).toContain("beyu-system-card");
+      expect(homepage.body).toContain('id="beyu-home-title"');
+      expect(homepage.body).toContain("beyu-x10-hero-title");
 
       // A look-alike or governed-tenant name that is NOT the canonical Health
       // host gets the neutral control plane — the Health destination is never

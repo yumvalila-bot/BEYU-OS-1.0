@@ -172,8 +172,21 @@ describe("A/B. every canonical host is an independent entry point (no BEYU-landi
         }
         const homepage = await getWithHost("/", host);
         expect(homepage.status, host).toBe(200);
-        expect(homepage.body, host).toContain('href="/sign-in"');
-        expect(homepage.body, host).not.toContain('id="beyu-signin-email"');
+        /*
+          A sector host publishes a marketing homepage that LINKS to `/sign-in`.
+          A withdrawn host publishes the institutional sign-in itself at `/`, so
+          there is nothing for it to link to and a credential form is correct —
+          asserting "no form, and a link to one" there asserted the opposite of
+          the withdrawal.
+        */
+        const withheld = PUBLIC_SIGN_IN_NAME[host] === "BEYU";
+        if (withheld) {
+          expect(homepage.body, host).toContain('id="beyu-signin-email"');
+          expect(homepage.body, host).toMatch(/name="robots"[^>]*noindex/);
+        } else {
+          expect(homepage.body, host).toContain('href="/sign-in"');
+          expect(homepage.body, host).not.toContain('id="beyu-signin-email"');
+        }
       }
       // The apex keeps the control-plane sign-in — the central BEYU
       // experience — at `/sign-in`. On the control-plane host `/` is the PUBLIC
