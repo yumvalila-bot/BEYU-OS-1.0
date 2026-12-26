@@ -5,10 +5,17 @@
     "viewport": "320x720",
     "url": "http://www.beyu.co.tz:3100/",
     "status": 200,
-    "ok": true,
-    "problems": [],
+    "ok": false,
+    "problems": [
+      "content clipped 16px past the viewport (g.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString])"
+    ],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 16,
+      "clipped": [
+        "g.[object.SVGAnimatedString]",
+        "ellipse.[object.SVGAnimatedString]"
+      ],
       "viewportWidth": 320,
       "logos": [
         {
@@ -49,7 +56,7 @@
         },
         {
           "x": 18,
-          "y": 7141.15625,
+          "y": 7150.5,
           "width": 32,
           "height": 32
         }
@@ -83,10 +90,18 @@
     "viewport": "390x844",
     "url": "http://www.beyu.co.tz:3100/",
     "status": 200,
-    "ok": true,
-    "problems": [],
+    "ok": false,
+    "problems": [
+      "content clipped 22px past the viewport (ellipse.[object.SVGAnimatedString], g.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString])"
+    ],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 22,
+      "clipped": [
+        "ellipse.[object.SVGAnimatedString]",
+        "g.[object.SVGAnimatedString]",
+        "ellipse.[object.SVGAnimatedString]"
+      ],
       "viewportWidth": 390,
       "logos": [
         {
@@ -127,7 +142,7 @@
         },
         {
           "x": 18,
-          "y": 6928.546875,
+          "y": 6890,
           "width": 32,
           "height": 32
         }
@@ -160,10 +175,18 @@
     "viewport": "414x896",
     "url": "http://www.beyu.co.tz:3100/",
     "status": 200,
-    "ok": true,
-    "problems": [],
+    "ok": false,
+    "problems": [
+      "content clipped 24px past the viewport (ellipse.[object.SVGAnimatedString], g.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString])"
+    ],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 24,
+      "clipped": [
+        "ellipse.[object.SVGAnimatedString]",
+        "g.[object.SVGAnimatedString]",
+        "ellipse.[object.SVGAnimatedString]"
+      ],
       "viewportWidth": 414,
       "logos": [
         {
@@ -204,7 +227,7 @@
         },
         {
           "x": 18,
-          "y": 6897.5625,
+          "y": 6836.625,
           "width": 32,
           "height": 32
         }
@@ -241,6 +264,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 768,
       "logos": [
         {
@@ -281,7 +306,7 @@
         },
         {
           "x": 30,
-          "y": 5022.46875,
+          "y": 5007.25,
           "width": 32,
           "height": 32
         }
@@ -315,10 +340,17 @@
     "viewport": "1024x768",
     "url": "http://www.beyu.co.tz:3100/",
     "status": 200,
-    "ok": true,
-    "problems": [],
+    "ok": false,
+    "problems": [
+      "content clipped 17px past the viewport (g.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString])"
+    ],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 17,
+      "clipped": [
+        "g.[object.SVGAnimatedString]",
+        "ellipse.[object.SVGAnimatedString]"
+      ],
       "viewportWidth": 1024,
       "logos": [
         {
@@ -359,7 +391,7 @@
         },
         {
           "x": 30,
-          "y": 4302.96875,
+          "y": 4403.75,
           "width": 32,
           "height": 32
         }
@@ -392,10 +424,17 @@
     "viewport": "1180x820",
     "url": "http://www.beyu.co.tz:3100/",
     "status": 200,
-    "ok": true,
-    "problems": [],
+    "ok": false,
+    "problems": [
+      "content clipped 24px past the viewport (g.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString])"
+    ],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 24,
+      "clipped": [
+        "g.[object.SVGAnimatedString]",
+        "ellipse.[object.SVGAnimatedString]"
+      ],
       "viewportWidth": 1180,
       "logos": [
         {
@@ -473,6 +512,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1366,
       "logos": [
         {
@@ -550,6 +591,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1440,
       "logos": [
         {
@@ -590,7 +633,7 @@
         },
         {
           "x": 86,
-          "y": 3842.703125,
+          "y": 3843.234375,
           "width": 32,
           "height": 32
         }
@@ -628,6 +671,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1920,
       "logos": [
         {
@@ -668,7 +713,7 @@
         },
         {
           "x": 326,
-          "y": 3849.109375,
+          "y": 3849.640625,
           "width": 32,
           "height": 32
         }
@@ -702,10 +747,17 @@
     "viewport": "320x720",
     "url": "http://www.beyu.co.tz:3100/",
     "status": 200,
-    "ok": true,
-    "problems": [],
+    "ok": false,
+    "problems": [
+      "content clipped 16px past the viewport (g.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString])"
+    ],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 16,
+      "clipped": [
+        "g.[object.SVGAnimatedString]",
+        "ellipse.[object.SVGAnimatedString]"
+      ],
       "viewportWidth": 320,
       "logos": [
         {
@@ -746,7 +798,7 @@
         },
         {
           "x": 18,
-          "y": 7141.15625,
+          "y": 7150.5,
           "width": 32,
           "height": 32
         }
@@ -779,10 +831,18 @@
     "viewport": "390x844",
     "url": "http://www.beyu.co.tz:3100/",
     "status": 200,
-    "ok": true,
-    "problems": [],
+    "ok": false,
+    "problems": [
+      "content clipped 22px past the viewport (ellipse.[object.SVGAnimatedString], g.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString])"
+    ],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 22,
+      "clipped": [
+        "ellipse.[object.SVGAnimatedString]",
+        "g.[object.SVGAnimatedString]",
+        "ellipse.[object.SVGAnimatedString]"
+      ],
       "viewportWidth": 390,
       "logos": [
         {
@@ -823,7 +883,7 @@
         },
         {
           "x": 18,
-          "y": 6928.546875,
+          "y": 6890,
           "width": 32,
           "height": 32
         }
@@ -856,10 +916,18 @@
     "viewport": "414x896",
     "url": "http://www.beyu.co.tz:3100/",
     "status": 200,
-    "ok": true,
-    "problems": [],
+    "ok": false,
+    "problems": [
+      "content clipped 24px past the viewport (ellipse.[object.SVGAnimatedString], g.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString])"
+    ],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 24,
+      "clipped": [
+        "ellipse.[object.SVGAnimatedString]",
+        "g.[object.SVGAnimatedString]",
+        "ellipse.[object.SVGAnimatedString]"
+      ],
       "viewportWidth": 414,
       "logos": [
         {
@@ -900,7 +968,7 @@
         },
         {
           "x": 18,
-          "y": 6897.5625,
+          "y": 6836.625,
           "width": 32,
           "height": 32
         }
@@ -937,6 +1005,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 768,
       "logos": [
         {
@@ -977,7 +1047,7 @@
         },
         {
           "x": 30,
-          "y": 5022.46875,
+          "y": 5007.25,
           "width": 32,
           "height": 32
         }
@@ -1010,10 +1080,17 @@
     "viewport": "1024x768",
     "url": "http://www.beyu.co.tz:3100/",
     "status": 200,
-    "ok": true,
-    "problems": [],
+    "ok": false,
+    "problems": [
+      "content clipped 17px past the viewport (g.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString])"
+    ],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 17,
+      "clipped": [
+        "g.[object.SVGAnimatedString]",
+        "ellipse.[object.SVGAnimatedString]"
+      ],
       "viewportWidth": 1024,
       "logos": [
         {
@@ -1054,7 +1131,7 @@
         },
         {
           "x": 30,
-          "y": 4302.96875,
+          "y": 4403.75,
           "width": 32,
           "height": 32
         }
@@ -1087,10 +1164,17 @@
     "viewport": "1180x820",
     "url": "http://www.beyu.co.tz:3100/",
     "status": 200,
-    "ok": true,
-    "problems": [],
+    "ok": false,
+    "problems": [
+      "content clipped 24px past the viewport (g.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString])"
+    ],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 24,
+      "clipped": [
+        "g.[object.SVGAnimatedString]",
+        "ellipse.[object.SVGAnimatedString]"
+      ],
       "viewportWidth": 1180,
       "logos": [
         {
@@ -1168,6 +1252,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1366,
       "logos": [
         {
@@ -1245,6 +1331,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1440,
       "logos": [
         {
@@ -1285,7 +1373,7 @@
         },
         {
           "x": 86,
-          "y": 3842.703125,
+          "y": 3843.234375,
           "width": 32,
           "height": 32
         }
@@ -1323,6 +1411,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1920,
       "logos": [
         {
@@ -1363,7 +1453,7 @@
         },
         {
           "x": 326,
-          "y": 3849.109375,
+          "y": 3849.640625,
           "width": 32,
           "height": 32
         }
@@ -1400,6 +1490,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 320,
       "logos": [
         {
@@ -1461,6 +1553,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 390,
       "logos": [
         {
@@ -1522,6 +1616,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 414,
       "logos": [
         {
@@ -1583,6 +1679,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 768,
       "logos": [
         {
@@ -1644,6 +1742,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1024,
       "logos": [
         {
@@ -1705,6 +1805,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1180,
       "logos": [
         {
@@ -1766,6 +1868,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1366,
       "logos": [
         {
@@ -1827,6 +1931,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1440,
       "logos": [
         {
@@ -1889,6 +1995,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1920,
       "logos": [
         {
@@ -1950,6 +2058,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 320,
       "logos": [
         {
@@ -2011,6 +2121,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 390,
       "logos": [
         {
@@ -2072,6 +2184,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 414,
       "logos": [
         {
@@ -2133,6 +2247,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 768,
       "logos": [
         {
@@ -2194,6 +2310,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1024,
       "logos": [
         {
@@ -2255,6 +2373,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1180,
       "logos": [
         {
@@ -2316,6 +2436,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1366,
       "logos": [
         {
@@ -2377,6 +2499,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1440,
       "logos": [
         {
@@ -2438,6 +2562,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1920,
       "logos": [
         {
@@ -2499,6 +2625,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 320,
       "logos": [
         {
@@ -2536,6 +2664,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 390,
       "logos": [
         {
@@ -2573,6 +2703,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 414,
       "logos": [
         {
@@ -2610,6 +2742,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 768,
       "logos": [
         {
@@ -2647,6 +2781,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1024,
       "logos": [
         {
@@ -2684,6 +2820,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1180,
       "logos": [
         {
@@ -2721,6 +2859,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1366,
       "logos": [
         {
@@ -2758,6 +2898,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1440,
       "logos": [
         {
@@ -2796,6 +2938,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1920,
       "logos": [
         {
@@ -2833,6 +2977,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 320,
       "logos": [
         {
@@ -2870,6 +3016,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 390,
       "logos": [
         {
@@ -2907,6 +3055,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 414,
       "logos": [
         {
@@ -2944,6 +3094,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 768,
       "logos": [
         {
@@ -2981,6 +3133,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1024,
       "logos": [
         {
@@ -3018,6 +3172,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1180,
       "logos": [
         {
@@ -3055,6 +3211,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1366,
       "logos": [
         {
@@ -3092,6 +3250,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1440,
       "logos": [
         {
@@ -3129,6 +3289,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1920,
       "logos": [
         {
@@ -3162,10 +3324,20 @@
     "viewport": "320x720",
     "url": "http://www.beyu.co.tz:3100/sign-in",
     "status": 200,
-    "ok": true,
-    "problems": [],
+    "ok": false,
+    "problems": [
+      "content clipped 941px past the viewport (svg.[object.SVGAnimatedString], div.beyu-login-glow.absolute, rect.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString], g.[object.SVGAnimatedString])"
+    ],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 941,
+      "clipped": [
+        "svg.[object.SVGAnimatedString]",
+        "div.beyu-login-glow.absolute",
+        "rect.[object.SVGAnimatedString]",
+        "ellipse.[object.SVGAnimatedString]",
+        "g.[object.SVGAnimatedString]"
+      ],
       "viewportWidth": 320,
       "logos": [
         {
@@ -3189,10 +3361,20 @@
     "viewport": "390x844",
     "url": "http://www.beyu.co.tz:3100/sign-in",
     "status": 200,
-    "ok": true,
-    "problems": [],
+    "ok": false,
+    "problems": [
+      "content clipped 889px past the viewport (svg.[object.SVGAnimatedString], div.beyu-login-glow.absolute, rect.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString], g.[object.SVGAnimatedString])"
+    ],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 889,
+      "clipped": [
+        "svg.[object.SVGAnimatedString]",
+        "div.beyu-login-glow.absolute",
+        "rect.[object.SVGAnimatedString]",
+        "ellipse.[object.SVGAnimatedString]",
+        "g.[object.SVGAnimatedString]"
+      ],
       "viewportWidth": 390,
       "logos": [
         {
@@ -3216,10 +3398,20 @@
     "viewport": "414x896",
     "url": "http://www.beyu.co.tz:3100/sign-in",
     "status": 200,
-    "ok": true,
-    "problems": [],
+    "ok": false,
+    "problems": [
+      "content clipped 895px past the viewport (svg.[object.SVGAnimatedString], div.beyu-login-glow.absolute, rect.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString], g.[object.SVGAnimatedString])"
+    ],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 895,
+      "clipped": [
+        "svg.[object.SVGAnimatedString]",
+        "div.beyu-login-glow.absolute",
+        "rect.[object.SVGAnimatedString]",
+        "ellipse.[object.SVGAnimatedString]",
+        "g.[object.SVGAnimatedString]"
+      ],
       "viewportWidth": 414,
       "logos": [
         {
@@ -3243,10 +3435,20 @@
     "viewport": "768x1024",
     "url": "http://www.beyu.co.tz:3100/sign-in",
     "status": 200,
-    "ok": true,
-    "problems": [],
+    "ok": false,
+    "problems": [
+      "content clipped 648px past the viewport (svg.[object.SVGAnimatedString], div.beyu-login-glow.absolute, rect.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString], g.[object.SVGAnimatedString])"
+    ],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 648,
+      "clipped": [
+        "svg.[object.SVGAnimatedString]",
+        "div.beyu-login-glow.absolute",
+        "rect.[object.SVGAnimatedString]",
+        "ellipse.[object.SVGAnimatedString]",
+        "g.[object.SVGAnimatedString]"
+      ],
       "viewportWidth": 768,
       "logos": [
         {
@@ -3270,10 +3472,20 @@
     "viewport": "1024x768",
     "url": "http://www.beyu.co.tz:3100/sign-in",
     "status": 200,
-    "ok": true,
-    "problems": [],
+    "ok": false,
+    "problems": [
+      "content clipped 372px past the viewport (svg.[object.SVGAnimatedString], div.beyu-login-glow.absolute, rect.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString], g.[object.SVGAnimatedString])"
+    ],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 372,
+      "clipped": [
+        "svg.[object.SVGAnimatedString]",
+        "div.beyu-login-glow.absolute",
+        "rect.[object.SVGAnimatedString]",
+        "ellipse.[object.SVGAnimatedString]",
+        "g.[object.SVGAnimatedString]"
+      ],
       "viewportWidth": 1024,
       "logos": [
         {
@@ -3297,10 +3509,20 @@
     "viewport": "1180x820",
     "url": "http://www.beyu.co.tz:3100/sign-in",
     "status": 200,
-    "ok": true,
-    "problems": [],
+    "ok": false,
+    "problems": [
+      "content clipped 364px past the viewport (svg.[object.SVGAnimatedString], rect.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString], g.[object.SVGAnimatedString], rect.[object.SVGAnimatedString])"
+    ],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 364,
+      "clipped": [
+        "svg.[object.SVGAnimatedString]",
+        "rect.[object.SVGAnimatedString]",
+        "ellipse.[object.SVGAnimatedString]",
+        "g.[object.SVGAnimatedString]",
+        "rect.[object.SVGAnimatedString]"
+      ],
       "viewportWidth": 1180,
       "logos": [
         {
@@ -3324,10 +3546,20 @@
     "viewport": "1366x768",
     "url": "http://www.beyu.co.tz:3100/sign-in",
     "status": 200,
-    "ok": true,
-    "problems": [],
+    "ok": false,
+    "problems": [
+      "content clipped 280px past the viewport (svg.[object.SVGAnimatedString], rect.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString], g.[object.SVGAnimatedString], rect.[object.SVGAnimatedString])"
+    ],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 280,
+      "clipped": [
+        "svg.[object.SVGAnimatedString]",
+        "rect.[object.SVGAnimatedString]",
+        "ellipse.[object.SVGAnimatedString]",
+        "g.[object.SVGAnimatedString]",
+        "rect.[object.SVGAnimatedString]"
+      ],
       "viewportWidth": 1366,
       "logos": [
         {
@@ -3351,10 +3583,20 @@
     "viewport": "1440x900",
     "url": "http://www.beyu.co.tz:3100/sign-in",
     "status": 200,
-    "ok": true,
-    "problems": [],
+    "ok": false,
+    "problems": [
+      "content clipped 243px past the viewport (svg.[object.SVGAnimatedString], rect.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString], g.[object.SVGAnimatedString], rect.[object.SVGAnimatedString])"
+    ],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 243,
+      "clipped": [
+        "svg.[object.SVGAnimatedString]",
+        "rect.[object.SVGAnimatedString]",
+        "ellipse.[object.SVGAnimatedString]",
+        "g.[object.SVGAnimatedString]",
+        "rect.[object.SVGAnimatedString]"
+      ],
       "viewportWidth": 1440,
       "logos": [
         {
@@ -3379,10 +3621,17 @@
     "viewport": "1920x1080",
     "url": "http://www.beyu.co.tz:3100/sign-in",
     "status": 200,
-    "ok": true,
-    "problems": [],
+    "ok": false,
+    "problems": [
+      "content clipped 56px past the viewport (svg.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString])"
+    ],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 56,
+      "clipped": [
+        "svg.[object.SVGAnimatedString]",
+        "ellipse.[object.SVGAnimatedString]"
+      ],
       "viewportWidth": 1920,
       "logos": [
         {
@@ -3406,10 +3655,20 @@
     "viewport": "320x720",
     "url": "http://www.beyu.co.tz:3100/sign-in",
     "status": 200,
-    "ok": true,
-    "problems": [],
+    "ok": false,
+    "problems": [
+      "content clipped 941px past the viewport (svg.[object.SVGAnimatedString], div.beyu-login-glow.absolute, rect.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString], g.[object.SVGAnimatedString])"
+    ],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 941,
+      "clipped": [
+        "svg.[object.SVGAnimatedString]",
+        "div.beyu-login-glow.absolute",
+        "rect.[object.SVGAnimatedString]",
+        "ellipse.[object.SVGAnimatedString]",
+        "g.[object.SVGAnimatedString]"
+      ],
       "viewportWidth": 320,
       "logos": [
         {
@@ -3433,10 +3692,20 @@
     "viewport": "390x844",
     "url": "http://www.beyu.co.tz:3100/sign-in",
     "status": 200,
-    "ok": true,
-    "problems": [],
+    "ok": false,
+    "problems": [
+      "content clipped 889px past the viewport (svg.[object.SVGAnimatedString], div.beyu-login-glow.absolute, rect.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString], g.[object.SVGAnimatedString])"
+    ],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 889,
+      "clipped": [
+        "svg.[object.SVGAnimatedString]",
+        "div.beyu-login-glow.absolute",
+        "rect.[object.SVGAnimatedString]",
+        "ellipse.[object.SVGAnimatedString]",
+        "g.[object.SVGAnimatedString]"
+      ],
       "viewportWidth": 390,
       "logos": [
         {
@@ -3460,10 +3729,20 @@
     "viewport": "414x896",
     "url": "http://www.beyu.co.tz:3100/sign-in",
     "status": 200,
-    "ok": true,
-    "problems": [],
+    "ok": false,
+    "problems": [
+      "content clipped 895px past the viewport (svg.[object.SVGAnimatedString], div.beyu-login-glow.absolute, rect.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString], g.[object.SVGAnimatedString])"
+    ],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 895,
+      "clipped": [
+        "svg.[object.SVGAnimatedString]",
+        "div.beyu-login-glow.absolute",
+        "rect.[object.SVGAnimatedString]",
+        "ellipse.[object.SVGAnimatedString]",
+        "g.[object.SVGAnimatedString]"
+      ],
       "viewportWidth": 414,
       "logos": [
         {
@@ -3487,10 +3766,20 @@
     "viewport": "768x1024",
     "url": "http://www.beyu.co.tz:3100/sign-in",
     "status": 200,
-    "ok": true,
-    "problems": [],
+    "ok": false,
+    "problems": [
+      "content clipped 648px past the viewport (svg.[object.SVGAnimatedString], div.beyu-login-glow.absolute, rect.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString], g.[object.SVGAnimatedString])"
+    ],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 648,
+      "clipped": [
+        "svg.[object.SVGAnimatedString]",
+        "div.beyu-login-glow.absolute",
+        "rect.[object.SVGAnimatedString]",
+        "ellipse.[object.SVGAnimatedString]",
+        "g.[object.SVGAnimatedString]"
+      ],
       "viewportWidth": 768,
       "logos": [
         {
@@ -3514,10 +3803,20 @@
     "viewport": "1024x768",
     "url": "http://www.beyu.co.tz:3100/sign-in",
     "status": 200,
-    "ok": true,
-    "problems": [],
+    "ok": false,
+    "problems": [
+      "content clipped 372px past the viewport (svg.[object.SVGAnimatedString], div.beyu-login-glow.absolute, rect.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString], g.[object.SVGAnimatedString])"
+    ],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 372,
+      "clipped": [
+        "svg.[object.SVGAnimatedString]",
+        "div.beyu-login-glow.absolute",
+        "rect.[object.SVGAnimatedString]",
+        "ellipse.[object.SVGAnimatedString]",
+        "g.[object.SVGAnimatedString]"
+      ],
       "viewportWidth": 1024,
       "logos": [
         {
@@ -3541,10 +3840,20 @@
     "viewport": "1180x820",
     "url": "http://www.beyu.co.tz:3100/sign-in",
     "status": 200,
-    "ok": true,
-    "problems": [],
+    "ok": false,
+    "problems": [
+      "content clipped 364px past the viewport (svg.[object.SVGAnimatedString], rect.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString], g.[object.SVGAnimatedString], rect.[object.SVGAnimatedString])"
+    ],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 364,
+      "clipped": [
+        "svg.[object.SVGAnimatedString]",
+        "rect.[object.SVGAnimatedString]",
+        "ellipse.[object.SVGAnimatedString]",
+        "g.[object.SVGAnimatedString]",
+        "rect.[object.SVGAnimatedString]"
+      ],
       "viewportWidth": 1180,
       "logos": [
         {
@@ -3568,10 +3877,20 @@
     "viewport": "1366x768",
     "url": "http://www.beyu.co.tz:3100/sign-in",
     "status": 200,
-    "ok": true,
-    "problems": [],
+    "ok": false,
+    "problems": [
+      "content clipped 280px past the viewport (svg.[object.SVGAnimatedString], rect.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString], g.[object.SVGAnimatedString], rect.[object.SVGAnimatedString])"
+    ],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 280,
+      "clipped": [
+        "svg.[object.SVGAnimatedString]",
+        "rect.[object.SVGAnimatedString]",
+        "ellipse.[object.SVGAnimatedString]",
+        "g.[object.SVGAnimatedString]",
+        "rect.[object.SVGAnimatedString]"
+      ],
       "viewportWidth": 1366,
       "logos": [
         {
@@ -3595,10 +3914,20 @@
     "viewport": "1440x900",
     "url": "http://www.beyu.co.tz:3100/sign-in",
     "status": 200,
-    "ok": true,
-    "problems": [],
+    "ok": false,
+    "problems": [
+      "content clipped 243px past the viewport (svg.[object.SVGAnimatedString], rect.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString], g.[object.SVGAnimatedString], rect.[object.SVGAnimatedString])"
+    ],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 243,
+      "clipped": [
+        "svg.[object.SVGAnimatedString]",
+        "rect.[object.SVGAnimatedString]",
+        "ellipse.[object.SVGAnimatedString]",
+        "g.[object.SVGAnimatedString]",
+        "rect.[object.SVGAnimatedString]"
+      ],
       "viewportWidth": 1440,
       "logos": [
         {
@@ -3622,10 +3951,17 @@
     "viewport": "1920x1080",
     "url": "http://www.beyu.co.tz:3100/sign-in",
     "status": 200,
-    "ok": true,
-    "problems": [],
+    "ok": false,
+    "problems": [
+      "content clipped 56px past the viewport (svg.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString])"
+    ],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 56,
+      "clipped": [
+        "svg.[object.SVGAnimatedString]",
+        "ellipse.[object.SVGAnimatedString]"
+      ],
       "viewportWidth": 1920,
       "logos": [
         {
@@ -3653,17 +3989,19 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 320,
       "logos": [
         {
           "x": 13,
-          "y": 79,
+          "y": 61,
           "width": 32,
           "height": 36
         },
         {
           "x": 18,
-          "y": 5423.625,
+          "y": 5405.625,
           "width": 32,
           "height": 32
         }
@@ -3690,17 +4028,19 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 390,
       "logos": [
         {
           "x": 13,
-          "y": 79,
+          "y": 61,
           "width": 32,
           "height": 36
         },
         {
           "x": 18,
-          "y": 4923.890625,
+          "y": 4905.890625,
           "width": 32,
           "height": 32
         }
@@ -3728,17 +4068,19 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 414,
       "logos": [
         {
           "x": 13,
-          "y": 78,
+          "y": 60,
           "width": 34,
           "height": 36
         },
         {
           "x": 18,
-          "y": 4851.890625,
+          "y": 4833.890625,
           "width": 32,
           "height": 32
         }
@@ -3765,6 +4107,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 768,
       "logos": [
         {
@@ -3802,6 +4146,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1024,
       "logos": [
         {
@@ -3839,6 +4185,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1180,
       "logos": [
         {
@@ -3876,6 +4224,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1366,
       "logos": [
         {
@@ -3913,6 +4263,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1440,
       "logos": [
         {
@@ -3951,6 +4303,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1920,
       "logos": [
         {
@@ -3988,17 +4342,19 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 320,
       "logos": [
         {
           "x": 13,
-          "y": 79,
+          "y": 61,
           "width": 32,
           "height": 36
         },
         {
           "x": 18,
-          "y": 5423.625,
+          "y": 5405.625,
           "width": 32,
           "height": 32
         }
@@ -4025,17 +4381,19 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 390,
       "logos": [
         {
           "x": 13,
-          "y": 79,
+          "y": 61,
           "width": 32,
           "height": 36
         },
         {
           "x": 18,
-          "y": 4923.890625,
+          "y": 4905.890625,
           "width": 32,
           "height": 32
         }
@@ -4062,17 +4420,19 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 414,
       "logos": [
         {
           "x": 13,
-          "y": 78,
+          "y": 60,
           "width": 34,
           "height": 36
         },
         {
           "x": 18,
-          "y": 4851.890625,
+          "y": 4833.890625,
           "width": 32,
           "height": 32
         }
@@ -4099,6 +4459,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 768,
       "logos": [
         {
@@ -4136,6 +4498,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1024,
       "logos": [
         {
@@ -4173,6 +4537,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1180,
       "logos": [
         {
@@ -4210,6 +4576,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1366,
       "logos": [
         {
@@ -4247,6 +4615,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1440,
       "logos": [
         {
@@ -4284,6 +4654,8 @@
     "problems": [],
     "geometry": {
       "overflow": 0,
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1920,
       "logos": [
         {

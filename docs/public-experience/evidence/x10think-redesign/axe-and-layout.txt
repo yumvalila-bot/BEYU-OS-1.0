@@ -1,99 +1,12 @@
 
 Running 7 tests using 1 worker
 
-  ✘  1 tests/browser/homepage-accessibility.spec.ts:153:9 › public homepage automated accessibility › central: WCAG 2.2 AA ecosystem navigation across themes and layouts (31.3s)
-  ✘  2 tests/browser/homepage-accessibility.spec.ts:153:9 › public homepage automated accessibility › health: WCAG 2.2 AA ecosystem navigation across themes and layouts (31.1s)
-  ✘  3 tests/browser/homepage-accessibility.spec.ts:153:9 › public homepage automated accessibility › finance: WCAG 2.2 AA ecosystem navigation across themes and layouts (31.1s)
-  ✘  4 tests/browser/homepage-accessibility.spec.ts:153:9 › public homepage automated accessibility › agriculture: WCAG 2.2 AA ecosystem navigation across themes and layouts (31.1s)
-  ✘  5 tests/browser/homepage-accessibility.spec.ts:153:9 › public homepage automated accessibility › ujenzi: WCAG 2.2 AA ecosystem navigation across themes and layouts (31.1s)
-  ✓  6 tests/browser/homepage-accessibility.spec.ts:195:7 › public homepage automated accessibility › central institutional subpages: WCAG 2.2 AA and responsive zero-overflow (11.1s)
-  ✓  7 tests/browser/homepage-accessibility.spec.ts:217:7 › public homepage automated accessibility › regression: primary CTA contrast, header/drawer containment (320–1440px), and SVG text bounds (5.7s)
+  ✓  1 tests/browser/homepage-accessibility.spec.ts:153:9 › public homepage automated accessibility › central: WCAG 2.2 AA ecosystem navigation across themes and layouts (20.1s)
+  ✓  2 tests/browser/homepage-accessibility.spec.ts:153:9 › public homepage automated accessibility › health: WCAG 2.2 AA ecosystem navigation across themes and layouts (19.2s)
+  ✓  3 tests/browser/homepage-accessibility.spec.ts:153:9 › public homepage automated accessibility › finance: WCAG 2.2 AA ecosystem navigation across themes and layouts (19.0s)
+  ✓  4 tests/browser/homepage-accessibility.spec.ts:153:9 › public homepage automated accessibility › agriculture: WCAG 2.2 AA ecosystem navigation across themes and layouts (18.8s)
+  ✓  5 tests/browser/homepage-accessibility.spec.ts:153:9 › public homepage automated accessibility › ujenzi: WCAG 2.2 AA ecosystem navigation across themes and layouts (18.9s)
+  ✓  6 tests/browser/homepage-accessibility.spec.ts:195:7 › public homepage automated accessibility › central institutional subpages: WCAG 2.2 AA and responsive zero-overflow (9.6s)
+  ✓  7 tests/browser/homepage-accessibility.spec.ts:217:7 › public homepage automated accessibility › regression: primary CTA contrast, header/drawer containment (320–1440px), and SVG text bounds (4.4s)
 
-
-  1) tests/browser/homepage-accessibility.spec.ts:153:9 › public homepage automated accessibility › central: WCAG 2.2 AA ecosystem navigation across themes and layouts 
-
-    Error: device preference initializer never ran for central light mobile
-
-      172 |             )
-      173 |             .catch(() => {
-    > 174 |               throw new Error(
-          |                     ^
-      175 |                 `device preference initializer never ran for ${label || "central"} ${theme} ${viewport.label}`,
-      176 |               );
-      177 |             });
-        at /home/runner/work/BEYU-OS-1.0/BEYU-OS-1.0/tests/browser/homepage-accessibility.spec.ts:174:21
-        at /home/runner/work/BEYU-OS-1.0/BEYU-OS-1.0/tests/browser/homepage-accessibility.spec.ts:167:11
-
-    Error Context: tmp/browser-results/homepage-accessibility-pub-ebc40-n-across-themes-and-layouts/error-context.md
-
-  2) tests/browser/homepage-accessibility.spec.ts:153:9 › public homepage automated accessibility › health: WCAG 2.2 AA ecosystem navigation across themes and layouts 
-
-    Error: device preference initializer never ran for health light mobile
-
-      172 |             )
-      173 |             .catch(() => {
-    > 174 |               throw new Error(
-          |                     ^
-      175 |                 `device preference initializer never ran for ${label || "central"} ${theme} ${viewport.label}`,
-      176 |               );
-      177 |             });
-        at /home/runner/work/BEYU-OS-1.0/BEYU-OS-1.0/tests/browser/homepage-accessibility.spec.ts:174:21
-        at /home/runner/work/BEYU-OS-1.0/BEYU-OS-1.0/tests/browser/homepage-accessibility.spec.ts:167:11
-
-    Error Context: tmp/browser-results/homepage-accessibility-pub-728e1-n-across-themes-and-layouts/error-context.md
-
-  3) tests/browser/homepage-accessibility.spec.ts:153:9 › public homepage automated accessibility › finance: WCAG 2.2 AA ecosystem navigation across themes and layouts 
-
-    Error: device preference initializer never ran for finance light mobile
-
-      172 |             )
-      173 |             .catch(() => {
-    > 174 |               throw new Error(
-          |                     ^
-      175 |                 `device preference initializer never ran for ${label || "central"} ${theme} ${viewport.label}`,
-      176 |               );
-      177 |             });
-        at /home/runner/work/BEYU-OS-1.0/BEYU-OS-1.0/tests/browser/homepage-accessibility.spec.ts:174:21
-        at /home/runner/work/BEYU-OS-1.0/BEYU-OS-1.0/tests/browser/homepage-accessibility.spec.ts:167:11
-
-    Error Context: tmp/browser-results/homepage-accessibility-pub-7a380-n-across-themes-and-layouts/error-context.md
-
-  4) tests/browser/homepage-accessibility.spec.ts:153:9 › public homepage automated accessibility › agriculture: WCAG 2.2 AA ecosystem navigation across themes and layouts 
-
-    Error: device preference initializer never ran for agriculture light mobile
-
-      172 |             )
-      173 |             .catch(() => {
-    > 174 |               throw new Error(
-          |                     ^
-      175 |                 `device preference initializer never ran for ${label || "central"} ${theme} ${viewport.label}`,
-      176 |               );
-      177 |             });
-        at /home/runner/work/BEYU-OS-1.0/BEYU-OS-1.0/tests/browser/homepage-accessibility.spec.ts:174:21
-        at /home/runner/work/BEYU-OS-1.0/BEYU-OS-1.0/tests/browser/homepage-accessibility.spec.ts:167:11
-
-    Error Context: tmp/browser-results/homepage-accessibility-pub-89f68-n-across-themes-and-layouts/error-context.md
-
-  5) tests/browser/homepage-accessibility.spec.ts:153:9 › public homepage automated accessibility › ujenzi: WCAG 2.2 AA ecosystem navigation across themes and layouts 
-
-    Error: device preference initializer never ran for ujenzi light mobile
-
-      172 |             )
-      173 |             .catch(() => {
-    > 174 |               throw new Error(
-          |                     ^
-      175 |                 `device preference initializer never ran for ${label || "central"} ${theme} ${viewport.label}`,
-      176 |               );
-      177 |             });
-        at /home/runner/work/BEYU-OS-1.0/BEYU-OS-1.0/tests/browser/homepage-accessibility.spec.ts:174:21
-        at /home/runner/work/BEYU-OS-1.0/BEYU-OS-1.0/tests/browser/homepage-accessibility.spec.ts:167:11
-
-    Error Context: tmp/browser-results/homepage-accessibility-pub-4a353-n-across-themes-and-layouts/error-context.md
-
-  5 failed
-    tests/browser/homepage-accessibility.spec.ts:153:9 › public homepage automated accessibility › central: WCAG 2.2 AA ecosystem navigation across themes and layouts 
-    tests/browser/homepage-accessibility.spec.ts:153:9 › public homepage automated accessibility › health: WCAG 2.2 AA ecosystem navigation across themes and layouts 
-    tests/browser/homepage-accessibility.spec.ts:153:9 › public homepage automated accessibility › finance: WCAG 2.2 AA ecosystem navigation across themes and layouts 
-    tests/browser/homepage-accessibility.spec.ts:153:9 › public homepage automated accessibility › agriculture: WCAG 2.2 AA ecosystem navigation across themes and layouts 
-    tests/browser/homepage-accessibility.spec.ts:153:9 › public homepage automated accessibility › ujenzi: WCAG 2.2 AA ecosystem navigation across themes and layouts 
-  2 passed (2.9m)
+  7 passed (1.8m)
