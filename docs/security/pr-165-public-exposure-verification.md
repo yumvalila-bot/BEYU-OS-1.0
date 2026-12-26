@@ -98,12 +98,16 @@ Findings *created by this review* — three, all closed:
 | E-03 | The gate's own documentation claimed identity-independence without a test that pinned it | low (documentation risk) | `public-surface-access-preservation.test.ts` asserts the gate reads no session, cookie, header or principal |
 | E-04 | `robots.txt` published internal capability namespaces — `/noelia/cognitive-core`, `/noelia/council`, `/noelia/world-model`, `/noelia/runtime`, `/hive` — every one of them already answering `404`, so the rules protected nothing and named things instead | **high** — an anonymous file listing internal modules is exactly the disclosure this PR exists to stop | `ROBOTS_DISALLOW_PREFIXES` split out of `PRIVATE_ROUTE_PREFIXES` (`src/lib/seo/public-route-policy.ts`); `robots.txt` now names ten harmless prefixes, and the capture fails if an internal namespace reappears |
 | E-05 | The sign-in published internal product naming three times — the heading ("Authorised access to BEYU OS"), the form's accessible name, and the card subtitle on every sector host ("Sign in to Health OS — governed by BEYU OS") | **high** | `publicDestinationName()` (leaf module) + `tests/security/public-sign-in-naming.test.ts`; the capture scans `/sign-in` on the apex **and** on a sector host anonymously, and fails on a naming-rule hit |
+| E-06 | Fixing the sign-in left the rest of the anonymous chrome naming the platform: `<meta name="application-name" content="BEYU OS">`, the logo's `alt="BEYU OS"`, the 404 copy ("This BEYU OS page could not be found", "BEYU OS home"), the sector nav's two aria-labels (`Health OS public navigation`, `Open Health OS navigation` — spoken aloud by a screen reader), and the sector directory cards, which printed the catalogue name and its internal headline ("Health OS — federated care operations…") | **high** — same class as E-05, on fourteen more strings | Discovery was the lesson: an instance-by-instance fix does not close a rule. `publicDestinationName()` now drives the nav labels, the "About …" link and the directory cards; the application name is "BEYU"; the 404 is institution-neutral; the logo is rendered with an explicit accessible name. `tests/security/public-sign-in-naming.test.ts` scans the public chrome for the rule (comments stripped), and the capture's forbidden register now carries `BEYU OS`, `Health OS`, `Finance OS`, `Agriculture OS`, `Ujenzi OS`, `Foundation OS`, `Family Office OS`, `Noelia OS`, so **every** captured surface fails on an "… OS" token, not just the sign-in |
 
-E-04 and E-05 share a cause, and it is worth naming: **the register answers "may this
-route be public?", not "what is this public route allowed to say?"** Both surfaces
-were reachable and both were outside the nine-route allowlist, so nothing scanned
-them. Both are now captured, and both classes are gated rather than the two
-instances.
+E-04, E-05 and E-06 share a cause, and it is worth naming: **the register answers
+"may this route be public?", not "what is this public route allowed to say?"** All
+three surfaces were reachable and all three were outside the nine-route allowlist,
+so nothing scanned them. E-05 and E-06 also share a second cause: the naming rule
+was applied where a reviewer happened to look (a screenshot of the sign-in) rather
+than to the whole shell at once. Both classes are now captured, and both are gated
+by the rule rather than by the instances — the capture scans for the token, not for
+the four strings that were reported.
 
 ---
 
@@ -125,7 +129,8 @@ instances.
   read: **no withheld material, in any channel**.
 * The two channels that could silently republish a withheld route — sitemap and
   robots — are now **measured and gated**, not assumed.
-* The boundary is enforced server-side and locked by **105 assertions** across three
-  suites: 56 confidentiality, 36 access preservation, 13 public naming (the sign-in
-  heading, the form's accessible name and default, the catalogue sub-line, and the
-  robots prefix split).
+* The boundary is enforced server-side and locked by **112 assertions** across three
+  suites: 56 confidentiality, 36 access preservation, 20 public naming (the sign-in
+  heading, the form's accessible name and default, the catalogue sub-line, the robots
+  prefix split, and the public chrome — tab title, alt text, 404 copy, nav aria-labels
+  and directory cards).

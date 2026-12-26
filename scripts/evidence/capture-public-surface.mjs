@@ -75,6 +75,23 @@ const FORBIDDEN = [
   "control plane",
   "Control Plane",
   "constitutional kernel",
+  /*
+    The owner's naming rule: an "… OS" suffix is never public vocabulary. A
+    rendered screenshot of the sign-in is what first surfaced it, and the fix
+    there left the rest of the chrome behind — the browser-tab application name,
+    the logo's alt text, the 404 copy, the sector nav's aria-labels and the
+    sector directory cards all still named the platform. They are scanned here
+    so the evidence capture, not just a reviewer's eye, holds the whole
+    anonymous shell to the rule.
+  */
+  "BEYU OS",
+  "Health OS",
+  "Finance OS",
+  "Agriculture OS",
+  "Ujenzi OS",
+  "Foundation OS",
+  "Family Office OS",
+  "Noelia OS",
 ];
 
 /**
@@ -334,6 +351,23 @@ const forbiddenTotal = [...results.routes, ...results.hosts].reduce(
   0,
 );
 
+/**
+ * The "… OS" naming rule, counted on its own.
+ *
+ * The tokens are in the forbidden register, so a violation already shows up in
+ * `forbiddenTotal`; isolating them here matters because this is the rule the
+ * owner cares about most and because the capture must say plainly that the tab
+ * title, alt text, 404 copy, aria-labels and directory cards are covered too.
+ */
+const osNamingTotal = [...results.routes, ...results.hosts, results.infrastructure.signIn].reduce(
+  (sum, row) =>
+    sum +
+    Object.entries(row.forbidden ?? {})
+      .filter(([term]) => /\sOS$/.test(term))
+      .reduce((a, [, count]) => a + count, 0),
+  0,
+);
+
 const rows = results.routes
   .map(
     (row) =>
@@ -435,12 +469,14 @@ ${results.infrastructure.robots.body}
 }**
 - Exposure failures of any kind (sitemap, robots, naming, reachability): **${exposureFailures.length}**
 - Forbidden-term occurrences across every captured surface: **${forbiddenTotal}**
-- Naming-rule violations on the anonymous sign-in ("… OS" product language): **${
+- "… OS" product language on any captured surface (tab title, alt text, 404 copy,
+  aria-labels, directory cards, sign-in): **${osNamingTotal}**
+- Internal-naming patterns matched on the anonymous sign-in: **${
   Object.keys(results.infrastructure.signIn.naming).length
 }**
 
-A non-zero figure on any of the last two lines is a confidentiality failure, not a
-cosmetic one.
+A non-zero figure on any of the last three lines is a confidentiality failure, not
+a cosmetic one.
 `;
 
 writeFileSync(join(OUT, "capture-report.md"), report);

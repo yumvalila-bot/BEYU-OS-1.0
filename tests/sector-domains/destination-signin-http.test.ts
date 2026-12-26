@@ -97,10 +97,10 @@ const text = (body: string) => body.replace(/<!--[^>]{0,8}-->/g, "");
  */
 const SURFACE_MARKERS = (destination: (typeof DESTINATIONS)[number]): string[] => [
   destination.copy,
-  destination.headline,
-  destination.registry,
-  `aria-label="Sign in to ${destination.name}"`,
-  `Enter ${destination.name}`,
+  destination.publicName,
+  `aria-label="Sign in to ${destination.publicName}"`,
+  `Enter ${destination.publicName}`,
+  `Sign in to ${destination.publicName}`,
   "beyu-destination-headline",
   "beyu-signin-title",
   "beyu-signin-email",
@@ -126,7 +126,8 @@ const DESTINATIONS = [
     host: "health.beyu.co.tz",
     home: "/os/health",
     name: "Health OS",
-    copy: "Sign in to Health OS — governed by BEYU OS",
+    publicName: "BEYU Health",
+    copy: "Sign in to BEYU Health",
     headline: "Health OS — federated care operations under canonical BEYU identity.",
     registry: "HEALTH_OS",
   },
@@ -134,7 +135,8 @@ const DESTINATIONS = [
     host: "finance.beyu.co.tz",
     home: "/os/finance",
     name: "Finance OS",
-    copy: "Sign in to Finance OS — governed by BEYU OS",
+    publicName: "BEYU Finance",
+    copy: "Sign in to BEYU Finance",
     headline: "Finance OS — the canonical financial authority of the BEYU ecosystem.",
     registry: "FINANCE_OS",
   },
@@ -142,7 +144,8 @@ const DESTINATIONS = [
     host: "agriculture.beyu.co.tz",
     home: "/os/agriculture",
     name: "Agriculture OS",
-    copy: "Sign in to Agriculture OS — governed by BEYU OS",
+    publicName: "BEYU Agriculture",
+    copy: "Sign in to BEYU Agriculture",
     headline: "Agriculture OS — farms, crops, livestock, traceability and export operations.",
     registry: "AGRICULTURE_OS",
   },
@@ -150,7 +153,8 @@ const DESTINATIONS = [
     host: "ujenzi.beyu.co.tz",
     home: "/os/ujenzi",
     name: "Ujenzi OS",
-    copy: "Sign in to Ujenzi OS — governed by BEYU OS",
+    publicName: "BEYU Ujenzi",
+    copy: "Sign in to BEYU Ujenzi",
     headline: "Ujenzi OS — the governed engineering and construction operating system.",
     registry: "UJENZI_OS",
   },
@@ -158,7 +162,8 @@ const DESTINATIONS = [
     host: "foundation.beyu.co.tz",
     home: "/os/foundation",
     name: "BEYU Foundation",
-    copy: "Sign in to BEYU Foundation — governed by BEYU OS",
+    publicName: "BEYU",
+    copy: "Sign in to BEYU",
     headline: "Foundation — the nonprofit sister organization governed alongside the BEYU ecosystem.",
     registry: "SHARED_FOUNDATION_OPERATIONS",
   },
@@ -166,7 +171,8 @@ const DESTINATIONS = [
     host: "familyoffice.beyu.co.tz",
     home: "/os/family",
     name: "Family Office",
-    copy: "Sign in to Family Office — governed by BEYU OS",
+    publicName: "BEYU",
+    copy: "Sign in to BEYU",
     headline: "Family Office — the shared family governance and wealth capability.",
     registry: "SHARED_FAMILY_OFFICE",
   },
@@ -174,7 +180,8 @@ const DESTINATIONS = [
     host: "noelia.beyu.co.tz",
     home: "/os/noelia",
     name: "Noelia AI",
-    copy: "Sign in to Noelia AI — governed by BEYU OS",
+    publicName: "BEYU",
+    copy: "Sign in to BEYU",
     headline: "Noelia — the single governed BEYU AI identity on the HIVE runtime.",
     registry: "NOELIA_AI",
   },
@@ -232,14 +239,21 @@ describe("1/2. every canonical host serves its OWN first-class frontend at / and
         expect(res.status, destination.host).toBe(200);
         expect(res.location, destination.host).toBeUndefined();
         expect(text(res.body), destination.host).toContain(destination.copy);
-        expect(text(res.body), destination.host).toContain(destination.headline);
-        expect(text(res.body), destination.host).toContain(destination.registry);
+        /*
+          PUBLIC VOCABULARY ONLY. The catalogue's own description and registry code
+          are internal records; they were removed from every anonymous surface in
+          this PR, so the assertions that they appear here would now pin a leak.
+          What identifies the destination publicly is its public name.
+        */
+        expect(text(res.body), destination.host).toContain(destination.publicName);
+        expect(text(res.body), destination.host).not.toContain(destination.registry);
         // The destination surface is NOT the generic BEYU control-plane page.
         expect(text(res.body), destination.host).not.toContain(CONTROL_PLANE_ONLY);
-        expect(text(res.body), destination.host).not.toContain("Sign in to BEYU");
+        expect(text(res.body), destination.host).not.toContain('aria-label="Sign in to BEYU"');
         // Accessible, mobile-first, shared BEYU identity — and one shared form.
-        expect(res.body, destination.host).toContain(`aria-label="Sign in to ${destination.name}"`);
-        expect(text(res.body), destination.host).toContain(`Enter ${destination.name}`);
+        expect(res.body, destination.host).toContain(`aria-label="Sign in to ${destination.publicName}"`);
+        expect(text(res.body), destination.host).toContain(`Enter ${destination.publicName}`);
+        expect(text(res.body), destination.host).not.toContain(`${destination.name} —`);
         expect(res.body, destination.host).toContain('id="beyu-signin-email"');
         expect(res.body, destination.host).toContain('id="beyu-signin-password"');
         expect(res.body, destination.host).toContain('id="beyu-signin-mfa"');
@@ -262,9 +276,9 @@ describe("1/2. every canonical host serves its OWN first-class frontend at / and
         expect(text(signIn.body), destination.host).toContain(destination.copy);
         expect(signIn.body, destination.host).toContain('id="beyu-destination-headline"');
         expect(signIn.body, destination.host).toContain('id="beyu-signin-email"');
-        expect(signIn.body, destination.host).toContain(`aria-label="Sign in to ${destination.name}"`);
-        expect(text(signIn.body), destination.host).toContain(`Enter ${destination.name}`);
-        expect(text(signIn.body), destination.host).not.toContain("Sign in to BEYU");
+        expect(signIn.body, destination.host).toContain(`aria-label="Sign in to ${destination.publicName}"`);
+        expect(text(signIn.body), destination.host).toContain(`Enter ${destination.publicName}`);
+        expect(text(signIn.body), destination.host).not.toContain('aria-label="Sign in to BEYU"');
         expect(text(signIn.body), destination.host).not.toContain(CONTROL_PLANE_ONLY);
       }
     },
@@ -280,9 +294,11 @@ describe("1/2. every canonical host serves its OWN first-class frontend at / and
         // The destination's public institutional identity, from the ONE catalogue
         // entry the host resolved, rendered with human-readable product names.
         const visibleHtml = text(root.body).replace(/<script[\s\S]*?<\/script>/gi, "");
-        expect(text(root.body), destination.host).toContain(destination.headline);
+        // The destination's public identity, in public words: the marketing page
+        // carries "BEYU Health", never "Health OS" and never the registry code.
+        expect(text(root.body), destination.host).toContain(destination.publicName);
         expect(visibleHtml, destination.host).not.toContain(destination.registry);
-        expect(text(root.body), destination.host).toContain(destination.name);
+        expect(text(root.body), destination.host).not.toContain(destination.name);
         expect(text(root.body), destination.host).not.toContain(CONTROL_PLANE_ONLY);
         // A PUBLIC HOMEPAGE, not a sign-in: no credential input, no privileged
         // identity, no destination data.
@@ -548,7 +564,7 @@ describe("6/7. deep links keep their own gate; the URL is never an authorization
         if ((res.location ?? "") === "/sign-in") {
           expect(text(followed.body), destination.host).toContain(destination.copy);
         } else if ((res.location ?? "") === "/") {
-          expect(text(followed.body), destination.host).toContain(destination.headline);
+          expect(text(followed.body), destination.host).toContain(destination.publicName);
           expect(followed.body, destination.host).not.toContain('id="beyu-signin-password"');
         }
       }

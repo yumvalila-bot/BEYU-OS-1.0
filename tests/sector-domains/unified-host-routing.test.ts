@@ -49,6 +49,7 @@ import {
   DESTINATION_TYPE_LABEL,
   SECTOR_OPERATING_SYSTEMS,
 } from "../../src/lib/operating-system-catalog";
+import { publicDestinationName } from "../../src/lib/public-destination-names";
 
 const ROOT = process.cwd();
 const source = (...segments: string[]) => readFileSync(path.join(ROOT, ...segments), "utf8");
@@ -57,6 +58,18 @@ const source = (...segments: string[]) => readFileSync(path.join(ROOT, ...segmen
 const PRODUCTION: CanonicalHostOptions = { canonicalDomain: "beyu.co.tz", allowLocalhost: false };
 
 /** The contract, exactly as specified. `www` is an explicit root alias, not a row. */
+/**
+ * The public name a destination's sign-in carries. The catalogue name ("Health
+ * OS", plus "— governed by BEYU OS") is no longer public vocabulary; the naming
+ * rule itself is pinned in `tests/security/public-sign-in-naming.test.ts`, so these
+ * routing tests use the shared helper rather than restating the mapping eight times.
+ */
+const publicNameOf = (destination: string): string =>
+  publicDestinationName(destination === "HOME" ? "BEYU" : destinationCatalogueEntry(destination as never).code);
+
+/** Destinations whose public name actually distinguishes them from the institution. */
+const DISTINCT_PUBLIC_NAME = (destination: string): boolean => publicNameOf(destination) !== "BEYU";
+
 const EXPECTED_CONTRACT: Record<string, HostDestination> = {
   "beyu.co.tz": "HOME",
   "health.beyu.co.tz": "HEALTH_OS",
@@ -414,17 +427,14 @@ describe("E. the running server", () => {
         expect(body, host).toContain("Log in to access your account");
         expect(body, host).toContain("/brand/beyu-os-logo.png");
         // Host-aware CONTEXT, derived server-side — never a second login page.
-        const context = destinationCatalogueEntry(destination).name;
-        if (destination === "HOME") {
-          expect(body, host).toContain("Sign in to BEYU");
-        } else {
-          expect(body, host).toContain(`Sign in to ${context} — governed by BEYU OS`);
-        }
-        // No cross-destination bleed: another destination's sign-in copy is absent.
+        // PUBLIC COPY: the sub-line names the destination, never the platform.
+        expect(body, host).toContain(`Sign in to ${publicNameOf(destination)}`);
+        // No cross-destination bleed: another destination's public name is absent.
         for (const [otherHost, otherDestination] of Object.entries(EXPECTED_CONTRACT)) {
           if (otherDestination === destination || otherDestination === "HOME") continue;
+          if (!DISTINCT_PUBLIC_NAME(otherDestination)) continue;
           expect(body, `${host} must not advertise ${otherHost}`).not.toContain(
-            `Sign in to ${destinationCatalogueEntry(otherDestination).name} — governed by BEYU OS`,
+            `Sign in to ${publicNameOf(otherDestination)}`,
           );
         }
       }
@@ -449,15 +459,15 @@ describe("E. the running server", () => {
         // the apex homepage into a destination frontend either.
         const onApex = text((await get("beyu.co.tz", "/sign-in", spoof)).body);
         const apexHome = text((await get("beyu.co.tz", "/", spoof)).body);
-        expect(apexHome, JSON.stringify(spoof)).not.toContain("Sign in to Health OS");
+        expect(apexHome, JSON.stringify(spoof)).not.toContain("Sign in to BEYU Health");
         expect(onApex, JSON.stringify(spoof)).toContain("Sign in to BEYU");
-        expect(onApex, JSON.stringify(spoof)).not.toContain("Sign in to Health OS");
+        expect(onApex, JSON.stringify(spoof)).not.toContain("Sign in to BEYU Health");
       }
       // …and a spoofed header cannot turn an unknown host into a destination either.
       const unknown = text((await get("billing.beyu.co.tz", "/", { "x-forwarded-host": "finance.beyu.co.tz" })).body);
       expect(unknown).toContain("Sign in to BEYU");
-      expect(unknown).not.toContain("Sign in to Finance OS");
-      expect(unknown).not.toContain("Sign in to Health OS");
+      expect(unknown).not.toContain("Sign in to BEYU Finance");
+      expect(unknown).not.toContain("Sign in to BEYU Health");
     },
     120_000,
   );
@@ -476,8 +486,8 @@ describe("E. the running server", () => {
         const reply = await get(host);
         expect([200, 307], host).toContain(reply.status);
         const body = text(reply.body);
-        expect(body, host).not.toContain("Sign in to Health OS");
-        expect(body, host).not.toContain("Sign in to Finance OS");
+        expect(body, host).not.toContain("Sign in to BEYU Health");
+        expect(body, host).not.toContain("Sign in to BEYU Finance");
         // No Sector OS or surface frontend is selected: every destination's own
         // copy, headline and registry code is absent, and the control-plane line
         // is what the visitor is actually served. The sign-in itself (and its
@@ -486,8 +496,9 @@ describe("E. the running server", () => {
         expect(body, host).toContain("Sign in to BEYU");
         for (const destination of Object.values(EXPECTED_CONTRACT)) {
           if (destination === "HOME") continue;
+          if (!DISTINCT_PUBLIC_NAME(destination)) continue;
           expect(body, `${host} must not select ${destination}`).not.toContain(
-            `Sign in to ${destinationCatalogueEntry(destination).name} — governed by BEYU OS`,
+            `Sign in to ${publicNameOf(destination)}`,
           );
           expect(body, `${host} must not select ${destination}`).not.toContain(
             destinationCatalogueEntry(destination).registryCode,

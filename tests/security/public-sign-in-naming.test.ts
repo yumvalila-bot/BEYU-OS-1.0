@@ -142,3 +142,49 @@ describe("the catalogue's public copy follows the same rule", () => {
     expect(core).toBe("Sign in to BEYU");
   });
 });
+
+describe("the public chrome carries no \"… OS\" suffix either", () => {
+  /**
+   * WHY THIS BLOCK EXISTS
+   *   Locking the sign-in heading fixed one anonymous surface and left the rest of
+   *   the chrome untouched: the browser-tab application name, the logo's alt text,
+   *   the 404 copy, the sector nav's aria-labels and the sector directory cards all
+   *   still said "Health OS" / "BEYU OS" — including two strings a screen reader
+   *   reads aloud. This block holds the whole anonymous shell to the same rule.
+   *
+   *   Comments are stripped: prose may quote the internal name to explain the rule.
+   */
+  const INTERNAL_SUFFIX = /\b(?:BEYU|Health|Finance|Agriculture|Ujenzi)\s+OS\b/;
+
+  const PUBLIC_CHROME = [
+    "src/app/layout.tsx",
+    "src/app/not-found.tsx",
+    "src/app/destination-homepage.tsx",
+    "src/components/public-navigation.tsx",
+    "src/components/public-info-shell.tsx",
+  ];
+
+  for (const path of PUBLIC_CHROME) {
+    it(`keeps the internal name out of ${path}`, () => {
+      const source = stripComments(read(path));
+      expect(source).not.toMatch(INTERNAL_SUFFIX);
+    });
+  }
+
+  it("names the browser tab for the institution, not the platform", () => {
+    expect(stripComments(read("src/app/layout.tsx"))).toContain('applicationName: "BEYU"');
+  });
+
+  it("draws the sector directory and the sector nav from the public name", () => {
+    const page = stripComments(read("src/app/destination-homepage.tsx"));
+    // aria-labels are spoken aloud, so they matter as much as visible copy.
+    expect(page).toContain("aria-label={`${publicName} public navigation`}");
+    expect(page).toContain("aria-label={`Open ${publicName} navigation`}");
+    expect(page).toContain("const publicName = publicDestinationName(d.code);");
+    // The directory card used to print the catalogue name and its internal
+    // headline; it now prints the public name and the approved sector promise.
+    expect(page).toContain("{publicDestinationName(entry.code)}");
+    expect(page).toContain("{publicHomepageFor(entry.code)?.promise");
+    expect(page).not.toContain("{entry.name}</strong>");
+  });
+});

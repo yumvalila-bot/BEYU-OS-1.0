@@ -9,7 +9,7 @@ export function generateMetadata(): Metadata {
   const metadataBase = canonicalPublicMetadataBase(canonicalHostOptionsFromEnvironment());
   return {
     ...(metadataBase ? { metadataBase } : {}),
-    applicationName: "BEYU OS",
+    applicationName: "BEYU",
     title: { default: "BEYU — Bridging Care. Building Trust.", template: "%s | BEYU" },
     openGraph: {
       siteName: "BEYU",

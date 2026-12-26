@@ -59,6 +59,7 @@ import type { CanonicalDestination } from "@/lib/canonical-hosts";
 import { SECTOR_OPERATING_SYSTEMS } from "@/lib/operating-system-catalog";
 import { publicHomepageFor } from "@/lib/destination-homepages";
 import { PUBLIC_SECTORS, publicDestinationClassLabel } from "@/lib/public-site-content";
+import { publicDestinationName } from "@/lib/public-destination-names";
 
 /**
  * Public commitments a visitor may reasonably expect of a BEYU destination.
@@ -102,6 +103,13 @@ export type DestinationHomepageProps = {
  */
 export function DestinationHomepage({ destination, entryHref, apexHref }: DestinationHomepageProps) {
   const d = destination.context;
+  /*
+    PUBLIC COPY. `d.name` is the catalogue name ("Health OS"); every string below is
+    an anonymous visitor's — including two aria-labels, which a screen reader speaks
+    out loud. The public name is used throughout, and the page's own visible copy is
+    drawn from the approved sector catalogue.
+  */
+  const publicName = publicDestinationName(d.code);
   const content = publicHomepageFor(d.code);
   const classLabel = publicDestinationClassLabel(d.code);
   const currentCode = d.code as PublicEcosystemCode;
@@ -134,7 +142,7 @@ export function DestinationHomepage({ destination, entryHref, apexHref }: Destin
             </div>
           </a>
 
-          <nav className="beyu-main-nav" aria-label={`${d.name} public navigation`}>
+          <nav className="beyu-main-nav" aria-label={`${publicName} public navigation`}>
             <a href="#about">About</a>
             {navSections.map((section) => (
               <a key={section.id} href={`#${section.id}`}>
@@ -147,11 +155,11 @@ export function DestinationHomepage({ destination, entryHref, apexHref }: Destin
           </nav>
 
           <details className="beyu-mobile-nav">
-            <summary aria-label={`Open ${d.name} navigation`}>
+            <summary aria-label={`Open ${publicName} navigation`}>
               Menu <span aria-hidden="true">☰</span>
             </summary>
-            <nav aria-label={`${d.name} mobile navigation`}>
-              <a href="#about">About {d.name}</a>
+            <nav aria-label={`${publicName} mobile navigation`}>
+              <a href="#about">About {publicName}</a>
               {sections.map((section) => (
                 <a key={section.id} href={`#${section.id}`}>
                   {section.title}
@@ -191,16 +199,16 @@ export function DestinationHomepage({ destination, entryHref, apexHref }: Destin
           <div className="beyu-home-inner beyu-dest-hero-inner">
             <div className="beyu-dest-hero-copy">
               <p className="beyu-dest-eyebrow">
-                {classLabel} · {d.name}
+                {classLabel} · {publicName}
               </p>
               <h1 id="dest-title">
-                {d.name}
+                {publicName}
                 <span>{content?.promise ?? ""}</span>
               </h1>
               <p className="beyu-dest-lede">{content?.mission ?? ""}</p>
               <div className="beyu-dest-hero-actions">
                 <a href="#about" className="beyu-primary-btn">
-                  Explore {d.name} <span aria-hidden="true">→</span>
+                  Explore {publicName} <span aria-hidden="true">→</span>
                 </a>
                 <a href="/sign-in" className="beyu-secondary-btn">
                   Sign In <span aria-hidden="true">→</span>
@@ -216,7 +224,7 @@ export function DestinationHomepage({ destination, entryHref, apexHref }: Destin
                 <span className="beyu-dest-emblem-icon">
                   <Icon name={d.icon} className="h-10 w-10" />
                 </span>
-                <span className="beyu-dest-emblem-code">{d.name}</span>
+                <span className="beyu-dest-emblem-code">{publicName}</span>
                 <span className="beyu-dest-emblem-status">{d.status}</span>
               </div>
             </div>
@@ -226,9 +234,9 @@ export function DestinationHomepage({ destination, entryHref, apexHref }: Destin
         <section className="beyu-dest-about" id="about" aria-labelledby="about-title">
           <div className="beyu-home-inner beyu-dest-about-grid">
             <div className="beyu-dest-about-copy">
-              <h2 id="about-title">About {d.name}</h2>
+              <h2 id="about-title">About {publicName}</h2>
               <span className="beyu-bar" />
-              <p className="beyu-dest-headline">{d.name}</p>
+              <p className="beyu-dest-headline">{publicName}</p>
               <p>{content?.promise ?? ""}</p>
             </div>
             {/*
@@ -272,7 +280,7 @@ export function DestinationHomepage({ destination, entryHref, apexHref }: Destin
           <div className="beyu-home-inner beyu-dest-access-grid">
             <div className="beyu-dest-access-copy">
               <p className="beyu-dest-eyebrow">INSTITUTIONAL ACCESS</p>
-              <h2 id="access-title">Access to {d.name} is by authorised sign-in only.</h2>
+              <h2 id="access-title">Access to {publicName} is by authorised sign-in only.</h2>
               <p>
                 This page is public information. It does not grant access, and reaching this address never does.
                 Colleagues and partners sign in with their BEYU identity; every request is authorised before
@@ -304,7 +312,7 @@ export function DestinationHomepage({ destination, entryHref, apexHref }: Destin
                 <div>
                   <dt>Destination status</dt>
                   <dd>
-                    {d.name} · {d.status}
+                    {publicName} · {d.status}
                   </dd>
                 </div>
                 <div>
@@ -345,8 +353,8 @@ export function DestinationHomepage({ destination, entryHref, apexHref }: Destin
                       <span className="beyu-dest-directory-code">
                         {publicDestinationClassLabel(entry.code)}
                       </span>
-                      <strong>{entry.name}</strong>
-                      <small>{entry.headline}</small>
+                      <strong>{publicDestinationName(entry.code)}</strong>
+                      <small>{publicHomepageFor(entry.code)?.promise ?? publicDestinationClassLabel(entry.code)}</small>
                     </a>
                   </li>
                 );

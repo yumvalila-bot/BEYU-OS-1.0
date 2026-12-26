@@ -53,7 +53,13 @@ describe("canonical institutional references", () => {
     const root = read("src/app/layout.tsx");
     expect(root).toContain("openGraph:");
     expect(root).toContain("BEYU_OS_ASSETS.official");
-    expect(root).toContain('applicationName: "BEYU OS"');
+    /*
+      The browser-tab application name is public vocabulary, so it follows the
+      owner's naming rule: the institution is "BEYU", and the "… OS" platform
+      suffix is internal. `tests/security/public-sign-in-naming.test.ts` holds the
+      whole public chrome to that rule.
+    */
+    expect(root).toContain('applicationName: "BEYU"');
     expect(existsSync(`public${BEYU_OS_ASSETS.official}`)).toBe(true);
     expect(existsSync(`public${BEYU_BRAND_ASSETS.favicon}`)).toBe(true);
   });
