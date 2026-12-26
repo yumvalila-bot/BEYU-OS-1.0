@@ -108,7 +108,7 @@ const SURFACE_MARKERS = (destination: (typeof DESTINATIONS)[number]): string[] =
   "beyu-signin-mfa",
   "You are signed in, but you are not authorized",
   "Destination status",
-  "Sign in to the control plane",
+  "Sign in to BEYU",
   CONTROL_PLANE_ONLY,
 ];
 const surfaceOf = (body: string, destination: (typeof DESTINATIONS)[number]): string[] =>
@@ -236,7 +236,7 @@ describe("1/2. every canonical host serves its OWN first-class frontend at / and
         expect(text(res.body), destination.host).toContain(destination.registry);
         // The destination surface is NOT the generic BEYU control-plane page.
         expect(text(res.body), destination.host).not.toContain(CONTROL_PLANE_ONLY);
-        expect(text(res.body), destination.host).not.toContain("Sign in to the control plane");
+        expect(text(res.body), destination.host).not.toContain("Sign in to BEYU");
         // Accessible, mobile-first, shared BEYU identity — and one shared form.
         expect(res.body, destination.host).toContain(`aria-label="Sign in to ${destination.name}"`);
         expect(text(res.body), destination.host).toContain(`Enter ${destination.name}`);
@@ -264,7 +264,7 @@ describe("1/2. every canonical host serves its OWN first-class frontend at / and
         expect(signIn.body, destination.host).toContain('id="beyu-signin-email"');
         expect(signIn.body, destination.host).toContain(`aria-label="Sign in to ${destination.name}"`);
         expect(text(signIn.body), destination.host).toContain(`Enter ${destination.name}`);
-        expect(text(signIn.body), destination.host).not.toContain("Sign in to the control plane");
+        expect(text(signIn.body), destination.host).not.toContain("Sign in to BEYU");
         expect(text(signIn.body), destination.host).not.toContain(CONTROL_PLANE_ONLY);
       }
     },
@@ -321,7 +321,7 @@ describe("1/2. every canonical host serves its OWN first-class frontend at / and
           const res = await getWithHost(path, host);
           expect(res.status, `${host}${path}`).toBe(200);
           // The apex owns the control-plane CONTEXT and the control-plane copy.
-          expect(text(res.body), `${host}${path}`).toContain("Sign in to the control plane");
+          expect(text(res.body), `${host}${path}`).toContain("Sign in to BEYU");
           expect(text(res.body), `${host}${path}`).toContain(CONTROL_PLANE_ONLY);
           expect(res.body, `${host}${path}`).toContain('aria-label="Sign in to BEYU OS"');
           expect(text(res.body), `${host}${path}`).toContain("Enter BEYU OS");
@@ -349,7 +349,7 @@ describe("1/2. every canonical host serves its OWN first-class frontend at / and
         for (const path of ["/", "/sign-in"]) {
           const res = await getWithHost(path, host);
           expect(res.status, `${host}${path}`).toBe(200);
-          expect(text(res.body), `${host}${path}`).toContain("Sign in to the control plane");
+          expect(text(res.body), `${host}${path}`).toContain("Sign in to BEYU");
           expect(res.body, `${host}${path}`).not.toContain('class="beyu-mobile-nav"');
           // No privileged destination frontend is reachable by spoofing a host.
           for (const destination of DESTINATIONS) {
@@ -718,7 +718,7 @@ describe("9. the documented inactive state — no canonical domain configured", 
         for (const path of ["/", "/sign-in"]) {
           const res = await getWithHost(path, host);
           expect(res.status, `${host}${path}`).toBe(200);
-          expect(text(res.body), `${host}${path}`).toContain("Sign in to the control plane");
+          expect(text(res.body), `${host}${path}`).toContain("Sign in to BEYU");
         }
       }
     },

@@ -9,10 +9,12 @@ import { canonicalHostForRequest, entryHrefForRequest } from "@/lib/canonical-ho
 import { canonicalHostOptionsFromEnvironment } from "@/lib/canonical-hosts";
 import { FOUNDATION_ORGANIZATION } from "@/lib/operating-system-catalog";
 import { publicMetadataForResolution } from "@/lib/seo/metadata";
+import { enforcePublicSurface } from "@/lib/public-surface-gate";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
+  enforcePublicSurface("/foundation");
   return publicMetadataForResolution(await canonicalHostForRequest(), canonicalHostOptionsFromEnvironment(), {
     pathname: "/foundation",
     title: "BEYU Foundation & Community Impact",
@@ -22,6 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function FoundationPublicPage() {
+  enforcePublicSurface("/foundation");
   const entryHref = await entryHrefForRequest();
 
   return (

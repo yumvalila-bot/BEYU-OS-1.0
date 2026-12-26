@@ -343,7 +343,7 @@ describe("E. sign-in is destination-aware, derived from the host only", () => {
       // surface keeps the destination template.
       const expected =
         entry.type === "CORE"
-          ? "Sign in to the control plane"
+          ? "Sign in to BEYU"
           : `Sign in to ${entry.signIn} — governed by BEYU OS`;
       expect(destination.signInSubtitle, entry.host).toBe(expected);
       expect(destinationSignInSubtitle(destination.context), entry.host).toBe(destination.signInSubtitle);
@@ -524,9 +524,16 @@ describe("H. one application, one registry, one routing architecture", () => {
     };
     walk(path.join(ROOT, "src"));
     expect(offenders).toEqual([]);
-    // Every destination fact the new surfaces render comes from the catalogue.
+    // Every destination fact the sign-in surface renders comes from a registry.
+    //
+    // X10 CHANGED WHICH ONE: the anonymous sign-in used to render
+    // `DESTINATION_TYPE_LABEL`, whose values are internal architecture
+    // ("Constitutional control plane", "Nonprofit sister organization"). It now
+    // reads the public class label from the approved allowlist instead. The
+    // intent — "no surface invents a destination fact locally" — is unchanged.
     const shared = code(source("src", "app", "governed-sign-in.tsx"));
-    expect(shared).toContain("DESTINATION_TYPE_LABEL");
+    expect(shared).toContain("publicDestinationClassLabel");
+    expect(shared).not.toContain("DESTINATION_TYPE_LABEL");
     expect(shared).toContain("destination.signInSubtitle");
   });
 

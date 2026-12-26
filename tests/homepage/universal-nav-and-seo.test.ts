@@ -7,7 +7,8 @@ import {
   canonicalPublicMetadataBase,
   resolveCanonicalHost,
 } from "@/lib/canonical-hosts";
-import { buildEcosystemDestinations } from "@/components/public-navigation";
+import { buildPublicSectorNavigation } from "@/components/public-navigation";
+import { PUBLIC_SECTORS } from "@/lib/public-site-content";
 import { baseUrl } from "../helpers/http";
 
 const PUBLIC_UNDERSCORE_PRODUCT_NAMES = [
@@ -21,16 +22,29 @@ const PUBLIC_UNDERSCORE_PRODUCT_NAMES = [
   "NOELIA_AI",
 ] as const;
 
-const ALL_EIGHT_HOSTS = [
-  { host: "www.beyu.co.tz", title: "BEYU — Bridging Care. Building Trust.", activeLabel: "BEYU Central" },
-  { host: "finance.beyu.co.tz", title: "Finance OS", activeLabel: "Finance OS" },
-  { host: "health.beyu.co.tz", title: "Health OS", activeLabel: "Health OS" },
-  { host: "agriculture.beyu.co.tz", title: "Agriculture OS", activeLabel: "Agriculture OS" },
-  { host: "ujenzi.beyu.co.tz", title: "Ujenzi OS", activeLabel: "Ujenzi OS" },
-  { host: "foundation.beyu.co.tz", title: "BEYU Foundation", activeLabel: "BEYU Foundation" },
-  { host: "familyoffice.beyu.co.tz", title: "Family Office", activeLabel: "Family Office" },
-  { host: "noelia.beyu.co.tz", title: "Noelia AI", activeLabel: "Noelia AI" },
+/**
+ * The approved public hosts, after the X10 public-site reduction.
+ *
+ * The previous contract asserted eight destinations, including three surfaces
+ * (the nonprofit sister institution, the private family stewardship capability
+ * and the internal intelligence layer) that are no longer approved for public
+ * presentation under "PUBLIC BY APPROVAL. PRIVATE BY DEFAULT.". Those three
+ * hostnames still resolve, but they serve the institutional sign-in with
+ * NEUTRAL, noindex metadata — see `WITHDRAWN_HOSTS` below.
+ */
+const APPROVED_PUBLIC_HOSTS = [
+  { host: "www.beyu.co.tz", title: "BEYU — Bridging Care. Building Trust." },
+  { host: "health.beyu.co.tz", title: "Health OS" },
+  { host: "finance.beyu.co.tz", title: "Finance OS" },
+  { host: "agriculture.beyu.co.tz", title: "Agriculture OS" },
+  { host: "ujenzi.beyu.co.tz", title: "Ujenzi OS" },
 ] as const;
+
+/** Hostnames that resolve but are not approved for public presentation. */
+const WITHDRAWN_HOSTS = ["foundation.beyu.co.tz", "familyoffice.beyu.co.tz", "noelia.beyu.co.tz"] as const;
+
+/** The sector labels the public bar must render, in canonical order. */
+const APPROVED_SECTOR_LABELS = ["BEYU", "Health", "Finance", "Agriculture", "Ujenzi"] as const;
 
 function getWithHost(path: string, host: string): Promise<{ status: number; body: string }> {
   const url = new URL(baseUrl());
@@ -73,39 +87,33 @@ describe("universal 8-destination navigation and host-aware SEO contract", () =>
     expect(existsSync(new URL("../../src/app/sitemap.ts", import.meta.url))).toBe(true);
   });
 
-  it("defines all eight canonical destinations in consistent canonical order", () => {
-    const items = buildEcosystemDestinations(
+  it("defines the four approved public sectors in canonical order", () => {
+    const items = buildPublicSectorNavigation(
       (d) => (d.subdomain ? `https://${d.subdomain}.beyu.co.tz/` : d.href),
       "https://www.beyu.co.tz/",
     );
-    expect(items.map((item) => item.shortLabel)).toEqual([
-      "BEYU Central",
-      "Finance OS",
-      "Health OS",
-      "Agriculture OS",
-      "Ujenzi OS",
-      "BEYU Foundation",
-      "Family Office",
-      "Noelia AI",
-    ]);
+    expect(items.map((item) => item.label)).toEqual([...APPROVED_SECTOR_LABELS]);
     expect(items.map((item) => item.href)).toEqual([
       "https://www.beyu.co.tz/",
-      "https://finance.beyu.co.tz/",
       "https://health.beyu.co.tz/",
+      "https://finance.beyu.co.tz/",
       "https://agriculture.beyu.co.tz/",
       "https://ujenzi.beyu.co.tz/",
-      "https://foundation.beyu.co.tz/",
-      "https://familyoffice.beyu.co.tz/",
-      "https://noelia.beyu.co.tz/",
     ]);
+    // The approved order is the register's order, not an ad-hoc list.
+    expect(items.slice(1).map((item) => item.code)).toEqual(PUBLIC_SECTORS.map((sector) => sector.code));
+    // Nothing that is withheld may appear in the public navigation.
+    for (const withheld of ["FOUNDATION", "FAMILY_OFFICE", "NOELIA_AI"] as const) {
+      expect(items.some((item) => item.code === withheld), withheld).toBe(false);
+    }
   });
 
   const serverReady = Boolean(process.env.BEYU_TEST_BASE_URL) && process.env.BEYU_TEST_CANONICAL_DOMAIN === "beyu.co.tz";
 
   it.skipIf(!serverReady)(
-    "serves clean SEO metadata, canonical links, active 8-destination navigation, and zero underscore product names across all 8 public homepages",
+    "serves clean SEO metadata, canonical links, active sector navigation, and zero underscore product names on the five approved public homepages",
     async () => {
-      for (const entry of ALL_EIGHT_HOSTS) {
+      for (const entry of APPROVED_PUBLIC_HOSTS) {
         const res = await getWithHost("/", entry.host);
         expect(res.status, entry.host).toBe(200);
         const text = res.body.replace(/<!--[^>]{0,8}-->/g, "");
@@ -115,15 +123,29 @@ describe("universal 8-destination navigation and host-aware SEO contract", () =>
         expect(text, entry.host).toContain(`<title>${entry.title}</title>`);
         expect(text, entry.host).toMatch(new RegExp(`rel="canonical" href="https://${entry.host.replace(/\./g, "\\.")}/?"`));
         expect(text, entry.host).not.toContain("beyu-os-1-0.vercel.app");
-        expect(visibleHtml, entry.host).toContain('aria-label="BEYU ecosystem destinations"');
+        expect(visibleHtml, entry.host).toContain('aria-label="BEYU sectors"');
         expect(visibleHtml, entry.host).toContain(`aria-current="page"`);
 
-        for (const item of ALL_EIGHT_HOSTS) {
-          expect(visibleHtml, `${entry.host} links ${item.activeLabel}`).toContain(item.activeLabel);
+        for (const label of APPROVED_SECTOR_LABELS) {
+          expect(visibleHtml, `${entry.host} links ${label}`).toContain(label);
         }
         for (const bad of PUBLIC_UNDERSCORE_PRODUCT_NAMES) {
           expect(visibleHtml, `${entry.host} must not render ${bad}`).not.toContain(bad);
         }
+        for (const withheld of ["Foundation", "Family Office", "Noelia", "HIVE", "RBAC"] as const) {
+          expect(visibleHtml, `${entry.host} must not publish ${withheld}`).not.toContain(withheld);
+        }
+      }
+
+      for (const host of WITHDRAWN_HOSTS) {
+        const res = await getWithHost("/", host);
+        expect(res.status, host).toBe(200);
+        // A withdrawn host resolves to the institutional sign-in, declares a
+        // hard noindex and does not name the withdrawn institution.
+        expect(res.body, host).toContain('content="noindex, nofollow, nocache"');
+        expect(res.body, host).not.toContain("BEYU Foundation");
+        expect(res.body, host).not.toContain("Family Office");
+        expect(res.body, host).not.toContain("Noelia");
       }
     },
     180_000,
@@ -132,7 +154,7 @@ describe("universal 8-destination navigation and host-aware SEO contract", () =>
   it.skipIf(!serverReady)(
     "serves host-aware robots.txt and sitemap.xml that protect private routes",
     async () => {
-      for (const entry of ALL_EIGHT_HOSTS) {
+      for (const entry of APPROVED_PUBLIC_HOSTS) {
         const robots = await getWithHost("/robots.txt", entry.host);
         expect(robots.status, `${entry.host}/robots.txt`).toBe(200);
         expect(robots.body).toContain("Disallow: /os/");

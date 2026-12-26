@@ -4,17 +4,17 @@ import AxeBuilder from "@axe-core/playwright";
 const domain = process.env.BEYU_TEST_CANONICAL_DOMAIN;
 const base = new URL(process.env.BEYU_TEST_BASE_URL ?? "http://127.0.0.1:3100");
 const loopback = ["127.0.0.1", "localhost", "[::1]"].includes(base.hostname);
-const destinations = ["", "health", "finance", "agriculture", "ujenzi", "foundation", "familyoffice", "noelia"];
-const ecosystemLabels = [
-  "BEYU Central",
-  "Finance OS",
-  "Health OS",
-  "Agriculture OS",
-  "Ujenzi OS",
-  "BEYU Foundation",
-  "Family Office",
-  "Noelia AI",
-];
+/**
+ * The approved public hosts and the sector labels the bar must render.
+ *
+ * X10 reduced the public site to one institution and four approved sectors.
+ * The withdrawn hostnames (the separately governed nonprofit institution, the
+ * private family stewardship capability and the internal intelligence layer)
+ * still resolve, but only to an institutional sign-in with noindex metadata;
+ * they are asserted by `tests/browser/homepage-confidentiality.spec.ts` instead.
+ */
+const destinations = ["", "health", "finance", "agriculture", "ujenzi"];
+const ecosystemLabels = ["BEYU", "Health", "Finance", "Agriculture", "Ujenzi"];
 const themes = ["light", "dark"] as const;
 const axeWcagAaTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"];
 const viewports = [
@@ -103,11 +103,11 @@ function assertTextAndBoundaryContrast(state: string, value: EcosystemPresentati
 
 async function assertEcosystemControlStates(page: Page): Promise<void> {
   const links = page.locator(".beyu-ecosystem-link");
-  await expect(links).toHaveCount(8);
+  await expect(links).toHaveCount(5);
   expect(await links.allTextContents()).toEqual(ecosystemLabels);
   await expect(page.locator('.beyu-ecosystem-link[aria-current="page"]')).toHaveCount(1);
 
-  // Default state: assert every one of the eight visible destinations.
+  // Default state: assert every one of the five visible entries.
   for (let index = 0; index < await links.count(); index += 1) {
     assertTextAndBoundaryContrast("default", await presentation(links.nth(index)));
   }
@@ -179,7 +179,7 @@ test.describe("public homepage automated accessibility", () => {
   test("central institutional subpages: WCAG 2.2 AA and responsive zero-overflow", async ({ page }) => {
     test.setTimeout(180_000);
     const host = hostFor("");
-    const subpages = ["/about", "/our-story", "/governance", "/ecosystem", "/sectors", "/innovation", "/noelia", "/foundation", "/family-office", "/contact"];
+    const subpages = ["/about", "/our-story", "/sectors", "/news", "/contact", "/privacy", "/terms", "/security"];
 
     for (const pathname of subpages) {
       await page.setViewportSize({ width: 1440, height: 900 });
@@ -190,7 +190,7 @@ test.describe("public homepage automated accessibility", () => {
         `subpage ${pathname}`,
       ).toEqual([]);
 
-      for (const width of [320, 390, 768, 1024, 1366, 1440]) {
+      for (const width of [320, 390, 768, 1024, 1366, 1440, 1920]) {
         await page.setViewportSize({ width, height: 844 });
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
         expect(overflow, `${pathname} overflow at ${width}px`).toBe(false);
@@ -202,7 +202,7 @@ test.describe("public homepage automated accessibility", () => {
     test.setTimeout(120_000);
     const host = hostFor("");
 
-    // 1. Button contrast regression (Sign In, Learn More, Visit BEYU Foundation) across light & dark color-scheme
+    // 1. Button contrast regression (Sign In, the hero/sector CTAs) across light & dark color-scheme
     for (const theme of themes) {
       await page.emulateMedia({ colorScheme: theme });
       await page.setViewportSize({ width: 1440, height: 900 });
@@ -211,7 +211,7 @@ test.describe("public homepage automated accessibility", () => {
       for (const selector of [
         ".beyu-topbar a.beyu-signin-btn",
         ".beyu-learn-btn",
-        "#vision a.beyu-learn-btn",
+        "#sectors a.beyu-learn-btn",
       ]) {
         const el = page.locator(selector).first();
         await expect(el).toBeVisible();

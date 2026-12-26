@@ -141,7 +141,7 @@ describe("A/B. every canonical host is an independent entry point (no BEYU-landi
         expect(res.location, host).toBeUndefined();
         expect(res.body, host).toContain(copy);
         expect(res.body, host).not.toContain("healthSpaHtml");
-        expect(res.body, host).not.toContain("Sign in to the control plane");
+        expect(res.body, host).not.toContain("Sign in to BEYU");
         const homepage = await getWithHost("/", host);
         expect(homepage.status, host).toBe(200);
         expect(homepage.body, host).toContain('href="/sign-in"');
@@ -152,7 +152,7 @@ describe("A/B. every canonical host is an independent entry point (no BEYU-landi
       // HOMEPAGE, so the credential surface is asserted where it lives there.
       const www = await getWithHost("/sign-in", "www.beyu.co.tz");
       expect(www.status).toBe(200);
-      expect(www.body).toContain("Sign in to the control plane");
+      expect(www.body).toContain("Sign in to BEYU");
       // The homepage stays the homepage: it is not the credential form.
       const homepage = await getWithHost("/", "www.beyu.co.tz");
       expect(homepage.status).toBe(200);
@@ -297,7 +297,7 @@ describe("C/G. a hostname is not an authorization", () => {
       expect(ujenziRoot.status).toBe(200);
       expect(ujenziRoot.location).toBeUndefined();
       expect(text(ujenziRoot.body)).toContain("You are signed in, but you are not authorized for Ujenzi OS");
-      expect(text(ujenziRoot.body)).not.toContain("Sign in to the control plane");
+      expect(text(ujenziRoot.body)).not.toContain("Sign in to BEYU");
       expect(ujenziRoot.body).not.toContain('id="beyu-signin-password"');
       const ujenzi = await getWithHost("/os/ujenzi", "ujenzi.beyu.co.tz", agriCookie);
       expect([200, 307]).toContain(ujenzi.status);
@@ -439,7 +439,7 @@ describe("hostile Host values", () => {
         // destination's surface instead of the marketing home, so an attacker
         // cannot even obtain the un-governed page by lying about the Host. What
         // matters is that no DESTINATION frontend is selected.
-        expect(text(res.body), host).toContain("Sign in to the control plane");
+        expect(text(res.body), host).toContain("Sign in to BEYU");
         // CANONICAL_HOSTS is the seven destination hosts (the apex has its own
         // case below); none of their payloads may be selected by a hostile Host.
         for (const destination of CANONICAL_HOSTS) {

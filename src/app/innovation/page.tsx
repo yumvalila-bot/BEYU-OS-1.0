@@ -10,8 +10,10 @@ import { HiveGovernanceSchematic } from "@/components/public-interactive-diagram
 import { canonicalHostForRequest } from "@/lib/canonical-host";
 import { canonicalHostOptionsFromEnvironment } from "@/lib/canonical-hosts";
 import { publicMetadataForResolution } from "@/lib/seo/metadata";
+import { enforcePublicSurface } from "@/lib/public-surface-gate";
 
 export async function generateMetadata(): Promise<Metadata> {
+  enforcePublicSurface("/innovation");
   return publicMetadataForResolution(await canonicalHostForRequest(), canonicalHostOptionsFromEnvironment(), {
     pathname: "/innovation",
     title: "Innovation & Constitutional Engineering",
@@ -21,6 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function InnovationPage() {
+  enforcePublicSurface("/innovation");
   return (
     <PublicInfoShell
       activeRoute="innovation"

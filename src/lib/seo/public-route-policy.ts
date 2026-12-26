@@ -28,6 +28,18 @@ export type PublicRoutePolicy = {
 /**
  * Explicitly approved, static public documents. Additions require a public
  * content/route review; absence from this list is an intentional noindex state.
+ *
+ * WITHHELD PENDING APPROVAL — deliberately absent from this list, so they are
+ * classified INTERNAL (noindex, no sitemap entry) by default-deny:
+ *   /governance     ownership and governance structure
+ *   /ecosystem      internal platform topology
+ *   /innovation     internal engineering architecture
+ *   /noelia         governed-AI internals
+ *   /foundation     separately governed institution, no approved public content
+ *   /family-office  private family stewardship
+ * Each is additionally gated at request time by
+ * `@/lib/public-surface-gate`; robots directives are NOT treated as access
+ * control, so discoverability policy alone would never be sufficient.
  */
 export const PUBLIC_ROUTE_POLICIES: readonly PublicRoutePolicy[] = [
   {
@@ -57,66 +69,12 @@ export const PUBLIC_ROUTE_POLICIES: readonly PublicRoutePolicy[] = [
     approval: "ROUTE_APPROVED",
   },
   {
-    pathname: "/governance",
-    visibility: "PUBLIC_INDEXABLE",
-    sitemap: true,
-    centralOnly: true,
-    documentation: true,
-    owner: "Institutional Communications",
-    approval: "ROUTE_APPROVED",
-  },
-  {
-    pathname: "/ecosystem",
-    visibility: "PUBLIC_INDEXABLE",
-    sitemap: true,
-    centralOnly: true,
-    documentation: true,
-    owner: "Institutional Communications",
-    approval: "ROUTE_APPROVED",
-  },
-  {
     pathname: "/sectors",
     visibility: "PUBLIC_INDEXABLE",
     sitemap: true,
     centralOnly: true,
     documentation: true,
     owner: "Public Platform",
-    approval: "ROUTE_APPROVED",
-  },
-  {
-    pathname: "/innovation",
-    visibility: "PUBLIC_INDEXABLE",
-    sitemap: true,
-    centralOnly: true,
-    documentation: true,
-    owner: "Public Platform",
-    approval: "ROUTE_APPROVED",
-  },
-  {
-    pathname: "/noelia",
-    visibility: "PUBLIC_INDEXABLE",
-    sitemap: true,
-    centralOnly: true,
-    documentation: true,
-    owner: "Public Platform",
-    approval: "ROUTE_APPROVED",
-  },
-  {
-    pathname: "/foundation",
-    visibility: "PUBLIC_INDEXABLE",
-    sitemap: true,
-    centralOnly: true,
-    documentation: true,
-    owner: "Institutional Communications",
-    approval: "ROUTE_APPROVED",
-  },
-  {
-    pathname: "/family-office",
-    visibility: "PUBLIC_INDEXABLE",
-    sitemap: true,
-    centralOnly: true,
-    documentation: true,
-    owner: "Institutional Communications",
     approval: "ROUTE_APPROVED",
   },
   {
@@ -166,9 +124,9 @@ export const PUBLIC_ROUTE_POLICIES: readonly PublicRoutePolicy[] = [
  * controls; authentication, authorization, RLS and route handlers remain the
  * actual access boundaries.
  *
- * Note: `/governance` is a reviewed public institutional overview page; actual
- * governance workspace & API routes live under `/os/governance` and `/api/v1/governance`,
- * which remain strictly excluded via `/os` and `/api`.
+ * Note: governance workspace and API routes live under `/os/governance` and
+ * `/api/v1/governance`, which remain strictly excluded via `/os` and `/api`.
+ * The public `/governance` overview is WITHHELD (see above).
  */
 export const PRIVATE_ROUTE_PREFIXES = [
   "/os",

@@ -116,6 +116,11 @@ describe("BEYU Enterprise Digital Experience Transformation (BEYU-EDET)", () => 
     expect(diagrams).toContain('role="tablist"');
     expect(diagrams).toContain('role="tab"');
     expect(diagrams).toContain('role="tabpanel"');
+    // SUPERSEDED BY X10: the architecture, orchestration and topology schematics
+    // still exist for the authorised internal surfaces, but they are no longer
+    // composed into the public homepage — an anonymous visitor is not taught the
+    // platform's internal architecture. The component itself keeps its
+    // interactive semantics.
     expect(diagrams).toContain("ConstitutionalArchitectureExplorer");
     expect(diagrams).toContain("HiveGovernanceSchematic");
     expect(diagrams).toContain("EcosystemTopologySchematic");
@@ -123,15 +128,20 @@ describe("BEYU Enterprise Digital Experience Transformation (BEYU-EDET)", () => 
     expect(navMenu).toContain("aria-expanded={isOpen}");
     expect(navMenu).toContain('event.key === "Escape"');
 
-    // Homepage sequence A–J coverage
+    // Homepage sequence after X10: hero identity → four approved sectors →
+    // about → five values → news → invitation. The internal schematics are
+    // deliberately absent from the public composition.
     expect(homepage).toContain("Bridging Care.");
     expect(homepage).toContain("Building Trust.");
-    expect(homepage).toContain("ConstitutionalArchitectureExplorer");
-    expect(homepage).toContain("EcosystemTopologySchematic");
-    expect(homepage).toContain("HiveGovernanceSchematic");
+    expect(homepage).not.toContain("ConstitutionalArchitectureExplorer");
+    expect(homepage).not.toContain("EcosystemTopologySchematic");
+    expect(homepage).not.toContain("HiveGovernanceSchematic");
+    // The five values now come from the approved allowlist, not from inline copy.
+    const content = read("src", "lib", "public-site-content.ts");
     for (const value of ["Trust", "Care", "Integrity", "Innovation", "Impact"]) {
-      expect(homepage).toContain(`title: "${value}"`);
+      expect(content).toContain(`title: "${value}"`);
     }
+    expect(homepage).toContain("PUBLIC_VALUES");
   });
 
   const serverReady =

@@ -9,10 +9,12 @@ import { canonicalHostForRequest, entryHrefForRequest } from "@/lib/canonical-ho
 import { canonicalHostOptionsFromEnvironment } from "@/lib/canonical-hosts";
 import { CANONICAL_SURFACES } from "@/lib/operating-system-catalog";
 import { publicMetadataForResolution } from "@/lib/seo/metadata";
+import { enforcePublicSurface } from "@/lib/public-surface-gate";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
+  enforcePublicSurface("/family-office");
   return publicMetadataForResolution(await canonicalHostForRequest(), canonicalHostOptionsFromEnvironment(), {
     pathname: "/family-office",
     title: "BEYU Family Office Stewardship",
@@ -55,6 +57,7 @@ const SIX_CATEGORIES = [
 ] as const;
 
 export default async function FamilyOfficePublicPage() {
+  enforcePublicSurface("/family-office");
   const entryHref = await entryHrefForRequest();
   const familySurface = CANONICAL_SURFACES.find((surface) => surface.code === "FAMILY_OFFICE")!;
 

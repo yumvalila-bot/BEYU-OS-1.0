@@ -15,7 +15,7 @@ export function generateMetadata(): Metadata {
       siteName: "BEYU",
       title: "BEYU — Bridging Care. Building Trust.",
       description:
-        "BEYU is a constitutional enterprise operating ecosystem uniting healthcare, finance, agriculture, construction, BEYU Foundation, Family Office, and governed intelligence.",
+        "BEYU is an African institution serving healthcare, finance, agriculture and infrastructure — bridging care and building trust from Dar es Salaam, Tanzania.",
       images: [{ url: BEYU_OS_ASSETS.official, width: 1254, height: 1254, alt: "BEYU" }],
       type: "website",
     },
@@ -23,11 +23,11 @@ export function generateMetadata(): Metadata {
       card: "summary_large_image",
       title: "BEYU — Bridging Care. Building Trust.",
       description:
-        "BEYU is a constitutional enterprise operating ecosystem uniting healthcare, finance, agriculture, construction, institutional stewardship, and governed intelligence.",
+        "BEYU serves healthcare, finance, agriculture and infrastructure with care, integrity and long-term stewardship.",
       images: [BEYU_OS_ASSETS.official],
     },
     description:
-      "BEYU is a constitutional enterprise operating ecosystem uniting governance, identity, capital, risk, compliance, operations, and governed intelligence.",
+      "BEYU is an African institution serving healthcare, finance, agriculture and infrastructure — bridging care and building trust.",
     icons: {
       icon: BEYU_BRAND_ASSETS.favicon,
       apple: BEYU_BRAND_ASSETS.appIcon192,

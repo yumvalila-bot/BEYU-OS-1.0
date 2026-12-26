@@ -47,37 +47,41 @@ import { BeyuOsLogo } from "@/components/beyu-os-logo";
 import { SignInLockIcon } from "@/components/homepage-artwork";
 import { Icon } from "@/components/icons";
 import {
-  buildEcosystemDestinations,
-  PublicEcosystemBar,
+  buildPublicSectorNavigation,
   PublicInstitutionalFooter,
+  PublicEcosystemBar,
   PublicUtilityBar,
   type PublicEcosystemCode,
 } from "@/components/public-navigation";
-import { BEYU_CONTROL_PLANE, DESTINATION_TYPE_LABEL } from "@/lib/operating-system-catalog";
+import { BEYU_CONTROL_PLANE } from "@/lib/operating-system-catalog";
 import type { CanonicalHostedDestination } from "@/lib/operating-system-catalog";
 import type { CanonicalDestination } from "@/lib/canonical-hosts";
-import {
-  CANONICAL_SURFACES,
-  FOUNDATION_ORGANIZATION,
-  SECTOR_OPERATING_SYSTEMS,
-} from "@/lib/operating-system-catalog";
+import { SECTOR_OPERATING_SYSTEMS } from "@/lib/operating-system-catalog";
 import { publicHomepageFor } from "@/lib/destination-homepages";
+import { PUBLIC_SECTORS, publicDestinationClassLabel } from "@/lib/public-site-content";
 
-/** The governed facts every destination homepage states in the same words. */
-const GOVERNED_FACTS = [
-  "SERVER-SIDE AUTHORIZATION",
-  "ZERO TRUST",
-  "TENANT ISOLATION",
-  "HASH-CHAINED AUDIT",
-  "HUMAN ACCOUNTABILITY",
+/**
+ * Public commitments a visitor may reasonably expect of a BEYU destination.
+ *
+ * Deliberately free of security-architecture vocabulary: the mechanism by which
+ * access is decided is confidential, and publishing it adds no assurance a
+ * visitor can verify while telling an attacker where to look.
+ */
+const PUBLIC_DESTINATION_FACTS = [
+  "CARE-LED SERVICE",
+  "PROFESSIONAL STANDARDS",
+  "ACCOUNTABLE OPERATION",
+  "HUMAN DECISION-MAKING",
 ] as const;
 
-/** Every canonical destination, in catalogue order (control plane excluded). */
-const ALL_DESTINATIONS = [
-  ...SECTOR_OPERATING_SYSTEMS,
-  FOUNDATION_ORGANIZATION,
-  ...CANONICAL_SURFACES,
-] as const;
+/**
+ * Every destination published on a public sector homepage: the four approved
+ * sectors and nothing else. Foundation, Family Office and the AI surface are
+ * withheld from anonymous presentation by `@/lib/public-site-content`.
+ */
+const PUBLIC_DESTINATIONS = SECTOR_OPERATING_SYSTEMS.filter((entry) =>
+  PUBLIC_SECTORS.some((sector) => sector.code === entry.code),
+);
 
 export type DestinationHomepageProps = {
   /** The destination the request's hostname selected (presentation only). */
@@ -99,9 +103,9 @@ export type DestinationHomepageProps = {
 export function DestinationHomepage({ destination, entryHref, apexHref }: DestinationHomepageProps) {
   const d = destination.context;
   const content = publicHomepageFor(d.code);
-  const classLabel = DESTINATION_TYPE_LABEL[d.destinationType];
+  const classLabel = publicDestinationClassLabel(d.code);
   const currentCode = d.code as PublicEcosystemCode;
-  const ecosystemDestinations = buildEcosystemDestinations(entryHref, apexHref);
+  const navigation = buildPublicSectorNavigation(entryHref, apexHref);
 
   // A destination with no public content falls back to its catalogue facts only.
   // This cannot happen for the seven canonical destinations (the registry is
@@ -156,14 +160,14 @@ export function DestinationHomepage({ destination, entryHref, apexHref }: Destin
               <a href="#access">Access</a>
               <a href="#directory">Directory</a>
               <Link href="/news">News &amp; Events</Link>
-              <span className="beyu-mobile-group-label">Ecosystem Destinations</span>
-              {ecosystemDestinations.map((item) => (
+              <span className="beyu-mobile-group-label">Our Sectors</span>
+              {navigation.map((item) => (
                 <a
                   key={item.code}
                   href={item.href}
                   aria-current={item.code === currentCode ? "page" : undefined}
                 >
-                  {item.shortLabel}
+                  {item.label}
                 </a>
               ))}
               <a href="/sign-in">Sign In</a>
@@ -179,7 +183,7 @@ export function DestinationHomepage({ destination, entryHref, apexHref }: Destin
           </div>
         </div>
 
-        <PublicEcosystemBar currentCode={currentCode} entryHref={entryHref} apexHref={apexHref} />
+        <PublicEcosystemBar currentCode={currentCode} navigation={navigation} />
       </header>
 
       <main id="dest-main">
@@ -191,9 +195,9 @@ export function DestinationHomepage({ destination, entryHref, apexHref }: Destin
               </p>
               <h1 id="dest-title">
                 {d.name}
-                <span>{content?.promise ?? d.headline}</span>
+                <span>{content?.promise ?? ""}</span>
               </h1>
-              <p className="beyu-dest-lede">{d.description}</p>
+              <p className="beyu-dest-lede">{content?.mission ?? ""}</p>
               <div className="beyu-dest-hero-actions">
                 <a href="#about" className="beyu-primary-btn">
                   Explore {d.name} <span aria-hidden="true">→</span>
@@ -224,12 +228,17 @@ export function DestinationHomepage({ destination, entryHref, apexHref }: Destin
             <div className="beyu-dest-about-copy">
               <h2 id="about-title">About {d.name}</h2>
               <span className="beyu-bar" />
-              <p className="beyu-dest-headline">{d.headline}</p>
-              <p>{content?.mission ?? d.description}</p>
+              <p className="beyu-dest-headline">{d.name}</p>
+              <p>{content?.promise ?? ""}</p>
             </div>
+            {/*
+              PUBLIC BY APPROVAL: the internal catalogue's `highlights` describe
+              the platform architecture, not the sector. The public page states
+              the sector's own sections instead.
+            */}
             <ul className="beyu-dest-about-highlights">
-              {d.highlights.map((highlight) => (
-                <li key={highlight}>{highlight}</li>
+              {(content?.sections ?? []).map((section) => (
+                <li key={section.id}>{section.title}</li>
               ))}
             </ul>
           </div>
@@ -262,12 +271,12 @@ export function DestinationHomepage({ destination, entryHref, apexHref }: Destin
         <section className="beyu-dest-access" id="access" aria-labelledby="access-title">
           <div className="beyu-home-inner beyu-dest-access-grid">
             <div className="beyu-dest-access-copy">
-              <p className="beyu-dest-eyebrow">GOVERNED ACCESS</p>
-              <h2 id="access-title">Access to {d.name} is decided server-side.</h2>
+              <p className="beyu-dest-eyebrow">INSTITUTIONAL ACCESS</p>
+              <h2 id="access-title">Access to {d.name} is by authorised sign-in only.</h2>
               <p>
-                This homepage is public information. It does not grant access, and reaching this hostname never
-                does. Sign in with your canonical BEYU identity and the platform will evaluate your tenant,
-                entity, role, permissions, classification and policy before any workspace opens.
+                This page is public information. It does not grant access, and reaching this address never does.
+                Colleagues and partners sign in with their BEYU identity; every request is authorised before
+                anything opens.
               </p>
               <div className="beyu-dest-hero-actions">
                 <a href="/sign-in" className="beyu-primary-btn">
@@ -277,8 +286,8 @@ export function DestinationHomepage({ destination, entryHref, apexHref }: Destin
                   BEYU central homepage <span aria-hidden="true">→</span>
                 </a>
               </div>
-              <ul className="beyu-dest-facts" aria-label="Governance properties">
-                {GOVERNED_FACTS.map((fact) => (
+              <ul className="beyu-dest-facts" aria-label="Institutional commitments">
+                {PUBLIC_DESTINATION_FACTS.map((fact) => (
                   <li key={fact}>{fact}</li>
                 ))}
               </ul>
@@ -311,20 +320,20 @@ export function DestinationHomepage({ destination, entryHref, apexHref }: Destin
           <div className="beyu-home-inner">
             <h2 id="directory-title">Institutional directory</h2>
             <p className="beyu-dest-directory-intro">
-              One ecosystem, eight institutional homepages. Each opens its own governed entry point and applies
-              its own server-side access controls.
+              One institution, four sector homepages. Each opens its own public introduction and its own
+              authorised sign-in entry point.
             </p>
             <ul className="beyu-dest-directory-grid">
               <li>
                 <a href={apexHref} className="beyu-dest-directory-card">
                   <span className="beyu-dest-directory-code">
-                    {DESTINATION_TYPE_LABEL[BEYU_CONTROL_PLANE.destinationType]}
+                    {publicDestinationClassLabel(BEYU_CONTROL_PLANE.code)}
                   </span>
                   <strong>BEYU</strong>
                   <small>Central institutional homepage</small>
                 </a>
               </li>
-              {ALL_DESTINATIONS.map((entry) => {
+              {PUBLIC_DESTINATIONS.map((entry) => {
                 const current = entry.code === d.code;
                 return (
                   <li key={entry.code}>
@@ -334,7 +343,7 @@ export function DestinationHomepage({ destination, entryHref, apexHref }: Destin
                       aria-current={current ? "page" : undefined}
                     >
                       <span className="beyu-dest-directory-code">
-                        {DESTINATION_TYPE_LABEL[entry.destinationType]}
+                        {publicDestinationClassLabel(entry.code)}
                       </span>
                       <strong>{entry.name}</strong>
                       <small>{entry.headline}</small>
@@ -347,20 +356,7 @@ export function DestinationHomepage({ destination, entryHref, apexHref }: Destin
         </section>
       </main>
 
-      <PublicInstitutionalFooter
-        currentCode={currentCode}
-        entryHref={entryHref}
-        apexHref={apexHref}
-        footerId="contact"
-        overviewTitle="This Destination"
-        overviewLinks={[
-          { href: "#about", label: `About ${d.name}` },
-          { href: "#access", label: "Governed Access" },
-          { href: "#directory", label: "Institutional Directory" },
-          { href: "/contact", label: "Institutional Contact" },
-          { href: apexHref, label: "BEYU Central Homepage" },
-        ]}
-      />
+      <PublicInstitutionalFooter currentCode={currentCode} navigation={navigation} footerId="contact" />
     </div>
   );
 }

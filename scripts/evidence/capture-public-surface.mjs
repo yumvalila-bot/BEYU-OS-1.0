@@ -1,0 +1,241 @@
+#!/usr/bin/env node
+/**
+ * Public-surface evidence capture — X10THINK.
+ *
+ * WHAT THIS DOES
+ *   Fetches every anonymous public surface from a running BEYU instance and
+ *   records, deterministically, what a visitor is served:
+ *
+ *     • HTTP status per approved route and per canonical hostname
+ *     • the declared robots directive
+ *     • the page <title> and meta description
+ *     • a scan of the VISIBLE text for institutional and platform terms that
+ *       must not be public ("PUBLIC BY APPROVAL. PRIVATE BY DEFAULT.")
+ *     • the presence of the Africa-centred hero globe and the four sector images
+ *
+ * WHY A SCRIPT AND NOT SCREENSHOTS
+ *   Screenshots need a browser. This sandbox has no runnable Chromium (see
+ *   docs/public-experience/evidence/x10think-redesign/screenshot-manifest.md),
+ *   so the honest artefact is the served HTML plus this machine-generated
+ *   report. It is reproducible by anyone with the repository and a running
+ *   instance, which a screenshot is not.
+ *
+ * USAGE
+ *   node scripts/evidence/capture-public-surface.mjs --base http://127.0.0.1:3210
+ *   node scripts/evidence/capture-public-surface.mjs --base http://127.0.0.1:3210 --host beyu.co.tz
+ *
+ * The output directory defaults to
+ * docs/public-experience/evidence/x10think-redesign/.
+ */
+import { createHash } from "node:crypto";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { request } from "node:http";
+import { join } from "node:path";
+
+const args = new Map();
+for (let index = 2; index < process.argv.length; index += 2) {
+  args.set(process.argv[index].replace(/^--/, ""), process.argv[index + 1]);
+}
+
+const BASE = args.get("base") ?? "http://127.0.0.1:3210";
+const CANONICAL_HOST = args.get("host") ?? "beyu.co.tz";
+const OUT = args.get("out") ?? join("docs", "public-experience", "evidence", "x10think-redesign");
+
+/** Approved public routes — the same list as the sitemap approval check. */
+const APPROVED_ROUTES = ["/", "/about", "/our-story", "/sectors", "/contact", "/news", "/privacy", "/terms", "/security"];
+
+/** Route-level surfaces that must be withheld from anonymous presentation. */
+const WITHHELD_ROUTES = ["/governance", "/ecosystem", "/innovation", "/noelia", "/foundation", "/family-office"];
+
+/** Canonical hostnames: four approved sector hosts, then the three withdrawn ones. */
+const APPROVED_HOSTS = ["www", "health", "finance", "agriculture", "ujenzi"];
+const WITHDRAWN_HOSTS = ["foundation", "familyoffice", "noelia"];
+
+/**
+ * Terms that must never appear in anonymously served text.
+ *
+ * Case-sensitive on purpose: the approved value statement "The foundation of
+ * everything we do." uses the ordinary noun, and must not trip the scan.
+ */
+const FORBIDDEN = [
+  "Family Trust",
+  "Holding Company",
+  "Country Holding",
+  "Family Office",
+  "Foundation",
+  "NOELIA",
+  "Noelia",
+  "HIVE",
+  "RBAC",
+  "ABAC",
+  "Row Level Security",
+  "tenant-isolated",
+  "GlobalUserID",
+  "hash-chained",
+  "control plane",
+  "Control Plane",
+  "constitutional kernel",
+];
+
+function fetchPath(path, host) {
+  const url = new URL(BASE);
+  return new Promise((resolve, reject) => {
+    const req = request(
+      {
+        hostname: url.hostname,
+        port: url.port || 80,
+        path,
+        method: "GET",
+        headers: host ? { host } : {},
+      },
+      (res) => {
+        const chunks = [];
+        res.on("data", (chunk) => chunks.push(chunk));
+        res.on("end", () => {
+          const body = Buffer.concat(chunks).toString("utf8");
+          resolve({ status: res.statusCode ?? 0, body });
+        });
+      },
+    );
+    req.on("error", reject);
+    req.end();
+  });
+}
+
+/** Visible text: strip scripts (the flight payload duplicates copy), styles and tags. */
+function visibleText(html) {
+  return html
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<!--[^>]{0,12}-->/g, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#x27;|&apos;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function meta(body, pattern) {
+  const match = body.match(pattern);
+  return match ? match[1] : null;
+}
+
+function scan(text) {
+  const hits = {};
+  for (const term of FORBIDDEN) {
+    const count = text.split(term).length - 1;
+    if (count > 0) hits[term] = count;
+  }
+  return hits;
+}
+
+const results = { capturedAt: new Date().toISOString(), base: BASE, canonicalHost: CANONICAL_HOST, routes: [], hosts: [] };
+
+/**
+ * Every route is captured on the CANONICAL host, not on the bare loopback
+ * address: host resolution is part of what is being evidenced, and a neutral
+ * host would correctly serve a noindex sign-in instead of the public page.
+ */
+const ROUTE_HOST = `www.${CANONICAL_HOST}`;
+
+for (const path of [...APPROVED_ROUTES, ...WITHHELD_ROUTES]) {
+  const { status, body } = await fetchPath(path, ROUTE_HOST);
+  const text = visibleText(body);
+  results.routes.push({
+    path,
+    host: ROUTE_HOST,
+    verdict: APPROVED_ROUTES.includes(path) ? "APPROVED" : "WITHHELD",
+    status,
+    bytes: Buffer.byteLength(body),
+    sha256: createHash("sha256").update(body).digest("hex").slice(0, 16),
+    title: meta(body, /<title>([^<]*)<\/title>/),
+    description: meta(body, /<meta name="description" content="([^"]*)"/),
+    robots: meta(body, /<meta name="robots" content="([^"]*)"/),
+    heroGlobe: (body.match(/beyu-x10-globe/g) ?? []).length,
+    sectorImages: (body.match(/\/brand\/sectors\//g) ?? []).length,
+    forbidden: scan(text),
+  });
+}
+
+for (const label of [...APPROVED_HOSTS, ...WITHDRAWN_HOSTS]) {
+  const host = `${label}.${CANONICAL_HOST}`;
+  const { status, body } = await fetchPath("/", host);
+  const text = visibleText(body);
+  results.hosts.push({
+    host,
+    verdict: APPROVED_HOSTS.includes(label) ? "APPROVED" : "WITHDRAWN",
+    status,
+    bytes: Buffer.byteLength(body),
+    title: meta(body, /<title>([^<]*)<\/title>/),
+    robots: meta(body, /<meta name="robots" content="([^"]*)"/),
+    sectorNavCount: (body.match(/class="[^"]*beyu-ecosystem-link/g) ?? []).length,
+    signInPresent: /Sign in/i.test(text),
+    forbidden: scan(text),
+  });
+}
+
+mkdirSync(OUT, { recursive: true });
+writeFileSync(join(OUT, "capture.json"), `${JSON.stringify(results, null, 2)}\n`);
+
+const forbiddenTotal = [...results.routes, ...results.hosts].reduce(
+  (sum, row) => sum + Object.values(row.forbidden).reduce((a, b) => a + b, 0),
+  0,
+);
+
+const rows = results.routes
+  .map(
+    (row) =>
+      `| \`${row.path}\` | ${row.verdict} | ${row.status} | ${row.robots ?? "—"} | ${row.heroGlobe} | ${row.sectorImages} | ${
+        Object.keys(row.forbidden).length === 0 ? "clean" : Object.entries(row.forbidden).map(([k, v]) => `${k}×${v}`).join(", ")
+      } |`,
+  )
+  .join("\n");
+
+const hostRows = results.hosts
+  .map(
+    (row) =>
+      `| \`${row.host}\` | ${row.verdict} | ${row.status} | ${row.robots ?? "—"} | ${row.sectorNavCount} | ${
+        row.signInPresent ? "yes" : "no"
+      } | ${Object.keys(row.forbidden).length === 0 ? "clean" : Object.entries(row.forbidden).map(([k, v]) => `${k}×${v}`).join(", ")} |`,
+  )
+  .join("\n");
+
+const report = `# Capture report — public surface
+
+Generated by \`scripts/evidence/capture-public-surface.mjs\` against \`${BASE}\`
+(Host: \`${CANONICAL_HOST}\`) at ${results.capturedAt}.
+
+This is a machine-generated record of what an anonymous client is served. It is
+reproducible: run the command above against any instance of this commit.
+
+## Routes
+
+| Route | Verdict | HTTP | Robots | Hero globe nodes | Sector images | Forbidden terms |
+| --- | --- | --- | --- | --- | --- | --- |
+${rows}
+
+## Canonical hostnames
+
+| Host | Verdict | HTTP | Robots | Sector nav links | Sign-in | Forbidden terms |
+| --- | --- | --- | --- | --- | --- | --- |
+${hostRows}
+
+## Result
+
+- Approved routes served: ${results.routes.filter((r) => r.verdict === "APPROVED" && r.status === 200).length}/${APPROVED_ROUTES.length}
+- Withheld routes returning 404: ${results.routes.filter((r) => r.verdict === "WITHHELD" && r.status === 404).length}/${WITHHELD_ROUTES.length}
+- Withdrawn hostnames serving the institutional sign-in with noindex: ${
+  results.hosts.filter((r) => r.verdict === "WITHDRAWN" && r.status === 200 && (r.robots ?? "").includes("noindex")).length
+}/${WITHDRAWN_HOSTS.length}
+- Forbidden-term occurrences across every captured surface: **${forbiddenTotal}**
+
+A non-zero last figure is a confidentiality failure, not a cosmetic one.
+`;
+
+writeFileSync(join(OUT, "capture-report.md"), report);
+console.log(report);
+process.exitCode = forbiddenTotal === 0 ? 0 : 1;

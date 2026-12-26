@@ -1,9 +1,27 @@
 "use client";
 
+/**
+ * The approved public primary navigation.
+ *
+ * INFORMATION ARCHITECTURE (approved):
+ *   Home · Our Sectors ▾ · About BEYU ▾ · Contact · Sign In
+ *
+ * The `Our Sectors` panel is populated from the server with the four approved
+ * sectors only. This component never imports the destination catalogue or the
+ * public content registry: a client bundle must not carry internal registry,
+ * capability or permission vocabulary (see src/lib/public-site-content.ts).
+ *
+ * ACCESSIBILITY: keyboard-operable disclosure panels — Escape, click-outside,
+ * focus-out and `aria-expanded` — with `aria-current="page"` on the active item.
+ */
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import type { PublicEcosystemItem } from "./public-navigation";
 
+/**
+ * Route keys used for active-item marking. The union stays wide because
+ * superseded public pages are retained in the repository (not deleted) and the
+ * approved primary navigation is expected to remain a strict subset of it.
+ */
 export type ActivePublicRoute =
   | "home"
   | "about"
@@ -19,126 +37,30 @@ export type ActivePublicRoute =
   | "contact"
   | "legal";
 
+/** A server-prepared navigation entry. Serializable — no server imports here. */
+export type PublicNavLink = {
+  readonly label: string;
+  readonly description: string;
+  readonly href: string;
+  readonly routeKey?: ActivePublicRoute;
+};
+
 type MenuGroup = {
   readonly id: string;
   readonly label: string;
   readonly activeKeys: readonly ActivePublicRoute[];
-  readonly items: ReadonlyArray<{
-    readonly title: string;
-    readonly desc: string;
-    readonly href: string;
-    readonly routeKey?: ActivePublicRoute;
-  }>;
+  readonly items: readonly PublicNavLink[];
 };
 
-function buildMenuGroups(apexRoot: string): readonly MenuGroup[] {
-  const toCentral = (path: string) => (apexRoot === "/" ? path : `${apexRoot}${path.slice(1)}`);
-
-  return [
-    {
-      id: "about",
-      label: "About BEYU",
-      activeKeys: ["about", "our-story", "governance", "family-office"],
-      items: [
-        {
-          title: "About BEYU",
-          desc: "Institutional purpose, philosophy, and mission",
-          href: toCentral("/about"),
-          routeKey: "about",
-        },
-        {
-          title: "Our Story",
-          desc: "African roots, global institutional standards",
-          href: toCentral("/our-story"),
-          routeKey: "our-story",
-        },
-        {
-          title: "Institutional Structure & Governance",
-          desc: "Charters, Segregation of Duties, and accountability",
-          href: toCentral("/governance"),
-          routeKey: "governance",
-        },
-        {
-          title: "Family Office Stewardship",
-          desc: "Shared capability across six canonical categories",
-          href: toCentral("/family-office"),
-          routeKey: "family-office",
-        },
-      ],
-    },
-    {
-      id: "ecosystem",
-      label: "Ecosystem & Sectors",
-      activeKeys: ["ecosystem", "sectors"],
-      items: [
-        {
-          title: "Our Ecosystem",
-          desc: "Unified operating architecture and shared capabilities",
-          href: toCentral("/ecosystem"),
-          routeKey: "ecosystem",
-        },
-        {
-          title: "Sectors & Destinations",
-          desc: "All four Sector OSs and connected public destinations",
-          href: toCentral("/sectors"),
-          routeKey: "sectors",
-        },
-      ],
-    },
-    {
-      id: "innovation",
-      label: "Innovation & NOELIA",
-      activeKeys: ["innovation", "noelia"],
-      items: [
-        {
-          title: "Innovation & Architecture",
-          desc: "Constitutional engineering, RLS, and hash-chained audit",
-          href: toCentral("/innovation"),
-          routeKey: "innovation",
-        },
-        {
-          title: "NOELIA & HIVE Runtime",
-          desc: "Single governed advisory intelligence identity",
-          href: toCentral("/noelia"),
-          routeKey: "noelia",
-        },
-      ],
-    },
-    {
-      id: "impact",
-      label: "Foundation & Impact",
-      activeKeys: ["foundation", "news"],
-      items: [
-        {
-          title: "BEYU Foundation & Impact",
-          desc: "Independent nonprofit sister organization and stewardship",
-          href: toCentral("/foundation"),
-          routeKey: "foundation",
-        },
-        {
-          title: "News & Events",
-          desc: "Governed public communiqués and announcements",
-          href: "/news",
-          routeKey: "news",
-        },
-      ],
-    },
-  ];
-}
-
-/**
- * Accessible institutional desktop navigation bar with keyboard-operable
- * dropdown panels (`Escape`, click-outside, focus-out, and `aria-expanded`
- * semantics). Purely presentation-layer.
- */
 export function PublicDesktopPrimaryNav({
   apexHref,
   activeRoute = "home",
-  ecosystemDestinations,
+  sectorLinks,
 }: {
   apexHref: string;
   activeRoute?: ActivePublicRoute;
-  ecosystemDestinations: readonly PublicEcosystemItem[];
+  /** The four approved sectors, prepared on the server. */
+  sectorLinks: readonly PublicNavLink[];
 }) {
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const navRef = useRef<HTMLElement | null>(null);
@@ -147,14 +69,52 @@ export function PublicDesktopPrimaryNav({
   const toCentral = (path: string) =>
     normalizedApex === "/" ? path : `${normalizedApex}${path.replace(/^\//, "")}`;
 
-  const groups = buildMenuGroups(normalizedApex);
+  const groups: readonly MenuGroup[] = [
+    {
+      id: "sectors",
+      label: "Our Sectors",
+      activeKeys: ["sectors"],
+      items: [
+        ...sectorLinks,
+        {
+          label: "All sectors",
+          description: "How healthcare, finance, agriculture and infrastructure connect",
+          href: toCentral("/sectors"),
+          routeKey: "sectors",
+        },
+      ],
+    },
+    {
+      id: "about",
+      label: "About BEYU",
+      activeKeys: ["about", "our-story", "news"],
+      items: [
+        {
+          label: "About BEYU",
+          description: "Mission, values and institutional purpose",
+          href: toCentral("/about"),
+          routeKey: "about",
+        },
+        {
+          label: "Our Story",
+          description: "African roots, long-term institutional standards",
+          href: toCentral("/our-story"),
+          routeKey: "our-story",
+        },
+        {
+          label: "News & Announcements",
+          description: "Published institutional communiqués",
+          href: "/news",
+          routeKey: "news",
+        },
+      ],
+    },
+  ];
 
   useEffect(() => {
     if (!openMenuId) return;
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setOpenMenuId(null);
-      }
+      if (event.key === "Escape") setOpenMenuId(null);
     }
     function onPointerDown(event: MouseEvent) {
       if (navRef.current && !navRef.current.contains(event.target as Node)) {
@@ -169,11 +129,14 @@ export function PublicDesktopPrimaryNav({
     };
   }, [openMenuId]);
 
+  const clearMenuOnLeave = (groupId: string) =>
+    setOpenMenuId((previous) => (previous === groupId ? null : previous));
+
   return (
     <nav
       ref={navRef}
       className="beyu-main-nav beyu-inst-nav"
-      aria-label="Main institutional navigation"
+      aria-label="Main navigation"
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
           setOpenMenuId(null);
@@ -196,18 +159,14 @@ export function PublicDesktopPrimaryNav({
             key={group.id}
             className="beyu-nav-dropdown"
             onMouseEnter={() => setOpenMenuId(group.id)}
-            onMouseLeave={() => setOpenMenuId((prev) => (prev === group.id ? null : prev))}
+            onMouseLeave={() => clearMenuOnLeave(group.id)}
           >
             <button
               type="button"
               aria-expanded={isOpen}
               aria-controls={`beyu-menu-${group.id}`}
               onClick={() => setOpenMenuId((prev) => (prev === group.id ? null : group.id))}
-              className={[
-                "beyu-nav-trigger",
-                isGroupActive ? "beyu-nav-active" : "",
-                isOpen ? "is-open" : "",
-              ]
+              className={["beyu-nav-trigger", isGroupActive ? "beyu-nav-active" : "", isOpen ? "is-open" : ""]
                 .filter(Boolean)
                 .join(" ")}
             >
@@ -223,99 +182,54 @@ export function PublicDesktopPrimaryNav({
               aria-label={`${group.label} submenu`}
               hidden={!isOpen}
               className={
-                group.id === "ecosystem"
-                  ? "beyu-dropdown-panel beyu-dropdown-mega"
-                  : "beyu-dropdown-panel"
+                group.id === "sectors" ? "beyu-dropdown-panel beyu-dropdown-mega" : "beyu-dropdown-panel"
               }
             >
               <div className="beyu-dropdown-links">
                 {group.items.map((item) => {
                   const isLocal = item.href.startsWith("/");
                   const isItemActive = item.routeKey === activeRoute;
+                  const content = (
+                    <>
+                      <strong>{item.label}</strong>
+                      <span>{item.description}</span>
+                    </>
+                  );
                   return isLocal ? (
                     <Link
-                      key={item.href}
+                      key={`${item.href}:${item.label}`}
                       href={item.href}
                       aria-current={isItemActive ? "page" : undefined}
                       onClick={() => setOpenMenuId(null)}
                       className="beyu-dropdown-item"
                     >
-                      <strong>{item.title}</strong>
-                      <span>{item.desc}</span>
+                      {content}
                     </Link>
                   ) : (
                     <a
-                      key={item.href}
+                      key={`${item.href}:${item.label}`}
                       href={item.href}
                       aria-current={isItemActive ? "page" : undefined}
                       onClick={() => setOpenMenuId(null)}
                       className="beyu-dropdown-item"
                     >
-                      <strong>{item.title}</strong>
-                      <span>{item.desc}</span>
+                      {content}
                     </a>
                   );
                 })}
               </div>
-
-              {group.id === "ecosystem" ? (
-                <div className="beyu-dropdown-destinations">
-                  <p className="beyu-dropdown-kicker">Eight Connected Destinations</p>
-                  <div className="beyu-dropdown-dest-grid">
-                    {ecosystemDestinations.map((dest) => (
-                      <a
-                        key={dest.code}
-                        href={dest.href}
-                        onClick={() => setOpenMenuId(null)}
-                        className="beyu-dropdown-dest-pill"
-                      >
-                        <strong>{dest.shortLabel}</strong>
-                        <small>{dest.categoryLabel}</small>
-                      </a>
-                    ))}
-                  </div>
-                </div>
-              ) : null}
             </div>
           </div>
         );
       })}
 
-      {normalizedApex === "/" ? (
-        <Link
-          href="/news"
-          aria-current={activeRoute === "news" ? "page" : undefined}
-          className={activeRoute === "news" ? "beyu-nav-active" : undefined}
-        >
-          News
-        </Link>
-      ) : (
-        <Link
-          href="/news"
-          aria-current={activeRoute === "news" ? "page" : undefined}
-          className={activeRoute === "news" ? "beyu-nav-active" : undefined}
-        >
-          News
-        </Link>
-      )}
-
-      {normalizedApex === "/" ? (
-        <Link
-          href="/contact"
-          aria-current={activeRoute === "contact" ? "page" : undefined}
-          className={activeRoute === "contact" ? "beyu-nav-active" : undefined}
-        >
-          Contact
-        </Link>
-      ) : (
-        <a
-          href={toCentral("/contact")}
-          aria-current={activeRoute === "contact" ? "page" : undefined}
-          className={activeRoute === "contact" ? "beyu-nav-active" : undefined}
-        >
-          Contact
-        </a>
-      )}
+      <a
+        href={toCentral("/contact")}
+        aria-current={activeRoute === "contact" ? "page" : undefined}
+        className={activeRoute === "contact" ? "beyu-nav-active" : undefined}
+      >
+        Contact
+      </a>
     </nav>
   );
 }

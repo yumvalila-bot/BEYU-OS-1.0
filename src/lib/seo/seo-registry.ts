@@ -45,8 +45,8 @@ export const SEO_DESTINATION_REGISTRY: Readonly<Record<SeoDestinationCode, Desti
     displayName: "BEYU",
     homepageTitle: "BEYU — Bridging Care. Building Trust.",
     description:
-      "BEYU is a constitutional enterprise operating ecosystem uniting healthcare, finance, agriculture, construction, institutional stewardship, and governed intelligence.",
-    keywords: ["BEYU", "enterprise governance", "Tanzania", "healthcare", "finance", "agriculture", "construction"],
+      "BEYU is an African institution serving healthcare, finance, agriculture and infrastructure — bridging care and building trust from Dar es Salaam, Tanzania.",
+    keywords: ["BEYU", "Tanzania", "healthcare", "finance", "agriculture", "infrastructure", "Dar es Salaam"],
     schemaType: "Organization",
     schemaIdentityFragment: "organization",
     socialImage: BEYU_OS_ASSETS.official,

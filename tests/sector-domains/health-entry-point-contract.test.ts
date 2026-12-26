@@ -603,7 +603,7 @@ describe("G. the running server — the real production build", () => {
       expect(healthRoot.body).toContain('href="/sign-in"');
       expect(healthRoot.body).not.toContain('id="beyu-signin-email"');
       expect(healthRoot.body).not.toContain('id="beyu-signin-password"');
-      expect(healthRoot.body).not.toContain("Sign in to the control plane");
+      expect(healthRoot.body).not.toContain("Sign in to BEYU");
       // The CENTRAL public gateway is not rendered on a destination host.
       expect(healthRoot.body).not.toContain("beyu-system-card");
 
@@ -615,7 +615,7 @@ describe("G. the running server — the real production build", () => {
       expect(healthSignIn.body).toContain('id="beyu-destination-headline"');
       expect(healthSignIn.body).toContain("Health OS — federated care operations");
       expect(healthSignIn.body).toContain("Sign in to Health OS");
-      expect(healthSignIn.body).not.toContain("Sign in to the control plane");
+      expect(healthSignIn.body).not.toContain("Sign in to BEYU");
       // The public gateway (the central marketing homepage) is not rendered.
       expect(healthSignIn.body).not.toContain("beyu-system-card");
 
@@ -643,7 +643,7 @@ describe("G. the running server — the real production build", () => {
         // variant, so it is deliberately NOT used as the discriminator; the
         // rendered sign-in copy and the Health headline are.)
         const res = await getWithHost("/", hostile);
-        expect(res.body, hostile).toContain("Sign in to the control plane");
+        expect(res.body, hostile).toContain("Sign in to BEYU");
         expect(res.body, hostile).not.toContain("Sign in to Health OS");
         expect(res.body, hostile).not.toContain("Health OS — federated care operations");
       }

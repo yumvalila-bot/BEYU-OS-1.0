@@ -416,7 +416,7 @@ describe("E. the running server", () => {
         // Host-aware CONTEXT, derived server-side — never a second login page.
         const context = destinationCatalogueEntry(destination).name;
         if (destination === "HOME") {
-          expect(body, host).toContain("Sign in to the control plane");
+          expect(body, host).toContain("Sign in to BEYU");
         } else {
           expect(body, host).toContain(`Sign in to ${context} — governed by BEYU OS`);
         }
@@ -450,12 +450,12 @@ describe("E. the running server", () => {
         const onApex = text((await get("beyu.co.tz", "/sign-in", spoof)).body);
         const apexHome = text((await get("beyu.co.tz", "/", spoof)).body);
         expect(apexHome, JSON.stringify(spoof)).not.toContain("Sign in to Health OS");
-        expect(onApex, JSON.stringify(spoof)).toContain("Sign in to the control plane");
+        expect(onApex, JSON.stringify(spoof)).toContain("Sign in to BEYU");
         expect(onApex, JSON.stringify(spoof)).not.toContain("Sign in to Health OS");
       }
       // …and a spoofed header cannot turn an unknown host into a destination either.
       const unknown = text((await get("billing.beyu.co.tz", "/", { "x-forwarded-host": "finance.beyu.co.tz" })).body);
-      expect(unknown).toContain("Sign in to the control plane");
+      expect(unknown).toContain("Sign in to BEYU");
       expect(unknown).not.toContain("Sign in to Finance OS");
       expect(unknown).not.toContain("Sign in to Health OS");
     },
@@ -483,7 +483,7 @@ describe("E. the running server", () => {
         // is what the visitor is actually served. The sign-in itself (and its
         // shared ids) DOES render — it is the entry point on every host, so an id
         // can never be the marker that distinguishes a selected destination.
-        expect(body, host).toContain("Sign in to the control plane");
+        expect(body, host).toContain("Sign in to BEYU");
         for (const destination of Object.values(EXPECTED_CONTRACT)) {
           if (destination === "HOME") continue;
           expect(body, `${host} must not select ${destination}`).not.toContain(

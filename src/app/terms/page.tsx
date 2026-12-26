@@ -9,7 +9,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return publicMetadataForResolution(await canonicalHostForRequest(), canonicalHostOptionsFromEnvironment(), {
     pathname: "/terms",
     title: "Terms of Use",
-    description: "Terms governing public access and authorized use of the BEYU constitutional enterprise operating ecosystem.",
+    description: "Terms governing public access and authorised use of the BEYU public website.",
   });
 }
 
@@ -22,29 +22,28 @@ export default function TermsOfUsePage() {
     >
       <div className="beyu-doc-card">
         <section>
-          <h2>1. Scope &amp; Institutional Authority</h2>
+          <h2>1. Scope</h2>
           <p>
-            These Terms of Use govern access to the public BEYU website and entry gateways connecting to BEYU&apos;s four
-            Sector Operating Systems (Health OS, Finance OS, Agriculture OS, and Ujenzi OS), shared enterprise
-            capabilities, and sister organization BEYU Foundation workspaces.
+            These Terms of Use govern access to the public BEYU website and to the sign-in entry points that connect
+            authorised colleagues and partners to BEYU&apos;s internal workspaces.
           </p>
         </section>
 
         <section>
           <h2>2. Authorized Access Only</h2>
           <p>
-            Internal BEYU workspaces are restricted to duly authorized personnel, partners, and designated stewards.
-            Unauthorized access attempts, credential sharing, automated scraping of protected endpoints, or circumvention
-            of multi-factor authentication and Segregation of Duties controls are strictly prohibited.
+            BEYU workspaces are restricted to authorised personnel and partners. Unauthorised access attempts,
+            credential sharing, automated scraping of protected endpoints, and any attempt to circumvent an access
+            control are strictly prohibited.
           </p>
         </section>
 
         <section>
-          <h2>3. Governed Intelligence (NOELIA)</h2>
+          <h2>3. Automated Assistance</h2>
           <p>
-            NOELIA operates as an advisory, permission-aware intelligence layer subject to human authority and
-            constitutional governance. NOELIA outputs do not constitute unsupervised medical, legal, financial, or
-            binding institutional directives without required human review and approval.
+            Where BEYU systems provide automated assistance to authorised users, that assistance is advisory only and
+            remains subject to human review and approval. It does not constitute medical, legal or financial advice,
+            and it does not create a binding decision on its own.
           </p>
         </section>
 
