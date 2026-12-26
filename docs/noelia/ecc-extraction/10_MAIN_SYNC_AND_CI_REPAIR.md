@@ -183,8 +183,20 @@ CREATE DATABASE beyu_os_clean → npm run migrate (109) → npm run seed
 * A tenth file, `tests/specialist/compliance.test.ts`, failed in the same run for a real reason
   (`commerce_financial_evidence` was missing from the compliance-table guard) and is **fixed** —
   the fix is the commit after the full run, verified 93/93.
-* It is **not yet verified in CI**. The authoritative confirmation is a green Root
-  "PostgreSQL security gate" job on the branch.
+* It is **verified in CI** on `a19e863` — run **`51863424099`: success**, every job green:
+
+  | Job | Result |
+  |---|---|
+  | Root BEYU OS — PostgreSQL security gate (the full regression that was red on `main`) | **success** |
+  | Health OS backend — real PostgreSQL gate | **success** (after re-running an `Initialize containers` flake, §5) |
+  | P3 Release Governance — DB-free verification (includes the A3 skill-registry gate) | **success** |
+  | Committed secret scan (full history, the guard repaired in §2.5) | **success** |
+  | Health OS frontend verification, 3 × production dependency audit | **success** |
+
+  The preceding attempt, `51863192848`, failed the Root job at **"Initialize containers"** — the
+  service container never started and no test ran. That is infrastructure, not code: it is the third
+  occurrence of the same step in this repository (also `51592765180` and the Health job in
+  `51863424099`, which passed on re-run).
 * No assertion was weakened to get here. Four head literals moved with the migration, two registries
   gained entries the code already had, one leak was closed, and one foreign key was classified as
   financial truth so the reset refuses rather than detaches.
