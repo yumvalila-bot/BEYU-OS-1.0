@@ -5,17 +5,12 @@
     "viewport": "320x720",
     "url": "http://www.beyu.co.tz:3100/",
     "status": 200,
-    "ok": false,
-    "problems": [
-      "content clipped 16px past the viewport (g.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString])"
-    ],
+    "ok": true,
+    "problems": [],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 16,
-      "clipped": [
-        "g.[object.SVGAnimatedString]",
-        "ellipse.[object.SVGAnimatedString]"
-      ],
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 320,
       "logos": [
         {
@@ -90,18 +85,12 @@
     "viewport": "390x844",
     "url": "http://www.beyu.co.tz:3100/",
     "status": 200,
-    "ok": false,
-    "problems": [
-      "content clipped 22px past the viewport (ellipse.[object.SVGAnimatedString], g.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString])"
-    ],
+    "ok": true,
+    "problems": [],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 22,
-      "clipped": [
-        "ellipse.[object.SVGAnimatedString]",
-        "g.[object.SVGAnimatedString]",
-        "ellipse.[object.SVGAnimatedString]"
-      ],
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 390,
       "logos": [
         {
@@ -175,18 +164,12 @@
     "viewport": "414x896",
     "url": "http://www.beyu.co.tz:3100/",
     "status": 200,
-    "ok": false,
-    "problems": [
-      "content clipped 24px past the viewport (ellipse.[object.SVGAnimatedString], g.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString])"
-    ],
+    "ok": true,
+    "problems": [],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 24,
-      "clipped": [
-        "ellipse.[object.SVGAnimatedString]",
-        "g.[object.SVGAnimatedString]",
-        "ellipse.[object.SVGAnimatedString]"
-      ],
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 414,
       "logos": [
         {
@@ -340,17 +323,12 @@
     "viewport": "1024x768",
     "url": "http://www.beyu.co.tz:3100/",
     "status": 200,
-    "ok": false,
-    "problems": [
-      "content clipped 17px past the viewport (g.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString])"
-    ],
+    "ok": true,
+    "problems": [],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 17,
-      "clipped": [
-        "g.[object.SVGAnimatedString]",
-        "ellipse.[object.SVGAnimatedString]"
-      ],
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1024,
       "logos": [
         {
@@ -424,17 +402,12 @@
     "viewport": "1180x820",
     "url": "http://www.beyu.co.tz:3100/",
     "status": 200,
-    "ok": false,
-    "problems": [
-      "content clipped 24px past the viewport (g.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString])"
-    ],
+    "ok": true,
+    "problems": [],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 24,
-      "clipped": [
-        "g.[object.SVGAnimatedString]",
-        "ellipse.[object.SVGAnimatedString]"
-      ],
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1180,
       "logos": [
         {
@@ -747,17 +720,12 @@
     "viewport": "320x720",
     "url": "http://www.beyu.co.tz:3100/",
     "status": 200,
-    "ok": false,
-    "problems": [
-      "content clipped 16px past the viewport (g.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString])"
-    ],
+    "ok": true,
+    "problems": [],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 16,
-      "clipped": [
-        "g.[object.SVGAnimatedString]",
-        "ellipse.[object.SVGAnimatedString]"
-      ],
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 320,
       "logos": [
         {
@@ -831,18 +799,12 @@
     "viewport": "390x844",
     "url": "http://www.beyu.co.tz:3100/",
     "status": 200,
-    "ok": false,
-    "problems": [
-      "content clipped 22px past the viewport (ellipse.[object.SVGAnimatedString], g.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString])"
-    ],
+    "ok": true,
+    "problems": [],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 22,
-      "clipped": [
-        "ellipse.[object.SVGAnimatedString]",
-        "g.[object.SVGAnimatedString]",
-        "ellipse.[object.SVGAnimatedString]"
-      ],
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 390,
       "logos": [
         {
@@ -916,18 +878,12 @@
     "viewport": "414x896",
     "url": "http://www.beyu.co.tz:3100/",
     "status": 200,
-    "ok": false,
-    "problems": [
-      "content clipped 24px past the viewport (ellipse.[object.SVGAnimatedString], g.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString])"
-    ],
+    "ok": true,
+    "problems": [],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 24,
-      "clipped": [
-        "ellipse.[object.SVGAnimatedString]",
-        "g.[object.SVGAnimatedString]",
-        "ellipse.[object.SVGAnimatedString]"
-      ],
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 414,
       "logos": [
         {
@@ -1080,17 +1036,12 @@
     "viewport": "1024x768",
     "url": "http://www.beyu.co.tz:3100/",
     "status": 200,
-    "ok": false,
-    "problems": [
-      "content clipped 17px past the viewport (g.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString])"
-    ],
+    "ok": true,
+    "problems": [],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 17,
-      "clipped": [
-        "g.[object.SVGAnimatedString]",
-        "ellipse.[object.SVGAnimatedString]"
-      ],
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1024,
       "logos": [
         {
@@ -1164,17 +1115,12 @@
     "viewport": "1180x820",
     "url": "http://www.beyu.co.tz:3100/",
     "status": 200,
-    "ok": false,
-    "problems": [
-      "content clipped 24px past the viewport (g.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString])"
-    ],
+    "ok": true,
+    "problems": [],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 24,
-      "clipped": [
-        "g.[object.SVGAnimatedString]",
-        "ellipse.[object.SVGAnimatedString]"
-      ],
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1180,
       "logos": [
         {
@@ -3326,17 +3272,14 @@
     "status": 200,
     "ok": false,
     "problems": [
-      "content clipped 941px past the viewport (svg.[object.SVGAnimatedString], div.beyu-login-glow.absolute, rect.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString], g.[object.SVGAnimatedString])"
+      "content clipped 390px past the viewport (svg.absolute.-right-14, div.beyu-login-glow.absolute)"
     ],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 941,
+      "clippedEdge": 390,
       "clipped": [
-        "svg.[object.SVGAnimatedString]",
-        "div.beyu-login-glow.absolute",
-        "rect.[object.SVGAnimatedString]",
-        "ellipse.[object.SVGAnimatedString]",
-        "g.[object.SVGAnimatedString]"
+        "svg.absolute.-right-14",
+        "div.beyu-login-glow.absolute"
       ],
       "viewportWidth": 320,
       "logos": [
@@ -3363,17 +3306,14 @@
     "status": 200,
     "ok": false,
     "problems": [
-      "content clipped 889px past the viewport (svg.[object.SVGAnimatedString], div.beyu-login-glow.absolute, rect.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString], g.[object.SVGAnimatedString])"
+      "content clipped 355px past the viewport (svg.absolute.-right-14, div.beyu-login-glow.absolute)"
     ],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 889,
+      "clippedEdge": 355,
       "clipped": [
-        "svg.[object.SVGAnimatedString]",
-        "div.beyu-login-glow.absolute",
-        "rect.[object.SVGAnimatedString]",
-        "ellipse.[object.SVGAnimatedString]",
-        "g.[object.SVGAnimatedString]"
+        "svg.absolute.-right-14",
+        "div.beyu-login-glow.absolute"
       ],
       "viewportWidth": 390,
       "logos": [
@@ -3400,17 +3340,14 @@
     "status": 200,
     "ok": false,
     "problems": [
-      "content clipped 895px past the viewport (svg.[object.SVGAnimatedString], div.beyu-login-glow.absolute, rect.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString], g.[object.SVGAnimatedString])"
+      "content clipped 343px past the viewport (svg.absolute.-right-14, div.beyu-login-glow.absolute)"
     ],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 895,
+      "clippedEdge": 343,
       "clipped": [
-        "svg.[object.SVGAnimatedString]",
-        "div.beyu-login-glow.absolute",
-        "rect.[object.SVGAnimatedString]",
-        "ellipse.[object.SVGAnimatedString]",
-        "g.[object.SVGAnimatedString]"
+        "svg.absolute.-right-14",
+        "div.beyu-login-glow.absolute"
       ],
       "viewportWidth": 414,
       "logos": [
@@ -3437,17 +3374,14 @@
     "status": 200,
     "ok": false,
     "problems": [
-      "content clipped 648px past the viewport (svg.[object.SVGAnimatedString], div.beyu-login-glow.absolute, rect.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString], g.[object.SVGAnimatedString])"
+      "content clipped 166px past the viewport (svg.absolute.-right-14, div.beyu-login-glow.absolute)"
     ],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 648,
+      "clippedEdge": 166,
       "clipped": [
-        "svg.[object.SVGAnimatedString]",
-        "div.beyu-login-glow.absolute",
-        "rect.[object.SVGAnimatedString]",
-        "ellipse.[object.SVGAnimatedString]",
-        "g.[object.SVGAnimatedString]"
+        "svg.absolute.-right-14",
+        "div.beyu-login-glow.absolute"
       ],
       "viewportWidth": 768,
       "logos": [
@@ -3474,17 +3408,14 @@
     "status": 200,
     "ok": false,
     "problems": [
-      "content clipped 372px past the viewport (svg.[object.SVGAnimatedString], div.beyu-login-glow.absolute, rect.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString], g.[object.SVGAnimatedString])"
+      "content clipped 56px past the viewport (svg.absolute.-right-14, div.beyu-login-glow.absolute)"
     ],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 372,
+      "clippedEdge": 56,
       "clipped": [
-        "svg.[object.SVGAnimatedString]",
-        "div.beyu-login-glow.absolute",
-        "rect.[object.SVGAnimatedString]",
-        "ellipse.[object.SVGAnimatedString]",
-        "g.[object.SVGAnimatedString]"
+        "svg.absolute.-right-14",
+        "div.beyu-login-glow.absolute"
       ],
       "viewportWidth": 1024,
       "logos": [
@@ -3511,17 +3442,13 @@
     "status": 200,
     "ok": false,
     "problems": [
-      "content clipped 364px past the viewport (svg.[object.SVGAnimatedString], rect.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString], g.[object.SVGAnimatedString], rect.[object.SVGAnimatedString])"
+      "content clipped 56px past the viewport (svg.absolute.-right-14)"
     ],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 364,
+      "clippedEdge": 56,
       "clipped": [
-        "svg.[object.SVGAnimatedString]",
-        "rect.[object.SVGAnimatedString]",
-        "ellipse.[object.SVGAnimatedString]",
-        "g.[object.SVGAnimatedString]",
-        "rect.[object.SVGAnimatedString]"
+        "svg.absolute.-right-14"
       ],
       "viewportWidth": 1180,
       "logos": [
@@ -3548,17 +3475,13 @@
     "status": 200,
     "ok": false,
     "problems": [
-      "content clipped 280px past the viewport (svg.[object.SVGAnimatedString], rect.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString], g.[object.SVGAnimatedString], rect.[object.SVGAnimatedString])"
+      "content clipped 56px past the viewport (svg.absolute.-right-14)"
     ],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 280,
+      "clippedEdge": 56,
       "clipped": [
-        "svg.[object.SVGAnimatedString]",
-        "rect.[object.SVGAnimatedString]",
-        "ellipse.[object.SVGAnimatedString]",
-        "g.[object.SVGAnimatedString]",
-        "rect.[object.SVGAnimatedString]"
+        "svg.absolute.-right-14"
       ],
       "viewportWidth": 1366,
       "logos": [
@@ -3585,17 +3508,13 @@
     "status": 200,
     "ok": false,
     "problems": [
-      "content clipped 243px past the viewport (svg.[object.SVGAnimatedString], rect.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString], g.[object.SVGAnimatedString], rect.[object.SVGAnimatedString])"
+      "content clipped 56px past the viewport (svg.absolute.-right-14)"
     ],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 243,
+      "clippedEdge": 56,
       "clipped": [
-        "svg.[object.SVGAnimatedString]",
-        "rect.[object.SVGAnimatedString]",
-        "ellipse.[object.SVGAnimatedString]",
-        "g.[object.SVGAnimatedString]",
-        "rect.[object.SVGAnimatedString]"
+        "svg.absolute.-right-14"
       ],
       "viewportWidth": 1440,
       "logos": [
@@ -3623,14 +3542,13 @@
     "status": 200,
     "ok": false,
     "problems": [
-      "content clipped 56px past the viewport (svg.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString])"
+      "content clipped 56px past the viewport (svg.absolute.-right-14)"
     ],
     "geometry": {
       "overflow": 0,
       "clippedEdge": 56,
       "clipped": [
-        "svg.[object.SVGAnimatedString]",
-        "ellipse.[object.SVGAnimatedString]"
+        "svg.absolute.-right-14"
       ],
       "viewportWidth": 1920,
       "logos": [
@@ -3657,17 +3575,14 @@
     "status": 200,
     "ok": false,
     "problems": [
-      "content clipped 941px past the viewport (svg.[object.SVGAnimatedString], div.beyu-login-glow.absolute, rect.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString], g.[object.SVGAnimatedString])"
+      "content clipped 390px past the viewport (svg.absolute.-right-14, div.beyu-login-glow.absolute)"
     ],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 941,
+      "clippedEdge": 390,
       "clipped": [
-        "svg.[object.SVGAnimatedString]",
-        "div.beyu-login-glow.absolute",
-        "rect.[object.SVGAnimatedString]",
-        "ellipse.[object.SVGAnimatedString]",
-        "g.[object.SVGAnimatedString]"
+        "svg.absolute.-right-14",
+        "div.beyu-login-glow.absolute"
       ],
       "viewportWidth": 320,
       "logos": [
@@ -3694,17 +3609,14 @@
     "status": 200,
     "ok": false,
     "problems": [
-      "content clipped 889px past the viewport (svg.[object.SVGAnimatedString], div.beyu-login-glow.absolute, rect.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString], g.[object.SVGAnimatedString])"
+      "content clipped 355px past the viewport (svg.absolute.-right-14, div.beyu-login-glow.absolute)"
     ],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 889,
+      "clippedEdge": 355,
       "clipped": [
-        "svg.[object.SVGAnimatedString]",
-        "div.beyu-login-glow.absolute",
-        "rect.[object.SVGAnimatedString]",
-        "ellipse.[object.SVGAnimatedString]",
-        "g.[object.SVGAnimatedString]"
+        "svg.absolute.-right-14",
+        "div.beyu-login-glow.absolute"
       ],
       "viewportWidth": 390,
       "logos": [
@@ -3731,17 +3643,14 @@
     "status": 200,
     "ok": false,
     "problems": [
-      "content clipped 895px past the viewport (svg.[object.SVGAnimatedString], div.beyu-login-glow.absolute, rect.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString], g.[object.SVGAnimatedString])"
+      "content clipped 343px past the viewport (svg.absolute.-right-14, div.beyu-login-glow.absolute)"
     ],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 895,
+      "clippedEdge": 343,
       "clipped": [
-        "svg.[object.SVGAnimatedString]",
-        "div.beyu-login-glow.absolute",
-        "rect.[object.SVGAnimatedString]",
-        "ellipse.[object.SVGAnimatedString]",
-        "g.[object.SVGAnimatedString]"
+        "svg.absolute.-right-14",
+        "div.beyu-login-glow.absolute"
       ],
       "viewportWidth": 414,
       "logos": [
@@ -3768,17 +3677,14 @@
     "status": 200,
     "ok": false,
     "problems": [
-      "content clipped 648px past the viewport (svg.[object.SVGAnimatedString], div.beyu-login-glow.absolute, rect.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString], g.[object.SVGAnimatedString])"
+      "content clipped 166px past the viewport (svg.absolute.-right-14, div.beyu-login-glow.absolute)"
     ],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 648,
+      "clippedEdge": 166,
       "clipped": [
-        "svg.[object.SVGAnimatedString]",
-        "div.beyu-login-glow.absolute",
-        "rect.[object.SVGAnimatedString]",
-        "ellipse.[object.SVGAnimatedString]",
-        "g.[object.SVGAnimatedString]"
+        "svg.absolute.-right-14",
+        "div.beyu-login-glow.absolute"
       ],
       "viewportWidth": 768,
       "logos": [
@@ -3805,17 +3711,14 @@
     "status": 200,
     "ok": false,
     "problems": [
-      "content clipped 372px past the viewport (svg.[object.SVGAnimatedString], div.beyu-login-glow.absolute, rect.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString], g.[object.SVGAnimatedString])"
+      "content clipped 56px past the viewport (svg.absolute.-right-14, div.beyu-login-glow.absolute)"
     ],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 372,
+      "clippedEdge": 56,
       "clipped": [
-        "svg.[object.SVGAnimatedString]",
-        "div.beyu-login-glow.absolute",
-        "rect.[object.SVGAnimatedString]",
-        "ellipse.[object.SVGAnimatedString]",
-        "g.[object.SVGAnimatedString]"
+        "svg.absolute.-right-14",
+        "div.beyu-login-glow.absolute"
       ],
       "viewportWidth": 1024,
       "logos": [
@@ -3842,17 +3745,13 @@
     "status": 200,
     "ok": false,
     "problems": [
-      "content clipped 364px past the viewport (svg.[object.SVGAnimatedString], rect.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString], g.[object.SVGAnimatedString], rect.[object.SVGAnimatedString])"
+      "content clipped 56px past the viewport (svg.absolute.-right-14)"
     ],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 364,
+      "clippedEdge": 56,
       "clipped": [
-        "svg.[object.SVGAnimatedString]",
-        "rect.[object.SVGAnimatedString]",
-        "ellipse.[object.SVGAnimatedString]",
-        "g.[object.SVGAnimatedString]",
-        "rect.[object.SVGAnimatedString]"
+        "svg.absolute.-right-14"
       ],
       "viewportWidth": 1180,
       "logos": [
@@ -3879,17 +3778,13 @@
     "status": 200,
     "ok": false,
     "problems": [
-      "content clipped 280px past the viewport (svg.[object.SVGAnimatedString], rect.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString], g.[object.SVGAnimatedString], rect.[object.SVGAnimatedString])"
+      "content clipped 56px past the viewport (svg.absolute.-right-14)"
     ],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 280,
+      "clippedEdge": 56,
       "clipped": [
-        "svg.[object.SVGAnimatedString]",
-        "rect.[object.SVGAnimatedString]",
-        "ellipse.[object.SVGAnimatedString]",
-        "g.[object.SVGAnimatedString]",
-        "rect.[object.SVGAnimatedString]"
+        "svg.absolute.-right-14"
       ],
       "viewportWidth": 1366,
       "logos": [
@@ -3916,17 +3811,13 @@
     "status": 200,
     "ok": false,
     "problems": [
-      "content clipped 243px past the viewport (svg.[object.SVGAnimatedString], rect.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString], g.[object.SVGAnimatedString], rect.[object.SVGAnimatedString])"
+      "content clipped 56px past the viewport (svg.absolute.-right-14)"
     ],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 243,
+      "clippedEdge": 56,
       "clipped": [
-        "svg.[object.SVGAnimatedString]",
-        "rect.[object.SVGAnimatedString]",
-        "ellipse.[object.SVGAnimatedString]",
-        "g.[object.SVGAnimatedString]",
-        "rect.[object.SVGAnimatedString]"
+        "svg.absolute.-right-14"
       ],
       "viewportWidth": 1440,
       "logos": [
@@ -3953,14 +3844,13 @@
     "status": 200,
     "ok": false,
     "problems": [
-      "content clipped 56px past the viewport (svg.[object.SVGAnimatedString], ellipse.[object.SVGAnimatedString])"
+      "content clipped 56px past the viewport (svg.absolute.-right-14)"
     ],
     "geometry": {
       "overflow": 0,
       "clippedEdge": 56,
       "clipped": [
-        "svg.[object.SVGAnimatedString]",
-        "ellipse.[object.SVGAnimatedString]"
+        "svg.absolute.-right-14"
       ],
       "viewportWidth": 1920,
       "logos": [
