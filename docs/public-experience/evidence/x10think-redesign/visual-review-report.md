@@ -116,8 +116,15 @@ predecessor and is worth more. The gains are: honesty (the four sectors, the
 notices), focus (one institution, four sectors, no internal architecture), and a
 hero that is genuinely African rather than generically global.
 
-The debts are: **no rendered verification**, small sector imagery, and prose that
-still needs the owner's signature.
+The debts are: small sector imagery (221×72 at source) and prose that still needs
+the owner's signature.
 
-**Visual verdict: CONDITIONALLY READY** — pending one browser pass at the nine
-viewports and an owner's read of the copy.
+**Visual verdict: READY FOR HUMAN REVIEW.** The browser pass this report was
+waiting for has since run: see `screenshot-matrix.md` (90/90 captures clean),
+`axe-and-layout.txt` (7/7 WCAG 2.2 A/AA), `before/` and `after/`. It found and
+fixed six defects, including the two contrast failures and the announcement strip
+that this report could only judge from markup — recorded in
+`../../../09-accessibility-responsive-validation.md`.
+
+This report itself was written before any page had been rendered, and is kept as
+the record of that stage; the rendered evidence supersedes its verdict line.

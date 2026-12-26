@@ -79,7 +79,12 @@ export function PublicUtilityBar({ showSearch = false }: { showSearch?: boolean 
     <div className="beyu-utility-bar">
       <div className="beyu-home-inner beyu-utility-inner">
         <div className="beyu-utility-contact">
-          <a href={OFFICIAL_BEYU_CONTACT.phoneHref}>{OFFICIAL_BEYU_CONTACT.phoneDisplay}</a>
+          {/*
+            `phoneDisplay` is the unspaced dialling string; the utility bar shows
+            the readable form. "+255615766716" in 12px chrome reads as machine
+            output, and the footer and the contact page already use this one.
+          */}
+          <a href={OFFICIAL_BEYU_CONTACT.phoneHref}>{OFFICIAL_BEYU_CONTACT.phoneSpaced}</a>
           <span className="beyu-utility-sep" aria-hidden="true">|</span>
           <a href={OFFICIAL_BEYU_CONTACT.emailHref}>{OFFICIAL_BEYU_CONTACT.email}</a>
           {/*

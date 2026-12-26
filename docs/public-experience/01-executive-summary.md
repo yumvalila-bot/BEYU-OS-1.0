@@ -72,10 +72,14 @@ That rule cannot be delivered by editing copy. Copy drifts back. It has to be a
 
 ## What it cost, honestly
 
-* **No screenshots.** No runnable browser exists in this environment. The visual
-  evidence is a capture report, a served-markup render of the hero globe, and the
-  statement of the blocker. See `09` and `evidence/x10think-redesign/screenshot-manifest.md`.
-  This is the principal condition on the verdict.
+* **Screenshots, later, in CI.** No runnable browser exists in the delivery
+  sandbox, and the first version of this delivery said so instead of faking one.
+  The browser run now happens in `.github/workflows/public-experience-evidence.yml`
+  and its output is committed: 90/90 captures clean, axe-core WCAG 2.2 A/AA 7/7,
+  the rendered confidentiality suite 56/56, and curated `before/`/`after/` JPEGs.
+  It found six real defects — two contrast failures among them — that no static
+  assertion could see; all six are fixed. See `09` and
+  `evidence/x10think-redesign/`.
 * **Baseline test debt is unchanged.** 749 pre-existing failures in this
   environment, overwhelmingly `DATABASE_URL is required`. They are not
   regressions and they are not fixed.
