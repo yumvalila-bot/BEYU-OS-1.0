@@ -7,8 +7,8 @@ SVG render.
 
 | Field | Value |
 | --- | --- |
-| Commit captured | `ba3fe5c6dbc9b5434c697109f1f6526b9fda0612` |
-| Captured at (UTC) | 2026-12-26T14:04:54Z |
+| Commit captured | `b119840264277825b5dc0ad2eefad5f283049894` |
+| Captured at (UTC) | 2026-12-26T15:16:56Z |
 | Application | `next build` + `next start` on loopback, canonical hosts mapped to `127.0.0.1:3100` |
 | Browser | Chromium (Playwright), headless, `reducedMotion: reduce` |
 | Colour scheme | light (the public surfaces are single-palette by design) |
@@ -40,14 +40,14 @@ SVG render.
 | [`globe-africa-madagascar-1440.jpg`](globe/globe-africa-madagascar-1440.jpg) | `/` | `www.beyu.co.tz` | 1440x900 | clip | 200 | 103 KB |
 | [`globe-africa-madagascar-390.jpg`](globe/globe-africa-madagascar-390.jpg) | `/` | `www.beyu.co.tz` | 390x844 | clip | 200 | 59 KB |
 | [`hero-typography-and-cta-1440.jpg`](globe/hero-typography-and-cta-1440.jpg) | `/` | `www.beyu.co.tz` | 1440x900 | clip | 200 | 119 KB |
-| [`health-homepage-1440x900.jpg`](health/health-homepage-1440x900.jpg) | `/` | `health.beyu.co.tz` | 1440x900 | viewport | 200 | 123 KB |
-| [`health-homepage-390x844.jpg`](health/health-homepage-390x844.jpg) | `/` | `health.beyu.co.tz` | 390x844 | viewport | 200 | 61 KB |
-| [`finance-homepage-1440x900.jpg`](finance/finance-homepage-1440x900.jpg) | `/` | `finance.beyu.co.tz` | 1440x900 | viewport | 200 | 122 KB |
-| [`finance-homepage-390x844.jpg`](finance/finance-homepage-390x844.jpg) | `/` | `finance.beyu.co.tz` | 390x844 | viewport | 200 | 60 KB |
-| [`agriculture-homepage-1440x900.jpg`](agriculture/agriculture-homepage-1440x900.jpg) | `/` | `agriculture.beyu.co.tz` | 1440x900 | viewport | 200 | 125 KB |
-| [`agriculture-homepage-390x844.jpg`](agriculture/agriculture-homepage-390x844.jpg) | `/` | `agriculture.beyu.co.tz` | 390x844 | viewport | 200 | 59 KB |
-| [`ujenzi-homepage-1440x900.jpg`](ujenzi/ujenzi-homepage-1440x900.jpg) | `/` | `ujenzi.beyu.co.tz` | 1440x900 | viewport | 200 | 113 KB |
-| [`ujenzi-homepage-390x844.jpg`](ujenzi/ujenzi-homepage-390x844.jpg) | `/` | `ujenzi.beyu.co.tz` | 390x844 | viewport | 200 | 54 KB |
+| [`health-homepage-1440x900.jpg`](health/health-homepage-1440x900.jpg) | `/` | `health.beyu.co.tz` | 1440x900 | viewport | 200 | 126 KB |
+| [`health-homepage-390x844.jpg`](health/health-homepage-390x844.jpg) | `/` | `health.beyu.co.tz` | 390x844 | viewport | 200 | 62 KB |
+| [`finance-homepage-1440x900.jpg`](finance/finance-homepage-1440x900.jpg) | `/` | `finance.beyu.co.tz` | 1440x900 | viewport | 200 | 125 KB |
+| [`finance-homepage-390x844.jpg`](finance/finance-homepage-390x844.jpg) | `/` | `finance.beyu.co.tz` | 390x844 | viewport | 200 | 61 KB |
+| [`agriculture-homepage-1440x900.jpg`](agriculture/agriculture-homepage-1440x900.jpg) | `/` | `agriculture.beyu.co.tz` | 1440x900 | viewport | 200 | 128 KB |
+| [`agriculture-homepage-390x844.jpg`](agriculture/agriculture-homepage-390x844.jpg) | `/` | `agriculture.beyu.co.tz` | 390x844 | viewport | 200 | 60 KB |
+| [`ujenzi-homepage-1440x900.jpg`](ujenzi/ujenzi-homepage-1440x900.jpg) | `/` | `ujenzi.beyu.co.tz` | 1440x900 | viewport | 200 | 116 KB |
+| [`ujenzi-homepage-390x844.jpg`](ujenzi/ujenzi-homepage-390x844.jpg) | `/` | `ujenzi.beyu.co.tz` | 390x844 | viewport | 200 | 56 KB |
 | [`desktop-navigation-sectors-open.jpg`](navigation/desktop-navigation-sectors-open.jpg) | `/` | `www.beyu.co.tz` | 1440x900 | viewport | 200 | 110 KB |
 | [`desktop-navigation-about-open.jpg`](navigation/desktop-navigation-about-open.jpg) | `/` | `www.beyu.co.tz` | 1440x900 | viewport | 200 | 110 KB |
 | [`sector-cards-1440.jpg`](navigation/sector-cards-1440.jpg) | `/` | `www.beyu.co.tz` | 1440x900 | clip | 200 | 156 KB |
@@ -59,8 +59,8 @@ SVG render.
 | [`mobile-drawer-open-390x844.jpg`](mobile/mobile-drawer-open-390x844.jpg) | `/` | `www.beyu.co.tz` | 390x844 | viewport | 200 | 47 KB |
 | [`mobile-topbar-and-sectors-360x800.jpg`](mobile/mobile-topbar-and-sectors-360x800.jpg) | `/` | `www.beyu.co.tz` | 360x800 | viewport | 200 | 48 KB |
 | [`mobile-sector-cards-390.jpg`](mobile/mobile-sector-cards-390.jpg) | `/` | `www.beyu.co.tz` | 390x844 | clip | 200 | 148 KB |
-| [`withheld-route-governance-404.jpg`](confidentiality/withheld-route-governance-404.jpg) | `/governance` | `www.beyu.co.tz` | 1440x900 | viewport | 404 | 19 KB |
-| [`withheld-route-foundation-404.jpg`](confidentiality/withheld-route-foundation-404.jpg) | `/foundation` | `www.beyu.co.tz` | 1440x900 | viewport | 404 | 19 KB |
+| [`withheld-route-governance-404.jpg`](confidentiality/withheld-route-governance-404.jpg) | `/governance` | `www.beyu.co.tz` | 1440x900 | viewport | 404 | 18 KB |
+| [`withheld-route-foundation-404.jpg`](confidentiality/withheld-route-foundation-404.jpg) | `/foundation` | `www.beyu.co.tz` | 1440x900 | viewport | 404 | 18 KB |
 | [`withdrawn-host-foundation-signin-1440.jpg`](confidentiality/withdrawn-host-foundation-signin-1440.jpg) | `/` | `foundation.beyu.co.tz` | 1440x900 | viewport | 200 | 88 KB |
 | [`institutional-sign-in-1440x900.jpg`](confidentiality/institutional-sign-in-1440x900.jpg) | `/sign-in` | `www.beyu.co.tz` | 1440x900 | viewport | 200 | 88 KB |
 | [`institutional-sign-in-390x844.jpg`](confidentiality/institutional-sign-in-390x844.jpg) | `/sign-in` | `www.beyu.co.tz` | 390x844 | viewport | 200 | 44 KB |
