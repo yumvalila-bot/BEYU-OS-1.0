@@ -44,6 +44,15 @@ const BASE = new URL(args.get("base") ?? "http://127.0.0.1:3100");
 const DOMAIN = args.get("domain") ?? "beyu.co.tz";
 const OUT = args.get("out") ?? join("tmp", "x10-evidence");
 const ONLY = args.get("only"); // optional substring filter, for debugging
+/**
+ * `--curated <dir>` additionally writes a small, optimised JPEG set that is
+ * small enough to commit to the repository, plus the matrix files. The PNG
+ * matrix stays in `--out` for the CI artifact. The brief asks for before/after
+ * evidence a human can read in the review, not a 90-file binary dump in git.
+ */
+const CURATED = args.get("curated");
+const THEME_FILTER = args.get("themes")?.split(",");
+const GEOMETRY = args.get("geometry") !== "off";
 
 /** The nine viewports named in the brief. */
 const VIEWPORTS = [
@@ -67,9 +76,31 @@ const SURFACES = [
   { label: "sector-health", host: `health.${DOMAIN}`, path: "/" },
 ];
 
-const THEMES = ["light", "dark"];
+const THEMES = THEME_FILTER ?? ["light", "dark"];
+
+/**
+ * Which {surface, theme, viewport} combinations enter the committed set.
+ *
+ * Deliberately small: the two extremes of the responsive ladder for the
+ * homepage in both colour schemes, so a reviewer can see the hero at 320px and
+ * at 1920px, plus one representative desktop capture of every other surface.
+ * Everything else is in the artifact.
+ */
+const CURATED_SET = new Set([
+  "home:light:320x720",
+  "home:light:768x1024",
+  "home:light:1440x900",
+  "home:light:1920x1080",
+  "home:dark:1440x900",
+  "sectors:light:1440x900",
+  "about:light:1440x900",
+  "sign-in:light:1440x900",
+  "sector-health:light:1440x900",
+  "sector-health:light:390x844",
+]);
 
 mkdirSync(OUT, { recursive: true });
+if (CURATED) mkdirSync(CURATED, { recursive: true });
 
 const browser = await chromium.launch({
   args: [
@@ -112,7 +143,13 @@ for (const surface of SURFACES) {
         // nothing should be mid-transition, but fonts and images still land late.
         await page.waitForTimeout(400);
 
-        const geometry = await page.evaluate(() => {
+        /**
+         * `--geometry off` is used for the "before" capture: the superseded
+         * design has no globe and no x10 wrappers, so geometry assertions would
+         * report the old design as broken rather than merely different. The
+         * before set is images only, and it is labelled as such.
+         */
+        const geometry = !GEOMETRY ? null : await page.evaluate(() => {
           const doc = document.documentElement;
           const overflow = doc.scrollWidth - doc.clientWidth;
 
@@ -164,6 +201,27 @@ for (const surface of SURFACES) {
         record = { ...record, geometry };
 
         if (record.status !== 200) record.problems.push(`HTTP ${record.status}`);
+        if (!geometry) {
+          record.ok = record.status === 200;
+          if (!record.ok) failures += 1;
+          const baseNameOnly = `${surface.label}-${theme}-${viewport.label}`;
+          const beforeFile = join(OUT, `${baseNameOnly}.png`);
+          await page.screenshot({ path: beforeFile, fullPage: true });
+          record.screenshot = `${baseNameOnly}.png`;
+          if (CURATED && CURATED_SET.has(`${surface.label}:${theme}:${viewport.label}`)) {
+            await page.screenshot({
+              path: join(CURATED, `${baseNameOnly}.jpg`),
+              fullPage: true,
+              type: "jpeg",
+              quality: 84,
+            });
+            record.curated = `${baseNameOnly}.jpg`;
+          }
+          results.push(record);
+          console.log(`${record.ok ? "ok  " : "FAIL"} ${record.surface.padEnd(14)} ${theme.padEnd(5)} ${viewport.label.padEnd(10)}`);
+          await context.close();
+          continue;
+        }
         if (geometry.overflow > 1) record.problems.push(`horizontal overflow ${geometry.overflow}px`);
         for (const box of geometry.logos) {
           if (box.x < -1 || box.x + box.width > geometry.viewportWidth + 1) {
@@ -187,9 +245,19 @@ for (const surface of SURFACES) {
         record.ok = record.problems.length === 0;
         if (!record.ok) failures += 1;
 
-        const file = join(OUT, `${surface.label}-${theme}-${viewport.label}.png`);
+        const baseName = `${surface.label}-${theme}-${viewport.label}`;
+        const file = join(OUT, `${baseName}.png`);
         await page.screenshot({ path: file, fullPage: true });
-        record.screenshot = file.split("/").pop();
+        record.screenshot = `${baseName}.png`;
+
+        if (CURATED && CURATED_SET.has(`${surface.label}:${theme}:${viewport.label}`)) {
+          const curatedFile = join(CURATED, `${baseName}.jpg`);
+          // JPEG at quality 84 keeps a full-page 1440px capture under ~250 KB,
+          // which is what makes committing the evidence to the repository
+          // reasonable. The lossless PNG stays in the artifact.
+          await page.screenshot({ path: curatedFile, fullPage: true, type: "jpeg", quality: 84 });
+          record.curated = `${baseName}.jpg`;
+        }
       } catch (error) {
         record.ok = false;
         record.problems.push(`capture error: ${error instanceof Error ? error.message : String(error)}`);

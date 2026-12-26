@@ -43,8 +43,12 @@ on:
       - ".github/workflows/public-experience-evidence.yml"
   workflow_dispatch:
 
+# `contents: write` is needed for ONE reason: the generated evidence is
+# published back into the pull-request branch so a reviewer (and the delivery
+# report) can read the matrix and the images without downloading an artifact.
+# Nothing else is written: no issue, no deployment, no package, no id-token.
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -63,7 +67,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      # `fetch-depth: 0` so the branch point exists and can be archived for the
+      # "before" capture. The PR head is checked out (not the merge commit) so
+      # the evidence publish step can push back to the branch it came from.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
 
       - uses: actions/setup-node@v4
         with:
@@ -95,7 +105,31 @@ jobs:
       # accessibility run below, and vice versa — both artifacts are evidence.
       - name: Capture the screenshot and geometry matrix
         continue-on-error: true
-        run: node scripts/evidence/capture-screenshots.mjs --base http://127.0.0.1:3100 --domain beyu.co.tz --out tmp/x10-evidence
+        run: |
+          node scripts/evidence/capture-screenshots.mjs --base http://127.0.0.1:3100 --domain beyu.co.tz \
+            --out tmp/x10-evidence --curated docs/public-experience/evidence/x10think-redesign/after
+
+      # BEFORE. The superseded design is captured from the branch point, in a
+      # throwaway archive with the runner's node_modules symlinked in. Geometry
+      # assertions are off: the old design has no globe, so it is images only.
+      - name: Capture the before set from the branch point
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          mkdir -p tmp/before-app
+          git archive da3ab189502fc587eac018d7ffe37f4cc664b0f0 | tar -x -C tmp/before-app
+          ln -s "$PWD/node_modules" tmp/before-app/node_modules
+          ( cd tmp/before-app && BEYU_CANONICAL_DOMAIN=beyu.co.tz NEXT_TELEMETRY_DISABLED=1 \
+              npx next dev -p 3101 -H 127.0.0.1 > ../before-app.log 2>&1 & echo $! > ../before-app.pid )
+          for attempt in $(seq 1 90); do
+            if curl -sf -H "Host: www.beyu.co.tz" http://127.0.0.1:3101/ > /dev/null; then break; fi
+            sleep 2
+          done
+          node scripts/evidence/capture-screenshots.mjs --base http://127.0.0.1:3101 --domain beyu.co.tz \
+            --out tmp/x10-evidence-before --curated docs/public-experience/evidence/x10think-redesign/before \
+            --themes light --geometry off
+          kill "$(cat tmp/before-app.pid)" 2>/dev/null || true
+          cp tmp/x10-evidence-before/screenshot-matrix.md docs/public-experience/evidence/x10think-redesign/before-matrix.md
 
       - name: Capture the served-HTML confidentiality report
         continue-on-error: true
@@ -108,6 +142,33 @@ jobs:
       - name: Run the WCAG 2.2 AA browser gate
         continue-on-error: true
         run: npx playwright test tests/browser/homepage-accessibility.spec.ts > tmp/x10-evidence/axe-and-layout.txt 2>&1
+
+      # Publish the evidence into the branch. This is the point of the job: an
+      # artifact is not readable from everywhere the review happens, and the
+      # brief asks for real before/after screenshots in the repository.
+      - name: Publish evidence to the branch
+        if: always()
+        run: |
+          set -euo pipefail
+          EVIDENCE=docs/public-experience/evidence/x10think-redesign
+          mkdir -p "$EVIDENCE"
+          cp tmp/x10-evidence/screenshot-matrix.json "$EVIDENCE/screenshot-matrix.json" || true
+          cp tmp/x10-evidence/screenshot-matrix.md "$EVIDENCE/screenshot-matrix.md" || true
+          cp tmp/x10-evidence/capture-report.md "$EVIDENCE/capture-report.md" || true
+          cp tmp/x10-evidence/capture.json "$EVIDENCE/capture.json" || true
+          cp tmp/x10-evidence/confidentiality-rendered.txt "$EVIDENCE/confidentiality-rendered.txt" || true
+          cp tmp/x10-evidence/axe-and-layout.txt "$EVIDENCE/axe-and-layout.txt" || true
+          # Report file sizes, so an unexpectedly large commit is visible in the log.
+          du -sh "$EVIDENCE" || true
+          if ! git diff --quiet -- "$EVIDENCE" || [ -n "$(git ls-files --others --exclude-standard "$EVIDENCE")" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add "$EVIDENCE"
+            git commit -m "evidence: rendered matrix captured by CI (${{ github.sha }})"
+            git push
+          else
+            echo "No evidence change to publish."
+          fi
 
       - name: Summarise
         if: always()
