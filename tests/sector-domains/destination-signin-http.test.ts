@@ -412,9 +412,17 @@ describe("1/2. every canonical host serves its OWN first-class frontend at / and
         for (const path of ["/sign-in"]) {
           const res = await getWithHost(path, host);
           expect(res.status, `${host}${path}`).toBe(200);
-          // The apex owns the control-plane CONTEXT and the control-plane copy.
+          /*
+            The apex sign-in is the INSTITUTION's sign-in — "Authorised access to
+            BEYU", the shared form, no sector named. It used to be headed with the
+            catalogue's own description ("The constitutional control plane of the
+            BEYU ecosystem"), which is internal platform language on a page every
+            anonymous visitor lands on; the redesign removed it, so its presence
+            is now the assertion that fails.
+          */
           expect(text(res.body), `${host}${path}`).toContain("Sign in to BEYU");
-          expect(text(res.body), `${host}${path}`).toContain(CONTROL_PLANE_ONLY);
+          expect(text(res.body), `${host}${path}`).toContain("Authorised access to BEYU");
+          expect(text(res.body), `${host}${path}`).not.toContain(CONTROL_PLANE_ONLY);
           // The institution's own sign-in, in the institution's own words.
           expect(res.body, `${host}${path}`).toContain('aria-label="Sign in to BEYU"');
           expect(text(res.body), `${host}${path}`).toContain("Enter BEYU");
