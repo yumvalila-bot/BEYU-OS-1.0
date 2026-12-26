@@ -13,9 +13,13 @@ import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import * as s from "@/db/schema";
 import { newId, ID_PREFIX } from "@/lib/ids";
-import { withAuditTransaction, type EventInput } from "@/lib/audit";
+import { withAuditTransaction, publishEventTx, recordAuditTx, type EventInput, type Tx } from "@/lib/audit";
+import { stableStringify } from "@/lib/crypto";
 import type { Classification } from "@/lib/constants";
 import { AgriDomainError } from "./errors";
+import { divideScaledIntegers, formatScaledDecimal, parseScaledDecimal } from "./numeric";
+import { agricultureSyncEnvelopeSchema, createHerdSchema, recordHarvestSchema, recordLivestockEventSchema } from "./validation";
+import { evaluateOfflineActionClass } from "@/lib/offline/policy";
 
 export { AgriDomainError } from "./errors";
 
@@ -32,6 +36,7 @@ function agriId(): string {
 }
 
 const AGRICULTURE_SECTOR_CODE = "AGRICULTURE";
+const MAX_PG_INTEGER = 2_147_483_647;
 
 function assertActorTenant(actor: AgriActor | undefined, tenantId: string) {
   if (actor && actor.tenantId !== tenantId) {
@@ -39,8 +44,13 @@ function assertActorTenant(actor: AgriActor | undefined, tenantId: string) {
   }
 }
 
-async function assertAgricultureLegalEntity(tenantId: string, legalEntityId: string, countryCode?: string) {
-  const [entity] = await db
+async function assertAgricultureLegalEntity(
+  tenantId: string,
+  legalEntityId: string,
+  countryCode?: string,
+  executor: Tx = db as Tx,
+) {
+  const [entity] = await executor
     .select({
       id: s.legalEntities.id,
       tenantId: s.legalEntities.tenantId,
@@ -162,15 +172,15 @@ export interface CreateHerdInput {
   location?: string;
 }
 
-async function resolveCropTypeId(tenantId: string, cropTypeId?: string, cropType?: string): Promise<string> {
+async function resolveCropTypeId(tenantId: string, cropTypeId?: string, cropType?: string, tx: Tx = db as Tx): Promise<string> {
   if (cropTypeId) {
-    const [row] = await db
+    const [row] = await tx
       .select({ id: s.cropTypes.id })
       .from(s.cropTypes)
       .where(and(eq(s.cropTypes.id, cropTypeId), eq(s.cropTypes.tenantId, tenantId)))
       .limit(1);
     if (row) return row.id;
-    const [byCode] = await db
+    const [byCode] = await tx
       .select({ id: s.cropTypes.id })
       .from(s.cropTypes)
       .where(and(eq(s.cropTypes.code, cropTypeId), eq(s.cropTypes.tenantId, tenantId)))
@@ -179,14 +189,14 @@ async function resolveCropTypeId(tenantId: string, cropTypeId?: string, cropType
   }
   const code = (cropType ?? cropTypeId ?? "").trim().toUpperCase();
   if (!code) throw new AgriDomainError("INVALID_STATE", "cropTypeId or cropType is required");
-  const [existing] = await db
+  const [existing] = await tx
     .select({ id: s.cropTypes.id })
     .from(s.cropTypes)
     .where(and(eq(s.cropTypes.tenantId, tenantId), eq(s.cropTypes.code, code)))
     .limit(1);
   if (existing) return existing.id;
   const id = agriId();
-  await db.insert(s.cropTypes).values({
+  await tx.insert(s.cropTypes).values({
     id,
     tenantId,
     code,
@@ -197,9 +207,9 @@ async function resolveCropTypeId(tenantId: string, cropTypeId?: string, cropType
   return id;
 }
 
-async function resolveLivestockTypeId(tenantId: string, livestockTypeId?: string, species?: string, breed?: string): Promise<string> {
+async function resolveLivestockTypeId(tenantId: string, livestockTypeId?: string, species?: string, breed?: string, tx: Tx = db as Tx): Promise<string> {
   if (livestockTypeId) {
-    const [row] = await db
+    const [row] = await tx
       .select({ id: s.livestockTypes.id })
       .from(s.livestockTypes)
       .where(and(eq(s.livestockTypes.id, livestockTypeId), eq(s.livestockTypes.tenantId, tenantId)))
@@ -207,14 +217,14 @@ async function resolveLivestockTypeId(tenantId: string, livestockTypeId?: string
     if (row) return row.id;
   }
   const code = (species ?? "UNSPECIFIED").trim().toUpperCase();
-  const [existing] = await db
+  const [existing] = await tx
     .select({ id: s.livestockTypes.id })
     .from(s.livestockTypes)
     .where(and(eq(s.livestockTypes.tenantId, tenantId), eq(s.livestockTypes.code, code)))
     .limit(1);
   if (existing) return existing.id;
   const id = agriId();
-  await db.insert(s.livestockTypes).values({
+  await tx.insert(s.livestockTypes).values({
     id,
     tenantId,
     code,
@@ -228,7 +238,6 @@ async function resolveLivestockTypeId(tenantId: string, livestockTypeId?: string
 
 export async function createFarm(input: CreateFarmInput, actor?: AgriActor) {
   assertActorTenant(actor, input.tenantId);
-  await assertAgricultureLegalEntity(input.tenantId, input.legalEntityId, input.countryCode);
   const id = agriId();
   const values = {
     id,
@@ -249,11 +258,12 @@ export async function createFarm(input: CreateFarmInput, actor?: AgriActor) {
     notes: input.notes,
     status: "ACTIVE",
   };
-  const write = async () => {
-    await db.insert(s.farms).values(values);
+  const write = async (tx: Tx) => {
+    await assertAgricultureLegalEntity(input.tenantId, input.legalEntityId, input.countryCode, tx);
+    await tx.insert(s.farms).values(values);
     return { id };
   };
-  if (!actor) return write();
+  if (!actor) return db.transaction((rawTx) => write(rawTx as unknown as Tx));
   return withAuditTransaction(write, () => auditBase(actor, "agriculture.farms.create", "AGRICULTURE_FARM", id, { code: input.code, name: input.name }));
 }
 
@@ -268,11 +278,15 @@ export async function listFarms(tenantId: string) {
 
 export async function createField(input: CreateFieldInput, actor?: AgriActor) {
   assertActorTenant(actor, input.tenantId);
-  const farm = await getFarm(input.farmId, input.tenantId);
-  if (!farm) throw new AgriDomainError("NOT_FOUND", "Farm not found");
   const id = agriId();
-  const write = async () => {
-    await db.insert(s.fields).values({
+  const write = async (tx: Tx) => {
+    const [farm] = await tx
+      .select({ id: s.farms.id })
+      .from(s.farms)
+      .where(and(eq(s.farms.id, input.farmId), eq(s.farms.tenantId, input.tenantId)))
+      .limit(1);
+    if (!farm) throw new AgriDomainError("NOT_FOUND", "Farm not found");
+    await tx.insert(s.fields).values({
       id,
       tenantId: input.tenantId,
       farmId: input.farmId,
@@ -287,7 +301,7 @@ export async function createField(input: CreateFieldInput, actor?: AgriActor) {
     });
     return { id };
   };
-  if (!actor) return write();
+  if (!actor) return db.transaction((rawTx) => write(rawTx as unknown as Tx));
   return withAuditTransaction(write, () => auditBase(actor, "agriculture.fields.create", "AGRICULTURE_FIELD", id, { code: input.code }));
 }
 
@@ -299,16 +313,16 @@ export async function listFields(tenantId: string, farmId?: string) {
 
 export async function createCropCycle(input: CreateCropCycleInput, actor?: AgriActor) {
   assertActorTenant(actor, input.tenantId);
-  const [field] = await db
-    .select({ id: s.fields.id })
-    .from(s.fields)
-    .where(and(eq(s.fields.id, input.fieldId), eq(s.fields.tenantId, input.tenantId)))
-    .limit(1);
-  if (!field) throw new AgriDomainError("NOT_FOUND", "Field not found");
-  const cropTypeId = await resolveCropTypeId(input.tenantId, input.cropTypeId, input.cropType);
   const id = agriId();
-  const write = async () => {
-    await db.insert(s.cropCycles).values({
+  const write = async (tx: Tx) => {
+    const [field] = await tx
+      .select({ id: s.fields.id })
+      .from(s.fields)
+      .where(and(eq(s.fields.id, input.fieldId), eq(s.fields.tenantId, input.tenantId)))
+      .limit(1);
+    if (!field) throw new AgriDomainError("NOT_FOUND", "Field not found");
+    const cropTypeId = await resolveCropTypeId(input.tenantId, input.cropTypeId, input.cropType, tx);
+    await tx.insert(s.cropCycles).values({
       id,
       tenantId: input.tenantId,
       fieldId: input.fieldId,
@@ -324,8 +338,10 @@ export async function createCropCycle(input: CreateCropCycleInput, actor?: AgriA
     });
     return { id, cropTypeId };
   };
-  if (!actor) return write();
-  return withAuditTransaction(write, () => auditBase(actor, "agriculture.cropCycles.create", "AGRICULTURE_CROP_CYCLE", id, { code: input.code, cropTypeId }));
+  if (!actor) return db.transaction((rawTx) => write(rawTx as unknown as Tx));
+  return withAuditTransaction(write, (result) =>
+    auditBase(actor, "agriculture.cropCycles.create", "AGRICULTURE_CROP_CYCLE", id, { code: input.code, cropTypeId: result.cropTypeId }),
+  );
 }
 
 export async function getCropCycle(cycleId: string, tenantId: string) {
@@ -348,170 +364,281 @@ export async function listHarvests(tenantId: string, cropCycleId?: string) {
   return db.select().from(s.harvests).where(and(...conditions));
 }
 
-export async function recordHarvest(input: RecordHarvestInput, actor?: AgriActor) {
+async function recordHarvestInTransaction(tx: Tx, input: RecordHarvestInput, actor?: AgriActor) {
   assertActorTenant(actor, input.tenantId);
-  const cycle = await getCropCycle(input.cropCycleId, input.tenantId);
+  const parsed = recordHarvestSchema.safeParse({
+    cropCycleId: input.cropCycleId,
+    code: input.code,
+    harvestDate: input.harvestDate,
+    quantityKg: input.quantityKg,
+    qualityGrade: input.qualityGrade,
+    moistureContent: input.moistureContent,
+    harvestedBy: input.harvestedBy,
+    storageLocation: input.storageLocation,
+    notes: input.notes,
+    unit: input.unit,
+    batchCode: input.batchCode,
+  });
+  if (!parsed.success) {
+    throw new AgriDomainError("INVALID_STATE", "Invalid harvest input", {
+      issues: parsed.error.issues.map(({ code, path, message }) => ({ code, path, message })),
+    });
+  }
+  const harvestInput = parsed.data;
+  const [cycle] = await tx
+    .select()
+    .from(s.cropCycles)
+    .where(and(eq(s.cropCycles.id, harvestInput.cropCycleId), eq(s.cropCycles.tenantId, input.tenantId)))
+    .for("update")
+    .limit(1);
   if (!cycle) throw new AgriDomainError("NOT_FOUND", "Crop cycle not found");
 
-  const [field] = await db.select().from(s.fields).where(eq(s.fields.id, cycle.fieldId)).limit(1);
-  const farm = field ? await getFarm(field.farmId, input.tenantId) : null;
+  const [field] = await tx
+    .select()
+    .from(s.fields)
+    .where(and(eq(s.fields.id, cycle.fieldId), eq(s.fields.tenantId, input.tenantId)))
+    .limit(1);
+  const [farm] = field
+    ? await tx
+        .select()
+        .from(s.farms)
+        .where(and(eq(s.farms.id, field.farmId), eq(s.farms.tenantId, input.tenantId)))
+        .limit(1)
+    : [];
+  if (!field || !farm) throw new AgriDomainError("NOT_FOUND", "Crop cycle field not found");
+
   const id = agriId();
+  const quantityUnits = parseScaledDecimal(harvestInput.quantityKg, 12, 2);
+  const areaUnits = field.areaHa ? parseScaledDecimal(field.areaHa, 12, 2) : null;
+  const kgPerHaUnits = quantityUnits !== null && areaUnits !== null && areaUnits > BigInt(0)
+    ? divideScaledIntegers(quantityUnits, areaUnits, 4)
+    : null;
 
-  const write = async () => {
-    await db.insert(s.harvests).values({
-      id,
-      tenantId: input.tenantId,
-      cropCycleId: input.cropCycleId,
-      code: input.code,
-      harvestDate: input.harvestDate,
-      quantityKg: input.quantityKg,
-      qualityGrade: input.qualityGrade,
-      moistureContent: input.moistureContent,
-      harvestedBy: input.harvestedBy,
-      storageLocation: input.storageLocation,
-      notes: input.notes,
-      unit: input.unit ?? "KG",
-      batchCode: input.batchCode,
-    });
-
-    const [currentYield] = await db
-      .select({ total: sql<string>`COALESCE(SUM(CAST(quantity_kg AS NUMERIC)), 0)` })
-      .from(s.harvests)
-      .where(eq(s.harvests.cropCycleId, input.cropCycleId));
-
-    await db
-      .update(s.cropCycles)
-      .set({
-        actualYieldKg: currentYield.total,
-        actualHarvestDate: input.harvestDate,
-        status: "HARVESTING",
-      })
-      .where(eq(s.cropCycles.id, input.cropCycleId));
-
-    const areaHa = field?.areaHa ? Number(field.areaHa) : null;
-    const qty = Number(input.quantityKg);
-    await db.insert(s.yieldRecords).values({
-      id: agriId(),
-      tenantId: input.tenantId,
-      cropCycleId: input.cropCycleId,
-      harvestId: id,
-      period: input.harvestDate.slice(0, 7),
-      qtyKg: input.quantityKg,
-      areaHa: field?.areaHa ?? null,
-      kgPerHa: areaHa && areaHa > 0 ? String(qty / areaHa) : null,
-      basis: "DERIVED",
-    });
-
-    return { id, journalsPosted: false as const, financeHandoff: "NONE" as const };
-  };
-
-  const harvestEvent = (result: { id: string }): EventInput => ({
-    type: "HARVEST_RECORDED",
-    source: "beyu-os/agriculture",
-    domain: "AGRICULTURE",
-    operation: "RECORD_HARVEST",
-    destinationDomain: null,
+  await tx.insert(s.harvests).values({
+    id,
     tenantId: input.tenantId,
-    legalEntityId: farm?.legalEntityId ?? null,
-    subjectType: "AGRICULTURE_HARVEST",
-    subjectId: result.id,
-    actorUserId: actor?.userId ?? null,
-    actorType: actor ? "HUMAN" : "SERVICE",
-    classification: "INTERNAL" as Classification,
-    payload: {
-      cropCycleId: input.cropCycleId,
-      code: input.code,
-      harvestDate: input.harvestDate,
-      quantityKg: input.quantityKg,
-      unit: input.unit ?? "KG",
-      journalsPosted: false,
-    },
-    traceId: actor?.traceId ?? `TRACEAGR${Date.now()}`,
-    correlationId: actor?.traceId ?? `TRACEAGR${Date.now()}`,
-    causationId: null,
-    authorityContext: {
-      authorityId: null,
-      decisionId: null,
-      capabilityCode: null,
-      permissionCode: "agriculture:data.manage",
-      policyVersion: null,
-    },
-    policyVersion: null,
+    cropCycleId: harvestInput.cropCycleId,
+    code: harvestInput.code,
+    harvestDate: harvestInput.harvestDate,
+    quantityKg: harvestInput.quantityKg,
+    qualityGrade: harvestInput.qualityGrade,
+    moistureContent: harvestInput.moistureContent,
+    harvestedBy: harvestInput.harvestedBy,
+    storageLocation: harvestInput.storageLocation,
+    notes: harvestInput.notes,
+    unit: harvestInput.unit ?? "KG",
+    batchCode: harvestInput.batchCode,
   });
 
-  if (!actor) {
-    const result = await write();
-    return result;
-  }
-  return withAuditTransaction(
-    write,
-    (result) => auditBase(actor, "agriculture.harvests.record", "AGRICULTURE_HARVEST", result.id, {
-      code: input.code,
-      quantityKg: input.quantityKg,
+  const [currentYield] = await tx
+    .select({ total: sql<string>`COALESCE(SUM(CAST(quantity_kg AS NUMERIC)), 0)` })
+    .from(s.harvests)
+    .where(and(eq(s.harvests.cropCycleId, harvestInput.cropCycleId), eq(s.harvests.tenantId, input.tenantId)));
+
+  await tx
+    .update(s.cropCycles)
+    .set({
+      actualYieldKg: currentYield.total,
+      actualHarvestDate: harvestInput.harvestDate,
+      status: "HARVESTING",
+    })
+    .where(and(eq(s.cropCycles.id, harvestInput.cropCycleId), eq(s.cropCycles.tenantId, input.tenantId)));
+
+  await tx.insert(s.yieldRecords).values({
+    id: agriId(),
+    tenantId: input.tenantId,
+    cropCycleId: harvestInput.cropCycleId,
+    harvestId: id,
+    period: harvestInput.harvestDate.slice(0, 7),
+    qtyKg: harvestInput.quantityKg,
+    areaHa: field.areaHa,
+    kgPerHa: kgPerHaUnits === null ? null : formatScaledDecimal(kgPerHaUnits, 4),
+    basis: "DERIVED",
+  });
+
+  const result = { id, journalsPosted: false as const, financeHandoff: "NONE" as const };
+  if (actor) {
+    await recordAuditTx(tx, auditBase(actor, "agriculture.harvests.record", "AGRICULTURE_HARVEST", id, {
+      code: harvestInput.code,
+      quantityKg: harvestInput.quantityKg,
       journalsPosted: false,
-    }),
-    harvestEvent,
-  );
+    }));
+    const event: EventInput = {
+      type: "HARVEST_RECORDED",
+      source: "beyu-os/agriculture",
+      domain: "AGRICULTURE",
+      operation: "RECORD_HARVEST",
+      destinationDomain: null,
+      tenantId: input.tenantId,
+      legalEntityId: farm.legalEntityId,
+      subjectType: "AGRICULTURE_HARVEST",
+      subjectId: id,
+      actorUserId: actor.userId,
+      actorType: "HUMAN",
+      classification: "INTERNAL" as Classification,
+      payload: {
+        cropCycleId: harvestInput.cropCycleId,
+        code: harvestInput.code,
+        harvestDate: harvestInput.harvestDate,
+        quantityKg: harvestInput.quantityKg,
+        unit: harvestInput.unit ?? "KG",
+        journalsPosted: false,
+      },
+      traceId: actor.traceId,
+      correlationId: actor.traceId,
+      causationId: null,
+      authorityContext: {
+        authorityId: null,
+        decisionId: null,
+        capabilityCode: null,
+        permissionCode: "agriculture:data.manage",
+        policyVersion: null,
+      },
+      policyVersion: null,
+    };
+    await publishEventTx(tx, event);
+  }
+  return result;
+}
+
+export async function recordHarvest(input: RecordHarvestInput, actor?: AgriActor) {
+  return db.transaction((rawTx) => recordHarvestInTransaction(rawTx as unknown as Tx, input, actor));
 }
 
 export async function createHerd(input: CreateHerdInput, actor?: AgriActor) {
   assertActorTenant(actor, input.tenantId);
-  const farm = await getFarm(input.farmId, input.tenantId);
-  if (!farm) throw new AgriDomainError("NOT_FOUND", "Farm not found");
-  const livestockTypeId = await resolveLivestockTypeId(input.tenantId, input.livestockTypeId, input.species, input.breed);
+  const parsed = createHerdSchema.safeParse({
+    farmId: input.farmId,
+    livestockTypeId: input.livestockTypeId,
+    species: input.species,
+    breed: input.breed,
+    code: input.code,
+    name: input.name,
+    headCount: input.headCount,
+    location: input.location,
+  });
+  if (!parsed.success) {
+    throw new AgriDomainError("INVALID_STATE", "Invalid livestock herd input", {
+      issues: parsed.error.issues.map(({ code, path, message }) => ({ code, path, message })),
+    });
+  }
+  const herdInput = parsed.data;
+  const headCount = herdInput.headCount ?? 0;
   const id = agriId();
-  const write = async () => {
-    await db.insert(s.livestockHerds).values({
+  const write = async (tx: Tx) => {
+    const [farm] = await tx
+      .select({ id: s.farms.id })
+      .from(s.farms)
+      .where(and(eq(s.farms.id, herdInput.farmId), eq(s.farms.tenantId, input.tenantId)))
+      .limit(1);
+    if (!farm) throw new AgriDomainError("NOT_FOUND", "Farm not found");
+    const livestockTypeId = await resolveLivestockTypeId(input.tenantId, herdInput.livestockTypeId, herdInput.species, herdInput.breed, tx);
+    await tx.insert(s.livestockHerds).values({
       id,
       tenantId: input.tenantId,
-      farmId: input.farmId,
+      farmId: herdInput.farmId,
       livestockTypeId,
-      code: input.code,
-      name: input.name,
-      headCount: input.headCount ?? 0,
-      location: input.location,
+      code: herdInput.code,
+      name: herdInput.name,
+      headCount,
+      location: herdInput.location,
       status: "ACTIVE",
     });
     return { id, livestockTypeId };
   };
-  if (!actor) return write();
-  return withAuditTransaction(write, () => auditBase(actor, "agriculture.livestock.create", "AGRICULTURE_LIVESTOCK_HERD", id, { code: input.code }));
+  if (!actor) return db.transaction((rawTx) => write(rawTx as unknown as Tx));
+  return withAuditTransaction(write, () => auditBase(actor, "agriculture.livestock.create", "AGRICULTURE_LIVESTOCK_HERD", id, { code: herdInput.code }));
 }
 
 export async function recordLivestockEvent(input: RecordLivestockEventInput, actor?: AgriActor) {
   assertActorTenant(actor, input.tenantId);
-  const [herd] = await db
-    .select()
-    .from(s.livestockHerds)
-    .where(and(eq(s.livestockHerds.id, input.herdId), eq(s.livestockHerds.tenantId, input.tenantId)));
-  if (!herd) throw new AgriDomainError("NOT_FOUND", "Livestock herd not found");
+  const parsed = recordLivestockEventSchema.safeParse({
+    herdId: input.herdId,
+    eventType: input.eventType,
+    eventDate: input.eventDate,
+    headCount: input.headCount,
+    description: input.description,
+    performedBy: input.performedBy,
+    cost: input.cost,
+    notes: input.notes,
+  });
+  if (!parsed.success) {
+    throw new AgriDomainError("INVALID_STATE", "Invalid livestock event input", {
+      issues: parsed.error.issues.map(({ code, path, message }) => ({ code, path, message })),
+    });
+  }
+  const eventInput = parsed.data;
+
+  const countDelta = (() => {
+    switch (eventInput.eventType) {
+      case "BIRTH":
+      case "PURCHASE":
+        return eventInput.headCount;
+      case "DEATH":
+      case "SALE":
+        return -eventInput.headCount;
+      case "VACCINATION":
+      case "TREATMENT":
+        return 0;
+      case "TRANSFER":
+        throw new AgriDomainError(
+          "INVALID_STATE",
+          "Transfer direction is not modeled; herd counts were not changed",
+        );
+    }
+  })();
 
   const id = agriId();
-  const write = async () => {
-    await db.insert(s.livestockEvents).values({
+  const write = async (tx: Tx) => {
+    const [herd] = await tx
+      .select({ id: s.livestockHerds.id })
+      .from(s.livestockHerds)
+      .where(and(eq(s.livestockHerds.id, eventInput.herdId), eq(s.livestockHerds.tenantId, input.tenantId)))
+      .for("update")
+      .limit(1);
+    if (!herd) throw new AgriDomainError("NOT_FOUND", "Livestock herd not found");
+
+    await tx.insert(s.livestockEvents).values({
       id,
       tenantId: input.tenantId,
-      herdId: input.herdId,
-      eventType: input.eventType,
-      eventDate: input.eventDate,
-      headCount: input.headCount,
-      description: input.description,
-      performedBy: input.performedBy,
-      cost: input.cost,
-      notes: input.notes,
+      herdId: eventInput.herdId,
+      eventType: eventInput.eventType,
+      eventDate: eventInput.eventDate,
+      headCount: eventInput.headCount,
+      description: eventInput.description,
+      performedBy: eventInput.performedBy,
+      cost: eventInput.cost,
+      notes: eventInput.notes,
     });
-    const newHeadCount = herd.headCount + input.headCount;
-    if (newHeadCount < 0) throw new AgriDomainError("INVALID_STATE", "Cannot have negative head count");
-    await db.update(s.livestockHerds).set({ headCount: newHeadCount }).where(eq(s.livestockHerds.id, input.herdId));
-    return { id, newHeadCount };
+
+    const [updated] = await tx
+      .update(s.livestockHerds)
+      .set({
+        headCount: sql`${s.livestockHerds.headCount} + ${countDelta}`,
+        updatedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(s.livestockHerds.id, eventInput.herdId),
+          eq(s.livestockHerds.tenantId, input.tenantId),
+          sql`${s.livestockHerds.headCount}::bigint + ${countDelta} BETWEEN 0 AND ${MAX_PG_INTEGER}`,
+        ),
+      )
+      .returning({ headCount: s.livestockHerds.headCount });
+
+    if (!updated) throw new AgriDomainError("INVALID_STATE", "Event would put herd head count outside the supported range");
+    return { id, newHeadCount: updated.headCount };
   };
-  if (!actor) return write();
-  return withAuditTransaction(write, (result) =>
-    auditBase(actor, "agriculture.livestock.events.record", "AGRICULTURE_LIVESTOCK_EVENT", result.id, {
-      eventType: input.eventType,
+
+  const audit = (result: { id: string; newHeadCount: number }) =>
+    auditBase(actor!, "agriculture.livestock.events.record", "AGRICULTURE_LIVESTOCK_EVENT", result.id, {
+      eventType: eventInput.eventType,
+      countDelta,
       newHeadCount: result.newHeadCount,
-    }),
-  );
+    });
+
+  if (!actor) return db.transaction((rawTx) => write(rawTx as unknown as Tx));
+  return withAuditTransaction(write, audit);
 }
 
 export async function getHerd(herdId: string, tenantId: string) {
@@ -560,18 +687,19 @@ export async function insertAgriRow(
   action: string,
   objectType: string,
 ) {
-  if (typeof values.legalEntityId === "string") {
-    await assertAgricultureLegalEntity(
-      actor.tenantId,
-      values.legalEntityId,
-      typeof values.countryCode === "string" ? values.countryCode : undefined,
-    );
-  }
   const id = typeof values.id === "string" ? values.id : agriId();
   const row = coerceAgriValues({ ...values, id, tenantId: actor.tenantId });
   return withAuditTransaction(
-    async () => {
-      await db.insert(table as typeof s.farms).values(row as never);
+    async (tx) => {
+      if (typeof values.legalEntityId === "string") {
+        await assertAgricultureLegalEntity(
+          actor.tenantId,
+          values.legalEntityId,
+          typeof values.countryCode === "string" ? values.countryCode : undefined,
+          tx,
+        );
+      }
+      await tx.insert(table as typeof s.farms).values(row as never);
       return { id };
     },
     () => auditBase(actor, action, objectType, id, row),
@@ -592,16 +720,23 @@ export async function createCapitalCase(
   actor?: AgriActor,
 ) {
   assertActorTenant(actor, input.tenantId);
-  if (input.legalEntityId) {
-    await assertAgricultureLegalEntity(input.tenantId, input.legalEntityId);
-  }
-  if (input.farmId) {
-    const farm = await getFarm(input.farmId, input.tenantId);
-    if (!farm) throw new AgriDomainError("NOT_FOUND", "Farm not found");
-  }
   const id = agriId();
-  const write = async () => {
-    await db.insert(s.capitalCases).values({
+  const write = async (tx: Tx) => {
+    if (input.legalEntityId) {
+      await assertAgricultureLegalEntity(input.tenantId, input.legalEntityId, undefined, tx);
+    }
+    if (input.farmId) {
+      const [farm] = await tx
+        .select({ legalEntityId: s.farms.legalEntityId })
+        .from(s.farms)
+        .where(and(eq(s.farms.id, input.farmId), eq(s.farms.tenantId, input.tenantId)))
+        .limit(1);
+      if (!farm) throw new AgriDomainError("NOT_FOUND", "Farm not found");
+      if (input.legalEntityId && farm.legalEntityId !== input.legalEntityId) {
+        throw new AgriDomainError("SCOPE", "Capital case farm and legal entity must belong to the same Agriculture scope");
+      }
+    }
+    await tx.insert(s.capitalCases).values({
       id,
       tenantId: input.tenantId,
       legalEntityId: input.legalEntityId,
@@ -622,7 +757,7 @@ export async function createCapitalCase(
       capPosting: "LOCKED" as const,
     };
   };
-  if (!actor) return write();
+  if (!actor) return db.transaction((rawTx) => write(rawTx as unknown as Tx));
   return withAuditTransaction(write, (result) =>
     auditBase(actor, "agriculture.capitalCases.submit", "AGRICULTURE_CAPITAL_CASE", result.id, {
       code: input.code,
@@ -630,6 +765,39 @@ export async function createCapitalCase(
       journalsPosted: false,
     }),
   );
+}
+
+function syncReplayResult(
+  existing: typeof s.syncEnvelopes.$inferSelect,
+  input: ReturnType<typeof agricultureSyncEnvelopeSchema.parse>,
+  actor: AgriActor,
+) {
+  const payloadMatches = stableStringify(existing.payload) === stableStringify(input.payload);
+  const matches =
+    existing.operation === input.operation &&
+    existing.deviceId === (input.deviceId ?? null) &&
+    existing.actorUserId === actor.userId &&
+    existing.clientOccurredAt.getTime() === new Date(input.clientOccurredAt).getTime() &&
+    payloadMatches;
+  if (!matches) {
+    throw new AgriDomainError("SYNC_CONFLICT", "Envelope ID was already used with different content or actor");
+  }
+  if (existing.status === "REJECTED_STALE") {
+    throw new AgriDomainError("INVALID_STATE", "Stale offline operation was already rejected");
+  }
+  if (existing.status !== "APPLIED" || existing.resultObjectType !== "AGRICULTURE_HARVEST" || !existing.resultObjectId) {
+    throw new AgriDomainError(
+      "SYNC_CONFLICT",
+      "Envelope has no committed harvest result; manual reconciliation is required",
+    );
+  }
+  return {
+    id: existing.id,
+    status: existing.status,
+    replay: true as const,
+    resultObjectType: existing.resultObjectType,
+    resultObjectId: existing.resultObjectId,
+  };
 }
 
 export async function acceptSyncEnvelope(
@@ -641,29 +809,162 @@ export async function acceptSyncEnvelope(
     payload: Record<string, unknown>;
     clientOccurredAt: string;
   },
-  actor?: AgriActor,
+  actor: AgriActor,
 ) {
+  const parsed = agricultureSyncEnvelopeSchema.safeParse(input);
+  if (!parsed.success) {
+    throw new AgriDomainError("INVALID_STATE", "Invalid Agriculture sync envelope", {
+      issues: parsed.error.issues.map(({ code, path, message }) => ({ code, path, message })),
+    });
+  }
+  const envelope = parsed.data;
+  assertActorTenant(actor, envelope.tenantId);
+  if (!actor.userId) throw new AgriDomainError("SCOPE", "Authenticated actor is required for offline sync");
+
+  // Defence in depth: the canonical offline policy must permit this ACTION CLASS
+  // before the envelope is even claimed.
+  //
+  // Only the class question is asked here. This domain owns its transport
+  // semantics — the staleness window, the clock-skew check, idempotent replay and
+  // the `REJECTED_STALE` audit row are implemented and tested below, and shadowing
+  // them with a policy-level time check would replace an evidence row with an
+  // exception. The policy answers the different question: may a disconnected
+  // device originate this kind of action at all?
+  const offlineClass = evaluateOfflineActionClass("AGRICULTURE_HARVEST_OBSERVATION");
+  if (!offlineClass.allowed) {
+    throw new AgriDomainError("SYNC_CONFLICT", `Offline mutation refused by policy: ${offlineClass.explanation}`, {
+      verdict: offlineClass.verdict,
+      actionId: offlineClass.actionId,
+    });
+  }
+
   const [existing] = await db
     .select()
     .from(s.syncEnvelopes)
-    .where(and(eq(s.syncEnvelopes.tenantId, input.tenantId), eq(s.syncEnvelopes.envelopeId, input.envelopeId)))
+    .where(and(eq(s.syncEnvelopes.tenantId, envelope.tenantId), eq(s.syncEnvelopes.envelopeId, envelope.envelopeId)))
     .limit(1);
-  if (existing) {
-    return { id: existing.id, status: existing.status, replay: true as const };
+  if (existing) return syncReplayResult(existing, envelope, actor);
+
+  const clientOccurredAt = new Date(envelope.clientOccurredAt);
+  const now = Date.now();
+  const staleWindowMs = 7 * 24 * 60 * 60 * 1000;
+  const maximumFutureClockSkewMs = 5 * 60 * 1000;
+  if (clientOccurredAt.getTime() - now > maximumFutureClockSkewMs) {
+    throw new AgriDomainError("INVALID_STATE", "Offline operation timestamp is too far in the future");
   }
-  const id = agriId();
-  await db.insert(s.syncEnvelopes).values({
-    id,
-    tenantId: input.tenantId,
-    envelopeId: input.envelopeId,
-    deviceId: input.deviceId,
-    operation: input.operation,
-    payload: input.payload,
-    clientOccurredAt: new Date(input.clientOccurredAt),
-    status: "ACCEPTED",
-    actorUserId: actor?.userId,
+  if (now - clientOccurredAt.getTime() > staleWindowMs) {
+    const staleResult = await db.transaction(async (rawTx) => {
+      const tx = rawTx as unknown as Tx;
+      const id = agriId();
+      const [claimed] = await tx
+        .insert(s.syncEnvelopes)
+        .values({
+          id,
+          tenantId: envelope.tenantId,
+          envelopeId: envelope.envelopeId,
+          deviceId: envelope.deviceId,
+          operation: envelope.operation,
+          payload: envelope.payload,
+          clientOccurredAt,
+          status: "REJECTED_STALE",
+          conflictReason: "Operation older than 7 days",
+          actorUserId: actor.userId,
+        })
+        .onConflictDoNothing({ target: [s.syncEnvelopes.tenantId, s.syncEnvelopes.envelopeId] })
+        .returning({ id: s.syncEnvelopes.id });
+
+      if (!claimed) {
+        const [winner] = await tx
+          .select()
+          .from(s.syncEnvelopes)
+          .where(and(eq(s.syncEnvelopes.tenantId, envelope.tenantId), eq(s.syncEnvelopes.envelopeId, envelope.envelopeId)))
+          .limit(1);
+        if (!winner) throw new AgriDomainError("SYNC_CONFLICT", "Stale envelope claim could not be reconciled");
+        return syncReplayResult(winner, envelope, actor);
+      }
+
+      await recordAuditTx(tx, {
+        ...auditBase(actor, "agriculture.sync.rejectStale", "AGRICULTURE_SYNC_ENVELOPE", id, {
+          status: "REJECTED_STALE",
+          reason: "Operation older than 7 days",
+        }),
+        outcome: "FAILURE" as const,
+        reason: "Operation older than 7 days",
+      });
+      return null;
+    });
+    if (staleResult) return staleResult;
+    throw new AgriDomainError("INVALID_STATE", "Stale offline operation rejected");
+  }
+
+  const envelopeId = agriId();
+  return db.transaction(async (rawTx) => {
+    const tx = rawTx as unknown as Tx;
+    const [claimed] = await tx
+      .insert(s.syncEnvelopes)
+      .values({
+        id: envelopeId,
+        tenantId: envelope.tenantId,
+        envelopeId: envelope.envelopeId,
+        deviceId: envelope.deviceId,
+        operation: envelope.operation,
+        payload: envelope.payload,
+        clientOccurredAt: new Date(envelope.clientOccurredAt),
+        status: "PROCESSING",
+        actorUserId: actor.userId,
+      })
+      .onConflictDoNothing({ target: [s.syncEnvelopes.tenantId, s.syncEnvelopes.envelopeId] })
+      .returning({ id: s.syncEnvelopes.id });
+
+    if (!claimed) {
+      const [winner] = await tx
+        .select()
+        .from(s.syncEnvelopes)
+        .where(and(eq(s.syncEnvelopes.tenantId, envelope.tenantId), eq(s.syncEnvelopes.envelopeId, envelope.envelopeId)))
+        .limit(1);
+      if (!winner) throw new AgriDomainError("SYNC_CONFLICT", "Envelope claim could not be reconciled");
+      return syncReplayResult(winner, envelope, actor);
+    }
+
+    const harvest = await recordHarvestInTransaction(tx, { tenantId: envelope.tenantId, ...envelope.payload }, actor);
+    await tx
+      .update(s.syncEnvelopes)
+      .set({
+        status: "APPLIED",
+        resultObjectType: "AGRICULTURE_HARVEST",
+        resultObjectId: harvest.id,
+      })
+      .where(and(eq(s.syncEnvelopes.id, envelopeId), eq(s.syncEnvelopes.tenantId, envelope.tenantId)));
+
+    return {
+      id: envelopeId,
+      status: "APPLIED" as const,
+      replay: false as const,
+      resultObjectType: "AGRICULTURE_HARVEST" as const,
+      resultObjectId: harvest.id,
+      journalsPosted: false as const,
+      financeHandoff: "NONE" as const,
+    };
   });
-  return { id, status: "ACCEPTED" as const, replay: false as const };
+}
+
+/**
+ * Backward-compatible export offline entry point. Export writes have no
+ * independent offline handler; this delegates to the audited harvest-only sync
+ * path and therefore rejects every unregistered operation before persistence.
+ */
+export async function processOfflineExportOperation(
+  envelope: {
+    tenantId: string;
+    envelopeId: string;
+    deviceId?: string;
+    operation: string;
+    payload: Record<string, unknown>;
+    clientOccurredAt: string;
+  },
+  actor: AgriActor,
+) {
+  return acceptSyncEnvelope(envelope, actor);
 }
 
 export async function runWhatIf(
@@ -678,30 +979,52 @@ export async function runWhatIf(
   actor?: AgriActor,
 ) {
   assertActorTenant(actor, input.tenantId);
-  if (input.farmId) {
-    const farm = await getFarm(input.farmId, input.tenantId);
-    if (!farm) throw new AgriDomainError("NOT_FOUND", "Farm not found");
-  }
   const area = input.areaHa ?? 0;
   const yld = input.yieldKgPerHa ?? 0;
   const rainfall = input.rainfallMm ?? 0;
+  if (![area, yld, rainfall].every((value) => Number.isFinite(value) && value >= 0)) {
+    throw new AgriDomainError("INVALID_STATE", "What-if inputs must be finite non-negative numbers");
+  }
   const outlookKg = area * yld * (rainfall > 0 ? Math.min(1.2, 0.7 + rainfall / 1000) : 1);
+  if (!Number.isFinite(outlookKg)) {
+    throw new AgriDomainError("INVALID_STATE", "What-if result exceeds the supported numeric range");
+  }
   const explanation =
     "SIMULATION only. Derived from caller-supplied area, yield-per-hectare and optional rainfall. Not a forecast, not financial truth, not a harvest.";
   const id = agriId();
   const outputs = { outlookKg, basis: "SIMULATION", journalsPosted: false };
-  await db.insert(s.whatIfRuns).values({
-    id,
-    tenantId: input.tenantId,
-    farmId: input.farmId,
-    title: input.title,
-    basis: "SIMULATION",
-    inputs: { areaHa: area, yieldKgPerHa: yld, rainfallMm: rainfall },
-    outputs,
-    explanation,
-    actorUserId: actor?.userId,
-  });
-  return { id, outputs, explanation, epistemicStatus: "SCENARIO" as const };
+  const write = async (tx: Tx) => {
+    if (input.farmId) {
+      const [farm] = await tx
+        .select({ id: s.farms.id })
+        .from(s.farms)
+        .where(and(eq(s.farms.id, input.farmId), eq(s.farms.tenantId, input.tenantId)))
+        .limit(1);
+      if (!farm) throw new AgriDomainError("NOT_FOUND", "Farm not found");
+    }
+    await tx.insert(s.whatIfRuns).values({
+      id,
+      tenantId: input.tenantId,
+      farmId: input.farmId,
+      title: input.title,
+      basis: "SIMULATION",
+      inputs: { areaHa: area, yieldKgPerHa: yld, rainfallMm: rainfall },
+      outputs,
+      explanation,
+      actorUserId: actor?.userId,
+    });
+    return { id, outputs, explanation, epistemicStatus: "SCENARIO" as const };
+  };
+  if (!actor) return db.transaction((rawTx) => write(rawTx as unknown as Tx));
+  return withAuditTransaction(
+    write,
+    (result) => auditBase(actor, "agriculture.whatif.run", "AGRICULTURE_WHATIF_RUN", result.id, {
+      basis: "SIMULATION",
+      inputs: { areaHa: area, yieldKgPerHa: yld, rainfallMm: rainfall },
+      outputs,
+      journalsPosted: false,
+    }),
+  );
 }
 
 export async function agricultureDashboard(tenantId: string) {

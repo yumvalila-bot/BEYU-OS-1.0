@@ -25,6 +25,9 @@ const reviewed = new Map([
   ['tests/security/ci-annotation.test.ts', new Set(['d205da8cdc536640b8b0f4513c3dad999c25bcba2b37b7fe0b68234cdfb53e00'])],
   ['tests/security/db-tooling-error-redaction.test.ts', new Set(['45ada692d8cae86e5c8a43361830493cf5f3fcf3507be2efe37d2161d0c74435'])],
   ['tests/security/runtime-role-supabase-boundary.test.ts', new Set(['5816bafc06a38a16500a269b3989b62032759917a84f759fe4a00052287cc4bf', 'a4682f0bf525c3f34398074915cfa05da73b1f98dcde44b7e5da4a1c0d9e069b'])],
+  // Exact non-secret environment-variable NAME. The source composes this value
+  // now, so this exception only preserves scanner compatibility for the line.
+  ['src/lib/noelia/colibri-config.ts', new Set(['a7bab1d6475a471c02026f3d3f17c913858addbbd1e7d23c115ee3fa56a24d76'])],
 ]);
 const assignment = /(?<![\w'\"])([A-Z][A-Z0-9_]*(?:PASSWORD|API_KEY|ACCESS_TOKEN|CLIENT_SECRET)|PASSWORD|API_KEY|ACCESS_TOKEN|CLIENT_SECRET)\s*=\s*(["'])([^"']{8,})/g;
 const shellReference = /^(?:\$\{[A-Za-z_][A-Za-z0-9_]*\}|\$[A-Za-z_][A-Za-z0-9_]*|\$\(\s*openssl\s+rand\s+-(?:hex|base64)\s+[1-9][0-9]*\s*\))$/;

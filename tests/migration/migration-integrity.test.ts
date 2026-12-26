@@ -140,6 +140,17 @@ describe("P2 — reconciliation against the canonical source", () => {
     expect(codes).not.toContain("JOURNAL_WITHOUT_SQL");
   });
 
+  it("the journal head timestamp advances beyond its predecessor for Drizzle migrators", () => {
+    const journal = readJournal(DRIZZLE);
+    const previous = journal.at(-2);
+    const head = journal.at(-1);
+    // 0108 is Enterprise Commerce, Distribution & Telecom (21 additive tables).
+    // The head is named so any future migration must move this line deliberately.
+    expect(head?.tag).toBe("0108_enterprise_commerce_distribution_telecom");
+    if (!previous || !head) throw new Error("Migration journal requires a predecessor and a head.");
+    expect(head.when).toBeGreaterThan(previous.when);
+  });
+
   it("no UNACKNOWLEDGED discrepancy exists — the gate would fail otherwise", () => {
     const blocking = blockingIssues(result);
     expect(blocking.map((b) => `${b.code}:${b.subject}`)).toEqual([]);

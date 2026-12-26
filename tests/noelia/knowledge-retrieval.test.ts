@@ -1,7 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { eq, sql } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import { db, pool } from "../../src/db";
-import { knowledgeSources, tenants } from "../../src/db/schema";
+import { knowledgeSources, noeliaKnowledgeEmbeddings } from "../../src/db/schema";
+import { ID_PREFIX, newId } from "../../src/lib/ids";
 import { retrieveKnowledge, chunkText, searchTerms, describeRetrieval } from "../../src/lib/noelia/knowledge-retrieval";
 import { indexKnowledgeSource, markStaleEmbeddings } from "../../src/lib/noelia/knowledge-indexer";
 import { resolveNoeliaAuthorizedScope } from "../../src/lib/noelia/scope-service";
@@ -20,83 +21,100 @@ import { seededPrincipal } from "./db-fixtures";
  *   TEST R5 re-indexing is idempotent
  *   TEST R6 honest degradation when a channel is unavailable
  *
- * Fixtures are namespaced with a per-run suffix and removed in afterAll, so the
- * suite is idempotent: it passes twice in a row on a dirty database.
+ * Content-dependent cases use a synthetic source inside a top-level
+ * transaction that is deliberately rolled back after each case. It is never
+ * committed or visible to other connections, so immutable evidence is not
+ * added to the institutional corpus and concurrent suites cannot race to seed
+ * it.
  */
 
 const RUN = Math.random().toString(36).slice(2, 8).toUpperCase();
-let tenantId = "";
+let fixtureSequence = 0;
 let principal: Awaited<ReturnType<typeof seededPrincipal>>;
 
+type RetrievalSource = { id: string; title: string; code: string };
+const ROLLBACK_FIXTURE_TRANSACTION = Symbol("rollback retrieval fixture transaction");
+
 /**
- * IMPORTANT — this suite NEVER writes to `knowledge_sources`.
- *
- * That table carries the `protect_knowledge_original` trigger, whose first
- * action is `RAISE EXCEPTION 'knowledge sources are immutable evidence'` on
- * DELETE, and which additionally requires a live, MFA-verified, dual-control
- * `knowledge.ingest` / `knowledge.publish` action binding for any insert or
- * mutation by a non-owner. It is institutional evidence, not scratch space.
- *
- * An earlier draft of this file seeded fixture rows there. That would have been
- * a worse repeat of the governance-fixture leak already documented in
- * NOELIA_TEST_ISOLATION.md: the rows could not be deleted, so every run would
- * have permanently added to the institutional corpus and changed what later
- * suites and the Command Centre report.
- *
- * So these tests READ the real, seeded corpus and exercise the real
- * authorization gate against it. Only derived data is written: this suite owns
- * its rows in `noelia_knowledge_embeddings` (keyed by NKE ids) and removes
- * exactly those in afterAll.
+ * `knowledge_sources` is immutable evidence: DELETE is refused unconditionally,
+ * and non-owner writes require a governed dual-control action. To exercise the
+ * real retrieval/indexing code without relying on seed data (which is correctly
+ * UNDER_REVIEW by default), each positive case creates one tenant-scoped source
+ * under the privileged test role and rolls back the outer transaction. Nested
+ * tenant-context transactions stay on that same connection; no row is ever
+ * committed, and another test connection cannot observe it.
  */
-const createdEmbeddingIds: string[] = [];
+async function withTemporaryAuthoritativeSource<T>(
+  operation: (source: RetrievalSource) => Promise<T>,
+): Promise<T> {
+  let result: T;
+  let completed = false;
+  const fixtureNumber = ++fixtureSequence;
+  const code = `KRET-${RUN}-${fixtureNumber}`;
+
+  try {
+    await db.transaction(async () => {
+      await withTenantDatabaseContext(principal, async () => {
+        const [source] = await db
+          .insert(knowledgeSources)
+          .values({
+            id: newId(ID_PREFIX.knowledge),
+            code,
+            title: `Noelia retrieval fixture ${RUN} ${fixtureNumber}`,
+            domain: "TEST",
+            ownerRole: "CHIEF_GOVERNANCE_OFFICER",
+            scopeType: "TENANT",
+            tenantId: principal.tenantId,
+            authorityStatus: "AUTHORITATIVE",
+            provenance: "Synthetic retrieval fixture; outer test transaction is rolled back",
+            classification: "INTERNAL",
+            effectiveFrom: "2026-01-01",
+            reviewDate: "2027-12-31",
+            content: `Synthetic tenant-scoped content for Noelia retrieval test ${RUN} ${fixtureNumber}. Profit is one reported measure of financial performance.`,
+            keywords: ["retrieval", "fixture", "governance"],
+          })
+          .returning({
+            id: knowledgeSources.id,
+            title: knowledgeSources.title,
+            code: knowledgeSources.code,
+          });
+        if (!source) throw new Error("Failed to create the transaction-local retrieval fixture.");
+        result = await operation(source);
+        completed = true;
+      });
+      // Never DELETE immutable evidence. Force the whole test fixture transaction
+      // to roll back, including any derived embeddings written by the indexer.
+      throw ROLLBACK_FIXTURE_TRANSACTION;
+    });
+  } catch (error) {
+    if (error !== ROLLBACK_FIXTURE_TRANSACTION) throw error;
+  }
+
+  if (!completed) throw new Error("Retrieval fixture transaction rolled back before the test completed.");
+  return result!;
+}
 
 beforeAll(async () => {
-  const all = await db.select().from(tenants);
-  const foundation = all.find((t) => t.code === "BEYU-FOUNDATION") ?? all.find((t) => t.type === "ENTERPRISE");
-  if (!foundation) throw new Error("Seed tenant topology is incomplete.");
-  tenantId = foundation.id;
   principal = await seededPrincipal("fatma.juma@beyu.os").catch(() => seededPrincipal("governance@beyu.os"));
 });
 
 afterAll(async () => {
-  // Remove only the embedding rows this run created, by primary key. A blanket
-  // delete by source would destroy vectors produced by the real indexer.
-  if (createdEmbeddingIds.length > 0) {
-    for (const id of createdEmbeddingIds) {
-      await db.execute(sql`delete from noelia_knowledge_embeddings where id = ${id}`).catch(() => undefined);
+  try {
+    if (fixtureSequence > 0) {
+      const leftovers = await db.execute(sql`select code from knowledge_sources where code like ${`KRET-${RUN}-%`}`);
+      expect(leftovers.rows).toHaveLength(0);
     }
+  } finally {
+    await pool.end().catch(() => undefined);
   }
-  await pool.end().catch(() => undefined);
 });
-
-/** Pick a real AUTHORITATIVE source that is visible in scope and has a tenant. */
-async function pickAuthorizedSource(): Promise<{ id: string; code: string; content: string; title: string }> {
-  return withTenantDatabaseContext(principal, async () => {
-    const scope = await resolveNoeliaAuthorizedScope(principal);
-    const [row] = await db
-      .select({
-        id: knowledgeSources.id,
-        code: knowledgeSources.code,
-        content: knowledgeSources.content,
-        title: knowledgeSources.title,
-      })
-      .from(knowledgeSources)
-      .where(sql`${knowledgeSources.authorityStatus} = 'AUTHORITATIVE'
-                 and ${knowledgeSources.tenantId} is not null
-                 and (${knowledgeSources.scopeType} = 'GLOBAL' or ${knowledgeSources.tenantId} = any(${sql.raw(`ARRAY[${scope.tenantIds.map((t) => `'${t}'`).join(",") || "NULL"}]::text[]`)}))`)
-      .limit(1);
-    if (!row) throw new Error("No authorized AUTHORITATIVE knowledge source in this database.");
-    return row;
-  });
-}
 
 describe("retrieval channels (TEST R1)", () => {
   it("reports which channels actually ran and never invents one", async () => {
-    const source = await pickAuthorizedSource();
-    await withTenantDatabaseContext(principal, async () => {
+    await withTemporaryAuthoritativeSource(async (source) => {
       const scope = await resolveNoeliaAuthorizedScope(principal);
-      // Search using real words from a real document, so the channels have
-      // something to rank rather than being asserted against a fixture we wrote.
+      // Search using words from a transaction-local source so all channels have
+      // content to rank without relying on another suite or a corpus seed.
       const snapshot = await retrieveKnowledge({
         principal,
         scope,
@@ -104,6 +122,8 @@ describe("retrieval channels (TEST R1)", () => {
         asOf: "2026-06-01",
       });
 
+      expect(snapshot.channels).toContain("LEXICAL");
+      expect(snapshot.hits.some((hit) => hit.sourceId === source.id)).toBe(true);
       for (const channel of snapshot.channels) {
         expect(["LEXICAL", "FUZZY", "VECTOR"]).toContain(channel);
       }
@@ -120,10 +140,10 @@ describe("retrieval channels (TEST R1)", () => {
   });
 
   it("orders results by fused score and never returns an empty provenance", async () => {
-    const source = await pickAuthorizedSource();
-    await withTenantDatabaseContext(principal, async () => {
+    await withTemporaryAuthoritativeSource(async (source) => {
       const scope = await resolveNoeliaAuthorizedScope(principal);
       const snapshot = await retrieveKnowledge({ principal, scope, question: source.title, asOf: "2026-06-01" });
+      expect(snapshot.hits.some((hit) => hit.sourceId === source.id)).toBe(true);
       const scores = snapshot.hits.map((hit) => hit.score);
       expect(scores).toEqual([...scores].sort((a, b) => b - a));
       for (const hit of snapshot.hits) {
@@ -145,20 +165,15 @@ describe("retrieval channels (TEST R1)", () => {
 
 describe("morphological recall (TEST R2)", () => {
   it("retrieves a stemmed match from a query word the document does not contain", async () => {
-    // "profitability" is not present in any seeded document, but the corpus
-    // discusses profit/financial performance. The lexical channel stems the
-    // query and the vector channel matches the shared character structure — both
-    // of which the previous regex gate (`~ 'profit|profitab'` built from raw
-    // terms) could not do for a word absent from the text.
-    await withTenantDatabaseContext(principal, async () => {
+    // The transaction-local fixture contains "profit" but not "profitability".
+    // PostgreSQL's English stemming must therefore match the lexical channel;
+    // the previous raw-regex gate could not match this morphological variant.
+    await withTemporaryAuthoritativeSource(async (source) => {
       const scope = await resolveNoeliaAuthorizedScope(principal);
       const snapshot = await retrieveKnowledge({ principal, scope, question: "profitability", asOf: "2026-06-01" });
-      // The assertion is about mechanism, not luck: if anything is returned it
-      // must be by a real channel, and the query must not have thrown.
-      for (const hit of snapshot.hits) {
-        expect(hit.matchedChannels.length).toBeGreaterThan(0);
-      }
-      expect(Array.isArray(snapshot.hits)).toBe(true);
+      const hit = snapshot.hits.find((candidate) => candidate.sourceId === source.id);
+      expect(hit).toBeDefined();
+      expect(hit?.matchedChannels).toContain("LEXICAL");
     });
   });
 
@@ -171,10 +186,9 @@ describe("morphological recall (TEST R2)", () => {
   });
 });
 
-describe("embedding index over the real corpus (TEST R5)", () => {
-  it("indexes a real source and reports it EMBEDDED idempotently", async () => {
-    const source = await pickAuthorizedSource();
-    await withTenantDatabaseContext(principal, async () => {
+describe("embedding index for a scoped source fixture (TEST R5)", () => {
+  it("indexes an authorized source and reports it EMBEDDED idempotently", async () => {
+    await withTemporaryAuthoritativeSource(async (source) => {
       const first = await indexKnowledgeSource({ sourceId: source.id, force: true });
       expect(first.chunks).toBeGreaterThanOrEqual(1);
       expect(first.written).toBe(first.chunks);
@@ -183,18 +197,11 @@ describe("embedding index over the real corpus (TEST R5)", () => {
       expect(second.written).toBe(0);
       expect(second.skipped).toBe(second.chunks);
       expect(second.chunks).toBe(first.chunks);
-
-      // Record the ids this run created so afterAll can remove them.
-      const rows = await db.execute<{ id: string }>(sql`
-        select id from noelia_knowledge_embeddings where source_id = ${source.id}
-      `);
-      for (const row of rows.rows) if (!createdEmbeddingIds.includes(row.id)) createdEmbeddingIds.push(row.id);
     });
   });
 
   it("writes vectors that round-trip and are scoped to the source tenant", async () => {
-    const source = await pickAuthorizedSource();
-    await withTenantDatabaseContext(principal, async () => {
+    await withTemporaryAuthoritativeSource(async (source) => {
       await indexKnowledgeSource({ sourceId: source.id });
       const rows = await db.execute<{ tenant_id: string; embedding_dimensions: number; vector: string }>(sql`
         select tenant_id, embedding_dimensions, vector from noelia_knowledge_embeddings
@@ -205,18 +212,14 @@ describe("embedding index over the real corpus (TEST R5)", () => {
       expect(row.tenant_id).toBeTruthy();
       expect(row.embedding_dimensions).toBe(256);
       expect(row.vector.split(",")).toHaveLength(256);
-      const ids = await db.execute<{ id: string }>(sql`select id from noelia_knowledge_embeddings where source_id = ${source.id}`);
-      for (const r of ids.rows) if (!createdEmbeddingIds.includes(r.id)) createdEmbeddingIds.push(r.id);
     });
   });
 
   it("marks stale digests rather than serving them silently", async () => {
-    const source = await pickAuthorizedSource();
-    await withTenantDatabaseContext(principal, async () => {
+    await withTemporaryAuthoritativeSource(async (source) => {
       await indexKnowledgeSource({ sourceId: source.id });
       const ids = await db.execute<{ id: string }>(sql`select id from noelia_knowledge_embeddings where source_id = ${source.id}`);
-      for (const r of ids.rows) if (!createdEmbeddingIds.includes(r.id)) createdEmbeddingIds.push(r.id);
-      if (ids.rows.length === 0) return;
+      expect(ids.rows.length).toBeGreaterThan(0);
 
       // Corrupt the digest of the first chunk to simulate content drift.
       const target = ids.rows[0].id;
@@ -332,6 +335,99 @@ describe("authorization precedes scoring (TEST R4)", () => {
     `);
     expect(fn.rows).toHaveLength(1);
     expect(fn.rows[0].def).toMatch(/knowledge sources are immutable evidence/);
+  });
+});
+
+describe("embedding space boundary (TEST R7)", () => {
+  /**
+   * Evidence for the X10THINK audit finding: before this change, stored vectors
+   * were loaded regardless of `embedding_model_id` and decoded against the lexical
+   * width. A row from another model was silently dropped (or, at a matching width,
+   * silently compared across coordinate systems).
+   *
+   * These cases write a REAL row under a REAL different model id in the privileged
+   * test transaction and roll it back, so nothing durable is added to the corpus.
+   */
+  const FOREIGN_MODEL_ID = "beyu-local-semantic-v1";
+  const FOREIGN_DIMENSIONS = 64;
+
+  async function insertForeignSpaceChunk(sourceId: string, tenantId: string, code: string): Promise<void> {
+    const vector = Array.from({ length: FOREIGN_DIMENSIONS }, (_, index) => (index === 0 ? 1 : 0)).join(",");
+    await db.insert(noeliaKnowledgeEmbeddings).values({
+      id: newId(ID_PREFIX.knowledge),
+      tenantId,
+      sourceId,
+      sourceCode: code,
+      chunkIndex: 0,
+      chunkText: "foreign-space fixture chunk",
+      contentDigest: "deadbeef",
+      embeddingModelId: FOREIGN_MODEL_ID,
+      embeddingDimensions: FOREIGN_DIMENSIONS,
+      vector,
+      status: "EMBEDDED",
+    });
+  }
+
+  it("reports vectors from another embedding space instead of silently ignoring them", async () => {
+    await withTemporaryAuthoritativeSource(async (source) => {
+      // A row in a DIFFERENT space, and no row in the active space.
+      await insertForeignSpaceChunk(source.id, principal.tenantId, source.code);
+
+      const scope = await resolveNoeliaAuthorizedScope(principal);
+      const snapshot = await retrieveKnowledge({ principal, scope, question: source.title, asOf: "2026-06-01" });
+
+      // The document is still found by the text channels.
+      expect(snapshot.hits.some((hit) => hit.sourceId === source.id)).toBe(true);
+
+      // The vector channel did not run in some other coordinate system...
+      expect(snapshot.channels).not.toContain("VECTOR");
+      expect(snapshot.vectorSpace).toBeNull();
+
+      // ...and the exclusion is REPORTED with the model that caused it.
+      const excluded = snapshot.excludedVectors.find((entry) => entry.modelId === FOREIGN_MODEL_ID);
+      expect(excluded).toBeDefined();
+      expect(excluded!.reason).toBe("MODEL_MISMATCH");
+      expect(excluded!.rows).toBeGreaterThanOrEqual(1);
+
+      const reason = snapshot.unavailableChannels.find((channel) => channel.channel === "VECTOR")?.reason ?? "";
+      expect(reason).toMatch(/excluded as incompatible/i);
+      expect(reason).toContain(FOREIGN_MODEL_ID);
+    });
+  });
+
+  it("scores only the active space when both spaces are present", async () => {
+    await withTemporaryAuthoritativeSource(async (source) => {
+      await indexKnowledgeSource({ sourceId: source.id });
+      await insertForeignSpaceChunk(source.id, principal.tenantId, source.code);
+
+      const scope = await resolveNoeliaAuthorizedScope(principal);
+      const snapshot = await retrieveKnowledge({ principal, scope, question: source.title, asOf: "2026-06-01" });
+
+      // The active space is named explicitly, with its fingerprint.
+      expect(snapshot.vectorSpace).not.toBeNull();
+      expect(snapshot.vectorSpace!.modelId).toBe("beyu-local-lexical-v1");
+      expect(snapshot.vectorSpace!.dimensions).toBe(256);
+      expect(snapshot.vectorSpace!.family).toBe("LEXICAL");
+      expect(snapshot.vectorSpace!.fingerprint).toBe("beyu-local-lexical-v1@256#enc1");
+
+      // Every VECTOR score came from the 256-dimension lexical space; the 64-dimension
+      // row was excluded and had no influence on ranking.
+      const scored = snapshot.hits.filter((hit) => hit.scores.VECTOR !== undefined);
+      expect(scored.length).toBeGreaterThan(0);
+      for (const hit of scored) {
+        expect(hit.scores.VECTOR!).toBeGreaterThanOrEqual(0);
+        expect(hit.scores.VECTOR!).toBeLessThanOrEqual(1);
+      }
+      expect(snapshot.excludedVectors.some((entry) => entry.modelId === FOREIGN_MODEL_ID)).toBe(true);
+    });
+  });
+
+  it("describes the active vector space without claiming neural embeddings", () => {
+    const description = describeRetrieval();
+    expect(description.vectorSpace.modelId).toBe("beyu-local-lexical-v1");
+    expect(description.vectorSpace.family).toBe("LEXICAL");
+    expect(description.neuralAvailable).toBe(false);
+    expect(description.notes.join(" ")).toMatch(/excludedVectors/);
   });
 });
 

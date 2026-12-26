@@ -211,6 +211,19 @@ export * from "./schema/workforce";
 export * from "./schema/automation";
 export * from "./schema/business-events";
 
+/*
+ * HCM PROFESSIONAL CREDENTIALS (additive, migration 0105 — X10THINK healthcare).
+ *
+ * The ONE register for regulated-professional registrations, licences,
+ * certificates and qualifications of BEYU professionals, sized for the
+ * healthcare workforce case first; assessed clinical competencies; verified
+ * continuing professional development. Extends the existing HCM bounded
+ * context (people.ts + workforce.ts) — never a parallel employee store.
+ * Verification honesty is database-enforced: an unverified credential can
+ * never present as verified.
+ */
+export * from "./schema/workforce-credentials";
+
 /**
  * PR #145 continuation — the two outstanding financial engines of the
  * X10THINK mandate: the Enterprise Cash Waterfall (liquidity, obligations,
@@ -225,3 +238,15 @@ export * from "./schema/investment-waterfall";
 export * from "./schema/trust-finance";
 export * from "./schema/trust-beneficiary";
 export * from "./schema/banking";
+
+/*
+ * ENTERPRISE COMMERCE, DISTRIBUTION AGENT NETWORK & TELECOM FULFILMENT ADAPTER
+ * (additive, migration 0108).
+ *
+ * Shared kernel capability — NOT a COMMERCE_OS and NOT a TELECOM_OS.
+ * Reuses canonical tenants, legal_entities, users, employees, parties,
+ * payment_transactions and business_events. CAP_POSTING remains LOCKED.
+ */
+export * from "./schema/commerce";
+export * from "./schema/distribution";
+export * from "./schema/telecom";

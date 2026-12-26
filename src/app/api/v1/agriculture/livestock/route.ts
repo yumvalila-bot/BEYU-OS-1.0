@@ -3,21 +3,10 @@
  * POST /api/v1/agriculture/livestock
  */
 import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
 import { guarded } from "@/lib/api";
 import { createHerd, listHerds } from "@/lib/agriculture";
 import { agriActor, agriErrorResponse, visibleAgricultureItems } from "@/lib/agriculture/http";
-
-const CreateHerdSchema = z.object({
-  farmId: z.string().min(1),
-  livestockTypeId: z.string().min(1).optional(),
-  species: z.string().optional(),
-  breed: z.string().optional(),
-  code: z.string().min(1).max(50),
-  name: z.string().min(1).max(200),
-  headCount: z.number().int().optional(),
-  location: z.string().optional(),
-});
+import { createHerdSchema } from "@/lib/agriculture/validation";
 
 export async function GET(request: NextRequest) {
   return guarded(
@@ -46,7 +35,7 @@ export async function POST(request: NextRequest) {
     },
     async (ctx) => {
       try {
-        const parsed = CreateHerdSchema.parse(await request.json());
+        const parsed = createHerdSchema.parse(await request.json());
         const result = await createHerd({ tenantId: ctx.principal.tenantId, ...parsed }, agriActor(ctx));
         return NextResponse.json(result, { status: 201 });
       } catch (err) {

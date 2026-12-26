@@ -2,7 +2,16 @@
 
 ## Status
 
-**PARTIAL BROWSER DEVICE ADAPTERS · NO SELF-HOSTED SERVICE OR VOICE GATEWAY.**
+**INTERACTION LAYER PRESENT IN SOURCE · SPEECH RUNTIMES AND DEVICE BEHAVIOR NOT VERIFIED.**
+
+The conversation layer includes `src/lib/noelia/voice/vad.ts` (energy VAD,
+noise-floor handling, hysteresis and segment timing),
+`src/lib/noelia/voice/session.ts` (turn taking, interruption, language policy,
+bounded retries and text fallback), and a feature-flagged voice console that
+routes through the governed multimodal endpoint and HIVE. These are source-level
+capabilities with repository tests; they do not prove production speech engines,
+real-device performance, or language quality. The provider-neutral interfaces
+below remain the contract for future adapters.
 
 A provider-neutral browser capability registry, user-consented Web Speech API
 input adapter, and browser `SpeechSynthesis` output adapter are implemented in

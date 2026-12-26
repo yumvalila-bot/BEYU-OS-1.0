@@ -12,6 +12,8 @@ import {
 } from "./model-provider";
 import { BeyuOllamaProvider } from "./ollama-provider";
 import { OLLAMA_CLOUD_PROVIDER_ID, resolveOllamaRuntimeConfig, type OllamaRuntimeConfig } from "./ollama-config";
+import { BeyuColibriProvider } from "./colibri-provider";
+import { resolveColibriRuntimeConfig, type ColibriRuntimeConfig } from "./colibri-config";
 import { evaluateZeroCost, resolveZeroCostPolicyConfig, validateHostedFreeCostEvidence, type ProviderCostDeclaration } from "./zero-cost-policy";
 import { CLOUD_PROVIDER_IDS, createCloudProviderAdapters } from "./cloud-provider-adapters";
 import type { NoeliaRouteRequest } from "./ai-platform";
@@ -60,7 +62,7 @@ export function defaultGovernedModelProviders(env: NodeJS.ProcessEnv = process.e
   // Cloud adapters are mounted only after two independent server-side opt-ins:
   // the global cloud kill switch and that provider's own enable flag. Missing
   // credentials/model configuration still yields an inert NOT_CONFIGURED adapter.
-  if (env.NOELIA_CLOUD_ENABLED === "1" || env.NOELIA_CLOUD_ENABLED === "true") {
+  if (globalCloudEnabled) {
     providers.push(...createCloudProviderAdapters(env).filter((provider) => {
       const enabledForProvider = provider.id === CLOUD_PROVIDER_IDS.GEMINI
         ? env.NOELIA_GEMINI_ENABLED
@@ -70,6 +72,8 @@ export function defaultGovernedModelProviders(env: NodeJS.ProcessEnv = process.e
       return enabledForProvider === "1" || enabledForProvider === "true";
     }));
   }
+  const colibriConfig = resolveColibriRuntimeConfig(env);
+  if (colibriConfig.enabled) providers.push(new BeyuColibriProvider(colibriConfig, { env }));
   return providers;
 }
 
@@ -87,17 +91,21 @@ export type GovernedGatewayOptions = {
   providers?: AIModelProvider[];
   /** Configuration for the mounted Ollama runtime (defaults to the environment). */
   ollamaConfig?: OllamaRuntimeConfig | null;
+  /** Configuration for the mounted Colibri runtime (defaults to the environment). */
+  colibriConfig?: ColibriRuntimeConfig | null;
 };
 
 export class BeyuNoeliaModelGateway {
   private readonly providers: Map<string, AIModelProvider>;
   private readonly ollamaConfig: OllamaRuntimeConfig | null;
+  private readonly colibriConfig: ColibriRuntimeConfig | null;
 
   constructor(options?: AIModelProvider[] | GovernedGatewayOptions) {
     // Backwards compatible: the original constructor took an optional provider array.
     const resolved: GovernedGatewayOptions = Array.isArray(options) ? { providers: options } : options ?? {};
     this.providers = new Map((resolved.providers ?? defaultGovernedModelProviders()).map((provider) => [provider.id, provider]));
     this.ollamaConfig = resolved.ollamaConfig ?? resolveOllamaRuntimeConfig();
+    this.colibriConfig = resolved.colibriConfig ?? resolveColibriRuntimeConfig();
   }
 
   private requireContext(): void {
@@ -434,7 +442,12 @@ export class BeyuNoeliaModelGateway {
 
     // Defence in depth: the classification ceiling is re-checked here, before
     // the adapter is invoked, so a misconfigured adapter can never widen it.
-    if (this.ollamaConfig && classificationRank(request.classification) > classificationRank(this.ollamaConfig.maxClassification)) {
+    const runtimeCeiling = provider instanceof BeyuColibriProvider
+      ? this.colibriConfig?.maxClassification
+      : provider instanceof BeyuOllamaProvider
+        ? this.ollamaConfig?.maxClassification
+        : undefined;
+    if (runtimeCeiling && classificationRank(request.classification) > classificationRank(runtimeCeiling)) {
       return {
         requestId: request.requestId,
         routingId: request.routingId,
@@ -445,9 +458,9 @@ export class BeyuNoeliaModelGateway {
         modelKind: provider.kind,
         status: "DENIED",
         output: null,
-        error: `GOVERNED_MODEL_CLASSIFICATION_LIMIT: ${request.classification} exceeds the configured runtime ceiling ${this.ollamaConfig.maxClassification}.`,
+        error: `GOVERNED_MODEL_CLASSIFICATION_LIMIT: ${request.classification} exceeds the configured runtime ceiling ${runtimeCeiling}.`,
         safety: { blocked: true, reasons: ["classification-limit"] },
-        metadata: { blockedBy: "MODEL_GATEWAY", ceiling: this.ollamaConfig.maxClassification },
+        metadata: { blockedBy: "MODEL_GATEWAY", ceiling: runtimeCeiling },
         executedAt: new Date().toISOString(),
       };
     }

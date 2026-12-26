@@ -1,12 +1,12 @@
 # Security Audit — Agriculture OS Food Export Capability (0039)
 
-Date: 2026-09-13
-Branch: arena/01a09b87-beyu-os-1-0
+Date: 2026-12-08
+Branch: arena/a3ae89ba-beyu-os-1-0
 Scope: Food Export extension inside existing Agriculture OS
 
 ## 1. Source-of-Truth Hierarchy Compliance
 - Repo state > schema/migrations > code/tests > security/authz > BEYU constitutional > Agriculture conventions > prompt > history — respected.
-- Zero destructive change: existing tables, RLS, APIs, UI preserved. Additive migration 0039 only.
+- Zero destructive change: existing tables, policies, APIs, and UI are preserved. Migration 0105 only forces RLS on the ten original Agriculture foundation tables; it does not change table shapes or policies.
 - Working-tree protection: no git reset --hard, clean -fd, checkout -- ., restore .
 
 ## 2. Zero-Repetition / Reuse Verification
@@ -30,11 +30,12 @@ Scope: Food Export extension inside existing Agriculture OS
 ## 3. Schema Safety
 - Searched semantic equivalents before creating export_orders etc. — confirmed no equivalent.
 - Migration 0039:
-  - All tables have tenant_id FK, RLS ENABLE + FORCE, policy USING/WITH CHECK tenant_id = ANY (beyu_tenant_ids())
-  - Verification DO block checks policy count for each table
-  - Grants to beyu_runtime for SELECT/INSERT/UPDATE/DELETE
-  - Check constraints: qty_allocated >0, has_lot_or_batch, has_parent, hold_type IN (...), status IN (ACTIVE,RELEASED)
-  - Unique indexes with WHERE to prevent duplicate allocation
+  - Export tables have tenant_id FKs, RLS ENABLE + FORCE, and canonical tenant USING/WITH CHECK policies
+  - Runtime grants, scoped references, allocation/hold checks, and duplicate-allocation indexes are preserved
+- Migration 0105:
+  - Forces RLS on the ten original Agriculture foundation tables
+  - Verifies RLS is both enabled and forced and that each table retains a canonical tenant policy
+  - Changes no table shape, policy definition, or grant
 - No Finance tables touched, no HCM tables touched.
 
 ## 4. Finance Boundary — CAP_POSTING LOCKED
@@ -100,46 +101,45 @@ Scope: Food Export extension inside existing Agriculture OS
 
 ## 11. Offline Reconciliation
 - Reuses agriculture_sync_envelopes table (existing offline queue)
-- acceptSyncEnvelope idempotent via envelopeId unique index
-- processOfflineExportOperation:
-  - Checks tenant mismatch
-  - Rejects stale >7 days with REJECTED_STALE and throws INVALID_STATE
-  - Idempotent replay via existing check
-  - Actor userId recorded
-- Sync API POST /api/v1/agriculture/sync already handles generic offline operations including export
+- The registered operation is `RECORD_HARVEST` only; unsupported export operations are rejected rather than stored as accepted work
+- `acceptSyncEnvelope` commits the envelope claim, harvest, yield row, audit entry, and `HARVEST_RECORDED` event atomically
+- Idempotent replay binds tenant/envelope ID, operation, device, actor, occurrence timestamp, and canonical payload; conflicting reuse returns `SYNC_CONFLICT`
+- Envelopes older than seven days are stored as `REJECTED_STALE` with an audit failure and rejected before harvest application; timestamps more than five minutes in the future are rejected; stale replay remains rejected
+- `processOfflineExportOperation` is a compatibility entry point that delegates to the harvest-only sync handler; it does not independently enqueue or accept export mutations
+- Sync API POST `/api/v1/agriculture/sync` accepts only the audited harvest handler
 
 ## 12. Event & Audit Contracts
-- All writes use withAuditTransaction with auditBase:
-  - tenantId, actorUserId, actorType HUMAN, action, objectType AGRICULTURE_EXPORT_*, outcome SUCCESS, authority agriculture:data.manage, traceId, ip, userAgent
-- Events via eventBase:
-  - type EXPORT_*, source beyu-os/agriculture/export, domain AGRICULTURE, operation, tenantId, subjectType, subjectId, actorType HUMAN/SERVICE, classification INTERNAL, payload with journalsPosted false, financeBoundary FINANCE_OS_ONLY, traceId, correlationId, authorityContext permissionCode
-- No journal posting, no hidden side effects
+- Authenticated API mutations use `withAuditTransaction` and `auditBase` so the domain write and audit append commit or roll back together:
+  - tenantId, actorUserId, actorType HUMAN, action, objectType AGRICULTURE_*, outcome, authority agriculture:data.manage, traceId, ip, userAgent
+- Export lifecycle events use the shared event publisher with tenant, subject, actor, classification, trace, and authority context; they do not post journals
+- Harvest sync commits the envelope claim, harvest, yield row, audit entry, and `HARVEST_RECORDED` event in one transaction
+- Actorless service entry points remain for trusted internal/legacy use and do not emit actor audit or domain events; guarded mutation routes always supply an authenticated actor
+- No Finance posting or hidden Finance side effects
 
 ## 13. State Machine — Fail-Closed
 - EXPORT_ORDER_STATUSES 14 states defined
 - ALLOWED_TRANSITIONS map explicit, no wildcard
-- transitionExportOrder:
-  - Validates target status in list
-  - Checks allowed transition from current
-  - LOT_ALLOCATED requires allocatedQty >= order qty
-  - QUALITY_REVIEW blocks if QUALITY_HOLD or LOT_HOLD active
-  - COMPLIANCE_REVIEW blocks if QUALITY_HOLD
-  - READY_FOR_SHIPMENT requires complianceReadiness ready && no active holds
-  - SHIPMENT_PREPARED blocks if active holds
-  - General: if current != ON_HOLD and target != ON_HOLD, active holds block transition
-  - Uses AgriDomainError with code INVALID_STATE, NOT_FOUND, SCOPE — mapped to 404/403/409 in APIs
+- `transitionExportOrder`:
+  - Validates the target status and explicit current-to-target transition
+  - `LOT_ALLOCATED` requires exact allocated quantity to cover the order
+  - Quality/compliance review and shipment readiness apply hold and compliance-readiness gates
+  - Active holds are resolved across the order and its linked export/base shipments and block normal progression
+  - Uses `AgriDomainError` with `INVALID_STATE`, `NOT_FOUND`, or `SCOPE`, mapped by the API
+- `transitionExportShipment`:
+  - Validates the shipment transition, locks the shipment/order/base-shipment rows, and uses conditional updates
+  - Active holds block progression; terminal export orders cannot advance linked shipments (only shipment cancellation remains available)
+  - Linked order state is advanced atomically with shipment state when the matching lifecycle step is reached
 - Over-allocation prevention:
-  - qtyReservedForLot calculates reserved qty excluding current order
-  - Checks available qty from inventory_lots qtyOnHand or trace_batches qty
-  - Checks blocked lot status REJECTED/BLOCKED/QUARANTINE
-  - Checks duplicate allocation via unique index and explicit query
-  - Checks order total not exceeded
+  - Uses exact NUMERIC(16,4) integer units, never JavaScript floating-point arithmetic
+  - Locks the export order and source inventory lot/trace batch before checking current allocations
+  - Checks source availability, blocked trace-batch states, duplicate allocations, and order total within one transaction
+  - Allocation release is allowed only in early order states and is audited transactionally
 - Hold creation:
   - holdType validated against HOLD_TYPES
   - reason must be >=5 chars explicit
-  - Parent required (exportOrderId/shipmentId/exportShipmentId)
-  - Tenant scope validated for referenced order
-  - Auto transitions order to ON_HOLD if not CLOSED/CANCELLED/REJECTED
+  - At least one export-order/shipment parent is required; every supplied parent is tenant-scoped and cross-checked for linkage
+  - Auto transitions a linked order to ON_HOLD if it is not terminal
+  - Holds attached to linked orders, export shipments, or base shipments block the related order/shipment lifecycle
 - Hold release:
   - Blocked for Noelia/HIVE principals
   - Only ACTIVE holds can be released
@@ -156,10 +156,10 @@ Scope: Food Export extension inside existing Agriculture OS
   - Uses requireAccess agriculture:data.read, withTenantDatabaseContext
 
 ## 15. Test Coverage
-- New file tests/agriculture/export.test.ts — 19 tests, all passing:
-  - Reuse verification, finance boundary, lifecycle states, holds explicit, Noelia/HIVE block, country-aware, no gov integration, no TLS bypass, no secrets, offline reuse, events never journals, traceability reuse, documents reuse, API guarded, Noelia tools registered governed read-only, migration RLS, UI imports, read-services includes export
-- Existing architecture invariants still pass (28 passed non-DB)
-- TypeScript passes
+- `tests/agriculture/export.test.ts` — 19 architecture/boundary checks
+- `tests/agriculture/export-hardening.test.ts` — 14 DB-backed checks for compliance read purity, tenant/parent scope, lifecycle, holds, quantity locks, and rollback
+- Agriculture suite plus migration-integrity validation: 125 tests passed, including all 15 HTTP tests; TypeScript typecheck passed
+- Coverage also includes harvest/livestock/sync validation, stale-envelope rejection, replay conflicts, and Agriculture foundation RLS
 
 ## 16. Continuous Reconciliation
 - exportDashboard counts total/draft/ready/holds/shipments — operational truth
@@ -168,16 +168,13 @@ Scope: Food Export extension inside existing Agriculture OS
 - Document links count vs applicable requirements — missing detection
 
 ## 17. Deployment
-- Migration 0039 additive, IF NOT EXISTS, safe for rerun
-- Grants to beyu_runtime
-- RLS verification DO block fails deployment if policy missing
-- No new env vars, no new external services
+- Migration 0039 adds the export capability; migration 0105 is an idempotent RLS hardening migration for existing Agriculture foundation tables
+- Runtime grants and tenant-policy verification remain in place; the 0105 DO block fails if ENABLE/FORCE RLS or a canonical tenant policy is missing
+- No new environment variables or external services are required
 
 ## 18. Residual Risks & Mitigations
-- Risk: Over-allocation race condition under concurrent allocations
-  - Mitigation: unique partial indexes + qty check in transaction; consider SERIALIZABLE or advisory lock in future
-- Risk: Stale offline operation >7 days rejected but not reconciled automatically
-  - Mitigation: REJECTED_STALE status visible, requires human re-submission
+- Inventory allocation concurrency is serialized on the export order and source lot/batch rows; retain the concurrent-allocation regression tests as this path evolves
+- Offline operations older than seven days and timestamps more than five minutes in the future are rejected; stale envelopes are retained as `REJECTED_STALE` and require human resubmission/reconciliation
 - Risk: Noelia tools could be used to infer sensitive buyer data
   - Mitigation: tools require agriculture:data.read, CONFIDENTIAL classification, RLS tenant isolation, clearance check via visibleClassifications
 - Risk: Export holds auto-transition to ON_HOLD but release does not auto-transition back

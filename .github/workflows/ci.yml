@@ -400,7 +400,7 @@ jobs:
         # approval, NOT a certification, and it authorizes nothing.
         run: npm run verify:scg
 
-      - name: Apply canonical root migrations 0000-0104
+      - name: Apply canonical root migrations 0000-0108
         # scripts/migrate.ts is the only migration runner. It records every
         # applied version plus a sha256 checksum in beyu_migrations and prints a
         # schema drift fingerprint before and after. drizzle-kit push is never
@@ -410,7 +410,7 @@ jobs:
           set -euo pipefail
           npm run migrate 2>&1 | tee /tmp/root-migrate.log
 
-      - name: Verify migrations 0000-0104 are all recorded
+      - name: Verify migrations 0000-0108 are all recorded
         shell: bash
         run: |
           set -euo pipefail
@@ -910,7 +910,7 @@ jobs:
             | awk -F'|' '{print "  "$1": rolsuper="$2" rolbypassrls="$3" rolcreatedb="$4}'
           echo "Health runtime role verified non-superuser."
 
-      - name: Apply Health migrations 001-049 against real PostgreSQL
+      - name: Apply Health migrations 001-053 against real PostgreSQL
         # Canonical runner: src/database/migration-runner.ts, which records each
         # migration in a beyu_migrations ledger and applies every pair
         # transactionally. No schema object is hand-created here.
@@ -960,7 +960,7 @@ jobs:
           applied=$(PGPASSWORD=postgres psql -Atqc "select count(*) from beyu_migrations")
           echo "migrations recorded in beyu_migrations: $applied"
 
-      - name: Verify Health migrations 001-049 are all recorded
+      - name: Verify Health migrations 001-053 are all recorded
         shell: bash
         run: |
           set -euo pipefail
@@ -1036,15 +1036,18 @@ jobs:
         # chain spec fires ten concurrent same-tenant writers through separate
         # pooled sessions to prove they cannot both derive the same prev_hash;
         # PGlite has one in-process session, so it exercises the chain
-        # invariants but not the race. Both specs still run in the PGlite step
-        # above, where every non-concurrency assertion is enforced.
+        # invariants but not the race. The shared test bed now honors these URLs
+        # instead of silently falling back to PGlite. Facility, clinical, HCM,
+        # optical and reporting specs exercise those paths on the same engine.
         shell: bash
         run: |
           set -euo pipefail
           node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand \
             rls-isolation isolation-boundaries identity.integration migration-consistency \
             beyu-bridge identity-federation auth-wiring auth-context.middleware \
-            audit-chain-integrity outbound-audit-integrity 2>&1 \
+            audit-chain-integrity outbound-audit-integrity facilities.service \
+            clinical.service clinical-safety.spec hcm.adapter \
+            optical-prescription.service reporting.governance 2>&1 \
             | tee /tmp/health-tests-realpg.log
           grep -qE 'Tests:.*[1-9][0-9]* passed' /tmp/health-tests-realpg.log \
             || { echo "::error::no Health real-PostgreSQL tests actually executed"; exit 1; }
@@ -1295,17 +1298,9 @@ jobs:
 
       # SEQUENCED LAST, DELIBERATELY — and it is a hard gate, not a soft one.
       #
-      # The Health backend currently carries pre-existing lint debt: 2522 errors,
-      # of which 2476 are prettier/prettier formatting and 46 are non-formatting
-      # (40 @typescript-eslint/no-unused-vars, 4 no-var-requires, 2 prefer-const)
-      # across 34 files. None is a security-rule violation. Clearing it means
-      # reformatting 34 application files, which is a separate, explicitly
-      # authorised change — not something to smuggle into a CI commit, and not
-      # something to silence with --fix, a warning downgrade or `|| true`.
-      #
       # It runs after the database gates so that one run still produces complete
-      # evidence about the real-PostgreSQL migration and security layers. The job
-      # FAILS on this step; it is not made to pass.
+      # evidence about the real-PostgreSQL migration and security layers. ESLint
+      # runs non-mutating; no warning downgrade or suppressed exit code is allowed.
       - name: Lint Health OS backend without mutating files
         shell: bash
         run: |
@@ -1394,6 +1389,13 @@ jobs:
 
       - name: Migration integrity — includes 0046 release governance
         run: npx tsx scripts/migration/integrity.ts
+
+      # A3 — NOELIA skill registry integrity. DB-free, no network, no credentials.
+      # Fails when the catalogue drifts from the code: a duplicate skill code, a
+      # capability nobody registers, an out-of-order lifecycle, a completion with
+      # no evidence, or an evidence pointer whose file no longer exists.
+      - name: NOELIA skill registry integrity gate
+        run: npm run verify:skills
 
       - name: P3/P4 release governance tests (DB-free)
         run: npx vitest run tests/release/ tests/architecture/p3-release-governance.test.ts tests/architecture/p4-release-control.test.ts --reporter=verbose

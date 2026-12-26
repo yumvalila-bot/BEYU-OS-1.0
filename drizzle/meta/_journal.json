@@ -736,6 +736,34 @@
       "when": 1796880720884,
       "tag": "0104_enterprise_legal_registry",
       "breakpoints": true
+    },
+    {
+      "idx": 105,
+      "version": "7",
+      "when": 1797338566254,
+      "tag": "0105_hcm_professional_credentials",
+      "breakpoints": true
+    },
+    {
+      "idx": 106,
+      "version": "7",
+      "when": 1797338780694,
+      "tag": "0106_health_digital_interoperability_standards",
+      "breakpoints": true
+    },
+    {
+      "idx": 107,
+      "version": "7",
+      "when": 1797338780695,
+      "tag": "0107_agriculture_foundation_force_rls",
+      "breakpoints": true
+    },
+    {
+      "idx": 108,
+      "version": "7",
+      "when": 1798055000000,
+      "tag": "0108_enterprise_commerce_distribution_telecom",
+      "breakpoints": true
     }
   ]
 }

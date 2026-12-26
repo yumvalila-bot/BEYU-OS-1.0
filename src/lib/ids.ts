@@ -86,6 +86,10 @@ export const ID_PREFIX = {
   employee: "EMP",
   employmentEvent: "EME",
   workforceRequest: "WRQ",
+  /** Professional credential register (healthcare & regulated professions, migration 0105). */
+  workforceCredential: "WCR",
+  workforceCompetency: "WCP",
+  workforceCpdRecord: "WCD",
   familyMember: "FAM",
   /** Canonical family entity (the `families` registry, migration 0073). */
   family: "FML",
@@ -361,6 +365,28 @@ export const ID_PREFIX = {
   simulation: "NSIM",
   goldenCase: "NGC",
   learningRecord: "NLR",
+  // Enterprise Commerce, Distribution & Telecom (migration 0108).
+  commerceBrand: "CBRD",
+  commerceSupplier: "CSUP",
+  commerceProduct: "CPRD",
+  commerceProductVersion: "CPRV",
+  telecomBundleSpec: "CTBS",
+  commerceCustomer: "CCUS",
+  commerceOrder: "CORD",
+  commerceOrderEvent: "COEV",
+  commerceSupportCase: "CSUPT",
+  commerceFinancialEvidence: "CFINE",
+  commerceAlert: "CALRT",
+  distributionTerritory: "DTER",
+  distributionAgent: "DAGT",
+  distributionCommissionPlan: "DCPL",
+  distributionCommission: "DCMN",
+  distributionFloatAccount: "DFLT",
+  distributionFloatRequest: "DFLR",
+  distributionSettlement: "DSTL",
+  telecomProvider: "TPRO",
+  telecomOperatorPolicy: "TPOL",
+  telecomFulfilmentRequest: "TFRQ",
 } as const;
 
 export type IdPrefix = (typeof ID_PREFIX)[keyof typeof ID_PREFIX];
