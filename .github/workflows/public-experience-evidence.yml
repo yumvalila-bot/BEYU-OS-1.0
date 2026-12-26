@@ -139,6 +139,13 @@ jobs:
         continue-on-error: true
         run: npx vitest run tests/security/public-surface-confidentiality.test.ts --reporter=verbose > tmp/x10-evidence/confidentiality-rendered.txt 2>&1
 
+      # A failing axe assertion can report "no hydration marker" without saying
+      # whether the bundle 404'd, threw, or was blocked by a response header.
+      # This step answers that in the same run, and is published with the rest.
+      - name: Diagnose client hydration
+        continue-on-error: true
+        run: node scripts/evidence/diagnose-hydration.mjs --base http://127.0.0.1:3100 > tmp/x10-evidence/hydration-diagnostics.txt 2>&1
+
       - name: Run the WCAG 2.2 AA browser gate
         continue-on-error: true
         run: npx playwright test tests/browser/homepage-accessibility.spec.ts > tmp/x10-evidence/axe-and-layout.txt 2>&1
@@ -158,6 +165,7 @@ jobs:
           cp tmp/x10-evidence/capture.json "$EVIDENCE/capture.json" || true
           cp tmp/x10-evidence/confidentiality-rendered.txt "$EVIDENCE/confidentiality-rendered.txt" || true
           cp tmp/x10-evidence/axe-and-layout.txt "$EVIDENCE/axe-and-layout.txt" || true
+          cp tmp/x10-evidence/hydration-diagnostics.txt "$EVIDENCE/hydration-diagnostics.txt" || true
           # Report file sizes, so an unexpectedly large commit is visible in the log.
           du -sh "$EVIDENCE" || true
           if ! git diff --quiet -- "$EVIDENCE" || [ -n "$(git ls-files --others --exclude-standard "$EVIDENCE")" ]; then
