@@ -8,6 +8,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { and, eq, sql } from "drizzle-orm";
 import { db, pool } from "@/db";
+import { adminPool } from "@/db/admin";
 import {
   commerceAlerts,
   commerceBrands,
@@ -116,6 +117,9 @@ describe("Enterprise Commerce — DB invariants, RLS, SoD & SIMULATED E2E Accept
   let principalMakerA: Principal;
   let principalCheckerA: Principal;
   let principalMakerB: Principal;
+  let partyMakerA: string;
+  let partyCheckerA: string;
+  let partyMakerB: string;
 
   beforeAll(async () => {
     tenantA = newId(ID_PREFIX.tenant);
@@ -157,9 +161,9 @@ describe("Enterprise Commerce — DB invariants, RLS, SoD & SIMULATED E2E Accept
         effectiveFrom: "2026-01-01",
       },
     ]);
-    const partyMakerA = newId(ID_PREFIX.party);
-    const partyCheckerA = newId(ID_PREFIX.party);
-    const partyMakerB = newId(ID_PREFIX.party);
+    partyMakerA = newId(ID_PREFIX.party);
+    partyCheckerA = newId(ID_PREFIX.party);
+    partyMakerB = newId(ID_PREFIX.party);
     await db.insert(parties).values([
       { id: partyMakerA, type: "PERSON", displayName: "Maker A" },
       { id: partyCheckerA, type: "PERSON", displayName: "Checker A" },
@@ -177,6 +181,99 @@ describe("Enterprise Commerce — DB invariants, RLS, SoD & SIMULATED E2E Accept
   });
 
   afterAll(async () => {
+    // FIXTURE HYGIENE — this suite must hand the database back exactly as it
+    // found it.
+    //
+    // It creates two tenants, two legal entities, three parties and three users,
+    // then lets the commerce/distribution/telecom services write brands,
+    // products, orders, evidence, alerts and settlements for those tenants.
+    // Leaving that behind is not cosmetic: `tests/finance/finance-os-domains`
+    // asserts exact substrate counts (9 legal entities, 7 tenants, 9 reported
+    // owners) and CI failed there with 11 / 9 / 11 purely because this suite ran
+    // first in the same database. An earlier version of this teardown only
+    // closed the pool, so the leak was invisible until it broke another suite.
+    //
+    // Deletion order is foreign-key order (children first), derived from
+    // pg_constraint rather than guessed:
+    //   distribution_run_approvals -> distribution_settlements
+    //   commerce_order_events / commerce_support_cases / commerce_financial_evidence
+    //     / distribution_commissions / telecom_fulfilment_requests -> commerce_orders
+    //   commerce_product_versions / commerce_telecom_bundle_specs
+    //     / distribution_commission_plans -> commerce_products -> commerce_suppliers
+    //   distribution_float_requests -> distribution_float_accounts
+    //   commerce_orders -> commerce_brands, commerce_customers
+    //   distribution_agents -> distribution_territories
+    //   telecom_fulfilment_requests -> telecom_providers
+    // Everything is scoped to the two generated tenant ids, so no other suite's
+    // rows can be touched even if it shares a database.
+    const scopedTenants = [tenantA, tenantB];
+    const scopedEntities = [entityA, entityB];
+    // `distribution_run_approvals` carries no tenant_id of its own; it is scoped
+    // through the settlement run it approves. It is therefore deleted before
+    // `distribution_settlements`.
+    const cleanup: ReadonlyArray<{ table: string; where: string }> = [
+      { table: "distribution_run_approvals", where: "run_id in (select id from distribution_settlements where tenant_id = any($1::text[]))" },
+      { table: "commerce_order_events", where: "tenant_id = any($1::text[])" },
+      { table: "commerce_support_cases", where: "tenant_id = any($1::text[])" },
+      { table: "commerce_financial_evidence", where: "tenant_id = any($1::text[])" },
+      { table: "distribution_commissions", where: "tenant_id = any($1::text[])" },
+      { table: "telecom_fulfilment_requests", where: "tenant_id = any($1::text[])" },
+      { table: "commerce_orders", where: "tenant_id = any($1::text[])" },
+      { table: "commerce_product_versions", where: "tenant_id = any($1::text[])" },
+      { table: "commerce_telecom_bundle_specs", where: "tenant_id = any($1::text[])" },
+      { table: "distribution_commission_plans", where: "tenant_id = any($1::text[])" },
+      { table: "distribution_float_requests", where: "tenant_id = any($1::text[])" },
+      { table: "distribution_float_accounts", where: "tenant_id = any($1::text[])" },
+      { table: "distribution_settlements", where: "tenant_id = any($1::text[])" },
+      { table: "commerce_alerts", where: "tenant_id = any($1::text[])" },
+      { table: "commerce_products", where: "tenant_id = any($1::text[])" },
+      { table: "commerce_brands", where: "tenant_id = any($1::text[])" },
+      { table: "commerce_customers", where: "tenant_id = any($1::text[])" },
+      { table: "commerce_suppliers", where: "tenant_id = any($1::text[])" },
+      { table: "distribution_agents", where: "tenant_id = any($1::text[])" },
+      { table: "distribution_territories", where: "tenant_id = any($1::text[])" },
+      { table: "telecom_operator_policies", where: "tenant_id = any($1::text[])" },
+      { table: "telecom_providers", where: "tenant_id = any($1::text[])" },
+    ];
+
+    // The commerce history tables are append-only: a `commerce_order_events`
+    // DELETE is refused by its own trigger, which is correct and must stay
+    // correct. This teardown therefore runs on the ADMIN handle and, exactly
+    // like `src/lib/payments/fixture-reset.ts`, sets `session_replication_role =
+    // replica` for the duration of the transaction so the simulated rows this
+    // suite created can be removed. It is scoped to two generated tenant ids and
+    // is followed by the post-condition assertion below.
+    const client = await adminPool.connect();
+    try {
+      await client.query("begin");
+      await client.query("set local session_replication_role = replica");
+      for (const step of cleanup) {
+        await client.query(`delete from ${step.table} where ${step.where}`, [scopedTenants]);
+      }
+      await client.query("delete from users where id = any($1::text[])", [[makerA, checkerA, makerB]]);
+      await client.query("delete from parties where id = any($1::text[])", [[partyMakerA, partyCheckerA, partyMakerB]]);
+      await client.query("delete from legal_entities where id = any($1::text[])", [scopedEntities]);
+      await client.query("delete from tenants where id = any($1::text[])", [scopedTenants]);
+      await client.query("commit");
+    } catch (error) {
+      await client.query("rollback").catch(() => undefined);
+      client.release();
+      await pool.end().catch(() => undefined);
+      throw error;
+    }
+    client.release();
+
+    // Prove the substrate came back rather than assuming it did. A future leak
+    // fails here, in the suite that caused it, instead of in the finance suite.
+    const leftover = await adminPool.query(
+      `select (select count(*)::int from tenants where id = any($1::text[]))
+            + (select count(*)::int from legal_entities where id = any($2::text[]))
+            + (select count(*)::int from commerce_orders where tenant_id = any($1::text[]))
+            + (select count(*)::int from distribution_agents where tenant_id = any($1::text[])) as n`,
+      [scopedTenants, scopedEntities],
+    );
+    expect(Number(leftover.rows[0]?.n ?? -1), "commerce fixture teardown left rows behind").toBe(0);
+
     await pool.end().catch(() => undefined);
   });
 
