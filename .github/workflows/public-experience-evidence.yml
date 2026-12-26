@@ -20,11 +20,24 @@
 #   canonical host names are mapped to 127.0.0.1 with Chromium host-resolver
 #   rules — the run never touches a real domain.
 #
-# WHY `next dev` AND NOT `next build`
-#   The public pages are force-dynamic and several of them read PostgreSQL at
-#   request time. A production build would need DATABASE_URL; a development
-#   server serves the anonymous public surfaces without one, which is exactly
-#   what is being evidenced.
+# WHY A PRODUCTION BUILD AND NOT `next dev`
+#   This job originally served the site with `next dev`. The hydration diagnostic
+#   then answered a question the first evidence set could not: every client chunk
+#   returned 200, no page error was raised, and React bootstrapped — yet no client
+#   effect ever ran, because Turbopack's development HMR websocket cannot complete
+#   a handshake through the Chromium host mapping, and development hydration waits
+#   on it. Captures taken that way show server-rendered HTML plus CSS, never the
+#   hydrated page, which is not the artefact that ships.
+#
+#   `next build` succeeds without DATABASE_URL — every public route is
+#   force-dynamic and the database client is resolved lazily on first use — so
+#   the evidence is now captured from `next start`: real CSP headers, no HMR
+#   dependency, real hydration.
+#
+#   The BEFORE set is still captured from a development server at the branch
+#   point: the superseded design is only compared as imagery (`--geometry off`),
+#   and archiving + building the baseline twice would double the job time for no
+#   evidential gain.
 
 name: BEYU X10THINK — public experience evidence
 
@@ -57,6 +70,8 @@ concurrency:
 env:
   CI: true
   NEXT_TELEMETRY_DISABLED: "1"
+  # `next build` runs a full TypeScript check; the default heap is not enough.
+  NODE_OPTIONS: --max-old-space-size=4096
   BEYU_CANONICAL_DOMAIN: beyu.co.tz
   BEYU_TEST_CANONICAL_DOMAIN: beyu.co.tz
   BEYU_TEST_BASE_URL: http://127.0.0.1:3100
@@ -86,18 +101,24 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
+      - name: Build the public site
+        run: |
+          set -o pipefail
+          npx next build > tmp-next-build.log 2>&1 || { tail -80 tmp-next-build.log; exit 1; }
+          tail -4 tmp-next-build.log
+
       - name: Start the public site
         run: |
-          npx next dev -p 3100 -H 127.0.0.1 > tmp-next-dev.log 2>&1 &
+          npx next start -p 3100 -H 127.0.0.1 > tmp-next-dev.log 2>&1 &
           echo $! > tmp-next-dev.pid
-          for attempt in $(seq 1 90); do
+          for attempt in $(seq 1 60); do
             if curl -sf -H "Host: www.beyu.co.tz" http://127.0.0.1:3100/ > /dev/null; then
               echo "ready after ${attempt}s"
               exit 0
             fi
             sleep 2
           done
-          echo "::error::the development server never became ready"
+          echo "::error::the production server never became ready"
           tail -50 tmp-next-dev.log
           exit 1
 
