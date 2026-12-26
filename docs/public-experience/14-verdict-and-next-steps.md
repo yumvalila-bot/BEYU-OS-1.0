@@ -105,8 +105,13 @@ public-facing and they are not signed off here. Detail:
 3. **Owner reads the copy** and signs or amends `13-human-approval-register.md`
    sections B–D.
 4. **Decide A-01**: publish, retire DNS, or leave the three withdrawn hosts gated.
-5. **Decide A-03**: keep or retire the "… OS" product naming on public hosts.
-6. Merge. Then, separately and with explicit approval, deploy.
+5. ~~Decide A-03: keep or retire the "… OS" product naming on public hosts.~~ **Taken
+   and enforced** (Decision 2): public names are BEYU and BEYU Health/Finance/
+   Agriculture/Ujenzi. What is left is copy, not policy — C-17 … C-20.
+6. **Decide the sign-in** (§"The one surface this verdict excludes"): ship it as it
+   is, or hold it for the redesign and the copy in C-17 … C-20. The naming violation
+   is already closed; the framing is the owner's call.
+7. Merge. Then, separately and with explicit approval, deploy.
 
 ## Reproducing the review
 
