@@ -5381,6 +5381,22 @@ a.beyu-dest-directory-card:hover {
   overflow-x: clip;
 }
 
+/* -------------------------------------------------------------------------- */
+/* X10 · one brand lockup on every public surface                             */
+/* -------------------------------------------------------------------------- */
+/*
+ * The wordmark and the motto are a stacked lockup, not a sentence. On the
+ * information pages `.beyu-brand-text` was inline, so the two spans ran together
+ * as "BEYUBRIDGING CARE. BUILDING TRUST." — visible in the 1440px /sectors
+ * capture. The home shell stacked them only because the row happened to wrap.
+ */
+.beyu-home-shell .beyu-brand-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+}
+
 /* ========================================================================== */
 /* X10 · narrow-viewport hardening                                            */
 /* ========================================================================== */

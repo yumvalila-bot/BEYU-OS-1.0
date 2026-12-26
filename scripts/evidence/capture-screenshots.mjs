@@ -171,6 +171,10 @@ for (const surface of SURFACES) {
           let clippedEdge = 0;
           const clipped = [];
           for (const element of document.body.querySelectorAll("*")) {
+            // An svg's interior legitimately paints outside its own viewBox: the
+            // hero globe draws orbit rings past the sphere. The svg element is
+            // the box that must fit the viewport; its children are not.
+            if (element instanceof SVGElement && element.tagName.toLowerCase() !== "svg") continue;
             const box = element.getBoundingClientRect();
             if (box.width === 0 || box.height === 0) continue;
             if (box.right <= viewportWidth + 1) continue;
@@ -192,7 +196,12 @@ for (const surface of SURFACES) {
             if (reachable) continue;
             clippedEdge = Math.max(clippedEdge, box.right - viewportWidth);
             if (clipped.length < 5) {
-              clipped.push(`${element.tagName.toLowerCase()}.${(element.className || "").toString().split(" ").filter(Boolean).slice(0, 2).join(".")}`);
+              const className =
+                typeof element.className === "string" ? element.className : (element.getAttribute("class") ?? "");
+              const label = `${element.tagName.toLowerCase()}${
+                className.split(" ").filter(Boolean).slice(0, 2).map((token) => `.${token}`).join("")
+              }`;
+              clipped.push(label);
             }
           }
 
