@@ -194,6 +194,13 @@ for (const surface of SURFACES) {
               scroller = scroller.parentElement;
             }
             if (reachable) continue;
+            // A decorative layer that bleeds past the edge on purpose — the
+            // sign-in backdrop glow, the globe's orbit rings — is not clipped
+            // content. Anything assistive technology is told to ignore, and that
+            // carries no text of its own, is decoration by definition.
+            const hiddenLayer = element.closest('[aria-hidden="true"]');
+            const ownText = (element.textContent ?? "").trim();
+            if (hiddenLayer && ownText.length === 0) continue;
             clippedEdge = Math.max(clippedEdge, box.right - viewportWidth);
             if (clipped.length < 5) {
               const className =
