@@ -7,8 +7,8 @@ SVG render.
 
 | Field | Value |
 | --- | --- |
-| Commit captured | `836e5b6e19b30f191f9c81482918eae7050a2943` |
-| Captured at (UTC) | 2026-12-26T12:24:28Z |
+| Commit captured | `521985f7a6789a4316e30a1e0687c9f12a6cdab9` |
+| Captured at (UTC) | 2026-12-26T12:39:50Z |
 | Application | `next build` + `next start` on loopback, canonical hosts mapped to `127.0.0.1:3100` |
 | Browser | Chromium (Playwright), headless, `reducedMotion: reduce` |
 | Colour scheme | light (the public surfaces are single-palette by design) |
@@ -30,15 +30,15 @@ SVG render.
 
 | File | Route | Host | Viewport | Mode | HTTP | Size |
 | --- | --- | --- | --- | --- | --- | --- |
-| [`homepage-1920x1080.jpg`](homepage/homepage-1920x1080.jpg) | `/` | `www.beyu.co.tz` | 1920x1080 | viewport | 200 | 135 KB |
-| [`homepage-1440x900.jpg`](homepage/homepage-1440x900.jpg) | `/` | `www.beyu.co.tz` | 1440x900 | viewport | 200 | 112 KB |
-| [`homepage-1366x900.jpg`](homepage/homepage-1366x900.jpg) | `/` | `www.beyu.co.tz` | 1366x900 | viewport | 200 | 114 KB |
-| [`homepage-390x844.jpg`](homepage/homepage-390x844.jpg) | `/` | `www.beyu.co.tz` | 390x844 | viewport | 200 | 56 KB |
-| [`homepage-360x800.jpg`](homepage/homepage-360x800.jpg) | `/` | `www.beyu.co.tz` | 360x800 | viewport | 200 | 51 KB |
-| [`homepage-full-1440.jpg`](homepage/homepage-full-1440.jpg) | `/` | `www.beyu.co.tz` | 1440x900 | full | 200 | 558 KB |
-| [`hero-composition-1440x900.jpg`](globe/hero-composition-1440x900.jpg) | `/` | `www.beyu.co.tz` | 1440x900 | clip | 200 | 98 KB |
-| [`globe-africa-madagascar-1440.jpg`](globe/globe-africa-madagascar-1440.jpg) | `/` | `www.beyu.co.tz` | 1440x900 | clip | 200 | 108 KB |
-| [`globe-africa-madagascar-390.jpg`](globe/globe-africa-madagascar-390.jpg) | `/` | `www.beyu.co.tz` | 390x844 | clip | 200 | 61 KB |
+| [`homepage-1920x1080.jpg`](homepage/homepage-1920x1080.jpg) | `/` | `www.beyu.co.tz` | 1920x1080 | viewport | 200 | 133 KB |
+| [`homepage-1440x900.jpg`](homepage/homepage-1440x900.jpg) | `/` | `www.beyu.co.tz` | 1440x900 | viewport | 200 | 110 KB |
+| [`homepage-1366x900.jpg`](homepage/homepage-1366x900.jpg) | `/` | `www.beyu.co.tz` | 1366x900 | viewport | 200 | 111 KB |
+| [`homepage-390x844.jpg`](homepage/homepage-390x844.jpg) | `/` | `www.beyu.co.tz` | 390x844 | viewport | 200 | 55 KB |
+| [`homepage-360x800.jpg`](homepage/homepage-360x800.jpg) | `/` | `www.beyu.co.tz` | 360x800 | viewport | 200 | 50 KB |
+| [`homepage-full-1440.jpg`](homepage/homepage-full-1440.jpg) | `/` | `www.beyu.co.tz` | 1440x900 | full | 200 | 556 KB |
+| [`hero-composition-1440x900.jpg`](globe/hero-composition-1440x900.jpg) | `/` | `www.beyu.co.tz` | 1440x900 | clip | 200 | 96 KB |
+| [`globe-africa-madagascar-1440.jpg`](globe/globe-africa-madagascar-1440.jpg) | `/` | `www.beyu.co.tz` | 1440x900 | clip | 200 | 103 KB |
+| [`globe-africa-madagascar-390.jpg`](globe/globe-africa-madagascar-390.jpg) | `/` | `www.beyu.co.tz` | 390x844 | clip | 200 | 59 KB |
 | [`hero-typography-and-cta-1440.jpg`](globe/hero-typography-and-cta-1440.jpg) | `/` | `www.beyu.co.tz` | 1440x900 | clip | 200 | 119 KB |
 | [`health-homepage-1440x900.jpg`](health/health-homepage-1440x900.jpg) | `/` | `health.beyu.co.tz` | 1440x900 | viewport | 200 | 123 KB |
 | [`health-homepage-390x844.jpg`](health/health-homepage-390x844.jpg) | `/` | `health.beyu.co.tz` | 390x844 | viewport | 200 | 61 KB |
@@ -48,8 +48,8 @@ SVG render.
 | [`agriculture-homepage-390x844.jpg`](agriculture/agriculture-homepage-390x844.jpg) | `/` | `agriculture.beyu.co.tz` | 390x844 | viewport | 200 | 59 KB |
 | [`ujenzi-homepage-1440x900.jpg`](ujenzi/ujenzi-homepage-1440x900.jpg) | `/` | `ujenzi.beyu.co.tz` | 1440x900 | viewport | 200 | 113 KB |
 | [`ujenzi-homepage-390x844.jpg`](ujenzi/ujenzi-homepage-390x844.jpg) | `/` | `ujenzi.beyu.co.tz` | 390x844 | viewport | 200 | 54 KB |
-| [`desktop-navigation-sectors-open.jpg`](navigation/desktop-navigation-sectors-open.jpg) | `/` | `www.beyu.co.tz` | 1440x900 | viewport | 200 | 113 KB |
-| [`desktop-navigation-about-open.jpg`](navigation/desktop-navigation-about-open.jpg) | `/` | `www.beyu.co.tz` | 1440x900 | viewport | 200 | 113 KB |
+| [`desktop-navigation-sectors-open.jpg`](navigation/desktop-navigation-sectors-open.jpg) | `/` | `www.beyu.co.tz` | 1440x900 | viewport | 200 | 110 KB |
+| [`desktop-navigation-about-open.jpg`](navigation/desktop-navigation-about-open.jpg) | `/` | `www.beyu.co.tz` | 1440x900 | viewport | 200 | 110 KB |
 | [`sector-cards-1440.jpg`](navigation/sector-cards-1440.jpg) | `/` | `www.beyu.co.tz` | 1440x900 | clip | 200 | 156 KB |
 | [`footer-1440.jpg`](navigation/footer-1440.jpg) | `/` | `www.beyu.co.tz` | 1440x900 | clip | 200 | 59 KB |
 | [`sectors-directory-1440x900.jpg`](navigation/sectors-directory-1440x900.jpg) | `/sectors` | `www.beyu.co.tz` | 1440x900 | viewport | 200 | 138 KB |
@@ -61,8 +61,8 @@ SVG render.
 | [`mobile-sector-cards-390.jpg`](mobile/mobile-sector-cards-390.jpg) | `/` | `www.beyu.co.tz` | 390x844 | clip | 200 | 148 KB |
 | [`withheld-route-governance-404.jpg`](confidentiality/withheld-route-governance-404.jpg) | `/governance` | `www.beyu.co.tz` | 1440x900 | viewport | 404 | 19 KB |
 | [`withheld-route-foundation-404.jpg`](confidentiality/withheld-route-foundation-404.jpg) | `/foundation` | `www.beyu.co.tz` | 1440x900 | viewport | 404 | 19 KB |
-| [`withdrawn-host-foundation-signin-1440.jpg`](confidentiality/withdrawn-host-foundation-signin-1440.jpg) | `/` | `foundation.beyu.co.tz` | 1440x900 | viewport | 200 | 89 KB |
-| [`institutional-sign-in-1440x900.jpg`](confidentiality/institutional-sign-in-1440x900.jpg) | `/sign-in` | `www.beyu.co.tz` | 1440x900 | viewport | 200 | 89 KB |
+| [`withdrawn-host-foundation-signin-1440.jpg`](confidentiality/withdrawn-host-foundation-signin-1440.jpg) | `/` | `foundation.beyu.co.tz` | 1440x900 | viewport | 200 | 88 KB |
+| [`institutional-sign-in-1440x900.jpg`](confidentiality/institutional-sign-in-1440x900.jpg) | `/sign-in` | `www.beyu.co.tz` | 1440x900 | viewport | 200 | 88 KB |
 | [`institutional-sign-in-390x844.jpg`](confidentiality/institutional-sign-in-390x844.jpg) | `/sign-in` | `www.beyu.co.tz` | 390x844 | viewport | 200 | 44 KB |
 
 ## Integrity
