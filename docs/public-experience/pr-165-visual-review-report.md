@@ -65,8 +65,13 @@ trace of it was a faint halo bleeding out from behind the plate edge.
 
 Fixed by setting the plate to 28 % (`src/app/globals.css`, with the geometry
 recorded in the rule's comment). The marker's dot and ring now clear the plate
-edge. The mathematics is in the comment, so the next person to change the plate
-size can check the constraint instead of rediscovering it from a screenshot.
+edge — **verified in the regenerated capture**
+(`evidence/pr-165-final/globe/globe-africa-madagascar-1440.jpg`), where the gold
+ring and white dot sit on the Tanzanian coast beside the plate instead of under it.
+The composition also reads better: more of the continent is visible, Madagascar
+keeps its distance from the plate, and the mark no longer covers the subject it is
+claiming. The mathematics is in the CSS comment, so the next person to change the
+plate size can check the constraint instead of rediscovering it from a screenshot.
 
 **Residual risk.** At 320 px the plate is ≈ 83 px; the mark's internal ring detail
 is at the edge of legibility. Acceptable, worth one look on a real phone.
@@ -168,7 +173,7 @@ Insights · Cloud Native · Connected Ecosystem", and a heading that read
 
 | # | Defect | Severity | Status |
 | --- | --- | --- | --- |
-| V-06 | Publishes the internal product name "BEYU OS" in the `<h1>`, and again in the form's accessible name ("Sign in to BEYU OS") | **high** — violates the owner's naming decision on an anonymous surface | **FIXED** — `publicDestinationName()` added; the sign-in now heads "Authorised access to BEYU" and "… to BEYU Health" on the sector hosts; the shared form defaults to "BEYU"; locked by `tests/security/public-sign-in-naming.test.ts` |
+| V-06 | Publishes the internal product name "BEYU OS" three times: the `<h1>`, the form's accessible name, and the card subtitle "Sign in to Health OS — governed by BEYU OS" | **high** — violates the owner's naming decision on an anonymous surface | **FIXED** — `publicDestinationName()` (leaf module, so the catalogue and the register share one definition); the sign-in heads "Authorised access to BEYU" / "… to BEYU Health", the form says "Sign in to BEYU Health", and the subtitle is "Sign in to BEYU Health"; locked by `tests/security/public-sign-in-naming.test.ts` and by the capture, which now scans the apex **and** a sector host |
 | V-07 | Health-specific framing on an institution-wide door: "Transforming Healthcare for Generations", "a future of better health", and pillar copy that describes a hospital, not four sectors | **medium** — misstates what the institution does to anyone arriving at the sign-in | **OPEN** — needs new copy (register §B, C-16 … C-19) and a variant of `LoginHero` that takes the destination's own copy |
 | V-08 | Platform marketing vocabulary on the anonymous door: "AI Powered Insights", "Cloud Native", "Connected Ecosystem" | **medium** | **OPEN** — recorded by the capture (`legacyFraming`), not yet failed |
 | V-09 | The page is stylistically from the previous system (rounded cards, gradient accents, campus illustration) while every other public page is editorial navy/gold | **medium** — the door does not match the institution behind it | **OPEN** — a redesign of `login-surface.tsx`, not a copy edit |
@@ -181,9 +186,11 @@ looks innocent until you know what `d.name` resolves to.
 
 **What has changed as a result of the finding:**
 
-1. `publicDestinationName(code)` in `src/lib/public-site-content.ts` is the single
-   source of the public name; `governed-sign-in.tsx` uses it for the heading and
-   for the form's accessible name.
+1. `publicDestinationName(code)` in `src/lib/public-destination-names.ts` is the
+   single source of the public name — a leaf module, because the register imports
+   the internal catalogue and re-exporting from either would have been a cycle.
+   `governed-sign-in.tsx` uses it for the heading and the form's accessible name;
+   `destinationSignInSubtitle()` in the catalogue uses it for the card subtitle.
 2. `tests/security/public-sign-in-naming.test.ts` locks the mapping, the heading,
    and the form's default — so the internal name cannot return through that door.
 3. `scripts/evidence/capture-public-surface.mjs` now fetches `/sign-in`

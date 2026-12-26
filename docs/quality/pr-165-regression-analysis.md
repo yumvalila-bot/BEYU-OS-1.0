@@ -6,13 +6,13 @@ truth; the comparison is at the level of the individual test, not the file.
 
 | | Base | Head |
 | --- | --- | --- |
-| Commit | `da3ab189502fc587eac018d7ffe37f4cc664b0f0` (`main`, PR base) | `0e6e9a4` (`arena/20321aa8-beyu-os-1-0`) |
+| Commit | `da3ab189502fc587eac018d7ffe37f4cc664b0f0` (`main`, PR base) | the head of `arena/20321aa8-beyu-os-1-0` at the time of the comparison run (final source state) |
 | Command | `npx vitest run --reporter=json --outputFile=…` | identical |
 | Node | 22.22.3 | 22.22.3 |
 | Environment | no PostgreSQL, no network egress to `*.beyu.co.tz`, no Chromium | identical |
-| Test files | 472 | 474 |
-| Tests | 7 430 | 7 521 |
-| Passed | 4 490 | 4 585 |
+| Test files | 472 | 475 |
+| Tests | 7 430 | 7 534 |
+| Passed | 4 490 | 4 598 |
 | **Failed** | **749** | **742** |
 | Skipped | 2 160 | 2 163 |
 | Todo | 31 | 31 |
@@ -25,17 +25,17 @@ truth; the comparison is at the level of the individual test, not the file.
 | **Regressions introduced** (passed at base, failing at head) | **0** |
 | **Pre-existing failures resolved** (failing at base, passing at head) | **7** |
 | Pre-existing failures that remain | 742 — all environmental, none in code this PR touches |
-| Tests rewritten (same file, superseded assertion) | 25 |
-| Tests added | 116 |
+| Tests rewritten (same file, superseded assertion) | 26 |
+| Tests added | 130 |
 
 Every one of the 742 remaining failures is a test that **cannot run in this
 environment** — it needs PostgreSQL, outbound TLS to the production hostnames, a
 git history that this shallow clone does not have, or a running server. None of
 them is a red assertion about the redesigned website.
 
-The suite is **74 % skipped in this environment by design** (2 163 of 7 521): the
+The suite is **74 % skipped in this environment by design** (2 163 of 7 534): the
 repository ships a large PostgreSQL-backed security surface that self-gates.
-Reporting "4 585 passing" without that sentence would be misleading; reporting
+Reporting "4 598 passing" without that sentence would be misleading; reporting
 "742 failing" without the next section would be worse.
 
 ## 2. The seven resolved failures
@@ -60,7 +60,7 @@ branch had the same drift from the other side. Merging `main` (`d092816`) plus t
 redesign resolves all seven simultaneously — evidence that the two lines of work
 were reconcilable rather than contradictory.
 
-## 3. The 25 rewritten tests
+## 3. The 26 rewritten tests
 
 A redesign that changes what the site publishes must change the tests that pinned
 the old publication. Each rewrite is listed with its justification, because
@@ -95,6 +95,12 @@ no longer appears on a public page; the components themselves are intact and sti
 tested internally. **Net effect on this file: 17 out, 16 in — one fewer assertion,
 no fewer capabilities.**
 
+### `tests/sector-domains/destination-frontends.test.ts` — 1 replaced by 1
+
+| Removed assertion | Replaced by | Why |
+| --- | --- | --- |
+| "titles the form and the submit action for the destination, **defaulting to BEYU OS**" | the same assertion against the default **`"BEYU"`**, plus a negative (`not "BEYU OS"`) | The default is an accessible name on a page anonymous visitors reach. The internal name was correct when it was only ever a fallback inside the application; it stopped being correct the moment the page became public. Its sibling assertion (`produces the ONE canonical sub-line per destination`) was updated in the same commit: the sub-line read "Sign in to Health OS — governed by BEYU OS" and now reads "Sign in to BEYU Health", with the expected public name pinned per host in the test matrix rather than derived from the function under test |
+
 ### The other eight
 
 | File | Rewrite | Why |
@@ -105,14 +111,16 @@ no fewer capabilities.**
 | `tests/homepage/public-homepage-upgrade.test.ts` (1) | "renders NOELIA via the byte-exact asset registry" → "renders the official institutional mark" | Homepage identity is the mark, not the agent portrait |
 | `tests/frontend/canonical-brand-appearance.test.ts` (1) | reworded, still asserts the portrait renders unmodified from the registry | Assertion unchanged in substance |
 
-## 4. The 116 tests added
+## 4. The 130 tests added
 
 | File | Count | Note |
 | --- | --- | --- |
 | `tests/security/public-surface-confidentiality.test.ts` | 56 | The withheld/approved boundary across body, metadata, sitemap, robots |
 | `tests/security/public-surface-access-preservation.test.ts` | 36 | Withdrawal is of a page, not a capability (see the access-verification document) |
+| `tests/security/public-sign-in-naming.test.ts` | 13 | The public name mapping, the sign-in heading, the form's accessible name and default, the catalogue's sub-line, and the robots prefix split |
 | `tests/homepage/institutional-premium.test.ts` | 16 | Rewrites plus the globe anchor |
 | `tests/homepage/*` (3 files) | 6 | Rewrites |
+| `tests/sector-domains/destination-frontends.test.ts` | 1 | Rewrite |
 | `tests/frontend/canonical-brand-appearance.test.ts` | 1 | Rewrite |
 
 ## 5. The 742 remaining failures, by cause
@@ -143,9 +151,13 @@ the assertion bucket.
 * **The PostgreSQL-backed suites were not executed here.** They run in CI. This
   document proves no regression *in the suites that can run*; the security gate in
   CI proves the rest.
-* **The comparison is one run per commit, not a repeated sample.** Two of the 742
-  are timing-class (`fetch failed` under load); a third run could move by a test or
-  two. The direction of the assertion bucket would not change.
+* **The comparison is one run per commit, not a repeated sample.** The repository has
+  at least one genuinely flaky test in this environment:
+  `tests/legal/api-transport.test.ts › legal API transport` failed at base and
+  passed in one intermediate run, then failed again in the final one — an
+  outbound-request test that depends on what the sandbox can reach. It is counted in
+  the 742 both times. Treat a move of ±1 in that bucket as noise, and the assertion
+  bucket (8 → 1) as the signal.
 * **`tsc` could not complete locally** under the concurrent run (heap exhaustion at
   2.5 GB while the suite was resident). Type-checking is enforced by CI, which runs
   `tsc --noEmit` in isolation with 4 GB.

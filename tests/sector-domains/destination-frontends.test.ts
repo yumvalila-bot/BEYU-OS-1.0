@@ -66,14 +66,14 @@ const resolve = (host: string) => resolveCanonicalHost(host, PROD);
 
 /** The required matrix: host → destination → type → frontend → sign-in. */
 const MATRIX = [
-  { host: "beyu.co.tz", code: "BEYU", type: "CORE", registry: "BEYU_OS", home: "/os", signIn: "BEYU OS" },
-  { host: "health.beyu.co.tz", code: "HEALTH", type: "SECTOR_OS", registry: "HEALTH_OS", home: "/os/health", signIn: "Health OS" },
-  { host: "finance.beyu.co.tz", code: "FINANCE", type: "SECTOR_OS", registry: "FINANCE_OS", home: "/os/finance", signIn: "Finance OS" },
-  { host: "agriculture.beyu.co.tz", code: "AGRICULTURE", type: "SECTOR_OS", registry: "AGRICULTURE_OS", home: "/os/agriculture", signIn: "Agriculture OS" },
-  { host: "ujenzi.beyu.co.tz", code: "UJENZI", type: "SECTOR_OS", registry: "UJENZI_OS", home: "/os/ujenzi", signIn: "Ujenzi OS" },
-  { host: "foundation.beyu.co.tz", code: "FOUNDATION", type: "NONPROFIT", registry: "SHARED_FOUNDATION_OPERATIONS", home: "/os/foundation", signIn: "BEYU Foundation" },
-  { host: "familyoffice.beyu.co.tz", code: "FAMILY_OFFICE", type: "CAPABILITY", registry: "SHARED_FAMILY_OFFICE", home: "/os/family", signIn: "Family Office" },
-  { host: "noelia.beyu.co.tz", code: "NOELIA_AI", type: "AI_INTERFACE", registry: "NOELIA_AI", home: "/os/noelia", signIn: "Noelia AI" },
+  { host: "beyu.co.tz", code: "BEYU", type: "CORE", registry: "BEYU_OS", home: "/os", signIn: "BEYU OS", publicSignIn: "BEYU" },
+  { host: "health.beyu.co.tz", code: "HEALTH", type: "SECTOR_OS", registry: "HEALTH_OS", home: "/os/health", signIn: "Health OS", publicSignIn: "BEYU Health" },
+  { host: "finance.beyu.co.tz", code: "FINANCE", type: "SECTOR_OS", registry: "FINANCE_OS", home: "/os/finance", signIn: "Finance OS", publicSignIn: "BEYU Finance" },
+  { host: "agriculture.beyu.co.tz", code: "AGRICULTURE", type: "SECTOR_OS", registry: "AGRICULTURE_OS", home: "/os/agriculture", signIn: "Agriculture OS", publicSignIn: "BEYU Agriculture" },
+  { host: "ujenzi.beyu.co.tz", code: "UJENZI", type: "SECTOR_OS", registry: "UJENZI_OS", home: "/os/ujenzi", signIn: "Ujenzi OS", publicSignIn: "BEYU Ujenzi" },
+  { host: "foundation.beyu.co.tz", code: "FOUNDATION", type: "NONPROFIT", registry: "SHARED_FOUNDATION_OPERATIONS", home: "/os/foundation", signIn: "BEYU Foundation", publicSignIn: "BEYU" },
+  { host: "familyoffice.beyu.co.tz", code: "FAMILY_OFFICE", type: "CAPABILITY", registry: "SHARED_FAMILY_OFFICE", home: "/os/family", signIn: "Family Office", publicSignIn: "BEYU" },
+  { host: "noelia.beyu.co.tz", code: "NOELIA_AI", type: "AI_INTERFACE", registry: "NOELIA_AI", home: "/os/noelia", signIn: "Noelia AI", publicSignIn: "BEYU" },
 ] as const;
 
 const DESTINATION_HOSTS = MATRIX.filter((entry) => entry.host !== "beyu.co.tz");
@@ -338,23 +338,28 @@ describe("E. sign-in is destination-aware, derived from the host only", () => {
   it("produces the ONE canonical sub-line per destination", () => {
     for (const entry of MATRIX) {
       const destination = destinationForResolution(resolve(entry.host))!;
-      // The CORE destination (the apex) carries the control-plane line rather
-      // than "Sign in to BEYU OS — governed by BEYU OS"; every Sector OS and
-      // surface keeps the destination template.
+      /*
+        PUBLIC COPY. The sub-line used to read "Sign in to Health OS — governed by
+        BEYU OS": the internal product name on an anonymous page, on every sector
+        host. It now names the destination's PUBLIC name ("Sign in to BEYU Health")
+        and says nothing about the platform; the "governed" reassurance is carried
+        by the sign-in copy itself, not by naming the control plane.
+      */
       const expected =
-        entry.type === "CORE"
-          ? "Sign in to BEYU"
-          : `Sign in to ${entry.signIn} — governed by BEYU OS`;
+        entry.type === "CORE" ? "Sign in to BEYU" : `Sign in to ${entry.publicSignIn}`;
       expect(destination.signInSubtitle, entry.host).toBe(expected);
       expect(destinationSignInSubtitle(destination.context), entry.host).toBe(destination.signInSubtitle);
     }
   });
 
-  it("titles the form and the submit action for the destination, defaulting to BEYU OS", () => {
+  it("titles the form and the submit action for the destination, defaulting to the public name", () => {
     const form = code(source("src", "app", "sign-in-form.tsx"));
     expect(form).toContain('aria-label={`Sign in to ${destinationName}`}');
     expect(form).toContain("`Enter ${destinationName}`");
-    expect(form).toContain('destinationName = "BEYU OS"');
+    // The default is an accessible name on a page anyone can reach, so it is the
+    // public name. It used to be "BEYU OS".
+    expect(form).toContain('destinationName = "BEYU"');
+    expect(form).not.toContain('destinationName = "BEYU OS"');
   });
 
   it("keeps the authentication LOADING state inside the shared form, not in a route boundary", () => {

@@ -26,8 +26,9 @@ locks.
 | 3 | **Open Graph / social card** | extracted from the same responses | same text as the page; no internal vocabulary |
 | 4 | **JSON-LD** | `<script type="application/ld+json">` blocks extracted from `/` and scanned | present, scanned, clean |
 | 5 | **`/sitemap.xml`** | fetched and parsed for `<loc>` entries | withheld routes listed: **none**; approved routes missing: **none** |
-| 6 | **`/robots.txt`** | fetched and read | withheld routes **not named**; sitemap referenced |
+| 6 | **`/robots.txt`** | fetched, parsed **as directives** (not substring-matched) and read | withheld routes **not named**; internal namespaces **not disclosed**; sitemap referenced |
 | 7 | **`/api/public/content`** | fetched anonymously | returns only `/public-content`-shaped rows, and fails closed when the database is unavailable; scanned clean |
+| 7a | **`/sign-in`** on the apex and on a sector host | fetched anonymously, visible text scanned, `<h1>` read from the element | public name only, no internal product naming, no forbidden terms |
 | 8 | **Server-rendered payload** (React flight data) | the capture strips `<script>` before scanning *because* the flight payload duplicates copy; the raw payload was also scanned in the earlier capture | clean |
 | 9 | **Static JSON / public assets** | `public/brand/**` inventory; no institutional document is published as a static file | clean — only logos and sector imagery |
 | 10 | **Image metadata** | sector imagery derived from the owner's reference; EXIF-stripped during derivation (`07-sector-imagery-provenance.md`) | no capture location, device or authoring data |
@@ -96,7 +97,7 @@ Findings *created by this review* — three, all closed:
 | E-02 | The announcement strip rendered skeletons on first paint, so a crawler or a no-JS visitor saw an empty section that looked broken | low (cosmetic, not a disclosure) | Server-read through the same governed predicates; the empty state is honest and styled |
 | E-03 | The gate's own documentation claimed identity-independence without a test that pinned it | low (documentation risk) | `public-surface-access-preservation.test.ts` asserts the gate reads no session, cookie, header or principal |
 | E-04 | `robots.txt` published internal capability namespaces — `/noelia/cognitive-core`, `/noelia/council`, `/noelia/world-model`, `/noelia/runtime`, `/hive` — every one of them already answering `404`, so the rules protected nothing and named things instead | **high** — an anonymous file listing internal modules is exactly the disclosure this PR exists to stop | `ROBOTS_DISALLOW_PREFIXES` split out of `PRIVATE_ROUTE_PREFIXES` (`src/lib/seo/public-route-policy.ts`); `robots.txt` now names ten harmless prefixes, and the capture fails if an internal namespace reappears |
-| E-05 | The sign-in headed "Authorised access to BEYU OS" — internal product naming, on an anonymous page outside the route register | **high** | `publicDestinationName()` + `tests/security/public-sign-in-naming.test.ts`; the capture scans `/sign-in` anonymously and fails on a naming-rule hit |
+| E-05 | The sign-in published internal product naming three times — the heading ("Authorised access to BEYU OS"), the form's accessible name, and the card subtitle on every sector host ("Sign in to Health OS — governed by BEYU OS") | **high** | `publicDestinationName()` (leaf module) + `tests/security/public-sign-in-naming.test.ts`; the capture scans `/sign-in` on the apex **and** on a sector host anonymously, and fails on a naming-rule hit |
 
 E-04 and E-05 share a cause, and it is worth naming: **the register answers "may this
 route be public?", not "what is this public route allowed to say?"** Both surfaces

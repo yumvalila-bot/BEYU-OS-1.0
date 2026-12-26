@@ -272,6 +272,20 @@ results.infrastructure = {};
   */
   const signIn = await fetchPath(SIGN_IN_PATH, `www.${CANONICAL_HOST}`);
   const signInText = visibleText(signIn.body);
+  // The sector hosts render the SAME sign-in with their own subtitle, and the
+  // subtitle used to read "Sign in to Health OS — governed by BEYU OS". One host is
+  // not a sample: the string is built per destination, so the first sector host is
+  // captured alongside the apex.
+  const sectorSignIn = await fetchPath(SIGN_IN_PATH, `health.${CANONICAL_HOST}`);
+  const sectorSignInText = visibleText(sectorSignIn.body);
+  results.infrastructure.sectorSignIn = {
+    path: SIGN_IN_PATH,
+    host: `health.${CANONICAL_HOST}`,
+    status: sectorSignIn.status,
+    subtitle: (sectorSignInText.match(/Sign in to [^.]{0,40}/) ?? [null])[0],
+    forbidden: scan(sectorSignInText),
+    naming: namingViolations(sectorSignInText),
+  };
   results.infrastructure.signIn = {
     path: SIGN_IN_PATH,
     host: `www.${CANONICAL_HOST}`,
@@ -299,6 +313,12 @@ const exposureFailures = [
     (token) => `robots.txt discloses internal namespace ${token}`,
   ),
   ...(results.infrastructure.signIn.status !== 200 ? [`sign-in answered ${results.infrastructure.signIn.status}`] : []),
+  ...(results.infrastructure.sectorSignIn.status !== 200
+    ? [`sector sign-in answered ${results.infrastructure.sectorSignIn.status}`]
+    : []),
+  ...Object.keys(results.infrastructure.sectorSignIn.naming).map(
+    (pattern) => `sector sign-in publishes internal product naming matching ${pattern}`,
+  ),
   ...Object.keys(results.infrastructure.signIn.naming).map(
     (pattern) => `sign-in publishes internal product naming matching ${pattern}`,
   ),
@@ -372,6 +392,13 @@ ${hostRows}
 | JSON-LD on \`/\` | — | ${results.infrastructure.jsonLd.blocks} block(s); forbidden terms: ${
   Object.keys(results.infrastructure.jsonLd.forbidden).length === 0 ? "clean" : JSON.stringify(results.infrastructure.jsonLd.forbidden)
 } |
+| \`/sign-in\` on a sector host | ${results.infrastructure.sectorSignIn.status} | subtitle: ${
+  results.infrastructure.sectorSignIn.subtitle ? `\`${results.infrastructure.sectorSignIn.subtitle.trim()}\`` : "—"
+}; naming-rule hits: ${
+  Object.keys(results.infrastructure.sectorSignIn.naming).length === 0
+    ? "**none**"
+    : JSON.stringify(results.infrastructure.sectorSignIn.naming)
+} |
 | \`/sign-in\` (anonymous) | ${results.infrastructure.signIn.status} | heading: ${
   results.infrastructure.signIn.heading ? `\`${results.infrastructure.signIn.heading.trim()}\`` : "—"
 }; naming-rule hits: ${
@@ -399,7 +426,12 @@ ${results.infrastructure.robots.body}
 - Withdrawn hostnames serving the institutional sign-in with noindex: ${
   results.hosts.filter((r) => r.verdict === "WITHDRAWN" && r.status === 200 && (r.robots ?? "").includes("noindex")).length
 }/${WITHDRAWN_HOSTS.length}
-- Withheld routes advertised in the sitemap or named in robots.txt: **${exposureFailures.length}**
+- Withheld routes advertised in the sitemap or named in robots.txt: **${
+  results.infrastructure.sitemap.withheldListed.length +
+  results.infrastructure.robots.withheldDisallowed.length +
+  results.infrastructure.robots.internalNamespaceDisclosures.length
+}**
+- Exposure failures of any kind (sitemap, robots, naming, reachability): **${exposureFailures.length}**
 - Forbidden-term occurrences across every captured surface: **${forbiddenTotal}**
 - Naming-rule violations on the anonymous sign-in ("… OS" product language): **${
   Object.keys(results.infrastructure.signIn.naming).length

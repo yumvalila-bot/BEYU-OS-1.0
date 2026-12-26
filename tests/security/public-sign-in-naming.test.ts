@@ -22,7 +22,9 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { publicDestinationName } from "@/lib/public-site-content";
+import { PUBLIC_INSTITUTION, publicDestinationName } from "@/lib/public-site-content";
+import { PUBLIC_INSTITUTION_NAME } from "@/lib/public-destination-names";
+import { destinationSignInSubtitle, SECTOR_OPERATING_SYSTEMS } from "@/lib/operating-system-catalog";
 import { PRIVATE_ROUTE_PREFIXES, ROBOTS_DISALLOW_PREFIXES } from "@/lib/seo/public-route-policy";
 
 const ROOT = process.cwd();
@@ -112,5 +114,31 @@ describe("robots.txt publishes only harmless prefixes", () => {
     const robots = stripComments(read("src/app/robots.ts"));
     expect(robots).toContain("ROBOTS_DISALLOW_PREFIXES");
     expect(robots).not.toContain("PRIVATE_ROUTE_PREFIXES");
+  });
+});
+
+describe("the catalogue's public copy follows the same rule", () => {
+  it("keeps the leaf module's institution name in step with the register", () => {
+    // The mapping lives in a leaf module to avoid an import cycle, so the two
+    // definitions of "the institution's name" are asserted equal here rather than
+    // trusted.
+    expect(PUBLIC_INSTITUTION_NAME).toBe(PUBLIC_INSTITUTION.name);
+  });
+
+  it("builds the sign-in sub-line from the public name, never the catalogue name", () => {
+    for (const sector of SECTOR_OPERATING_SYSTEMS) {
+      const subtitle = destinationSignInSubtitle({ ...sector, destinationType: "SECTOR_OS" });
+      expect(subtitle, sector.code).toBe(`Sign in to ${publicDestinationName(sector.code)}`);
+      expect(subtitle, sector.code).not.toMatch(/\bOS\b/);
+    }
+  });
+
+  it("says nothing about the platform on the apex", () => {
+    const core = destinationSignInSubtitle({
+      code: "BEYU",
+      name: "BEYU OS",
+      destinationType: "CORE",
+    } as Parameters<typeof destinationSignInSubtitle>[0]);
+    expect(core).toBe("Sign in to BEYU");
   });
 });

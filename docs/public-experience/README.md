@@ -40,6 +40,19 @@ server-side (`src/lib/public-surface-gate.ts`), not stylistic.
 | 13 | [Human approval register](13-human-approval-register.md) | Prose and decisions that need a human signature |
 | 14 | [Verdict and next steps](14-verdict-and-next-steps.md) | The verdict, and the shortest path to READY |
 
+## Review documents (the five a reviewer should read first)
+
+These are the PR's answer to "show me", separated from the numbered delivery record
+because each one is a single question answered with a single kind of evidence.
+
+| Document | Question it answers |
+| --- | --- |
+| [pr-165-visual-review-report.md](pr-165-visual-review-report.md) | What does the rendered site look like, what changed, and what is still wrong with it? Includes the sign-in, which this PR did **not** redesign |
+| [pr-165-accessibility-report.md](pr-165-accessibility-report.md) | Is it accessible, against which standard, measured how — and which criteria remain open for a human |
+| [pr-165-authorized-access-verification.md](pr-165-authorized-access-verification.md) | The six routes now answer 404: was a page withdrawn, or a capability? |
+| [../security/pr-165-public-exposure-verification.md](../security/pr-165-public-exposure-verification.md) | Can an anonymous client obtain anything the owner has not approved — through any door, not just a page? |
+| [../quality/pr-165-regression-analysis.md](../quality/pr-165-regression-analysis.md) | Did the redesign break anything? Per-test comparison against the base commit |
+
 Evidence: [`evidence/x10think-redesign/`](evidence/x10think-redesign/) — the
 ninety-capture screenshot matrix with per-capture geometry, the axe-core WCAG 2.2
 A/AA log (7/7), the rendered confidentiality suite (56/56), the client-hydration
