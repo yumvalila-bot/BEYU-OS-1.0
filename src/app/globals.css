@@ -5403,7 +5403,15 @@ a.beyu-dest-directory-card:hover {
  * The lockup is a fixed two-line mark: it is never truncated to fit. Below 520px
  * the motto is removed entirely rather than shortened.
  */
-.beyu-home-shell .beyu-brand-tag {
+/*
+ * The elision came from `@media (max-width: 1520px)
+ * .beyu-topbar-inner:has(.beyu-inst-nav) .beyu-brand-tag` — the primary nav does
+ * carry `.beyu-inst-nav`, so that rule (0,3,0) outranks a bare shell selector and
+ * won at every width below 1520px, which is every review width. Match its
+ * specificity and outrank it by order.
+ */
+.beyu-home-shell .beyu-brand-tag,
+.beyu-home-shell .beyu-topbar-inner:has(.beyu-inst-nav) .beyu-brand-tag {
   max-width: none;
   overflow: visible;
   text-overflow: clip;
