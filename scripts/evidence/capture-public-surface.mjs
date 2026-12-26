@@ -282,7 +282,9 @@ results.infrastructure = {};
     path: SIGN_IN_PATH,
     host: `health.${CANONICAL_HOST}`,
     status: sectorSignIn.status,
-    subtitle: (sectorSignInText.match(/Sign in to [^.]{0,40}/) ?? [null])[0],
+    // Read from the markup, not from flattened text: visible text merges the
+    // subtitle with the field label that follows it ("… BEYU Health Username :").
+    subtitle: (sectorSignIn.body.match(/Sign in to [^<]{1,40}/) ?? [null])?.[0].trim() ?? null,
     forbidden: scan(sectorSignInText),
     naming: namingViolations(sectorSignInText),
   };
