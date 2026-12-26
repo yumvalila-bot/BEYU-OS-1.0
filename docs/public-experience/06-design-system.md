@@ -39,7 +39,7 @@ radial gradient with a gold rim and a slow orbital ring. **Madagascar is drawn a
 its own path** deliberately: it is the acceptance marker for "Africa centred".
 
 The official BEYU mark sits at the centre of the sphere over Africa, on a warm
-ivory plate at 34% of the sphere diameter. See `03-brand-and-asset-inventory.md`
+ivory plate at 28% of the sphere diameter. See `03-brand-and-asset-inventory.md`
 for the rules that keep it unmodified.
 
 A raster of the component's own served markup is in

@@ -77,6 +77,36 @@ const FORBIDDEN = [
   "constitutional kernel",
 ];
 
+/**
+ * The naming rule, as a pattern rather than a term: the institution is "BEYU" and
+ * its sectors are "BEYU Health / Finance / Agriculture / Ujenzi". An "… OS" suffix
+ * is internal catalogue language and must never reach a public surface. The
+ * sign-in is the surface this most easily escapes on, because it is anonymous and
+ * server-rendered from a component shared with the authenticated application.
+ */
+const NAMING_PATTERNS = [
+  /\bBEYU OS\b/g,
+  /\b(?:Health|Finance|Agriculture|Ujenzi|Foundation|Family|Noelia|Sector) OS\b/g,
+  /\bOperating System\b/g,
+];
+
+/**
+ * `/sign-in` is reachable by any anonymous visitor on every canonical host, and it
+ * is outside the public content register (it is a function, not a page). It is
+ * therefore captured explicitly: a surface that is served anonymously is scanned,
+ * whether or not it is "a page".
+ */
+const SIGN_IN_PATH = "/sign-in";
+
+function namingViolations(text) {
+  const hits = {};
+  for (const pattern of NAMING_PATTERNS) {
+    const matches = text.match(new RegExp(pattern.source, pattern.flags));
+    if (matches && matches.length > 0) hits[pattern.source] = matches.length;
+  }
+  return hits;
+}
+
 function fetchPath(path, host) {
   const url = new URL(BASE);
   return new Promise((resolve, reject) => {
@@ -206,10 +236,21 @@ results.infrastructure = {};
     approvedMissing: APPROVED_ROUTES.filter((path) => !locs.some((loc) => new URL(loc).pathname === path)),
     forbidden: scan(sitemapBody),
   };
+  // Parse the directive lines. A substring test is wrong here: `/noelia` is a
+  // substring of `/noelia/internal`, which is a different claim, and it produced a
+  // false failure the first time this check ran.
+  const disallowed = [...robotsBody.matchAll(/^\s*(?:Disallow|Allow)\s*:\s*(\S+)\s*$/gm)]
+    .map((match) => match[1].replace(/\/+$/, ""))
+    .filter((token) => token.length > 1);
+
   results.infrastructure.robots = {
     status: robots.status,
     body: robotsBody.trim(),
-    withheldDisallowed: WITHHELD_ROUTES.filter((path) => robotsBody.includes(path)),
+    disallowedPrefixes: disallowed,
+    withheldDisallowed: WITHHELD_ROUTES.filter((path) => disallowed.includes(path)),
+    // Namespaces the site does not publish. Listing them confirms they exist, in a
+    // file an anonymous client reads in order to be told what to ignore.
+    internalNamespaceDisclosures: disallowed.filter((token) => /^\/(noelia|hive)(\/|$)/i.test(token)),
     sitemapReferenced: /sitemap/i.test(robotsBody),
   };
   results.infrastructure.feed = {
@@ -223,11 +264,44 @@ results.infrastructure = {};
     blocks: (home.body.match(/application\/ld\+json/g) ?? []).length,
     forbidden: scan((home.body.match(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g) ?? []).join(" ")),
   };
+
+  /*
+    The sign-in: anonymous on every host, outside the page register, and the one
+    surface where internal catalogue language reached the public by interpolation.
+    Scanned for the forbidden terms AND for the naming rule.
+  */
+  const signIn = await fetchPath(SIGN_IN_PATH, `www.${CANONICAL_HOST}`);
+  const signInText = visibleText(signIn.body);
+  results.infrastructure.signIn = {
+    path: SIGN_IN_PATH,
+    host: `www.${CANONICAL_HOST}`,
+    status: signIn.status,
+    title: meta(signIn.body, /<title>([^<]*)<\/title>/),
+    forbidden: scan(signInText),
+    naming: namingViolations(signInText),
+    // The h1 is read from the element, not from a sentence pattern: visible text
+    // has no punctuation between the heading and the paragraph under it.
+    heading: (signIn.body.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) ?? [null, null])[1]
+      ? visibleText((signIn.body.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) ?? [null, ""])[1]).slice(0, 120)
+      : null,
+    // Legacy product framing this surface still carries. Recorded, not failed:
+    // it is a copy decision for the owner (register section B), not a disclosure.
+    legacyFraming: ["Healthcare", "Cloud Native", "AI Powered", "Connected Ecosystem"].filter((term) =>
+      signInText.includes(term),
+    ),
+  };
 }
 
 const exposureFailures = [
   ...results.infrastructure.sitemap.withheldListed.map((path) => `sitemap lists withheld route ${path}`),
   ...results.infrastructure.robots.withheldDisallowed.map((path) => `robots.txt names withheld route ${path}`),
+  ...results.infrastructure.robots.internalNamespaceDisclosures.map(
+    (token) => `robots.txt discloses internal namespace ${token}`,
+  ),
+  ...(results.infrastructure.signIn.status !== 200 ? [`sign-in answered ${results.infrastructure.signIn.status}`] : []),
+  ...Object.keys(results.infrastructure.signIn.naming).map(
+    (pattern) => `sign-in publishes internal product naming matching ${pattern}`,
+  ),
 ];
 
 mkdirSync(OUT, { recursive: true });
@@ -287,12 +361,25 @@ ${hostRows}
 } |
 | \`/robots.txt\` | ${results.infrastructure.robots.status} | sitemap referenced: ${results.infrastructure.robots.sitemapReferenced ? "yes" : "no"}; withheld routes named: ${
   results.infrastructure.robots.withheldDisallowed.length === 0 ? "**none**" : results.infrastructure.robots.withheldDisallowed.join(", ")
-} |
+}; internal namespaces disclosed: ${
+  results.infrastructure.robots.internalNamespaceDisclosures.length === 0
+    ? "**none**"
+    : results.infrastructure.robots.internalNamespaceDisclosures.join(", ")
+}; ${results.infrastructure.robots.disallowedPrefixes.length} disallow rules |
 | \`/api/public/content\` | ${results.infrastructure.feed.status} | anonymous read; forbidden terms: ${
   Object.keys(results.infrastructure.feed.forbidden).length === 0 ? "clean" : JSON.stringify(results.infrastructure.feed.forbidden)
 } |
 | JSON-LD on \`/\` | — | ${results.infrastructure.jsonLd.blocks} block(s); forbidden terms: ${
   Object.keys(results.infrastructure.jsonLd.forbidden).length === 0 ? "clean" : JSON.stringify(results.infrastructure.jsonLd.forbidden)
+} |
+| \`/sign-in\` (anonymous) | ${results.infrastructure.signIn.status} | heading: ${
+  results.infrastructure.signIn.heading ? `\`${results.infrastructure.signIn.heading.trim()}\`` : "—"
+}; naming-rule hits: ${
+  Object.keys(results.infrastructure.signIn.naming).length === 0 ? "**none**" : JSON.stringify(results.infrastructure.signIn.naming)
+}; forbidden terms: ${
+  Object.keys(results.infrastructure.signIn.forbidden).length === 0 ? "clean" : JSON.stringify(results.infrastructure.signIn.forbidden)
+}; legacy product framing still present: ${
+  results.infrastructure.signIn.legacyFraming.length === 0 ? "none" : results.infrastructure.signIn.legacyFraming.join(", ")
 } |
 
 \`robots.txt\` naming a withheld route would confirm it exists to anyone who reads
@@ -314,6 +401,9 @@ ${results.infrastructure.robots.body}
 }/${WITHDRAWN_HOSTS.length}
 - Withheld routes advertised in the sitemap or named in robots.txt: **${exposureFailures.length}**
 - Forbidden-term occurrences across every captured surface: **${forbiddenTotal}**
+- Naming-rule violations on the anonymous sign-in ("… OS" product language): **${
+  Object.keys(results.infrastructure.signIn.naming).length
+}**
 
 A non-zero figure on any of the last two lines is a confidentiality failure, not a
 cosmetic one.

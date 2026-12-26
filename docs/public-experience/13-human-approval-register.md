@@ -147,6 +147,28 @@ and non-claiming. It is not the owner's words. Which of it may BEYU say?
 | C-14 | `/privacy`, `/terms` | public pages | how visitor data is treated; the terms of use of the public site | drafted from the site's actual behaviour (no trackers, no accounts on public pages) | **legal review of both texts is recommended before publication**; they are not legal advice and are not marked as legally reviewed | ☐ approve · ☐ send to counsel |
 | C-15 | The four explicit "this page does not claim…" notices on each sector page | all four sector destinations | states what the page deliberately does not assert (no licence, no accreditation, no coverage, no project list) | matches the site's own content | none identified; these notices are protective and are recommended to remain | ☐ approve |
 
+### Decision 3b — The sign-in surface (added after the rendered review)
+
+The sign-in was **not** part of the redesign, and a screenshot of it is what found
+the last public-surface defect of this delivery
+(`pr-165-visual-review-report.md`, §7). The naming violation is fixed in code; the
+copy and the surface still need the owner.
+
+| # | Where | What it says today | Problem | Proposal | Status |
+| --- | --- | --- | --- | --- | --- |
+| C-16 | `www/sign-in` and every sector host | ~~"Authorised access to BEYU OS"~~ | internal product name on an anonymous page | changed to "Authorised access to BEYU" / "… to BEYU Health" etc. — **no signature needed, it now matches Decision 2** | ✅ done |
+| C-17 | Sign-in headline and quote banner | "Bridging Care. Building Trust. Transforming Healthcare for Generations." and "A legacy of trust. A future of better health." | describes a hospital, not the institution; wrong on the Finance, Agriculture and Ujenzi doors | "Bridging Care. Building Trust." alone, with a line naming the destination | ☐ approve |
+| C-18 | Sign-in eyebrow | "HEALTHCARE ● GOVERNANCE ● TRUST ● INNOVATION" | three of the four are not sectors; the fourth is missing | "BEYU HEALTH · FINANCE · AGRICULTURE · UJENZI" (institution) or the destination's own name (sector hosts) | ☐ approve |
+| C-19 | Sign-in capability band | "AI Powered Insights", "Cloud Native", "Connected Ecosystem" | platform marketing claims on an anonymous door; not in the approved vocabulary | remove the labels, keep the artwork, or remove the band | ☐ approve |
+| C-20 | Sign-in pillars | five pillars whose copy is health-specific ("Shaping a healthier environment") | same as C-17 | reuse the approved values copy (C-06 … C-10) | ☐ approve |
+| C-21 | Homepage institution band caption | "Institutional headquarters · Dar es Salaam, Tanzania", beside an illustration | reads as a photograph of a building the institution may not occupy | "Illustrated impression" added to the caption, or a real photograph | ☐ approve |
+| C-22 | Footer contact label | "Investor contact" | may invite enquiries a private institution does not want | "Institutional enquiries" | ☐ approve or keep |
+
+**Why these are listed separately.** C-01 … C-15 were signed off as *the redesign's*
+copy. C-16 … C-22 are copy the redesign either inherited or newly exposed. Grouping
+them apart means the first signature is not silently extended to text nobody
+reviewed.
+
 **What the owner is not being asked.** The owner is not being asked to certify
 that every sentence is legally perfect. The owner is being asked: *is this what
 BEYU wants to say, and is it true?*

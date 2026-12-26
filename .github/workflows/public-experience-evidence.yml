@@ -163,7 +163,7 @@ jobs:
       # The final review package: the named viewports, the four sector
       # destinations, the navigation states, and the confidentiality behaviour,
       # written straight into the repository so it is reviewable in place.
-      - name: Capture the PR #165 final evidence package
+      - name: "Capture the PR #165 final evidence package"
         continue-on-error: true
         run: |
           node scripts/evidence/capture-pr165-final.mjs --base http://127.0.0.1:3100 \

@@ -123,6 +123,41 @@ engagement (the internal catalogue's `description`/`highlights` being rendered o
 the public sign-in, and the stale `"Sign in to the control plane"` line). A
 source-only test would have missed both.
 
+## 5. The naming rule, and the surface it escaped through
+
+Two controls cover *what a public surface may say*: the allowlist decides which
+pages exist, and the gate enforces it. Neither covers a page that is not in the
+allowlist at all — a function rather than a page. `/sign-in` is exactly that: served
+anonymously on every canonical host, outside the nine-route register, and rendered
+from a component shared with the authenticated application.
+
+It published the internal product name. The `<h1>` interpolated the catalogue name
+(`Authorised access to {d.name}` → "Authorised access to BEYU OS"), and the shared
+form's accessible name did the same. The confidentiality suite could not see it
+because it scans the register; the review could not see it because the string looks
+innocuous in source. A screenshot found it.
+
+Three controls now cover the class of defect rather than the one instance:
+
+| Control | What it prevents |
+| --- | --- |
+| `publicDestinationName(code)` in `public-site-content.ts` | Any public surface deriving a name from the internal catalogue. It returns "BEYU", "BEYU Health", … and never an "… OS" suffix; withheld destinations return the institution's own name |
+| `tests/security/public-sign-in-naming.test.ts` | The mapping, the sign-in heading, and the shared form's default. A regression fails in milliseconds rather than waiting for a screenshot |
+| `capture-public-surface.mjs` → `/sign-in` | The surface itself, fetched anonymously, scanned with the forbidden-term register **and** the naming rule (`BEYU OS`, `Health OS`, `Finance OS`, `Agriculture OS`, `Ujenzi OS`, `Foundation OS`, `Operating System`). A hit is an exposure failure |
+
+The same capture found a second instance of the class in `robots.txt`, which named
+`/noelia/cognitive-core`, `/noelia/council`, `/noelia/world-model`, `/noelia/runtime`
+and `/hive`. Every one of those paths already answered `404`, so the rules protected
+nothing and disclosed a namespace. `ROBOTS_DISALLOW_PREFIXES` is now a deliberate
+subset of `PRIVATE_ROUTE_PREFIXES`: a prefix useful for internal classification is
+not automatically safe to publish in a file anonymous clients read.
+
+**The general lesson, kept because it will recur:** the register answers "may this
+page be public?", not "is this public page allowed to say this?". Any route served
+before authentication belongs in the second question, and the second question needs
+its own capture. Three instances of the same mistake (the sign-in heading, the form's
+accessible name, `robots.txt`) is not three bugs; it is one missing question.
+
 ## What was deliberately *not* done
 
 | Tempting shortcut | Why not |

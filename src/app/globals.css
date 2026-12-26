@@ -4921,7 +4921,14 @@ a.beyu-dest-directory-card:hover {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 34%;
+  /*
+   28% of the sphere diameter, not 34%. The Dar es Salaam origin marker sits
+   0.376 of the radius from the centre (39.28°E, 6.79°S on a 19°E 2°N projection);
+   a 34% plate has a radius of 0.34R and therefore covered it, so the hero's
+   accessible name described a marker nobody could see. At 28% the plate edge is
+   0.28R and the marker's dot and ring clear it.
+  */
+  width: 28%;
   aspect-ratio: 1 / 1;
   transform: translate(-50%, -50%);
   display: block;

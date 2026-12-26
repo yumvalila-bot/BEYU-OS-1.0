@@ -95,6 +95,14 @@ Findings *created by this review* — three, all closed:
 | E-01 | A withheld route answering `404` could still be advertised by `sitemap.xml` or confirmed by `robots.txt` — the same disclosure through another door | high if present | Both surfaces are now fetched, parsed and scanned by `capture-public-surface.mjs`; a listed withheld route or a named one in robots.txt **fails the capture** |
 | E-02 | The announcement strip rendered skeletons on first paint, so a crawler or a no-JS visitor saw an empty section that looked broken | low (cosmetic, not a disclosure) | Server-read through the same governed predicates; the empty state is honest and styled |
 | E-03 | The gate's own documentation claimed identity-independence without a test that pinned it | low (documentation risk) | `public-surface-access-preservation.test.ts` asserts the gate reads no session, cookie, header or principal |
+| E-04 | `robots.txt` published internal capability namespaces — `/noelia/cognitive-core`, `/noelia/council`, `/noelia/world-model`, `/noelia/runtime`, `/hive` — every one of them already answering `404`, so the rules protected nothing and named things instead | **high** — an anonymous file listing internal modules is exactly the disclosure this PR exists to stop | `ROBOTS_DISALLOW_PREFIXES` split out of `PRIVATE_ROUTE_PREFIXES` (`src/lib/seo/public-route-policy.ts`); `robots.txt` now names ten harmless prefixes, and the capture fails if an internal namespace reappears |
+| E-05 | The sign-in headed "Authorised access to BEYU OS" — internal product naming, on an anonymous page outside the route register | **high** | `publicDestinationName()` + `tests/security/public-sign-in-naming.test.ts`; the capture scans `/sign-in` anonymously and fails on a naming-rule hit |
+
+E-04 and E-05 share a cause, and it is worth naming: **the register answers "may this
+route be public?", not "what is this public route allowed to say?"** Both surfaces
+were reachable and both were outside the nine-route allowlist, so nothing scanned
+them. Both are now captured, and both classes are gated rather than the two
+instances.
 
 ---
 

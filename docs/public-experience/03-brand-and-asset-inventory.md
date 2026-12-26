@@ -19,7 +19,7 @@ protects it. Source files are **unmodified**; derivatives are separately named.
 The official BEYU mark is rendered two ways, both unmodified:
 
 1. **Header and footer** through the shared `<BeyuOsLogo>` component.
-2. **Hero medallion** — the same PNG, unaltered, on a warm light plate at 34% of
+2. **Hero medallion** — the same PNG, unaltered, on a warm light plate at 28% of
    the globe diameter, with `object-fit: contain` and a 128% inset to clip the
    mark's own ring. No filter, no hue rotation, no blend mode. The plate is what
    makes the mark legible over the navy sphere; the mark itself is untouched.

@@ -148,6 +148,33 @@ export const PRIVATE_ROUTE_PREFIXES = [
   "/noelia/council",
 ] as const;
 
+/**
+ * The prefixes `robots.txt` may name.
+ *
+ * Deliberately a SUBSET of `PRIVATE_ROUTE_PREFIXES`, because the two lists answer
+ * different questions. `PRIVATE_ROUTE_PREFIXES` is an internal classification used
+ * for metadata default-deny; `robots.txt` is an anonymous public file.
+ *
+ * The `/noelia/*` entries and `/hive` were in the private list and were therefore
+ * published: they named internal capabilities ("cognitive-core", "council",
+ * "world-model", "runtime") to anyone who fetched the file, and every one of those
+ * paths already answers 404 — so the entry protected nothing and disclosed a
+ * namespace. Found by the public-surface capture, not by a reviewer.
+ */
+export const ROBOTS_DISALLOW_PREFIXES = [
+  "/os",
+  "/launcher",
+  "/sign-in",
+  "/enroll",
+  "/forgot-password",
+  "/api",
+  "/admin",
+  "/internal",
+  "/dashboard",
+  "/settings",
+  "/health/os",
+] as const;
+
 function pathnameOnly(value: string): string {
   const pathname = value.split("?", 1)[0]?.split("#", 1)[0] ?? "/";
   if (!pathname.startsWith("/")) return "/";

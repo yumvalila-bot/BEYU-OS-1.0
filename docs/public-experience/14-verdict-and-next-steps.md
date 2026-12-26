@@ -3,6 +3,7 @@
 ## Verdict
 
 > ## READY FOR HUMAN REVIEW
+> ### for the eleven registered public pages only — the sign-in is excluded, see below
 
 The rendered verification that the first verdict could not perform has now been
 performed, in a real browser, against the artefact that ships. The confidentiality
@@ -45,6 +46,31 @@ institutional pages are proposed prose. They are drafted to be true and
 non-claiming, but they are not the owner's.
 → `13-human-approval-register.md`
 
+## The one surface this verdict excludes
+
+`/sign-in` is not a registered public page (it is a function, served anonymously on
+every canonical host, outside the nine-route allowlist), and the redesign never
+reached it. Looking at it — rather than at its markup — found the last public-surface
+defect of this delivery:
+
+* the `<h1>` read **"Authorised access to BEYU OS"**, and the shared form's
+  accessible name read "Sign in to BEYU OS". Internal product naming on an
+  anonymous page, which Decision 2 forbids. **Fixed**: `publicDestinationName()`
+  now supplies the public name, the form defaults to "BEYU", and
+  `tests/security/public-sign-in-naming.test.ts` locks both. The exposure capture
+  scans `/sign-in` anonymously and treats a naming-rule hit as a failure.
+* the page **still frames the institution as a hospital** ("Transforming Healthcare
+  for Generations", "a future of better health") and still carries platform
+  marketing vocabulary ("AI Powered Insights", "Cloud Native", "Connected
+  Ecosystem"). Fixing that is copy the owner has to approve (register C-17 … C-20)
+  and a variant of the sign-in hero, not a string substitution.
+* the page **is still from the previous design system**, so the door does not match
+  the institution behind it.
+
+The rest of this delivery does not depend on those three items, but they are
+public-facing and they are not signed off here. Detail:
+`pr-165-visual-review-report.md` §7.
+
 ## What is done and defensible
 
 | Area | State |
@@ -55,7 +81,7 @@ non-claiming, but they are not the owner's.
 | Hero | Africa-centred generated globe, Madagascar visible, Dar es Salaam marked, official mark unmodified |
 | Sector imagery | Original crops from the owner's reference, provenance recorded, sources untouched |
 | Copy remediation | Seven pages rewritten; internal vocabulary removed from every anonymous surface |
-| Sign-in surface | Internal control-plane strip, catalogue description and role directory removed |
+| Sign-in surface | Internal product name removed from the heading and the form's accessible name (naming rule enforced by test + capture). **Still carries health-only framing, platform vocabulary and the previous design system** — see the exclusion above |
 | SEO | Withheld routes out of the policy and the sitemap; withdrawn hosts neutral + noindex |
 | Rendered verification | 90/90 captures clean in Chromium; axe-core 7/7 WCAG 2.2 A/AA; hydration confirmed |
 | Type check | 0 errors |

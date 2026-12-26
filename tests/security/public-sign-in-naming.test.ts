@@ -1,0 +1,116 @@
+/**
+ * The public name of a destination — locked.
+ *
+ * WHY THIS TEST EXISTS
+ *   `/sign-in` is reachable by anonymous visitors on every canonical host, and it
+ *   used to head with the internal catalogue name: "Authorised access to BEYU OS".
+ *   The owner's naming decision is that the institution is "BEYU" and its sectors
+ *   are "BEYU Health / Finance / Agriculture / Ujenzi", and that an "… OS" suffix
+ *   is never public vocabulary. A rendered screenshot of the sign-in is what
+ *   surfaced it: no source-level test looked at that heading at all.
+ *
+ *   So this locks three things:
+ *     1. the mapping itself (public name per destination code),
+ *     2. the sign-in headline and the form's accessible name use it,
+ *     3. the default accessible name of the shared form is not the internal name.
+ *
+ *   The denial state (`DestinationDenied`) is deliberately out of scope: it is only
+ *   rendered to an already-authenticated principal, where the internal name is
+ *   correct.
+ */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+import { publicDestinationName } from "@/lib/public-site-content";
+import { PRIVATE_ROUTE_PREFIXES, ROBOTS_DISALLOW_PREFIXES } from "@/lib/seo/public-route-policy";
+
+const ROOT = process.cwd();
+const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
+
+/** Comments are prose and may legitimately quote the internal name. */
+const stripComments = (source: string) =>
+  source
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/(^|[^:])\/\/.*$/gm, "$1");
+
+describe("public destination names", () => {
+  it("names the four approved sectors in the approved public form", () => {
+    expect(publicDestinationName("HEALTH")).toBe("BEYU Health");
+    expect(publicDestinationName("FINANCE")).toBe("BEYU Finance");
+    expect(publicDestinationName("AGRICULTURE")).toBe("BEYU Agriculture");
+    expect(publicDestinationName("UJENZI")).toBe("BEYU Ujenzi");
+  });
+
+  it("names the institution itself, and never a withheld destination", () => {
+    expect(publicDestinationName("BEYU")).toBe("BEYU");
+    // Withheld destinations resolve to the institution rather than publishing a
+    // name the site does not disclose.
+    for (const code of ["FOUNDATION", "FAMILY_OFFICE", "NOELIA", "UNKNOWN"]) {
+      expect(publicDestinationName(code)).toBe("BEYU");
+    }
+  });
+
+  it("never carries an operating-system suffix", () => {
+    for (const code of ["BEYU", "HEALTH", "FINANCE", "AGRICULTURE", "UJENZI", "FOUNDATION"]) {
+      const name = publicDestinationName(code);
+      expect(name).not.toMatch(/\bOS\b/);
+      expect(name).not.toMatch(/Operating System/i);
+      expect(name).not.toContain("  ");
+    }
+  });
+});
+
+describe("the sign-in surface publishes the public name", () => {
+  const signIn = stripComments(read("src/app/governed-sign-in.tsx"));
+  const form = stripComments(read("src/app/sign-in-form.tsx"));
+
+  it("heads with the public name, not the catalogue name", () => {
+    expect(signIn).toContain("Authorised access to {publicName}");
+    expect(signIn).toContain("publicDestinationName(d.code)");
+    // The old form: the internal catalogue name interpolated into a public heading.
+    expect(signIn).not.toContain("Authorised access to {d.name}");
+  });
+
+  it("passes the public name to the shared form's accessible name", () => {
+    expect(signIn).toContain("destinationName={publicName}");
+  });
+
+  it("defaults the shared form to BEYU, not to the internal platform name", () => {
+    expect(form).toMatch(/destinationName\s*=\s*"BEYU",/);
+    expect(form).not.toMatch(/destinationName\s*=\s*"BEYU OS"/);
+    // The form builds accessible names from this string, so the rule is absolute.
+    expect(form).not.toContain("`Sign in to BEYU OS`");
+  });
+});
+
+/**
+ * robots.txt is anonymous. A prefix that is useful for internal classification is
+ * not automatically safe to publish, and the two lists must therefore be able to
+ * differ — that is the whole point of the second one.
+ */
+describe("robots.txt publishes only harmless prefixes", () => {
+  it("never names an internal capability namespace", () => {
+    for (const prefix of ROBOTS_DISALLOW_PREFIXES) {
+      expect(prefix).not.toMatch(/^\/(noelia|hive)(\/|$)/i);
+    }
+  });
+
+  it("is a subset of the private prefixes it was carved out of", () => {
+    for (const prefix of ROBOTS_DISALLOW_PREFIXES) {
+      expect(PRIVATE_ROUTE_PREFIXES as readonly string[]).toContain(prefix);
+    }
+  });
+
+  it("keeps the routes that must stay out of the index", () => {
+    for (const required of ["/os", "/api", "/admin", "/internal", "/sign-in"]) {
+      expect(ROBOTS_DISALLOW_PREFIXES as readonly string[]).toContain(required);
+    }
+  });
+
+  it("is what the robots route actually emits", () => {
+    const robots = stripComments(read("src/app/robots.ts"));
+    expect(robots).toContain("ROBOTS_DISALLOW_PREFIXES");
+    expect(robots).not.toContain("PRIVATE_ROUTE_PREFIXES");
+  });
+});

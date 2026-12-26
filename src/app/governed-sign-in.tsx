@@ -46,7 +46,7 @@
 import Link from "next/link";
 import { BeyuOsLogo } from "@/components/beyu-os-logo";
 import { Icon } from "@/components/icons";
-import { publicDestinationClassLabel } from "@/lib/public-site-content";
+import { publicDestinationClassLabel, publicDestinationName } from "@/lib/public-site-content";
 import type { CanonicalDestination } from "@/lib/canonical-hosts";
 import {
   LoginCard,
@@ -103,6 +103,14 @@ const SIGN_IN_COMMITMENTS = [
 export function GovernedSignIn({ destination, landing, identities = [], sessionExpired = false }: GovernedSignInProps) {
   const d = destination.context;
   const accent = d.accent;
+  /*
+    The name this page publishes. `d.name` is the internal catalogue name
+    ("BEYU OS", "Health OS" …) and is right for internal records; this heading is
+    read by anonymous visitors on every host, so it carries the public name. The
+    denial state below is only shown to an authenticated principal, which is why
+    it may keep using the internal name.
+  */
+  const publicName = publicDestinationName(d.code);
 
   return (
     <LoginShell>
@@ -156,7 +164,7 @@ export function GovernedSignIn({ destination, landing, identities = [], sessionE
             id="beyu-destination-headline"
             className="mt-4 max-w-2xl text-[24px] leading-[1.2] font-semibold tracking-tight text-[#0B1F4D] sm:text-[29px]"
           >
-            Authorised access to {d.name}
+            Authorised access to {publicName}
           </h1>
           <p className="mt-4 max-w-2xl text-[13.5px] leading-relaxed text-[#41527a]">
             {/*
@@ -204,7 +212,7 @@ export function GovernedSignIn({ destination, landing, identities = [], sessionE
             <SignInForm
               identities={identities}
               landing={landing}
-              destinationName={d.name}
+              destinationName={publicName}
               sessionExpired={sessionExpired}
             />
           </LoginCard>

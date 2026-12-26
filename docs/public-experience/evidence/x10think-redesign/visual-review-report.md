@@ -2,9 +2,16 @@
 
 **Reviewed:** the served markup of every approved route and host on this branch,
 plus a 900×900 raster of the hero component's own output.
-**Not reviewed:** rendered layout. No browser was available (see
-`screenshot-manifest.md`). Everything below is a review of what the code and the
-served HTML *determine*, not of a photograph of the result.
+
+**Stage note.** This document was written *before any page had been rendered*, from
+the markup alone, because no browser could run in the delivery sandbox. The
+rendered pass has since run on the CI runner and its images are in `after/` and
+`before/`, the measurements in `screenshot-matrix.md`, and the rendered-evidence
+review in [`../../pr-165-visual-review-report.md`](../../pr-165-visual-review-report.md).
+Where this report says "unverified", that statement records the state at the time
+of writing; the rendered pass resolves it. The two documents are kept separate on
+purpose: one is the reasoning available without a browser, the other is what the
+pixels showed.
 
 ## 1. The hero
 
@@ -103,7 +110,7 @@ an architecture diagram — which is what it is.
 | 768 | Mobile drawer becomes primary nav; single-column sectors | high |
 | 414 | Compact type scale | medium |
 | 390 | Same | medium |
-| 320 | Minimum viable: 44px targets, no horizontal overflow | **unverified** — asserted only at the CSS level |
+| 320 | Minimum viable: 44px targets, no horizontal overflow | **verified in `after/home-light-320x720.jpg`** — unverified when this report was written, confirmed by the rendered pass |
 
 "The breakpoint is a judgement call" means: the CSS is correct by construction and
 the layout will not break, but whether the composition *looks* right at exactly

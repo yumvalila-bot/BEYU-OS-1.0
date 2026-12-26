@@ -311,6 +311,37 @@ export function publicDestinationClassLabel(code: string): string {
   return code === "BEYU" ? "The institution" : "Sector";
 }
 
+/**
+ * The name a destination may carry on a PUBLIC surface.
+ *
+ * The internal catalogue names the platform ("BEYU OS", "Health OS", "Finance
+ * OS" …) and those names are correct as internal records. They are not public
+ * vocabulary: the owner's naming decision is that the institution is "BEYU" and
+ * its four sectors are "BEYU Health", "BEYU Finance", "BEYU Agriculture" and
+ * "BEYU Ujenzi" — **never an "… OS" suffix in public**.
+ *
+ * This matters most on the sign-in, which is the one authenticated surface an
+ * anonymous visitor can reach on every host: the page heading and the form's
+ * accessible name are read by anyone who arrives at `/sign-in`, so they carry the
+ * public name. Foundation, Family Office and NOELIA are withheld public
+ * destinations and resolve to the institution's own name rather than publishing
+ * a name the site does not yet disclose.
+ */
+export function publicDestinationName(code: string): string {
+  switch (code) {
+    case "HEALTH":
+      return "BEYU Health";
+    case "FINANCE":
+      return "BEYU Finance";
+    case "AGRICULTURE":
+      return "BEYU Agriculture";
+    case "UJENZI":
+      return "BEYU Ujenzi";
+    default:
+      return PUBLIC_INSTITUTION.name;
+  }
+}
+
 export function isPublicDestinationApproved(code: string): code is PublicDestinationCode {
   return (PUBLIC_DESTINATION_CODES as readonly string[]).includes(code);
 }
