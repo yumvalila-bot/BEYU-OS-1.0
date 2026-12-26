@@ -1,0 +1,160 @@
+# Client-hydration diagnostic — generated
+
+Canonical domain `beyu.co.tz` mapped to `127.0.0.1:3100`, colour scheme `dark`.
+This file records why a hydration marker was or was not present. It asserts nothing.
+
+## /
+
+- URL: http://www.beyu.co.tz:3100/
+- Navigation: HTTP 200
+- Hydration marker `data-beyu-theme`: (unset)
+- `<html class>`: (empty)
+- `<html> color-scheme`: (unset)
+- `<script>` tags: 24 (module: 0)
+- Next client runtime present: yes
+- Rendered surfaces: 4 sector cards, 5 ecosystem links
+- `body` background: rgb(247, 249, 252)
+- CSP: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+- COOP/CORP: same-origin / same-origin
+
+Script responses (18):
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_0fb9-gqu7_t97._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/node_modules_next_dist_compiled_react-dom_0grqycjrj6mju._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/1q96_modules_next_dist_compiled_react-dom_cjs_react-dom_development_1sqry0_53krp4.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/node_modules_next_dist_compiled_react-server-dom-turbopack_164kp-67asdr9._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/node_modules_next_dist_05y3oi5z9mc_3._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/node_modules_%40swc_helpers_cjs_1r9vbqwj2323d._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/node_modules_next_dist_compiled_1amofcmz--cdp._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/1daa_next_dist_compiled_react-dom_cjs_react-dom-client_development_0mp0cp_t-ezj9.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/_1anvha4rlo79g._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/node_modules_next_dist_client_1165-soo5tfpf._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/_219uq1sj0q91c._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/turbopack-_11q0wbt2n0d9y._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/src_1zqls7acb1yvc._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/node_modules_next_dist_compiled_next-devtools_index_090k2jmam7qwg.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/_1hn4icswtgwgq._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/src_1gmewlfek5m47._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/node_modules_next_1cpi-h0ddr4-c._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1mojsayzyj2p6._.js
+
+Bad responses (0):
+
+Failed requests (0):
+
+Page errors (0):
+
+Console (10):
+- error: The Cross-Origin-Opener-Policy header has been ignored, because the URL's origin was untrustworthy. It was defined either in the final response or a redirect. Please deliver the response using the HTTPS protocol. You can also use the 'localhost' origin instead. See https://www.w3.org/TR/powerful-features/#potentially-trustworthy-origin and https://html.spec.whatwg.org/#the-cross-origin-opener-policy-header.
+- info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+- error: WebSocket connection to 'ws://www.beyu.co.tz:3100/_next/hmr?id=Wt6jGRuku6QO7ck6z5gvx' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE
+- error: WebSocket connection to 'ws://www.beyu.co.tz:3100/_next/hmr?id=Wt6jGRuku6QO7ck6z5gvx' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE
+- error: WebSocket connection to 'ws://www.beyu.co.tz:3100/_next/hmr?id=Wt6jGRuku6QO7ck6z5gvx' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE
+- error: WebSocket connection to 'ws://www.beyu.co.tz:3100/_next/hmr?id=Wt6jGRuku6QO7ck6z5gvx' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE
+- error: WebSocket connection to 'ws://www.beyu.co.tz:3100/_next/hmr?id=Wt6jGRuku6QO7ck6z5gvx' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE
+- error: WebSocket connection to 'ws://www.beyu.co.tz:3100/_next/hmr?id=Wt6jGRuku6QO7ck6z5gvx' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE
+- error: WebSocket connection to 'ws://www.beyu.co.tz:3100/_next/hmr?id=Wt6jGRuku6QO7ck6z5gvx' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE
+- error: WebSocket connection to 'ws://www.beyu.co.tz:3100/_next/hmr?id=Wt6jGRuku6QO7ck6z5gvx' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE
+
+## /sectors
+
+- URL: http://www.beyu.co.tz:3100/sectors
+- Navigation: HTTP 200
+- Hydration marker `data-beyu-theme`: (unset)
+- `<html class>`: (empty)
+- `<html> color-scheme`: (unset)
+- `<script>` tags: 22 (module: 0)
+- Next client runtime present: yes
+- Rendered surfaces: 4 sector cards, 5 ecosystem links
+- `body` background: rgb(247, 249, 252)
+- CSP: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+- COOP/CORP: same-origin / same-origin
+
+Script responses (17):
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_0fb9-gqu7_t97._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/node_modules_next_dist_compiled_react-dom_0grqycjrj6mju._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/1q96_modules_next_dist_compiled_react-dom_cjs_react-dom_development_1sqry0_53krp4.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/node_modules_next_dist_compiled_react-server-dom-turbopack_164kp-67asdr9._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/node_modules_next_dist_compiled_1amofcmz--cdp._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/node_modules_%40swc_helpers_cjs_1r9vbqwj2323d._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/node_modules_next_dist_05y3oi5z9mc_3._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/1daa_next_dist_compiled_react-dom_cjs_react-dom-client_development_0mp0cp_t-ezj9.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/_1anvha4rlo79g._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/node_modules_next_dist_client_1165-soo5tfpf._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/_07cfazdos6czj._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/turbopack-_11q0wbt2n0d9y._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/src_1zqls7acb1yvc._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/_1gr-8k4pir2lq._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/_1hn4icswtgwgq._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/node_modules_next_dist_compiled_next-devtools_index_090k2jmam7qwg.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1mojsayzyj2p6._.js
+
+Bad responses (0):
+
+Failed requests (0):
+
+Page errors (0):
+
+Console (10):
+- error: The Cross-Origin-Opener-Policy header has been ignored, because the URL's origin was untrustworthy. It was defined either in the final response or a redirect. Please deliver the response using the HTTPS protocol. You can also use the 'localhost' origin instead. See https://www.w3.org/TR/powerful-features/#potentially-trustworthy-origin and https://html.spec.whatwg.org/#the-cross-origin-opener-policy-header.
+- info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+- error: WebSocket connection to 'ws://www.beyu.co.tz:3100/_next/hmr?id=gHJByYfnxng-XkKyJFbok' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE
+- error: WebSocket connection to 'ws://www.beyu.co.tz:3100/_next/hmr?id=gHJByYfnxng-XkKyJFbok' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE
+- error: WebSocket connection to 'ws://www.beyu.co.tz:3100/_next/hmr?id=gHJByYfnxng-XkKyJFbok' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE
+- error: WebSocket connection to 'ws://www.beyu.co.tz:3100/_next/hmr?id=gHJByYfnxng-XkKyJFbok' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE
+- error: WebSocket connection to 'ws://www.beyu.co.tz:3100/_next/hmr?id=gHJByYfnxng-XkKyJFbok' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE
+- error: WebSocket connection to 'ws://www.beyu.co.tz:3100/_next/hmr?id=gHJByYfnxng-XkKyJFbok' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE
+- error: WebSocket connection to 'ws://www.beyu.co.tz:3100/_next/hmr?id=gHJByYfnxng-XkKyJFbok' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE
+- error: WebSocket connection to 'ws://www.beyu.co.tz:3100/_next/hmr?id=gHJByYfnxng-XkKyJFbok' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE
+
+## / (CSP bypassed)
+
+- URL: http://www.beyu.co.tz:3100/
+- Navigation: HTTP 200
+- Hydration marker `data-beyu-theme`: (unset)
+- `<html class>`: (empty)
+- `<html> color-scheme`: (unset)
+- `<script>` tags: 24 (module: 0)
+- Next client runtime present: yes
+- Rendered surfaces: 4 sector cards, 5 ecosystem links
+- `body` background: rgb(247, 249, 252)
+- CSP: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+- COOP/CORP: same-origin / same-origin
+
+Script responses (18):
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_0fb9-gqu7_t97._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/node_modules_next_dist_compiled_react-dom_0grqycjrj6mju._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/1q96_modules_next_dist_compiled_react-dom_cjs_react-dom_development_1sqry0_53krp4.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/node_modules_next_dist_compiled_react-server-dom-turbopack_164kp-67asdr9._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/node_modules_next_dist_05y3oi5z9mc_3._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/node_modules_next_dist_compiled_1amofcmz--cdp._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/node_modules_%40swc_helpers_cjs_1r9vbqwj2323d._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/_1anvha4rlo79g._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/_219uq1sj0q91c._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/1daa_next_dist_compiled_react-dom_cjs_react-dom-client_development_0mp0cp_t-ezj9.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/turbopack-_11q0wbt2n0d9y._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/_1hn4icswtgwgq._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/src_1zqls7acb1yvc._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/node_modules_next_dist_client_1165-soo5tfpf._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/src_1gmewlfek5m47._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/node_modules_next_1cpi-h0ddr4-c._.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/node_modules_next_dist_compiled_next-devtools_index_090k2jmam7qwg.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1mojsayzyj2p6._.js
+
+Bad responses (0):
+
+Failed requests (0):
+
+Page errors (0):
+
+Console (10):
+- error: The Cross-Origin-Opener-Policy header has been ignored, because the URL's origin was untrustworthy. It was defined either in the final response or a redirect. Please deliver the response using the HTTPS protocol. You can also use the 'localhost' origin instead. See https://www.w3.org/TR/powerful-features/#potentially-trustworthy-origin and https://html.spec.whatwg.org/#the-cross-origin-opener-policy-header.
+- info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+- error: WebSocket connection to 'ws://www.beyu.co.tz:3100/_next/hmr?id=25giVZBdMQlKIXL3GJObx' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE
+- error: WebSocket connection to 'ws://www.beyu.co.tz:3100/_next/hmr?id=25giVZBdMQlKIXL3GJObx' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE
+- error: WebSocket connection to 'ws://www.beyu.co.tz:3100/_next/hmr?id=25giVZBdMQlKIXL3GJObx' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE
+- error: WebSocket connection to 'ws://www.beyu.co.tz:3100/_next/hmr?id=25giVZBdMQlKIXL3GJObx' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE
+- error: WebSocket connection to 'ws://www.beyu.co.tz:3100/_next/hmr?id=25giVZBdMQlKIXL3GJObx' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE
+- error: WebSocket connection to 'ws://www.beyu.co.tz:3100/_next/hmr?id=25giVZBdMQlKIXL3GJObx' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE
+- error: WebSocket connection to 'ws://www.beyu.co.tz:3100/_next/hmr?id=25giVZBdMQlKIXL3GJObx' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE
+- error: WebSocket connection to 'ws://www.beyu.co.tz:3100/_next/hmr?id=25giVZBdMQlKIXL3GJObx' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE
+
