@@ -4,6 +4,7 @@ import {
   ENV_MODEL_PROVIDER,
   ENV_OLLAMA_ALLOWED_HOSTS,
   ENV_OLLAMA_API_KEY,
+  ENV_OLLAMA_CLOUD_API_KEY,
   ENV_OLLAMA_BASE_URL,
   ENV_OLLAMA_CLOUD_OPT_IN,
   ENV_OLLAMA_MODEL,
@@ -12,6 +13,7 @@ import {
   resolveOllamaRuntimeConfig,
 } from "@/lib/noelia/ollama-config";
 import { AI_PROVIDER_STATUSES } from "@/lib/noelia/model-provider";
+import { defaultGovernedModelProviders } from "@/lib/noelia/model-gateway";
 import { RecordingHttpClient, chatPayload, jsonResponse, refusingClient, tagsPayload } from "./ollama-fixtures";
 
 /**
@@ -30,8 +32,9 @@ import { RecordingHttpClient, chatPayload, jsonResponse, refusingClient, tagsPay
  *      fallback to another provider or model.
  *   4. Configuration alone never reports CONNECTED/VERIFIED.
  *
- * The real cloud path is NOT implemented and NOT verified: see
- * docs/noelia/NOELIA_OLLAMA_LOCAL_DEVELOPMENT.md for the pending operator checks.
+ * The native Cloud adapter is configured for Ollama's official API, but all
+ * live inference is fail-closed because current pricing is metered and no $0
+ * account guarantee or atomic quota ledger is verified. Tests use HTTP doubles.
  */
 
 const CLOUD_URL = "https://ollama.com";
@@ -44,16 +47,16 @@ function cloudEnv(overrides: Record<string, string | undefined> = {}): NodeJS.Pr
     [ENV_OLLAMA_MODEL]: "qwen2.5:0.5b",
     [ENV_OLLAMA_ALLOWED_HOSTS]: "ollama.com",
     [ENV_OLLAMA_CLOUD_OPT_IN]: "1",
-    [ENV_OLLAMA_API_KEY]: FAKE_KEY,
+    [ENV_OLLAMA_CLOUD_API_KEY]: FAKE_KEY,
     ...overrides,
   } as unknown as NodeJS.ProcessEnv;
 }
 
 describe("Ollama Cloud is disabled by default (zero-cost policy)", () => {
-  it("recognises the cloud host and its subdomains only", () => {
+  it("recognises only the exact official cloud host", () => {
     expect(isOllamaCloudHost("ollama.com")).toBe(true);
     expect(isOllamaCloudHost("OLLAMA.COM")).toBe(true);
-    expect(isOllamaCloudHost("api.ollama.com")).toBe(true);
+    expect(isOllamaCloudHost("api.ollama.com")).toBe(false);
     expect(isOllamaCloudHost("ollama.com.evil.internal")).toBe(false);
     expect(isOllamaCloudHost("notollama.com")).toBe(false);
     expect(isOllamaCloudHost("localhost")).toBe(false);
@@ -84,19 +87,38 @@ describe("Ollama Cloud is disabled by default (zero-cost policy)", () => {
     expect(config.invalidReasons.join(" ")).toMatch(/must use https: for a non-loopback endpoint/);
   });
 
-  it("requires a plausible credential and never echoes its value", () => {
-    const missing = resolveOllamaRuntimeConfig(cloudEnv({ [ENV_OLLAMA_API_KEY]: undefined }));
+  it("requires an explicit model, PUBLIC ceiling, one attempt and bounded cloud timeout", () => {
+    const missingModel = resolveOllamaRuntimeConfig(cloudEnv({ [ENV_OLLAMA_MODEL]: undefined }));
+    expect(missingModel.valid).toBe(false);
+    expect(missingModel.invalidReasons.join(" ")).toMatch(/NOELIA_OLLAMA_MODEL is not a valid/);
+
+    const internal = resolveOllamaRuntimeConfig(cloudEnv({ NOELIA_OLLAMA_MAX_CLASSIFICATION: "INTERNAL" }));
+    expect(internal.valid).toBe(false);
+    expect(internal.invalidReasons.join(" ")).toMatch(/must be PUBLIC/);
+
+    const retries = resolveOllamaRuntimeConfig(cloudEnv({ NOELIA_OLLAMA_MAX_ATTEMPTS: "2" }));
+    expect(retries.valid).toBe(false);
+    expect(retries.invalidReasons.join(" ")).toMatch(/must be 1 for cloud/);
+
+    const longTimeout = resolveOllamaRuntimeConfig(cloudEnv({ NOELIA_OLLAMA_TIMEOUT_MS: "40000" }));
+    expect(longTimeout.valid).toBe(false);
+    expect(longTimeout.invalidReasons.join(" ")).toMatch(/must not exceed 30000/);
+  });
+
+  it("requires the official OLLAMA_API_KEY name and never echoes the value", () => {
+    const missing = resolveOllamaRuntimeConfig(cloudEnv({ [ENV_OLLAMA_CLOUD_API_KEY]: undefined }));
     expect(missing.valid).toBe(false);
-    expect(missing.invalidReasons.join(" ")).toMatch(/NOELIA_OLLAMA_API_KEY is required/);
+    expect(missing.invalidReasons.join(" ")).toMatch(/OLLAMA_API_KEY is required/);
 
-    const tooShort = resolveOllamaRuntimeConfig(cloudEnv({ [ENV_OLLAMA_API_KEY]: "short" }));
-    expect(tooShort.valid).toBe(false);
-    expect(tooShort.invalidReasons.join(" ")).toMatch(/not a plausible Ollama API key/);
+    const legacyOnly = resolveOllamaRuntimeConfig(cloudEnv({
+      [ENV_OLLAMA_CLOUD_API_KEY]: undefined,
+      [ENV_OLLAMA_API_KEY]: FAKE_KEY,
+    }));
+    expect(legacyOnly.valid).toBe(false);
+    expect(legacyOnly.invalidReasons.join(" ")).toMatch(/not the official Ollama Cloud credential/);
 
-    // A rejected key must never appear in the diagnostic surface.
-    for (const config of [tooShort, missing]) {
+    for (const config of [missing, legacyOnly]) {
       const described = JSON.stringify(describeOllamaRuntimeConfig(config));
-      expect(described).not.toContain("short");
       expect(described).not.toContain(FAKE_KEY);
     }
   });
@@ -107,6 +129,11 @@ describe("Ollama Cloud is disabled by default (zero-cost policy)", () => {
     expect(config.enabled).toBe(true);
     expect(config.cloudMode).toBe(true);
     expect(config.runtimeKind).toBe("OLLAMA_CLOUD");
+    expect(config.providerId).toBe("PROV_OLLAMA_CLOUD");
+    expect(config.providerName).toBe("Ollama Cloud");
+    expect(config.maxClassification).toBe("PUBLIC");
+    expect(config.maxAttempts).toBe(1);
+    expect(config.timeoutMs).toBe(20_000);
     expect(config.endpointScope).toBe("CONFIGURED_REMOTE_HOST");
     // The credential VALUE is not part of the configuration object at all.
     expect(JSON.stringify(config)).not.toContain(FAKE_KEY);
@@ -126,7 +153,7 @@ describe("Ollama Cloud is disabled by default (zero-cost policy)", () => {
 
   it("rejects a credential on a loopback endpoint (a local runtime has none)", () => {
     const config = resolveOllamaRuntimeConfig(
-      cloudEnv({ [ENV_OLLAMA_BASE_URL]: "http://127.0.0.1:11434", [ENV_OLLAMA_ALLOWED_HOSTS]: "", [ENV_OLLAMA_CLOUD_OPT_IN]: undefined }),
+      cloudEnv({ [ENV_OLLAMA_BASE_URL]: "http://127.0.0.1:11434", [ENV_OLLAMA_ALLOWED_HOSTS]: "", [ENV_OLLAMA_CLOUD_OPT_IN]: undefined, [ENV_OLLAMA_CLOUD_API_KEY]: undefined, [ENV_OLLAMA_API_KEY]: FAKE_KEY }),
     );
     expect(config.valid).toBe(false);
     expect(config.invalidReasons.join(" ")).toMatch(/must not be set for a loopback endpoint/);
@@ -137,7 +164,7 @@ describe("Ollama Cloud is disabled by default (zero-cost policy)", () => {
       cloudEnv({ [ENV_OLLAMA_BASE_URL]: "https://inference.example.internal:11434", [ENV_OLLAMA_ALLOWED_HOSTS]: "" }),
     );
     expect(config.valid).toBe(false);
-    expect(config.invalidReasons.join(" ")).toMatch(/not an allowlisted https remote host/);
+    expect(config.invalidReasons.join(" ")).toMatch(/not allowlisted/);
   });
 });
 
@@ -160,144 +187,105 @@ describe("Cloud credential handling (mock only — no real cloud request)", () =
     expect(JSON.stringify(client.requests)).not.toContain(FAKE_KEY);
   });
 
-  it("attaches the credential to an authorised non-loopback request and to nothing else", async () => {
-    const client = new RecordingHttpClient(async (request) =>
-      request.url.endsWith("/api/tags") ? jsonResponse(tagsPayload(["qwen2.5:0.5b"])) : jsonResponse(chatPayload()),
-    );
+  it("blocks Cloud endpoint health checks before sending the key or making any request", async () => {
+    const client = new RecordingHttpClient(async () => jsonResponse(tagsPayload(["qwen2.5:0.5b"])));
     const env = cloudEnv();
     const provider = new BeyuOllamaProvider(resolveOllamaRuntimeConfig(env), { httpClient: client.client, env });
 
     const health = await provider.health({} as never);
-    expect(health.status).toBe("CONNECTED");
-    expect(client.requests[0].headers.authorization).toBe(`Bearer ${FAKE_KEY}`);
-    expect(client.requests[0].url).toBe("https://ollama.com/api/tags");
-
-    // The credential must not appear in any returned diagnostic surface.
+    expect(health.status).toBe("NOT_CONNECTED");
+    expect(health.ok).toBe(false);
+    expect(health.detail).toMatch(/no request was sent/);
+    expect(client.callCount).toBe(0);
     expect(JSON.stringify(health)).not.toContain(FAKE_KEY);
     const status = await provider.providerStatus({} as never);
     expect(JSON.stringify(status)).not.toContain(FAKE_KEY);
   });
 
-  it("reports VERIFIED only after a real round-trip that the mock proves happened", async () => {
-    const client = new RecordingHttpClient(async (request) =>
-      request.url.endsWith("/api/tags") ? jsonResponse(tagsPayload(["qwen2.5:0.5b"])) : jsonResponse(chatPayload()),
-    );
+  it("blocks cloud inference verification rather than sending a billable synthetic prompt", async () => {
+    const client = new RecordingHttpClient(async () => jsonResponse(chatPayload()));
     const provider = new BeyuOllamaProvider(resolveOllamaRuntimeConfig(cloudEnv()), {
       httpClient: client.client,
       env: cloudEnv(),
     });
     const verification = await provider.verifyInference();
-    expect(verification.status).toBe("VERIFIED");
-    expect(verification.evidence).toContain("verify:inference-completed");
-    expect(client.callCount).toBe(2);
+    expect(verification.status).toBe("BLOCKED");
+    expect(verification.evidence).toContain("cost-unknown");
+    expect(verification.evidence).toContain("no-request-sent");
+    expect(client.callCount).toBe(0);
     expect(JSON.stringify(verification)).not.toContain(FAKE_KEY);
   });
 });
 
-describe("Quota, billing and rate limits fail closed with no paid fallback", () => {
-  const billingCases: Array<[number, RegExp, string]> = [
-    [402, /OLLAMA_HTTP_ERROR_402/, "payment required"],
-    [429, /OLLAMA_HTTP_ERROR_429/, "rate limited"],
-    [401, /OLLAMA_HTTP_ERROR_401/, "unauthenticated"],
-  ];
-
-  for (const [status, codePattern, label] of billingCases) {
-    it(`treats HTTP ${status} (${label}) as a terminal, sanitized, non-retried failure`, async () => {
-      const client = new RecordingHttpClient(async () => jsonResponse({ error: "upstream internal detail that must not leak" }, status));
-      const provider = new BeyuOllamaProvider(resolveOllamaRuntimeConfig(cloudEnv()), { httpClient: client.client, env: cloudEnv() });
-
-      const response = await provider.run({
-        requestId: "REQ_CLOUD",
-        routingId: "ART_CLOUD",
-        tenantId: "TEN_CLOUD",
-        legalEntityId: null,
-        countryCode: null,
-        osId: null,
-        task: "cloud-quota",
-        capability: "governed-analysis",
-        classification: "INTERNAL",
-        riskLevel: "LOW",
-        selectedModelId: "qwen2.5:0.5b",
-        selectedProviderId: "PROV_OLLAMA_LOCAL",
-        traceId: "TRACE_CLOUD",
-        prompt: "Summarise the governed request.",
-        systemPolicy: undefined,
-        temperature: 0,
-        maxTokens: 32,
-      });
-
-      expect(["FAIL_CLOSED", "DENIED"]).toContain(response.status);
-      expect(response.error).toMatch(codePattern);
-      // Sanitized: no upstream body, no credential, no prompt echo.
-      expect(response.error).not.toMatch(/upstream internal detail/);
-      expect(JSON.stringify(response)).not.toContain(FAKE_KEY);
-      expect(JSON.stringify(response)).not.toContain("upstream internal detail");
-      // Bounded: a billing/quota/auth signal is never retried.
-      expect(client.callCount).toBe(1);
-      expect(response.metadata?.retryable).toBe(false);
-      // No output was produced, so no consumer can mistake this for a result.
-      expect(response.output).toBeNull();
-      expect(response.safety?.blocked).toBe(true);
-    });
-  }
-
-  it("never switches to another provider or model after a cloud failure", async () => {
-    const client = new RecordingHttpClient(async () => jsonResponse({ error: "quota" }, 429));
-    const provider = new BeyuOllamaProvider(resolveOllamaRuntimeConfig(cloudEnv()), { httpClient: client.client, env: cloudEnv() });
+describe("Official cloud inference remains denied by the $0.00 policy", () => {
+  it("refuses even synthetic public inference before HTTP while cost eligibility is unknown", async () => {
+    const client = new RecordingHttpClient(async () => jsonResponse(chatPayload()));
+    const env = cloudEnv();
+    const provider = new BeyuOllamaProvider(resolveOllamaRuntimeConfig(env), { httpClient: client.client, env });
     const response = await provider.run({
-      requestId: "REQ_CLOUD_2",
-      routingId: "ART_CLOUD_2",
+      requestId: "REQ_CLOUD_BLOCKED",
+      routingId: "ART_CLOUD_BLOCKED",
       tenantId: "TEN_CLOUD",
       legalEntityId: null,
       countryCode: null,
       osId: null,
-      task: "cloud-quota",
+      task: "synthetic-public-test",
       capability: "governed-analysis",
-      classification: "INTERNAL",
+      classification: "PUBLIC",
       riskLevel: "LOW",
       selectedModelId: "qwen2.5:0.5b",
-      selectedProviderId: "PROV_OLLAMA_LOCAL",
-      traceId: "TRACE_CLOUD_2",
-      prompt: "Summarise the governed request.",
-      systemPolicy: undefined,
+      selectedProviderId: "PROV_OLLAMA_CLOUD",
+      traceId: "TRACE_CLOUD_BLOCKED",
+      prompt: "Synthetic public prompt only.",
       temperature: 0,
-      maxTokens: 32,
+      maxTokens: 8,
     });
-    // The selected model/provider identity is preserved exactly: a failure does
-    // not silently substitute a different model or a different provider.
-    expect(response.modelId).toBe("qwen2.5:0.5b");
-    expect(response.providerId).toBe("PROV_OLLAMA_LOCAL");
+    expect(response.status).toBe("BLOCKED");
+    expect(response.error).toMatch(/OLLAMA_CLOUD_COST_UNKNOWN/);
+    expect(response.safety?.blocked).toBe(true);
     expect(response.output).toBeNull();
-    expect(client.requests.every((request) => request.url.startsWith(CLOUD_URL))).toBe(true);
-    expect(client.requests.every((request) => JSON.parse(request.body ?? "{}").model === "qwen2.5:0.5b")).toBe(true);
+    expect(response.metadata.noRequestSent).toBe(true);
+    expect(client.callCount).toBe(0);
+    expect(JSON.stringify(response)).not.toContain(FAKE_KEY);
   });
 
-  it("blocks above the classification ceiling before any cloud transmission", async () => {
+  it("rejects sensitive classifications before composing or sending a prompt", async () => {
     const client = new RecordingHttpClient(async () => jsonResponse(chatPayload()));
-    const provider = new BeyuOllamaProvider(resolveOllamaRuntimeConfig(cloudEnv()), { httpClient: client.client, env: cloudEnv() });
+    const env = cloudEnv();
+    const provider = new BeyuOllamaProvider(resolveOllamaRuntimeConfig(env), { httpClient: client.client, env });
     const response = await provider.run({
-      requestId: "REQ_CLOUD_3",
-      routingId: "ART_CLOUD_3",
+      requestId: "REQ_CLOUD_SENSITIVE",
+      routingId: "ART_CLOUD_SENSITIVE",
       tenantId: "TEN_CLOUD",
       legalEntityId: null,
       countryCode: null,
       osId: null,
-      task: "cloud-restricted",
+      task: "restricted-data",
       capability: "governed-analysis",
-      // The default cloud ceiling is INTERNAL: a restricted request must never
-      // leave the process for an external endpoint.
       classification: "HIGHLY_RESTRICTED",
       riskLevel: "HIGH",
       selectedModelId: "qwen2.5:0.5b",
-      selectedProviderId: "PROV_OLLAMA_LOCAL",
-      traceId: "TRACE_CLOUD_3",
-      prompt: "Restricted content that must never leave the boundary.",
-      systemPolicy: undefined,
+      selectedProviderId: "PROV_OLLAMA_CLOUD",
+      traceId: "TRACE_CLOUD_SENSITIVE",
+      prompt: "synthetic sensitive marker must not be sent",
       temperature: 0,
-      maxTokens: 32,
+      maxTokens: 8,
     });
     expect(response.status).toBe("DENIED");
     expect(response.error).toMatch(/OLLAMA_CLASSIFICATION_LIMIT_EXCEEDED/);
     expect(client.callCount).toBe(0);
+  });
+
+  it("does not mount Cloud by default and requires both global and Ollama-specific opt-ins", () => {
+    const env = cloudEnv();
+    expect(defaultGovernedModelProviders(env).some((provider) => provider.id === "PROV_OLLAMA_CLOUD")).toBe(false);
+    const mounted = defaultGovernedModelProviders({
+      ...env,
+      NOELIA_CLOUD_ENABLED: "true",
+    } as NodeJS.ProcessEnv);
+    expect(mounted.some((provider) => provider.id === "PROV_OLLAMA_CLOUD")).toBe(true);
+    expect(mounted.map((provider) => provider.id)).not.toContain("PROV_GEMINI");
+    expect(mounted.map((provider) => provider.id)).not.toContain("PROV_GROQ");
+    expect(mounted.map((provider) => provider.id)).not.toContain("PROV_OPENROUTER");
   });
 });

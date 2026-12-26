@@ -18,7 +18,7 @@ The distinction that matters:
 | Claim | Status |
 |---|---|
 | "No paid service was called during this workstream." | **Verified** — see §3 |
-| "The platform cannot call a paid AI service." | **Verified** — enforced at two layers, §2 |
+| "The platform cannot call a paid AI service." | **Not a blanket claim** — the optional cloud transport adapters are present, but the default-off HIVE gateway requires a valid model-specific hosted-free attestation, explicit policy gates and an approved registry route; account billing remains **NOT INSPECTED**. |
 | "BEYU's total cloud bill is zero." | **NOT VERIFIED** — the application cannot inspect account billing. Not claimed. |
 
 ---
@@ -107,7 +107,7 @@ execution. Two layers, each doing what it can do soundly.
 | Paid agent/browser services | 0 | No browser-automation service introduced; Playwright remains unavailable and reported as such |
 | New paid dependencies | 0 | See §4 |
 | Automatic paid fallbacks | 0 | None written; the gateway fails closed rather than falling back |
-| Unauthorized external AI transmissions | 0 | No inference endpoint capable of transmitting was reachable (§5) |
+| Unauthorized external AI transmissions | 0 observed in this workstream | Cloud adapter code can transmit only when all explicit opt-ins, gateway policy, approved registry route, matching model and current hosted-free evidence are satisfied; no credentials were configured, no live provider calls were made, and this statement is not an account-level billing verification. |
 
 ---
 
@@ -136,7 +136,28 @@ zero-cost attestation should not quietly omit.
 
 ---
 
-## 5. Local inference: NOT VERIFIED, with the exact blocker
+## 5. Optional hosted providers: guarded but NOT live-verified
+
+The optional Gemini, Groq and OpenRouter transports are implemented in
+`src/lib/noelia/cloud-provider-adapters.ts`. They are not mounted unless both the global
+`NOELIA_CLOUD_ENABLED` switch and the individual provider switch are explicitly enabled.
+The model gateway additionally requires the existing remote/hosted policy flags, a routed and
+approved registry model with exact provider/model binding, `FREE_HOSTED` classification, and
+fresh model-specific `hostedFreeCostEvidence`. Evidence validation checks the provider/model,
+allowlisted HTTPS source, 24-hour validity, explicit zero-spend/billing/upgrade/payment/trial
+assertions, and positive quota observations. The application cannot inspect account billing or
+independently verify those human assertions. Durable cross-process quota reservation and live
+quota introspection are not implemented; the HIVE gateway therefore blocks every cloud request before network transmission with `CLOUD_QUOTA_LEDGER_UNAVAILABLE`. A durable cross-process reservation ledger and its tests are prerequisites to any future provider inference.
+
+Cloud calls accept `PUBLIC` only, have no retry, streaming, tool or paid-fallback path, and
+fail closed on 429, 402, provider errors, missing token-usage data or malformed responses.
+These are code controls, not proof that an account is configured correctly. Adapter protocol
+and failure tests use injected HTTP doubles only. No live inference, provider connectivity,
+cloud account, pricing, key, billing setting or free quota was verified. See
+[NOELIA_CLOUD_INFERENCE.md](./NOELIA_CLOUD_INFERENCE.md) for setup, privacy, evidence and
+rollback requirements.
+
+## 6. Local inference: NOT VERIFIED, with the exact blocker
 
 The brief asked for real local inference to be demonstrated, or for the blocker to be stated
 precisely. It could not be demonstrated here:
@@ -169,7 +190,7 @@ not a result.
 
 ---
 
-## 6. Local embeddings: VERIFIED, with an honest description
+## 7. Local embeddings: VERIFIED, with an honest description
 
 The brief asked to "close the reported gap in local embeddings". A gap existed: the
 `embedding_*` columns on `knowledge_sources` were declared and never populated, and retrieval
@@ -210,7 +231,7 @@ exact cosine scan over the candidate set, which is correct and does not scale �
 
 ---
 
-## 7. What is NOT verified, and is not claimed
+## 8. What is NOT verified, and is not claimed
 
 1. **Account-level billing.** This application cannot inspect a cloud account's billing
    configuration, payment methods, or whether a provider has an active paid plan. The
@@ -226,7 +247,7 @@ exact cosine scan over the candidate set, which is correct and does not scale �
 
 ---
 
-## 8. Attestation
+## 9. Attestation
 
 ```
 TOTAL NEW AUTHORIZED COST: USD $0.00

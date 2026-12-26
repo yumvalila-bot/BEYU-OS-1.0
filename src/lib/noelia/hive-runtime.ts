@@ -1,4 +1,4 @@
-import { and, eq, inArray, or, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, isNull, or } from "drizzle-orm";
 import { db, hasDatabaseTransactionContext } from "@/db";
 import { noeliaKillSwitch } from "@/db/schema";
 import type { Principal } from "@/lib/authz";
@@ -79,6 +79,34 @@ function requireContext(): void {
   if (!hasDatabaseTransactionContext()) throw new Error("HIVE runtime boundary requires canonical transaction-scoped tenant context");
 }
 
+type HiveKillSwitchCandidate = Pick<
+  typeof noeliaKillSwitch.$inferSelect,
+  "targetType" | "targetRef" | "tenantId" | "expiresAt" | "deactivatedAt"
+>;
+
+/** Match only currently active switches that apply to this tenant and target. */
+export function hiveKillSwitchApplies(
+  entry: HiveKillSwitchCandidate,
+  input: Pick<HiveRunInput, "principal" | "modelId" | "providerId" | "capability" | "task" | "osId">,
+  now: Date = new Date(),
+): boolean {
+  if (entry.tenantId !== null && entry.tenantId !== input.principal.tenantId) return false;
+  if (entry.deactivatedAt !== null) return false;
+  if (entry.expiresAt !== null && entry.expiresAt.getTime() <= now.getTime()) return false;
+
+  const refsByType: Record<string, Array<string | null | undefined>> = {
+    ALL: ["*", input.modelId, input.providerId, input.capability, input.task, input.osId, input.principal.tenantId, "AII_NOELIA"],
+    MODEL: ["*", input.modelId],
+    PROVIDER: ["*", input.providerId],
+    CAPABILITY: ["*", input.capability],
+    TASK: ["*", input.task],
+    OS: ["*", input.osId],
+    TENANT: ["*", input.principal.tenantId],
+    AI_IDENTITY: ["*", "AII_NOELIA"],
+  };
+  return (refsByType[entry.targetType] ?? []).includes(entry.targetRef);
+}
+
 export async function resolveHiveExecutionContext(input: HiveRunInput): Promise<HiveExecutionContext> {
   requireContext();
   const principal = input.principal;
@@ -93,6 +121,7 @@ export async function resolveHiveExecutionContext(input: HiveRunInput): Promise<
   const classification = classificationRank(requestedClassification) > classificationRank(principal.clearance)
     ? principal.clearance
     : requestedClassification;
+  const now = new Date();
   const killSwitches = await db
     .select()
     .from(noeliaKillSwitch)
@@ -100,17 +129,12 @@ export async function resolveHiveExecutionContext(input: HiveRunInput): Promise<
       and(
         eq(noeliaKillSwitch.enabled, true),
         inArray(noeliaKillSwitch.targetType, ["ALL", "MODEL", "PROVIDER", "CAPABILITY", "TASK", "OS", "TENANT", "AI_IDENTITY"]),
-        or(
-          eq(noeliaKillSwitch.targetRef, input.modelId),
-          eq(noeliaKillSwitch.targetRef, input.capability),
-          eq(noeliaKillSwitch.targetRef, input.task),
-          eq(noeliaKillSwitch.targetRef, "*"),
-          input.providerId ? eq(noeliaKillSwitch.targetRef, input.providerId) : sql`false`,
-          input.osId ? eq(noeliaKillSwitch.targetRef, input.osId) : sql`false`,
-        ),
+        or(isNull(noeliaKillSwitch.tenantId), eq(noeliaKillSwitch.tenantId, principal.tenantId)),
+        or(isNull(noeliaKillSwitch.expiresAt), gt(noeliaKillSwitch.expiresAt, now)),
+        isNull(noeliaKillSwitch.deactivatedAt),
       ),
     );
-  const killSwitchOk = killSwitches.length === 0;
+  const killSwitchOk = !killSwitches.some((entry) => hiveKillSwitchApplies(entry, input, now));
   return {
     requestId: input.requestId,
     traceId: input.traceId,
