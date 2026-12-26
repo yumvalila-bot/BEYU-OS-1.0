@@ -11,8 +11,10 @@ import { ConstitutionalArchitectureExplorer } from "@/components/public-interact
 import { canonicalHostForRequest } from "@/lib/canonical-host";
 import { canonicalHostOptionsFromEnvironment } from "@/lib/canonical-hosts";
 import { publicMetadataForResolution } from "@/lib/seo/metadata";
+import { enforcePublicSurface } from "@/lib/public-surface-gate";
 
 export async function generateMetadata(): Promise<Metadata> {
+  enforcePublicSurface("/governance");
   return publicMetadataForResolution(await canonicalHostForRequest(), canonicalHostOptionsFromEnvironment(), {
     pathname: "/governance",
     title: "Institutional Structure & Governance",
@@ -22,6 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function GovernancePage() {
+  enforcePublicSurface("/governance");
   return (
     <PublicInfoShell
       activeRoute="governance"

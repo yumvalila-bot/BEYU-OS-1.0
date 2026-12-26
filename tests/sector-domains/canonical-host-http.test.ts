@@ -72,16 +72,39 @@ const getWithHost = (path: string, host: string, cookie?: string) =>
  */
 const text = (body: string) => body.replace(/<!--[^>]{0,8}-->/g, "");
 
-/** Every canonical host, with the sign-in copy and canonical home it must own. */
+/**
+ * Every canonical host, the public name its sign-in must carry, and the home it
+ * owns.
+ *
+ * `copy` used to read "Sign in to Health OS — governed by BEYU OS". That naming is
+ * gone from public surfaces (Decision 2), so `copy` is now the form's accessible
+ * name built from the PUBLIC name — a marker that still identifies the destination
+ * without publishing the platform's own vocabulary. Foundation, Family Office and
+ * NOELIA are withheld public destinations, so their sign-in carries the
+ * institution's name and nothing more; that is the rule, not an oversight.
+ */
+const PUBLIC_SIGN_IN_NAME: Record<string, string> = {
+  "health.beyu.co.tz": "BEYU Health",
+  "finance.beyu.co.tz": "BEYU Finance",
+  "agriculture.beyu.co.tz": "BEYU Agriculture",
+  "ujenzi.beyu.co.tz": "BEYU Ujenzi",
+  "foundation.beyu.co.tz": "BEYU",
+  "familyoffice.beyu.co.tz": "BEYU",
+  "noelia.beyu.co.tz": "BEYU",
+};
+
 const CANONICAL_HOSTS = [
-  { host: "health.beyu.co.tz", home: "/os/health", copy: "Sign in to Health OS — governed by BEYU OS" },
-  { host: "finance.beyu.co.tz", home: "/os/finance", copy: "Sign in to Finance OS — governed by BEYU OS" },
-  { host: "agriculture.beyu.co.tz", home: "/os/agriculture", copy: "Sign in to Agriculture OS — governed by BEYU OS" },
-  { host: "ujenzi.beyu.co.tz", home: "/os/ujenzi", copy: "Sign in to Ujenzi OS — governed by BEYU OS" },
-  { host: "foundation.beyu.co.tz", home: "/os/foundation", copy: "Sign in to BEYU Foundation — governed by BEYU OS" },
-  { host: "familyoffice.beyu.co.tz", home: "/os/family", copy: "Sign in to Family Office — governed by BEYU OS" },
-  { host: "noelia.beyu.co.tz", home: "/os/noelia", copy: "Sign in to Noelia AI — governed by BEYU OS" },
+  { host: "health.beyu.co.tz", home: "/os/health", copy: 'aria-label="Sign in to BEYU Health"' },
+  { host: "finance.beyu.co.tz", home: "/os/finance", copy: 'aria-label="Sign in to BEYU Finance"' },
+  { host: "agriculture.beyu.co.tz", home: "/os/agriculture", copy: 'aria-label="Sign in to BEYU Agriculture"' },
+  { host: "ujenzi.beyu.co.tz", home: "/os/ujenzi", copy: 'aria-label="Sign in to BEYU Ujenzi"' },
+  { host: "foundation.beyu.co.tz", home: "/os/foundation", copy: 'aria-label="Sign in to BEYU"' },
+  { host: "familyoffice.beyu.co.tz", home: "/os/family", copy: 'aria-label="Sign in to BEYU"' },
+  { host: "noelia.beyu.co.tz", home: "/os/noelia", copy: 'aria-label="Sign in to BEYU"' },
 ] as const;
+
+/** The four approved sectors: the only destinations whose public name is distinct. */
+const SECTOR_HOSTS = CANONICAL_HOSTS.filter((entry) => PUBLIC_SIGN_IN_NAME[entry.host] !== "BEYU");
 
 let ceoCookie: string;
 let healthCookie: string;
@@ -141,18 +164,36 @@ describe("A/B. every canonical host is an independent entry point (no BEYU-landi
         expect(res.location, host).toBeUndefined();
         expect(res.body, host).toContain(copy);
         expect(res.body, host).not.toContain("healthSpaHtml");
-        expect(res.body, host).not.toContain("Sign in to the control plane");
+        // No OTHER sector's name may appear: every public name starts "Sign in to
+        // BEYU", so the discriminator is the name that follows it, not the prefix.
+        for (const other of SECTOR_HOSTS) {
+          if (other.host === host) continue;
+          expect(res.body, `${host} must not name ${other.host}`).not.toContain(other.copy);
+        }
         const homepage = await getWithHost("/", host);
         expect(homepage.status, host).toBe(200);
-        expect(homepage.body, host).toContain('href="/sign-in"');
-        expect(homepage.body, host).not.toContain('id="beyu-signin-email"');
+        /*
+          A sector host publishes a marketing homepage that LINKS to `/sign-in`.
+          A withdrawn host publishes the institutional sign-in itself at `/`, so
+          there is nothing for it to link to and a credential form is correct —
+          asserting "no form, and a link to one" there asserted the opposite of
+          the withdrawal.
+        */
+        const withheld = PUBLIC_SIGN_IN_NAME[host] === "BEYU";
+        if (withheld) {
+          expect(homepage.body, host).toContain('id="beyu-signin-email"');
+          expect(homepage.body, host).toMatch(/name="robots"[^>]*noindex/);
+        } else {
+          expect(homepage.body, host).toContain('href="/sign-in"');
+          expect(homepage.body, host).not.toContain('id="beyu-signin-email"');
+        }
       }
       // The apex keeps the control-plane sign-in — the central BEYU
       // experience — at `/sign-in`. On the control-plane host `/` is the PUBLIC
       // HOMEPAGE, so the credential surface is asserted where it lives there.
       const www = await getWithHost("/sign-in", "www.beyu.co.tz");
       expect(www.status).toBe(200);
-      expect(www.body).toContain("Sign in to the control plane");
+      expect(www.body).toContain("Sign in to BEYU");
       // The homepage stays the homepage: it is not the credential form.
       const homepage = await getWithHost("/", "www.beyu.co.tz");
       expect(homepage.status).toBe(200);
@@ -297,7 +338,7 @@ describe("C/G. a hostname is not an authorization", () => {
       expect(ujenziRoot.status).toBe(200);
       expect(ujenziRoot.location).toBeUndefined();
       expect(text(ujenziRoot.body)).toContain("You are signed in, but you are not authorized for Ujenzi OS");
-      expect(text(ujenziRoot.body)).not.toContain("Sign in to the control plane");
+      expect(text(ujenziRoot.body)).not.toContain("Sign in to BEYU");
       expect(ujenziRoot.body).not.toContain('id="beyu-signin-password"');
       const ujenzi = await getWithHost("/os/ujenzi", "ujenzi.beyu.co.tz", agriCookie);
       expect([200, 307]).toContain(ujenzi.status);
@@ -439,10 +480,13 @@ describe("hostile Host values", () => {
         // destination's surface instead of the marketing home, so an attacker
         // cannot even obtain the un-governed page by lying about the Host. What
         // matters is that no DESTINATION frontend is selected.
-        expect(text(res.body), host).toContain("Sign in to the control plane");
+        expect(text(res.body), host).toContain("Sign in to BEYU");
         // CANONICAL_HOSTS is the seven destination hosts (the apex has its own
         // case below); none of their payloads may be selected by a hostile Host.
-        for (const destination of CANONICAL_HOSTS) {
+        // Only the four approved sectors have a public name a hostile host could
+        // impersonate; the withheld three carry the institution's own name, which
+        // is exactly what a NEUTRAL resolution is supposed to serve.
+        for (const destination of SECTOR_HOSTS) {
           expect(text(res.body), `${host} must not select ${destination.host}`).not.toContain(destination.copy);
         }
         expect(res.body, host).toContain('id="beyu-signin-email"');

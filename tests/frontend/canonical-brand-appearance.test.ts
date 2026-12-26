@@ -29,7 +29,7 @@
  *   C. Noelia is the same appearance on every surface, including Health OS;
  *   D. nothing re-encodes either asset (no `next/image` on a canonical asset).
  */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -52,8 +52,15 @@ const code = (text: string) =>
  * renders `<NoeliaAvatar>`, so it must not touch an asset path at all — which is
  * asserted separately below.
  */
+/**
+ * Surfaces that render the canonical Noelia appearance.
+ *
+ * X10 REMOVED `src/app/page.tsx` FROM THIS LIST. The public homepage no longer
+ * renders the governed-intelligence identity — that surface is not approved for
+ * anonymous presentation, and the portrait was the most prominent public
+ * indicator of it. The remaining surfaces are internal and unchanged.
+ */
 const NOELIA_SURFACES = [
-  ["src", "app", "page.tsx"],
   ["src", "components", "noelia-shell.tsx"],
   ["src", "components", "noelia-avatar.tsx"],
   ["src", "components", "noelia-cross-os-visual.tsx"],
@@ -196,9 +203,15 @@ describe("B. one logo — the same BEYU mark on every surface, Health OS include
     // It adds the sector's own WORDING beside the shared mark, never new artwork.
     expect(sectorLogo).toContain("Health OS");
     expect(code(sectorLogo)).not.toMatch(/<svg|\.svg["'`]/);
-    // The compiled document must reference the canonical asset.
-    const built = source("sectors", "health", "dist", "index.html");
-    expect(built).toContain("/brand/beyu-os-logo.png");
+
+    // The compiled document is a BUILD ARTIFACT (`sectors/health/dist/`) and is
+    // not committed, so it cannot be asserted on a clean checkout. When it is
+    // present, it must reference the canonical asset; when it is absent the
+    // source contract above is the whole guarantee.
+    const builtPath = new URL("../../sectors/health/dist/index.html", import.meta.url);
+    if (existsSync(builtPath)) {
+      expect(readFileSync(builtPath, "utf8")).toContain("/brand/beyu-os-logo.png");
+    }
   });
 });
 
@@ -207,15 +220,22 @@ describe("B. one logo — the same BEYU mark on every surface, Health OS include
 /* ================================================================== */
 
 describe("C. one Noelia — the same canonical appearance on every surface", () => {
-  it("renders the portrait unmodified, with the canonical dimensions", () => {
+  it("renders the portrait unmodified, with the canonical dimensions, on the internal surfaces", () => {
+    // SUPERSEDED BY X10: this assertion used to target the public homepage. The
+    // public homepage no longer renders the governed-intelligence identity, so
+    // the check moves to the internal surface that does — and the public
+    // homepage is asserted to render it NOT at all.
+    // The retained internal profile page renders the portrait from the registry
+    // record with intrinsic dimensions, so the box cannot distort it.
+    const profile = code(source("src", "app", "noelia", "page.tsx"));
+    expect(profile).toContain("NOELIA_CANONICAL_APPEARANCE.path");
+    expect(profile).toContain("NOELIA_CANONICAL_APPEARANCE.altText");
+    expect(profile).toContain("width={NOELIA_CANONICAL_APPEARANCE.dimensions.width}");
+    expect(profile).toContain("height={NOELIA_CANONICAL_APPEARANCE.dimensions.height}");
+
     const page = code(source("src", "app", "page.tsx"));
-    // The registry record, not a literal.
-    expect(page).toContain("NOELIA_CANONICAL_APPEARANCE.path");
-    expect(page).toContain("NOELIA_CANONICAL_APPEARANCE.altText");
-    expect(page).toContain("NOELIA_CANONICAL_APPEARANCE.dimensions.width");
-    // Intrinsic dimensions are given so the box cannot distort the portrait.
-    expect(page).toContain("width={NOELIA_CANONICAL_APPEARANCE.dimensions.width}");
-    expect(page).toContain("height={NOELIA_CANONICAL_APPEARANCE.dimensions.height}");
+    expect(page).not.toContain("NOELIA_CANONICAL_APPEARANCE");
+    expect(page).not.toContain("/NOELIA.png");
   });
 
   it("gives Health OS the SAME Noelia — a sector context never renames the face", () => {

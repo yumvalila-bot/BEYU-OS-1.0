@@ -104,23 +104,25 @@ describe("BEYU enterprise SEO registry and visibility policy", () => {
   });
 
   it("is default-deny for routes and keeps all protected namespaces out of indexability", () => {
+    // X10 SUPERSEDES THIS LIST. The sitemap used to submit six routes that
+    // publish the ownership architecture, the internal platform topology and
+    // three institutions whose public presence is not approved. A sitemap entry
+    // is a publication decision, so those routes left the approved policy. They
+    // are still classified default-deny below, and still return 404.
     expect(sitemapStaticPaths()).toEqual([
       "/",
       "/about",
       "/our-story",
-      "/governance",
-      "/ecosystem",
       "/sectors",
-      "/innovation",
-      "/noelia",
-      "/foundation",
-      "/family-office",
       "/contact",
       "/news",
       "/privacy",
       "/terms",
       "/security",
     ]);
+    for (const withheld of ["/governance", "/ecosystem", "/innovation", "/noelia", "/foundation", "/family-office"]) {
+      expect(sitemapStaticPaths(), `${withheld} must not be submitted`).not.toContain(withheld);
+    }
     expect(sitemapStaticPaths({ includeCentralOnly: false })).toEqual([
       "/",
       "/contact",

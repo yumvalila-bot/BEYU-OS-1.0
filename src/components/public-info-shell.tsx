@@ -6,16 +6,18 @@ import { BreadcrumbTrail } from "@/components/public-design-system";
 import {
   PublicDesktopPrimaryNav,
   type ActivePublicRoute,
+  type PublicNavLink,
 } from "@/components/public-nav-menu";
 import {
-  buildEcosystemDestinations,
-  PublicEcosystemBar,
+  buildPublicSectorNavigation,
   PublicInstitutionalFooter,
+  PublicEcosystemBar,
   PublicUtilityBar,
   type PublicEcosystemCode,
 } from "@/components/public-navigation";
 import { apexHrefForRequest, canonicalHostForRequest, entryHrefForRequest } from "@/lib/canonical-host";
 import { destinationForResolution } from "@/lib/canonical-hosts";
+import { PUBLIC_SECTORS } from "@/lib/public-site-content";
 
 type Props = {
   eyebrow: string;
@@ -46,7 +48,13 @@ export async function PublicInfoShell({
   const currentCode = (selected?.context.code ?? "BEYU") as PublicEcosystemCode;
   const entryHref = await entryHrefForRequest();
   const apexHref = await apexHrefForRequest();
-  const ecosystemDestinations = buildEcosystemDestinations(entryHref, apexHref);
+  const navigation = buildPublicSectorNavigation(entryHref, apexHref);
+  const sectorLinks: PublicNavLink[] = PUBLIC_SECTORS.map((sector) => ({
+    label: sector.name,
+    description: sector.category,
+    href: entryHref(sector.destination),
+    routeKey: "sectors" as const,
+  }));
   const normalizedApex = apexHref.endsWith("/") ? apexHref : `${apexHref}/`;
   const toCentral = (path: string) =>
     normalizedApex === "/" ? path : `${normalizedApex}${path.replace(/^\//, "")}`;
@@ -73,11 +81,7 @@ export async function PublicInfoShell({
             </span>
           </a>
 
-          <PublicDesktopPrimaryNav
-            apexHref={apexHref}
-            activeRoute={activeRoute}
-            ecosystemDestinations={ecosystemDestinations}
-          />
+          <PublicDesktopPrimaryNav apexHref={apexHref} activeRoute={activeRoute} sectorLinks={sectorLinks} />
 
           <details className="beyu-mobile-nav">
             <summary aria-label="Open public navigation">
@@ -85,26 +89,21 @@ export async function PublicInfoShell({
             </summary>
             <nav aria-label="Public mobile navigation">
               <a href={apexHref}>Home</a>
-              <a href={toCentral("/about")}>About BEYU</a>
-              <a href={toCentral("/our-story")}>Our Story</a>
-              <a href={toCentral("/governance")}>Governance &amp; Structure</a>
-              <a href={toCentral("/ecosystem")}>Our Ecosystem</a>
-              <a href={toCentral("/sectors")}>Sectors &amp; Destinations</a>
-              <a href={toCentral("/innovation")}>Innovation</a>
-              <a href={toCentral("/noelia")}>NOELIA &amp; HIVE</a>
-              <a href={toCentral("/foundation")}>Foundation &amp; Impact</a>
-              <a href={toCentral("/family-office")}>Family Office</a>
-              <Link href="/news">News &amp; Events</Link>
-              <a href={toCentral("/contact")}>Contact</a>
-              <Link href="/privacy">Privacy Policy</Link>
-              <Link href="/terms">Terms of Use</Link>
-              <Link href="/security">Security</Link>
-              <span className="beyu-mobile-group-label">Ecosystem Destinations</span>
-              {ecosystemDestinations.map((item) => (
-                <a key={item.code} href={item.href} aria-current={item.code === currentCode ? "page" : undefined}>
-                  {item.shortLabel}
+              <a href={toCentral("/sectors")}>Our Sectors</a>
+              {PUBLIC_SECTORS.map((sector) => (
+                <a
+                  key={sector.code}
+                  href={entryHref(sector.destination)}
+                  className="beyu-mobile-sub-link"
+                  aria-current={sector.code === currentCode ? "page" : undefined}
+                >
+                  {sector.name}
                 </a>
               ))}
+              <a href={toCentral("/about")}>About BEYU</a>
+              <a href={toCentral("/our-story")}>Our Story</a>
+              <Link href="/news">News &amp; Announcements</Link>
+              <a href={toCentral("/contact")}>Contact</a>
               <a href="/sign-in">Sign In</a>
             </nav>
           </details>
@@ -118,7 +117,7 @@ export async function PublicInfoShell({
           </div>
         </div>
 
-        <PublicEcosystemBar currentCode={currentCode} entryHref={entryHref} apexHref={apexHref} />
+        <PublicEcosystemBar currentCode={currentCode} navigation={navigation} />
       </header>
 
       <section className="beyu-subpage-hero">
@@ -134,20 +133,7 @@ export async function PublicInfoShell({
         <div className="beyu-public-inner">{children}</div>
       </main>
 
-      <PublicInstitutionalFooter
-        currentCode={currentCode}
-        entryHref={entryHref}
-        apexHref={apexHref}
-        overviewTitle="Institutional Guide"
-        overviewLinks={[
-          { href: toCentral("/about"), label: "About BEYU" },
-          { href: toCentral("/governance"), label: "Governance & Structure" },
-          { href: toCentral("/ecosystem"), label: "BEYU Ecosystem" },
-          { href: toCentral("/sectors"), label: "Sector Directory" },
-          { href: toCentral("/innovation"), label: "Innovation & NOELIA" },
-          { href: toCentral("/contact"), label: "Contact BEYU" },
-        ]}
-      />
+      <PublicInstitutionalFooter currentCode={currentCode} navigation={navigation} />
     </div>
   );
 }

@@ -17,29 +17,38 @@ export default function SecurityPolicyPage() {
     <PublicInfoShell
       eyebrow="BEYU Trust & Assurance · SECURITY.md"
       title="Security & Responsible Disclosure"
-      subtitle="Defense-in-depth safeguards protecting BEYU institutions, healthcare data, financial records, and governed operations."
+      subtitle="The commitments BEYU makes about the confidentiality, integrity and availability of the information entrusted to it."
     >
       <div className="beyu-doc-card">
         <section>
-          <h2>1. Constitutional Security Controls</h2>
+          <h2>1. How BEYU Protects Information</h2>
+          <p>
+            This page describes BEYU&apos;s public commitments. It deliberately does not describe how those
+            commitments are implemented: publishing the details of an institution&apos;s defensive design gives
+            attackers a map and gives the public nothing it can verify.
+          </p>
           <ul>
             <li>
-              <strong>Single Governed Identity &amp; MFA:</strong> All workspaces authenticate through a unified
-              gateway enforcing server-verified sessions, step-up MFA for high-risk actions, and fail-closed
-              authorization.
+              <strong>Access by authorised people only:</strong> every workspace requires an individual BEYU
+              identity. Shared accounts are not issued, and sessions are verified on each request rather than
+              trusted from a cookie.
             </li>
             <li>
-              <strong>Database-Enforced Tenant Isolation:</strong> PostgreSQL Row Level Security (<code>ENABLE</code>{" "}
-              and <code>FORCE ROW LEVEL SECURITY</code>) enforces entity boundaries independently of application code.
+              <strong>Least privilege:</strong> a person can reach only what their role requires. A role is granted
+              by a named, recorded decision — never inherited from seniority or guessed from a job title.
             </li>
             <li>
-              <strong>Segregation of Duties &amp; Immutable Audit:</strong> High-impact financial, administrative, and
-              public publishing approvals require independent second-party authorization and emit tamper-evident audit
-              records.
+              <strong>Independent approval:</strong> changes that move money, alter records or publish to the
+              public website require a second authorised person. No one approves their own work.
             </li>
             <li>
-              <strong>Strict Public/Internal Separation:</strong> Public pages never expose internal tenant data,
-              drafts, or unapproved content.
+              <strong>Records that cannot be quietly rewritten:</strong> material actions produce an audit trail
+              that is append-only, so a later correction is visible as a correction.
+            </li>
+            <li>
+              <strong>Separation of public and private:</strong> the public website is built from an approved
+              content allowlist. Public pages cannot read private records, and private records are never passed
+              into a public component to be hidden with styling.
             </li>
           </ul>
         </section>

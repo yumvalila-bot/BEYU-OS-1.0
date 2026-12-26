@@ -27,10 +27,25 @@ function formatDisplayDate(iso: string | null): string {
  * PUBLIC-classified, independently approved, PUBLISHED records. Never renders
  * fabricated, placeholder, or seeded institutional announcements.
  */
-export function PublicNewsEvents({ limit = 3 }: { limit?: number }) {
-  const [state, setState] = useState<FeedState>({ status: "loading" });
+export function PublicNewsEvents({
+  limit = 3,
+  initial,
+}: {
+  limit?: number;
+  /**
+   * Server-read announcements. When present the first paint is the real feed
+   * (or its honest empty state) and no client fetch happens at all.
+   */
+  initial?: PublicFeedItem[];
+}) {
+  const [state, setState] = useState<FeedState>(() =>
+    initial ? { status: "ready", items: initial } : { status: "loading" },
+  );
 
   useEffect(() => {
+    // The server already answered through the same governed query; refetching
+    // would only replace real content with a skeleton.
+    if (initial) return;
     let active = true;
     fetch(`/api/public/content?limit=${encodeURIComponent(String(limit))}`, {
       headers: { Accept: "application/json" },
@@ -62,7 +77,7 @@ export function PublicNewsEvents({ limit = 3 }: { limit?: number }) {
     return () => {
       active = false;
     };
-  }, [limit]);
+  }, [limit, initial]);
 
   if (state.status === "loading") {
     return (

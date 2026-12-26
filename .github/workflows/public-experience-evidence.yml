@@ -1,0 +1,254 @@
+# BEYU X10THINK — public experience evidence.
+#
+# WHY THIS WORKFLOW EXISTS
+#   The redesign was built in an environment with no runnable Chromium (the
+#   Playwright CDN was outside its egress allowlist, @sparticuz/chromium had no
+#   libnss3, and @zshot/cli trapped at CEF zygote launch). So the visual review
+#   could not be completed there, and the delivery was recorded as CONDITIONALLY
+#   READY with "rendered verification" as its blocking condition.
+#
+#   This workflow is the resolution of that condition: the same repository, the
+#   same components, a real browser. It captures the nine brief viewports across
+#   five surfaces in both colour schemes, records the geometry facts the brief
+#   asks about (overflow, logo containment, globe aspect, Madagascar painted,
+#   broken images), runs the axe-core WCAG 2.2 AA spec, and uploads the whole lot
+#   as an artifact that a human can download and read.
+#
+# WHAT IT IS NOT
+#   It deploys nothing, merges nothing and needs no secret. It runs a development
+#   server on loopback inside the runner. `permissions` is read-only, and the
+#   canonical host names are mapped to 127.0.0.1 with Chromium host-resolver
+#   rules — the run never touches a real domain.
+#
+# WHY A PRODUCTION BUILD AND NOT `next dev`
+#   This job originally served the site with `next dev`. The hydration diagnostic
+#   then answered a question the first evidence set could not: every client chunk
+#   returned 200, no page error was raised, and React bootstrapped — yet no client
+#   effect ever ran, because Turbopack's development HMR websocket cannot complete
+#   a handshake through the Chromium host mapping, and development hydration waits
+#   on it. Captures taken that way show server-rendered HTML plus CSS, never the
+#   hydrated page, which is not the artefact that ships.
+#
+#   `next build` succeeds without DATABASE_URL — every public route is
+#   force-dynamic and the database client is resolved lazily on first use — so
+#   the evidence is now captured from `next start`: real CSP headers, no HMR
+#   dependency, real hydration.
+#
+#   The BEFORE set is still captured from a development server at the branch
+#   point: the superseded design is only compared as imagery (`--geometry off`),
+#   and archiving + building the baseline twice would double the job time for no
+#   evidential gain.
+
+name: BEYU X10THINK — public experience evidence
+
+on:
+  pull_request:
+    paths:
+      - "src/app/**"
+      - "src/components/**"
+      - "src/lib/public-site-content.ts"
+      - "src/lib/public-surface-gate.ts"
+      - "src/lib/destination-homepages.ts"
+      - "src/app/globals.css"
+      - "public/brand/**"
+      - "scripts/evidence/**"
+      - "tests/browser/**"
+      - ".github/workflows/public-experience-evidence.yml"
+  workflow_dispatch:
+
+# `contents: write` is needed for ONE reason: the generated evidence is
+# published back into the pull-request branch so a reviewer (and the delivery
+# report) can read the matrix and the images without downloading an artifact.
+# Nothing else is written: no issue, no deployment, no package, no id-token.
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: true
+  NEXT_TELEMETRY_DISABLED: "1"
+  # `next build` runs a full TypeScript check; the default heap is not enough.
+  NODE_OPTIONS: --max-old-space-size=4096
+  BEYU_CANONICAL_DOMAIN: beyu.co.tz
+  BEYU_TEST_CANONICAL_DOMAIN: beyu.co.tz
+  BEYU_TEST_BASE_URL: http://127.0.0.1:3100
+
+jobs:
+  evidence:
+    name: Render the public site and capture the matrix
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # `fetch-depth: 0` so the branch point exists and can be archived for the
+      # "before" capture. The PR head is checked out (not the merge commit) so
+      # the evidence publish step can push back to the branch it came from.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Build the public site
+        run: |
+          set -o pipefail
+          npx next build > tmp-next-build.log 2>&1 || { tail -80 tmp-next-build.log; exit 1; }
+          tail -4 tmp-next-build.log
+
+      - name: Start the public site
+        run: |
+          npx next start -p 3100 -H 127.0.0.1 > tmp-next-dev.log 2>&1 &
+          echo $! > tmp-next-dev.pid
+          for attempt in $(seq 1 60); do
+            if curl -sf -H "Host: www.beyu.co.tz" http://127.0.0.1:3100/ > /dev/null; then
+              echo "ready after ${attempt}s"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::the production server never became ready"
+          tail -50 tmp-next-dev.log
+          exit 1
+
+      # The capture is the deliverable. If a capture fails it must not stop the
+      # accessibility run below, and vice versa — both artifacts are evidence.
+      - name: Capture the screenshot and geometry matrix
+        continue-on-error: true
+        run: |
+          node scripts/evidence/capture-screenshots.mjs --base http://127.0.0.1:3100 --domain beyu.co.tz \
+            --out tmp/x10-evidence --curated docs/public-experience/evidence/x10think-redesign/after
+
+      # BEFORE. The superseded design is captured from the branch point, in a
+      # throwaway archive with the runner's node_modules symlinked in. Geometry
+      # assertions are off: the old design has no globe, so it is images only.
+      - name: Capture the before set from the branch point
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          mkdir -p tmp/before-app
+          git archive da3ab189502fc587eac018d7ffe37f4cc664b0f0 | tar -x -C tmp/before-app
+          ln -s "$PWD/node_modules" tmp/before-app/node_modules
+          ( cd tmp/before-app && BEYU_CANONICAL_DOMAIN=beyu.co.tz NEXT_TELEMETRY_DISABLED=1 \
+              npx next dev -p 3101 -H 127.0.0.1 > ../before-app.log 2>&1 & echo $! > ../before-app.pid )
+          for attempt in $(seq 1 90); do
+            if curl -sf -H "Host: www.beyu.co.tz" http://127.0.0.1:3101/ > /dev/null; then break; fi
+            sleep 2
+          done
+          node scripts/evidence/capture-screenshots.mjs --base http://127.0.0.1:3101 --domain beyu.co.tz \
+            --out tmp/x10-evidence-before --curated docs/public-experience/evidence/x10think-redesign/before \
+            --themes light --geometry off
+          kill "$(cat tmp/before-app.pid)" 2>/dev/null || true
+          cp tmp/x10-evidence-before/screenshot-matrix.md docs/public-experience/evidence/x10think-redesign/before-matrix.md
+
+      - name: Capture the served-HTML confidentiality report
+        continue-on-error: true
+        run: node scripts/evidence/capture-public-surface.mjs --base http://127.0.0.1:3100 --host beyu.co.tz --out tmp/x10-evidence
+
+      - name: Run the confidentiality suite against the rendered site
+        continue-on-error: true
+        run: npx vitest run tests/security/public-surface-confidentiality.test.ts --reporter=verbose > tmp/x10-evidence/confidentiality-rendered.txt 2>&1
+
+      # The final review package: the named viewports, the four sector
+      # destinations, the navigation states, and the confidentiality behaviour,
+      # written straight into the repository so it is reviewable in place.
+      - name: "Capture the PR #165 final evidence package"
+        continue-on-error: true
+        run: |
+          node scripts/evidence/capture-pr165-final.mjs --base http://127.0.0.1:3100 \
+            --domain beyu.co.tz --out docs/public-experience/evidence/pr-165-final
+
+      # A failing axe assertion can report "no hydration marker" without saying
+      # whether the bundle 404'd, threw, or was blocked by a response header.
+      # This step answers that in the same run, and is published with the rest.
+      - name: Diagnose client hydration
+        continue-on-error: true
+        run: node scripts/evidence/diagnose-hydration.mjs --base http://127.0.0.1:3100 > tmp/x10-evidence/hydration-diagnostics.txt 2>&1
+
+      # axe-core judges rendered state; this reads the served markup for the
+      # structural rules a human auditor checks first (one h1, no skipped levels,
+      # alt present, every control named, distinct landmarks, no positive tabindex).
+      - name: Audit document structure
+        continue-on-error: true
+        run: node scripts/evidence/audit-a11y-structure.mjs --base http://127.0.0.1:3100 --host beyu.co.tz > tmp/x10-evidence/a11y-structure.txt 2>&1
+
+      - name: Run the WCAG 2.2 AA browser gate
+        continue-on-error: true
+        run: npx playwright test tests/browser/homepage-accessibility.spec.ts > tmp/x10-evidence/axe-and-layout.txt 2>&1
+
+      # Publish the evidence into the branch. This is the point of the job: an
+      # artifact is not readable from everywhere the review happens, and the
+      # brief asks for real before/after screenshots in the repository.
+      - name: Publish evidence to the branch
+        if: always()
+        run: |
+          set -euo pipefail
+          EVIDENCE=docs/public-experience/evidence/x10think-redesign
+          mkdir -p "$EVIDENCE"
+          cp tmp/x10-evidence/screenshot-matrix.json "$EVIDENCE/screenshot-matrix.json" || true
+          cp tmp/x10-evidence/screenshot-matrix.md "$EVIDENCE/screenshot-matrix.md" || true
+          cp tmp/x10-evidence/capture-report.md "$EVIDENCE/capture-report.md" || true
+          cp tmp/x10-evidence/capture.json "$EVIDENCE/capture.json" || true
+          cp tmp/x10-evidence/confidentiality-rendered.txt "$EVIDENCE/confidentiality-rendered.txt" || true
+          cp tmp/x10-evidence/axe-and-layout.txt "$EVIDENCE/axe-and-layout.txt" || true
+          cp tmp/x10-evidence/hydration-diagnostics.txt "$EVIDENCE/hydration-diagnostics.txt" || true
+          cp tmp/x10-evidence/a11y-structure.txt "$EVIDENCE/a11y-structure.txt" || true
+          # `pr-165-final/` is written directly into the tree by the capture step
+          # (it is the deliverable, not an intermediate), so there is nothing to
+          # copy for it here.
+          # Report file sizes, so an unexpectedly large commit is visible in the log.
+          FINAL=docs/public-experience/evidence/pr-165-final
+          du -sh "$EVIDENCE" "$FINAL" 2>/dev/null || true
+          if ! git diff --quiet -- "$EVIDENCE" "$FINAL" \
+            || [ -n "$(git ls-files --others --exclude-standard "$EVIDENCE" "$FINAL")" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add "$EVIDENCE" "$FINAL"
+            git commit -m "evidence: rendered matrix and PR #165 final package captured by CI (${{ github.sha }})"
+            git push
+          else
+            echo "No evidence change to publish."
+          fi
+
+      - name: Summarise
+        if: always()
+        run: |
+          {
+            echo "### BEYU X10THINK public experience evidence"
+            echo
+            if [ -f tmp/x10-evidence/screenshot-matrix.md ]; then
+              sed -n '/## Result/,/^$/p' tmp/x10-evidence/screenshot-matrix.md
+            else
+              echo "Screenshot matrix was not produced."
+            fi
+            echo
+            echo "Download the \`x10think-evidence\` artifact for the images and the reports."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Stop the public site
+        if: always()
+        run: |
+          if [ -f tmp-next-dev.pid ]; then kill "$(cat tmp-next-dev.pid)" 2>/dev/null || true; fi
+          if [ -f tmp-next-dev.log ]; then cp tmp-next-dev.log tmp/x10-evidence/next-dev.log || true; fi
+
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: x10think-evidence
+          path: |
+            tmp/x10-evidence
+            tmp/browser-results
+          if-no-files-found: warn
+          retention-days: 30

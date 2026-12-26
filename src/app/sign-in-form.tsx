@@ -43,13 +43,15 @@ export type BootstrapIdentity = { email: string; role: string };
  *
  * `destinationName` is PRESENTATION ONLY — it names the canonical destination
  * that asked for this sign-in in the accessible name of the form and of the
- * submit control, and NOTHING else. It defaults to `BEYU OS` so a caller that
- * passes nothing renders exactly the control-plane form.
+ * submit control, and NOTHING else. It defaults to the institution's public name
+ * (`BEYU`, never `BEYU OS`) so a caller that passes nothing still renders the
+ * public name: this string is an accessible name on a page anonymous visitors can
+ * reach, so the naming rule applies to the default.
  */
 export function SignInForm({
   identities = [],
   landing = "/os",
-  destinationName = "BEYU OS",
+  destinationName = "BEYU",
   sessionExpired = false,
 }: {
   identities?: BootstrapIdentity[];

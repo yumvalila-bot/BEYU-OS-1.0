@@ -46,7 +46,7 @@
 import Link from "next/link";
 import { BeyuOsLogo } from "@/components/beyu-os-logo";
 import { Icon } from "@/components/icons";
-import { DESTINATION_TYPE_LABEL } from "@/lib/operating-system-catalog";
+import { publicDestinationClassLabel, publicDestinationName } from "@/lib/public-site-content";
 import type { CanonicalDestination } from "@/lib/canonical-hosts";
 import {
   LoginCard,
@@ -78,13 +78,19 @@ export type GovernedSignInProps = {
   sessionExpired?: boolean;
 };
 
-/** The governed facts every destination surface states in the same words. */
-const GOVERNED_FACTS = [
-  "GOVERNED BY BEYU OS",
-  "ZERO TRUST",
-  "RBAC + ABAC",
-  "TENANT ISOLATION",
-  "HASH-CHAINED AUDIT",
+/**
+ * What the sign-in surface states about BEYU.
+ *
+ * PUBLIC BY APPROVAL: the previous strip named the internal control-plane
+ * identity and its security architecture (Zero Trust, RBAC + ABAC, tenant
+ * isolation, hash-chained audit). Publishing a defensive design adds no
+ * assurance a visitor can verify and gives an attacker a map, so the sign-in
+ * surface now states institutional commitments only.
+ */
+const SIGN_IN_COMMITMENTS = [
+  "AUTHORISED ACCESS ONLY",
+  "INDIVIDUAL ACCOUNTS",
+  "RECORDED DECISIONS",
   "HUMAN ACCOUNTABILITY",
 ] as const;
 
@@ -97,6 +103,14 @@ const GOVERNED_FACTS = [
 export function GovernedSignIn({ destination, landing, identities = [], sessionExpired = false }: GovernedSignInProps) {
   const d = destination.context;
   const accent = d.accent;
+  /*
+    The name this page publishes. `d.name` is the internal catalogue name
+    ("BEYU OS", "Health OS" …) and is right for internal records; this heading is
+    read by anonymous visitors on every host, so it carries the public name. The
+    denial state below is only shown to an authenticated principal, which is why
+    it may keep using the internal name.
+  */
+  const publicName = publicDestinationName(d.code);
 
   return (
     <LoginShell>
@@ -142,7 +156,7 @@ export function GovernedSignIn({ destination, landing, identities = [], sessionE
               <Icon name={d.icon} className="h-5 w-5" />
             </span>
             <p className="beyu-kicker text-[#5b6b85]">
-              {DESTINATION_TYPE_LABEL[d.destinationType]} · {d.registryCode} · {d.status}
+              {publicDestinationClassLabel(d.code)} · Authorised sign-in
             </p>
           </div>
 
@@ -150,24 +164,34 @@ export function GovernedSignIn({ destination, landing, identities = [], sessionE
             id="beyu-destination-headline"
             className="mt-4 max-w-2xl text-[24px] leading-[1.2] font-semibold tracking-tight text-[#0B1F4D] sm:text-[29px]"
           >
-            {d.headline}
+            Authorised access to {publicName}
           </h1>
-          <p className="mt-4 max-w-2xl text-[13.5px] leading-relaxed text-[#41527a]">{d.description}</p>
+          <p className="mt-4 max-w-2xl text-[13.5px] leading-relaxed text-[#41527a]">
+            {/*
+              PUBLIC BY APPROVAL: `destination.context.description` and
+              `.highlights` come from the internal destination catalogue and
+              describe the platform's architecture. They are correct as internal
+              records and must not be rendered to an anonymous visitor, so the
+              public sign-in states institutional commitments instead.
+            */}
+            BEYU colleagues and partners sign in here. Access is granted per role, decided on the server, and
+            recorded.
+          </p>
 
           <ul className="mt-5 grid max-w-2xl list-none gap-2 p-0 sm:grid-cols-2">
-            {d.highlights.map((highlight) => (
+            {SIGN_IN_COMMITMENTS.map((commitment) => (
               <li
-                key={highlight}
+                key={commitment}
                 className="rounded-xl border border-[#0B1F4D]/10 bg-white/70 px-3.5 py-2.5 text-[12px] leading-relaxed text-[#41527a]"
               >
-                {highlight}
+                {commitment}
               </li>
             ))}
           </ul>
 
           <LoginPillars className="mt-8" />
 
-          <LoginTrustStrip items={GOVERNED_FACTS} />
+          <LoginTrustStrip items={SIGN_IN_COMMITMENTS} />
           <p className="mt-4 text-[10.5px] tracking-[0.12em] text-[#5b6b85]">BRIDGING CARE. BUILDING TRUST.</p>
         </section>
 
@@ -188,15 +212,14 @@ export function GovernedSignIn({ destination, landing, identities = [], sessionE
             <SignInForm
               identities={identities}
               landing={landing}
-              destinationName={d.name}
+              destinationName={publicName}
               sessionExpired={sessionExpired}
             />
           </LoginCard>
 
           <p className="mt-4 text-[11px] leading-relaxed text-[#5b6b85]">
-            Reaching this hostname does not grant access. {d.name} is governed by BEYU OS: least-privilege,
-            tenant-isolated and fully audited, with step-up authentication for high-risk capabilities. Your access
-            is decided server-side after sign-in.
+            Reaching this page does not grant access. Sign in with your own BEYU identity: your role decides what
+            opens, and every request is authorised again on the server.
           </p>
         </div>
       </div>
@@ -204,8 +227,8 @@ export function GovernedSignIn({ destination, landing, identities = [], sessionE
       <LoginCampusBand
         notices={
           <p className="text-[11px] leading-relaxed">
-            Access is least-privilege and fully audited. High-risk capabilities require step-up authentication.
-            Unauthorised access attempts are recorded in the immutable audit ledger. First-time setup?{" "}
+            Accounts are issued individually and access is limited to what a role requires. Unauthorised access
+            attempts are recorded. First-time setup?{" "}
             <a
               href="/enroll"
               className="text-[#e2c25f] underline underline-offset-2 hover:text-white focus-visible:ring-2 focus-visible:ring-[#e2c25f]/60 focus-visible:outline-none"
@@ -269,7 +292,7 @@ export function DestinationDenied({
         </div>
 
         <p className="beyu-kicker mt-8 text-[#5b6b85]">
-          {DESTINATION_TYPE_LABEL[d.destinationType]} · {d.registryCode}
+          {publicDestinationClassLabel(d.code)}
         </p>
 
         <h1 className="mt-3 max-w-2xl text-[24px] leading-[1.2] font-semibold tracking-tight text-[#0B1F4D] sm:text-[28px]">

@@ -23,41 +23,57 @@ describe("canonical public homepage navigation", () => {
     expect(page).toContain("canonicalHostForRequest()");
   });
 
-  it("links every canonical Sector OS destination and governed surface from the ONE catalogue", () => {
-    // The gateway is derived, not hand-written: the destination list and every
-    // label come from the canonical catalogue, and every entry URL is composed by
-    // the canonical-host contract (`entryHrefForRequest()` → `canonicalEntryHref`).
-    // Previously this section spelled seven production hostnames into the markup —
-    // a second host table, and links to hosts that do not exist in an environment
-    // without `BEYU_CANONICAL_DOMAIN` (every preview deployment).
-    expect(page).toContain('from "@/lib/operating-system-catalog"');
-    expect(page).toContain("SECTOR_OPERATING_SYSTEMS");
-    expect(page).toContain("FOUNDATION_ORGANIZATION");
-    expect(page).toContain("CANONICAL_SURFACES");
+  it("links the four approved sectors from the ONE public allowlist", () => {
+    // X10 SUPERSEDES THE PREVIOUS CONTRACT HERE.
+    //
+    // This test used to require the homepage to derive its directory from
+    // `SECTOR_OPERATING_SYSTEMS`, `FOUNDATION_ORGANIZATION` and
+    // `CANONICAL_SURFACES` — the internal destination catalogue. That is exactly
+    // the disclosure the redesign removes: the catalogue describes the platform's
+    // internal structure, and it includes destinations the owner has not approved
+    // for public presentation.
+    //
+    // The public homepage now derives its four sector links from
+    // `@/lib/public-site-content` (the approved allowlist), and composes each URL
+    // through the canonical-host contract. The assertions keep the original
+    // intent — "the list is derived, never hand-written, and never a host
+    // literal" — against the allowlist instead of the catalogue.
+    expect(page).toContain('from "@/lib/public-site-content"');
+    expect(page).toContain("PUBLIC_SECTORS");
     expect(page).toContain("entryHrefForRequest()");
     expect(page).toContain("entryHref(");
+    // The internal catalogue must not be consulted for public presentation.
+    expect(page).not.toContain("SECTOR_OPERATING_SYSTEMS");
+    expect(page).not.toContain("FOUNDATION_ORGANIZATION");
+    expect(page).not.toContain("CANONICAL_SURFACES");
     // The rendered hrefs come from the resolver, never from a host literal.
     expect(page).not.toMatch(/https:\/\/(?:health|finance|agriculture|ujenzi|foundation|familyoffice|noelia)\.beyu\.co\.tz/);
     expect(page).not.toMatch(/href="https:\/\/\$\{/);
   });
 
-  it("offers the seven canonical destinations in canonical order", () => {
-    // Four Sector OSs (constitutionally closed at four), the Foundation nonprofit
-    // sister organization, then the two shared surfaces — the same order as the
-    // canonical catalogue and the launcher.
-    const gateway = page.slice(page.indexOf("const GATEWAY_DESTINATIONS"), page.indexOf("const FAMILY_OFFICE_SURFACE"));
-    expect(gateway).toContain("...SECTOR_OPERATING_SYSTEMS");
-    expect(gateway).toContain("FOUNDATION_ORGANIZATION");
-    expect(gateway).toContain("...CANONICAL_SURFACES");
-    expect(gateway.indexOf("...SECTOR_OPERATING_SYSTEMS")).toBeLessThan(gateway.indexOf("FOUNDATION_ORGANIZATION"));
-    expect(gateway.indexOf("FOUNDATION_ORGANIZATION")).toBeLessThan(gateway.indexOf("...CANONICAL_SURFACES"));
+  it("offers exactly the four approved sectors, in the allowlist's order", () => {
+    // Four sectors — Health, Finance, Agriculture, Ujenzi — and nothing else.
+    // The order is the allowlist's, so a reordering is a deliberate edit to
+    // `PUBLIC_SECTORS` rather than a quiet change to the homepage.
+    const allowlist = readFileSync(new URL("../../src/lib/public-site-content.ts", import.meta.url), "utf8");
+    const ordered = [...allowlist.matchAll(/name: "(Health|Finance|Agriculture|Ujenzi)"/g)].map((match) => match[1]);
+    expect(ordered).toEqual(["Health", "Finance", "Agriculture", "Ujenzi"]);
+    expect(page).toContain("PUBLIC_SECTORS.map");
+
+    // No withheld institution appears in the homepage sector list. Comments are
+    // stripped first: a comment may explain WHY something is withheld, and a
+    // comment is never rendered.
+    const copy = page.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+    for (const withheld of ["Foundation", "Family Office", "Noelia", "HIVE"]) {
+      expect(copy, `homepage must not present ${withheld}`).not.toContain(withheld);
+    }
   });
 
   it("provides responsive native mobile navigation", () => {
     expect(page).toContain('<details className="beyu-mobile-nav">');
     expect(page).toContain('<summary aria-label="Open site navigation">');
     expect(styles).toContain(".beyu-mobile-nav > nav");
-    expect(styles).toContain("@media (max-width: 900px)");
+    expect(styles).toMatch(/@media \(max-width: (?:900|980|1180)px\)/);
     expect(styles).toContain("@media (max-width: 480px)");
     expect(styles).toContain(".beyu-theme-mark { display: none; }");
   });

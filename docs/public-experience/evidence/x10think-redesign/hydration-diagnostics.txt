@@ -1,0 +1,113 @@
+# Client-hydration diagnostic — generated
+
+Canonical domain `beyu.co.tz` mapped to `127.0.0.1:3100`, colour scheme `dark`.
+This file records why a hydration marker was or was not present. It asserts nothing.
+
+## /
+
+- URL: http://www.beyu.co.tz:3100/
+- Navigation: HTTP 200
+- Hydration marker `data-beyu-theme`: system
+- `<html class>`: dark
+- `<html> color-scheme`: dark
+- `<script>` tags: 15 (module: 0)
+- Next client runtime present: yes
+- Rendered surfaces: 4 sector cards, 5 ecosystem links
+- `body` background: rgb(5, 15, 34)
+- CSP: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+- COOP/CORP: same-origin / same-origin
+
+Script responses (10):
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/310vm2bl3xxpt.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/1d-3ziz_810o8.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/0gy1dczh8t-w0.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/39_j1bdzreq0m.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/1642re39qym86.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/0_qk0l389p_ek.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/turbopack-077hmtqrhcoji.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/39f5qt4nvg598.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/0jgpqsk587xvg.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/2s97fwr_u3muo.js
+
+Bad responses (0):
+
+Failed requests (2):
+- http://www.beyu.co.tz:3100/sectors?_rsc=1r34m — net::ERR_ABORTED
+- http://www.beyu.co.tz:3100/sectors?_rsc=p37cr — net::ERR_ABORTED
+
+Page errors (0):
+
+Console (1):
+- error: The Cross-Origin-Opener-Policy header has been ignored, because the URL's origin was untrustworthy. It was defined either in the final response or a redirect. Please deliver the response using the HTTPS protocol. You can also use the 'localhost' origin instead. See https://www.w3.org/TR/powerful-features/#potentially-trustworthy-origin and https://html.spec.whatwg.org/#the-cross-origin-opener-policy-header.
+
+## /sectors
+
+- URL: http://www.beyu.co.tz:3100/sectors
+- Navigation: HTTP 200
+- Hydration marker `data-beyu-theme`: system
+- `<html class>`: dark
+- `<html> color-scheme`: dark
+- `<script>` tags: 12 (module: 0)
+- Next client runtime present: yes
+- Rendered surfaces: 4 sector cards, 5 ecosystem links
+- `body` background: rgb(5, 15, 34)
+- CSP: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+- COOP/CORP: same-origin / same-origin
+
+Script responses (8):
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/310vm2bl3xxpt.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/1d-3ziz_810o8.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/0gy1dczh8t-w0.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/1642re39qym86.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/0jgpqsk587xvg.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/turbopack-077hmtqrhcoji.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/2t7fmqw2c0hyz.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/39_j1bdzreq0m.js
+
+Bad responses (0):
+
+Failed requests (0):
+
+Page errors (0):
+
+Console (1):
+- error: The Cross-Origin-Opener-Policy header has been ignored, because the URL's origin was untrustworthy. It was defined either in the final response or a redirect. Please deliver the response using the HTTPS protocol. You can also use the 'localhost' origin instead. See https://www.w3.org/TR/powerful-features/#potentially-trustworthy-origin and https://html.spec.whatwg.org/#the-cross-origin-opener-policy-header.
+
+## / (CSP bypassed)
+
+- URL: http://www.beyu.co.tz:3100/
+- Navigation: HTTP 200
+- Hydration marker `data-beyu-theme`: system
+- `<html class>`: dark
+- `<html> color-scheme`: dark
+- `<script>` tags: 15 (module: 0)
+- Next client runtime present: yes
+- Rendered surfaces: 4 sector cards, 5 ecosystem links
+- `body` background: rgb(5, 15, 34)
+- CSP: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+- COOP/CORP: same-origin / same-origin
+
+Script responses (10):
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/310vm2bl3xxpt.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/1d-3ziz_810o8.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/turbopack-077hmtqrhcoji.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/0jgpqsk587xvg.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/1642re39qym86.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/39f5qt4nvg598.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/0_qk0l389p_ek.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/39_j1bdzreq0m.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/0gy1dczh8t-w0.js
+- 200 http://www.beyu.co.tz:3100/_next/static/chunks/2s97fwr_u3muo.js
+
+Bad responses (0):
+
+Failed requests (3):
+- http://www.beyu.co.tz:3100/about?_rsc=1r34m — net::ERR_ABORTED
+- http://www.beyu.co.tz:3100/sectors?_rsc=1r34m — net::ERR_ABORTED
+- http://www.beyu.co.tz:3100/about?_rsc=p37cr — net::ERR_ABORTED
+
+Page errors (0):
+
+Console (1):
+- error: The Cross-Origin-Opener-Policy header has been ignored, because the URL's origin was untrustworthy. It was defined either in the final response or a redirect. Please deliver the response using the HTTPS protocol. You can also use the 'localhost' origin instead. See https://www.w3.org/TR/powerful-features/#potentially-trustworthy-origin and https://html.spec.whatwg.org/#the-cross-origin-opener-policy-header.
+

@@ -1,0 +1,58 @@
+200  www.beyu.co.tz               /            headings=19  findings=0
+200  www.beyu.co.tz               /sectors     headings=10  findings=0
+200  www.beyu.co.tz               /about       headings=18  findings=0
+200  www.beyu.co.tz               /our-story   headings=12  findings=0
+200  www.beyu.co.tz               /news        headings=4   findings=0
+200  www.beyu.co.tz               /contact     headings=11  findings=0
+200  www.beyu.co.tz               /privacy     headings=8   findings=0
+200  www.beyu.co.tz               /terms       headings=8   findings=0
+200  www.beyu.co.tz               /security    headings=6   findings=0
+200  www.beyu.co.tz               /sign-in     headings=3   findings=0
+200  health.beyu.co.tz            /            headings=23  findings=0
+200  finance.beyu.co.tz           /            headings=23  findings=0
+200  agriculture.beyu.co.tz       /            headings=23  findings=0
+200  ujenzi.beyu.co.tz            /            headings=23  findings=0
+
+# Structural accessibility audit — generated
+
+Fetched by `scripts/evidence/audit-a11y-structure.mjs` against `http://127.0.0.1:3100`
+with the canonical `Host` headers. **No browser**: this reads the served markup,
+so it evidences structure, not rendering. axe-core (in a real browser) and a human
+screen-reader pass cover what this cannot.
+
+| Page | HTTP | `<h1>` | headings | images | links/buttons | findings |
+| --- | --- | --- | --- | --- | --- | --- |
+| `www.beyu.co.tz/` | 200 | 1 | 19 | 7 | 56/3 | clean |
+| `www.beyu.co.tz/sectors` | 200 | 1 | 10 | 6 | 51/3 | clean |
+| `www.beyu.co.tz/about` | 200 | 1 | 18 | 2 | 54/3 | clean |
+| `www.beyu.co.tz/our-story` | 200 | 1 | 12 | 2 | 50/3 | clean |
+| `www.beyu.co.tz/news` | 200 | 1 | 4 | 2 | 50/4 | clean |
+| `www.beyu.co.tz/contact` | 200 | 1 | 11 | 2 | 52/3 | clean |
+| `www.beyu.co.tz/privacy` | 200 | 1 | 8 | 2 | 48/3 | clean |
+| `www.beyu.co.tz/terms` | 200 | 1 | 8 | 2 | 49/3 | clean |
+| `www.beyu.co.tz/security` | 200 | 1 | 6 | 2 | 48/3 | clean |
+| `www.beyu.co.tz/sign-in` | 200 | 1 | 3 | 1 | 8/4 | clean |
+| `health.beyu.co.tz/` | 200 | 1 | 23 | 2 | 54/0 | clean |
+| `finance.beyu.co.tz/` | 200 | 1 | 23 | 2 | 54/0 | clean |
+| `agriculture.beyu.co.tz/` | 200 | 1 | 23 | 2 | 54/0 | clean |
+| `ujenzi.beyu.co.tz/` | 200 | 1 | 23 | 2 | 54/0 | clean |
+
+## Rules applied
+
+1. `html-lang` — `<html lang>` declared.
+2. `single-h1` — exactly one `<h1>`.
+3. `heading-order` — no skipped levels in document order.
+4. `img-alt` — every `<img>` has an `alt` attribute (empty is allowed: decorative).
+5. `link-name` / `button-name` — every control has an accessible name.
+6. `form-label` — every non-button input has a label, `aria-label` or `aria-labelledby`.
+7. `landmark-main` / `nav-labels` — a `<main>`, and distinct labels on multiple `<nav>`.
+8. `tabindex` — no positive `tabindex`.
+9. `svg-name` — every `role="img"` SVG carries an `aria-label` or `<title>`.
+
+## Result
+
+- Pages scanned: 14/14
+- Pages with a structural finding: 0
+- Total findings: **0**
+
+A non-zero total is a defect to fix, not a style note.
