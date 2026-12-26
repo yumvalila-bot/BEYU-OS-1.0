@@ -1,0 +1,992 @@
+[
+  {
+    "surface": "home",
+    "theme": "light",
+    "viewport": "320x720",
+    "url": "http://www.beyu.co.tz/",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/\nCall log:\n  - navigating to \"http://www.beyu.co.tz/\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "home",
+    "theme": "light",
+    "viewport": "390x844",
+    "url": "http://www.beyu.co.tz/",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/\nCall log:\n  - navigating to \"http://www.beyu.co.tz/\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "home",
+    "theme": "light",
+    "viewport": "414x896",
+    "url": "http://www.beyu.co.tz/",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/\nCall log:\n  - navigating to \"http://www.beyu.co.tz/\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "home",
+    "theme": "light",
+    "viewport": "768x1024",
+    "url": "http://www.beyu.co.tz/",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/\nCall log:\n  - navigating to \"http://www.beyu.co.tz/\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "home",
+    "theme": "light",
+    "viewport": "1024x768",
+    "url": "http://www.beyu.co.tz/",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/\nCall log:\n  - navigating to \"http://www.beyu.co.tz/\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "home",
+    "theme": "light",
+    "viewport": "1180x820",
+    "url": "http://www.beyu.co.tz/",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/\nCall log:\n  - navigating to \"http://www.beyu.co.tz/\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "home",
+    "theme": "light",
+    "viewport": "1366x768",
+    "url": "http://www.beyu.co.tz/",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/\nCall log:\n  - navigating to \"http://www.beyu.co.tz/\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "home",
+    "theme": "light",
+    "viewport": "1440x900",
+    "url": "http://www.beyu.co.tz/",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/\nCall log:\n  - navigating to \"http://www.beyu.co.tz/\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "home",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "url": "http://www.beyu.co.tz/",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/\nCall log:\n  - navigating to \"http://www.beyu.co.tz/\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "home",
+    "theme": "dark",
+    "viewport": "320x720",
+    "url": "http://www.beyu.co.tz/",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/\nCall log:\n  - navigating to \"http://www.beyu.co.tz/\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "home",
+    "theme": "dark",
+    "viewport": "390x844",
+    "url": "http://www.beyu.co.tz/",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/\nCall log:\n  - navigating to \"http://www.beyu.co.tz/\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "home",
+    "theme": "dark",
+    "viewport": "414x896",
+    "url": "http://www.beyu.co.tz/",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/\nCall log:\n  - navigating to \"http://www.beyu.co.tz/\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "home",
+    "theme": "dark",
+    "viewport": "768x1024",
+    "url": "http://www.beyu.co.tz/",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/\nCall log:\n  - navigating to \"http://www.beyu.co.tz/\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "home",
+    "theme": "dark",
+    "viewport": "1024x768",
+    "url": "http://www.beyu.co.tz/",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/\nCall log:\n  - navigating to \"http://www.beyu.co.tz/\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "home",
+    "theme": "dark",
+    "viewport": "1180x820",
+    "url": "http://www.beyu.co.tz/",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/\nCall log:\n  - navigating to \"http://www.beyu.co.tz/\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "home",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "url": "http://www.beyu.co.tz/",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/\nCall log:\n  - navigating to \"http://www.beyu.co.tz/\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "home",
+    "theme": "dark",
+    "viewport": "1440x900",
+    "url": "http://www.beyu.co.tz/",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/\nCall log:\n  - navigating to \"http://www.beyu.co.tz/\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "home",
+    "theme": "dark",
+    "viewport": "1920x1080",
+    "url": "http://www.beyu.co.tz/",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/\nCall log:\n  - navigating to \"http://www.beyu.co.tz/\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sectors",
+    "theme": "light",
+    "viewport": "320x720",
+    "url": "http://www.beyu.co.tz/sectors",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sectors\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sectors\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sectors",
+    "theme": "light",
+    "viewport": "390x844",
+    "url": "http://www.beyu.co.tz/sectors",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sectors\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sectors\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sectors",
+    "theme": "light",
+    "viewport": "414x896",
+    "url": "http://www.beyu.co.tz/sectors",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sectors\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sectors\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sectors",
+    "theme": "light",
+    "viewport": "768x1024",
+    "url": "http://www.beyu.co.tz/sectors",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sectors\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sectors\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sectors",
+    "theme": "light",
+    "viewport": "1024x768",
+    "url": "http://www.beyu.co.tz/sectors",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sectors\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sectors\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sectors",
+    "theme": "light",
+    "viewport": "1180x820",
+    "url": "http://www.beyu.co.tz/sectors",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sectors\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sectors\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sectors",
+    "theme": "light",
+    "viewport": "1366x768",
+    "url": "http://www.beyu.co.tz/sectors",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sectors\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sectors\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sectors",
+    "theme": "light",
+    "viewport": "1440x900",
+    "url": "http://www.beyu.co.tz/sectors",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sectors\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sectors\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sectors",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "url": "http://www.beyu.co.tz/sectors",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sectors\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sectors\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sectors",
+    "theme": "dark",
+    "viewport": "320x720",
+    "url": "http://www.beyu.co.tz/sectors",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sectors\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sectors\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sectors",
+    "theme": "dark",
+    "viewport": "390x844",
+    "url": "http://www.beyu.co.tz/sectors",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sectors\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sectors\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sectors",
+    "theme": "dark",
+    "viewport": "414x896",
+    "url": "http://www.beyu.co.tz/sectors",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sectors\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sectors\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sectors",
+    "theme": "dark",
+    "viewport": "768x1024",
+    "url": "http://www.beyu.co.tz/sectors",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sectors\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sectors\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sectors",
+    "theme": "dark",
+    "viewport": "1024x768",
+    "url": "http://www.beyu.co.tz/sectors",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sectors\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sectors\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sectors",
+    "theme": "dark",
+    "viewport": "1180x820",
+    "url": "http://www.beyu.co.tz/sectors",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sectors\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sectors\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sectors",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "url": "http://www.beyu.co.tz/sectors",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sectors\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sectors\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sectors",
+    "theme": "dark",
+    "viewport": "1440x900",
+    "url": "http://www.beyu.co.tz/sectors",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sectors\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sectors\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sectors",
+    "theme": "dark",
+    "viewport": "1920x1080",
+    "url": "http://www.beyu.co.tz/sectors",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sectors\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sectors\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "about",
+    "theme": "light",
+    "viewport": "320x720",
+    "url": "http://www.beyu.co.tz/about",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/about\nCall log:\n  - navigating to \"http://www.beyu.co.tz/about\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "about",
+    "theme": "light",
+    "viewport": "390x844",
+    "url": "http://www.beyu.co.tz/about",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/about\nCall log:\n  - navigating to \"http://www.beyu.co.tz/about\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "about",
+    "theme": "light",
+    "viewport": "414x896",
+    "url": "http://www.beyu.co.tz/about",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/about\nCall log:\n  - navigating to \"http://www.beyu.co.tz/about\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "about",
+    "theme": "light",
+    "viewport": "768x1024",
+    "url": "http://www.beyu.co.tz/about",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/about\nCall log:\n  - navigating to \"http://www.beyu.co.tz/about\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "about",
+    "theme": "light",
+    "viewport": "1024x768",
+    "url": "http://www.beyu.co.tz/about",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/about\nCall log:\n  - navigating to \"http://www.beyu.co.tz/about\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "about",
+    "theme": "light",
+    "viewport": "1180x820",
+    "url": "http://www.beyu.co.tz/about",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/about\nCall log:\n  - navigating to \"http://www.beyu.co.tz/about\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "about",
+    "theme": "light",
+    "viewport": "1366x768",
+    "url": "http://www.beyu.co.tz/about",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/about\nCall log:\n  - navigating to \"http://www.beyu.co.tz/about\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "about",
+    "theme": "light",
+    "viewport": "1440x900",
+    "url": "http://www.beyu.co.tz/about",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/about\nCall log:\n  - navigating to \"http://www.beyu.co.tz/about\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "about",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "url": "http://www.beyu.co.tz/about",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/about\nCall log:\n  - navigating to \"http://www.beyu.co.tz/about\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "about",
+    "theme": "dark",
+    "viewport": "320x720",
+    "url": "http://www.beyu.co.tz/about",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/about\nCall log:\n  - navigating to \"http://www.beyu.co.tz/about\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "about",
+    "theme": "dark",
+    "viewport": "390x844",
+    "url": "http://www.beyu.co.tz/about",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/about\nCall log:\n  - navigating to \"http://www.beyu.co.tz/about\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "about",
+    "theme": "dark",
+    "viewport": "414x896",
+    "url": "http://www.beyu.co.tz/about",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/about\nCall log:\n  - navigating to \"http://www.beyu.co.tz/about\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "about",
+    "theme": "dark",
+    "viewport": "768x1024",
+    "url": "http://www.beyu.co.tz/about",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/about\nCall log:\n  - navigating to \"http://www.beyu.co.tz/about\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "about",
+    "theme": "dark",
+    "viewport": "1024x768",
+    "url": "http://www.beyu.co.tz/about",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/about\nCall log:\n  - navigating to \"http://www.beyu.co.tz/about\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "about",
+    "theme": "dark",
+    "viewport": "1180x820",
+    "url": "http://www.beyu.co.tz/about",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/about\nCall log:\n  - navigating to \"http://www.beyu.co.tz/about\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "about",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "url": "http://www.beyu.co.tz/about",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/about\nCall log:\n  - navigating to \"http://www.beyu.co.tz/about\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "about",
+    "theme": "dark",
+    "viewport": "1440x900",
+    "url": "http://www.beyu.co.tz/about",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/about\nCall log:\n  - navigating to \"http://www.beyu.co.tz/about\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "about",
+    "theme": "dark",
+    "viewport": "1920x1080",
+    "url": "http://www.beyu.co.tz/about",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/about\nCall log:\n  - navigating to \"http://www.beyu.co.tz/about\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sign-in",
+    "theme": "light",
+    "viewport": "320x720",
+    "url": "http://www.beyu.co.tz/sign-in",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sign-in\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sign-in\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sign-in",
+    "theme": "light",
+    "viewport": "390x844",
+    "url": "http://www.beyu.co.tz/sign-in",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sign-in\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sign-in\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sign-in",
+    "theme": "light",
+    "viewport": "414x896",
+    "url": "http://www.beyu.co.tz/sign-in",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sign-in\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sign-in\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sign-in",
+    "theme": "light",
+    "viewport": "768x1024",
+    "url": "http://www.beyu.co.tz/sign-in",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sign-in\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sign-in\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sign-in",
+    "theme": "light",
+    "viewport": "1024x768",
+    "url": "http://www.beyu.co.tz/sign-in",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sign-in\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sign-in\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sign-in",
+    "theme": "light",
+    "viewport": "1180x820",
+    "url": "http://www.beyu.co.tz/sign-in",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sign-in\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sign-in\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sign-in",
+    "theme": "light",
+    "viewport": "1366x768",
+    "url": "http://www.beyu.co.tz/sign-in",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sign-in\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sign-in\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sign-in",
+    "theme": "light",
+    "viewport": "1440x900",
+    "url": "http://www.beyu.co.tz/sign-in",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sign-in\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sign-in\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sign-in",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "url": "http://www.beyu.co.tz/sign-in",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sign-in\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sign-in\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sign-in",
+    "theme": "dark",
+    "viewport": "320x720",
+    "url": "http://www.beyu.co.tz/sign-in",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sign-in\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sign-in\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sign-in",
+    "theme": "dark",
+    "viewport": "390x844",
+    "url": "http://www.beyu.co.tz/sign-in",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sign-in\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sign-in\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sign-in",
+    "theme": "dark",
+    "viewport": "414x896",
+    "url": "http://www.beyu.co.tz/sign-in",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sign-in\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sign-in\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sign-in",
+    "theme": "dark",
+    "viewport": "768x1024",
+    "url": "http://www.beyu.co.tz/sign-in",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sign-in\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sign-in\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sign-in",
+    "theme": "dark",
+    "viewport": "1024x768",
+    "url": "http://www.beyu.co.tz/sign-in",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sign-in\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sign-in\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sign-in",
+    "theme": "dark",
+    "viewport": "1180x820",
+    "url": "http://www.beyu.co.tz/sign-in",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sign-in\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sign-in\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sign-in",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "url": "http://www.beyu.co.tz/sign-in",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sign-in\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sign-in\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sign-in",
+    "theme": "dark",
+    "viewport": "1440x900",
+    "url": "http://www.beyu.co.tz/sign-in",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sign-in\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sign-in\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sign-in",
+    "theme": "dark",
+    "viewport": "1920x1080",
+    "url": "http://www.beyu.co.tz/sign-in",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sign-in\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sign-in\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sector-health",
+    "theme": "light",
+    "viewport": "320x720",
+    "url": "http://health.beyu.co.tz/",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://health.beyu.co.tz/\nCall log:\n  - navigating to \"http://health.beyu.co.tz/\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sector-health",
+    "theme": "light",
+    "viewport": "390x844",
+    "url": "http://health.beyu.co.tz/",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://health.beyu.co.tz/\nCall log:\n  - navigating to \"http://health.beyu.co.tz/\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sector-health",
+    "theme": "light",
+    "viewport": "414x896",
+    "url": "http://health.beyu.co.tz/",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://health.beyu.co.tz/\nCall log:\n  - navigating to \"http://health.beyu.co.tz/\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sector-health",
+    "theme": "light",
+    "viewport": "768x1024",
+    "url": "http://health.beyu.co.tz/",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://health.beyu.co.tz/\nCall log:\n  - navigating to \"http://health.beyu.co.tz/\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sector-health",
+    "theme": "light",
+    "viewport": "1024x768",
+    "url": "http://health.beyu.co.tz/",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://health.beyu.co.tz/\nCall log:\n  - navigating to \"http://health.beyu.co.tz/\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sector-health",
+    "theme": "light",
+    "viewport": "1180x820",
+    "url": "http://health.beyu.co.tz/",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://health.beyu.co.tz/\nCall log:\n  - navigating to \"http://health.beyu.co.tz/\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sector-health",
+    "theme": "light",
+    "viewport": "1366x768",
+    "url": "http://health.beyu.co.tz/",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://health.beyu.co.tz/\nCall log:\n  - navigating to \"http://health.beyu.co.tz/\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sector-health",
+    "theme": "light",
+    "viewport": "1440x900",
+    "url": "http://health.beyu.co.tz/",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://health.beyu.co.tz/\nCall log:\n  - navigating to \"http://health.beyu.co.tz/\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sector-health",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "url": "http://health.beyu.co.tz/",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://health.beyu.co.tz/\nCall log:\n  - navigating to \"http://health.beyu.co.tz/\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sector-health",
+    "theme": "dark",
+    "viewport": "320x720",
+    "url": "http://health.beyu.co.tz/",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://health.beyu.co.tz/\nCall log:\n  - navigating to \"http://health.beyu.co.tz/\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sector-health",
+    "theme": "dark",
+    "viewport": "390x844",
+    "url": "http://health.beyu.co.tz/",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://health.beyu.co.tz/\nCall log:\n  - navigating to \"http://health.beyu.co.tz/\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sector-health",
+    "theme": "dark",
+    "viewport": "414x896",
+    "url": "http://health.beyu.co.tz/",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://health.beyu.co.tz/\nCall log:\n  - navigating to \"http://health.beyu.co.tz/\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sector-health",
+    "theme": "dark",
+    "viewport": "768x1024",
+    "url": "http://health.beyu.co.tz/",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://health.beyu.co.tz/\nCall log:\n  - navigating to \"http://health.beyu.co.tz/\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sector-health",
+    "theme": "dark",
+    "viewport": "1024x768",
+    "url": "http://health.beyu.co.tz/",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://health.beyu.co.tz/\nCall log:\n  - navigating to \"http://health.beyu.co.tz/\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sector-health",
+    "theme": "dark",
+    "viewport": "1180x820",
+    "url": "http://health.beyu.co.tz/",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://health.beyu.co.tz/\nCall log:\n  - navigating to \"http://health.beyu.co.tz/\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sector-health",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "url": "http://health.beyu.co.tz/",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://health.beyu.co.tz/\nCall log:\n  - navigating to \"http://health.beyu.co.tz/\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sector-health",
+    "theme": "dark",
+    "viewport": "1440x900",
+    "url": "http://health.beyu.co.tz/",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://health.beyu.co.tz/\nCall log:\n  - navigating to \"http://health.beyu.co.tz/\", waiting until \"networkidle\"\n"
+    ]
+  },
+  {
+    "surface": "sector-health",
+    "theme": "dark",
+    "viewport": "1920x1080",
+    "url": "http://health.beyu.co.tz/",
+    "status": null,
+    "ok": false,
+    "problems": [
+      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://health.beyu.co.tz/\nCall log:\n  - navigating to \"http://health.beyu.co.tz/\", waiting until \"networkidle\"\n"
+    ]
+  }
+]

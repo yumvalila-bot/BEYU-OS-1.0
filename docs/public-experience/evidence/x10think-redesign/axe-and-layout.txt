@@ -1,0 +1,252 @@
+
+Running 7 tests using 1 worker
+
+  ✘  1 tests/browser/homepage-accessibility.spec.ts:153:9 › public homepage automated accessibility › central: WCAG 2.2 AA ecosystem navigation across themes and layouts (1.5s)
+  ✘  2 tests/browser/homepage-accessibility.spec.ts:153:9 › public homepage automated accessibility › health: WCAG 2.2 AA ecosystem navigation across themes and layouts (15.2s)
+  ✘  3 tests/browser/homepage-accessibility.spec.ts:153:9 › public homepage automated accessibility › finance: WCAG 2.2 AA ecosystem navigation across themes and layouts (15.0s)
+  ✘  4 tests/browser/homepage-accessibility.spec.ts:153:9 › public homepage automated accessibility › agriculture: WCAG 2.2 AA ecosystem navigation across themes and layouts (14.9s)
+  ✘  5 tests/browser/homepage-accessibility.spec.ts:153:9 › public homepage automated accessibility › ujenzi: WCAG 2.2 AA ecosystem navigation across themes and layouts (14.9s)
+  ✘  6 tests/browser/homepage-accessibility.spec.ts:179:7 › public homepage automated accessibility › central institutional subpages: WCAG 2.2 AA and responsive zero-overflow (3.5s)
+  ✘  7 tests/browser/homepage-accessibility.spec.ts:201:7 › public homepage automated accessibility › regression: primary CTA contrast, header/drawer containment (320–1440px), and SVG text bounds (6.0s)
+
+
+  1) tests/browser/homepage-accessibility.spec.ts:153:9 › public homepage automated accessibility › central: WCAG 2.2 AA ecosystem navigation across themes and layouts 
+
+    Error: central light mobile
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 35
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "id": "color-contrast",
+    +     "impact": "serious",
+    +     "targets": Array [
+    +       Array [
+    +         ".beyu-x10-accent-green > .beyu-x10-sector-body > .beyu-x10-sector-index",
+    +       ],
+    +       Array [
+    +         ".beyu-x10-accent-gold > .beyu-x10-sector-body > .beyu-x10-sector-index",
+    +       ],
+    +       Array [
+    +         ".beyu-x10-accent-amber > .beyu-x10-sector-body > .beyu-x10-sector-index",
+    +       ],
+    +       Array [
+    +         ".beyu-x10-accent-navy > .beyu-x10-sector-body > .beyu-x10-sector-index",
+    +       ],
+    +       Array [
+    +         ".beyu-scroll-reveal[data-reveal=\"ssr\"]:nth-child(1) > .beyu-ds-value-card > .beyu-ds-value-head > .beyu-ds-value-ordinal[aria-hidden=\"true\"]",
+    +       ],
+    +       Array [
+    +         ".beyu-scroll-reveal[data-reveal=\"ssr\"]:nth-child(2) > .beyu-ds-value-card > .beyu-ds-value-head > .beyu-ds-value-ordinal[aria-hidden=\"true\"]",
+    +       ],
+    +       Array [
+    +         ".beyu-scroll-reveal[data-reveal=\"ssr\"]:nth-child(3) > .beyu-ds-value-card > .beyu-ds-value-head > .beyu-ds-value-ordinal[aria-hidden=\"true\"]",
+    +       ],
+    +       Array [
+    +         ".beyu-scroll-reveal[data-reveal=\"ssr\"]:nth-child(4) > .beyu-ds-value-card > .beyu-ds-value-head > .beyu-ds-value-ordinal[aria-hidden=\"true\"]",
+    +       ],
+    +       Array [
+    +         ".beyu-scroll-reveal[data-reveal=\"ssr\"]:nth-child(5) > .beyu-ds-value-card > .beyu-ds-value-head > .beyu-ds-value-ordinal[aria-hidden=\"true\"]",
+    +       ],
+    +     ],
+    +   },
+    + ]
+
+      170 |             results.violations.map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.map((node) => node.target) })),
+      171 |             `${label || "central"} ${theme} ${viewport.label}`,
+    > 172 |           ).toEqual([]);
+          |             ^
+      173 |           await assertEcosystemControlStates(page);
+      174 |         }
+      175 |       }
+        at /home/runner/work/BEYU-OS-1.0/BEYU-OS-1.0/tests/browser/homepage-accessibility.spec.ts:172:13
+
+    Error Context: tmp/browser-results/homepage-accessibility-pub-ebc40-n-across-themes-and-layouts/error-context.md
+
+  2) tests/browser/homepage-accessibility.spec.ts:153:9 › public homepage automated accessibility › health: WCAG 2.2 AA ecosystem navigation across themes and layouts 
+
+    Error: expect(locator).toHaveClass(expected) failed
+
+    Locator: locator('html')
+    Expected pattern: /dark/
+    Received string:  ""
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveClass" locator('html') with timeout 5000ms
+      - waiting for locator('html')
+        14 × locator resolved to <html lang="en">…</html>
+           - unexpected value ""
+
+
+      161 |           await page.goto(`${base.protocol}//${host}/`, { waitUntil: "networkidle" });
+      162 |           if (theme === "dark") {
+    > 163 |             await expect(page.locator("html")).toHaveClass(/dark/);
+          |                                                ^
+      164 |           } else {
+      165 |             await expect(page.locator("html")).not.toHaveClass(/dark/);
+      166 |           }
+        at /home/runner/work/BEYU-OS-1.0/BEYU-OS-1.0/tests/browser/homepage-accessibility.spec.ts:163:48
+
+    Error Context: tmp/browser-results/homepage-accessibility-pub-728e1-n-across-themes-and-layouts/error-context.md
+
+  3) tests/browser/homepage-accessibility.spec.ts:153:9 › public homepage automated accessibility › finance: WCAG 2.2 AA ecosystem navigation across themes and layouts 
+
+    Error: expect(locator).toHaveClass(expected) failed
+
+    Locator: locator('html')
+    Expected pattern: /dark/
+    Received string:  ""
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveClass" locator('html') with timeout 5000ms
+      - waiting for locator('html')
+        14 × locator resolved to <html lang="en">…</html>
+           - unexpected value ""
+
+
+      161 |           await page.goto(`${base.protocol}//${host}/`, { waitUntil: "networkidle" });
+      162 |           if (theme === "dark") {
+    > 163 |             await expect(page.locator("html")).toHaveClass(/dark/);
+          |                                                ^
+      164 |           } else {
+      165 |             await expect(page.locator("html")).not.toHaveClass(/dark/);
+      166 |           }
+        at /home/runner/work/BEYU-OS-1.0/BEYU-OS-1.0/tests/browser/homepage-accessibility.spec.ts:163:48
+
+    Error Context: tmp/browser-results/homepage-accessibility-pub-7a380-n-across-themes-and-layouts/error-context.md
+
+  4) tests/browser/homepage-accessibility.spec.ts:153:9 › public homepage automated accessibility › agriculture: WCAG 2.2 AA ecosystem navigation across themes and layouts 
+
+    Error: expect(locator).toHaveClass(expected) failed
+
+    Locator: locator('html')
+    Expected pattern: /dark/
+    Received string:  ""
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveClass" locator('html') with timeout 5000ms
+      - waiting for locator('html')
+        14 × locator resolved to <html lang="en">…</html>
+           - unexpected value ""
+
+
+      161 |           await page.goto(`${base.protocol}//${host}/`, { waitUntil: "networkidle" });
+      162 |           if (theme === "dark") {
+    > 163 |             await expect(page.locator("html")).toHaveClass(/dark/);
+          |                                                ^
+      164 |           } else {
+      165 |             await expect(page.locator("html")).not.toHaveClass(/dark/);
+      166 |           }
+        at /home/runner/work/BEYU-OS-1.0/BEYU-OS-1.0/tests/browser/homepage-accessibility.spec.ts:163:48
+
+    Error Context: tmp/browser-results/homepage-accessibility-pub-89f68-n-across-themes-and-layouts/error-context.md
+
+  5) tests/browser/homepage-accessibility.spec.ts:153:9 › public homepage automated accessibility › ujenzi: WCAG 2.2 AA ecosystem navigation across themes and layouts 
+
+    Error: expect(locator).toHaveClass(expected) failed
+
+    Locator: locator('html')
+    Expected pattern: /dark/
+    Received string:  ""
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveClass" locator('html') with timeout 5000ms
+      - waiting for locator('html')
+        14 × locator resolved to <html lang="en">…</html>
+           - unexpected value ""
+
+
+      161 |           await page.goto(`${base.protocol}//${host}/`, { waitUntil: "networkidle" });
+      162 |           if (theme === "dark") {
+    > 163 |             await expect(page.locator("html")).toHaveClass(/dark/);
+          |                                                ^
+      164 |           } else {
+      165 |             await expect(page.locator("html")).not.toHaveClass(/dark/);
+      166 |           }
+        at /home/runner/work/BEYU-OS-1.0/BEYU-OS-1.0/tests/browser/homepage-accessibility.spec.ts:163:48
+
+    Error Context: tmp/browser-results/homepage-accessibility-pub-4a353-n-across-themes-and-layouts/error-context.md
+
+  6) tests/browser/homepage-accessibility.spec.ts:179:7 › public homepage automated accessibility › central institutional subpages: WCAG 2.2 AA and responsive zero-overflow 
+
+    Error: subpage /sectors
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 20
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "id": "color-contrast",
+    +     "impact": "serious",
+    +     "targets": Array [
+    +       Array [
+    +         ".beyu-x10-accent-green > .beyu-x10-sector-body > .beyu-x10-sector-index[aria-hidden=\"true\"]",
+    +       ],
+    +       Array [
+    +         ".beyu-x10-accent-gold > .beyu-x10-sector-body > .beyu-x10-sector-index[aria-hidden=\"true\"]",
+    +       ],
+    +       Array [
+    +         ".beyu-x10-accent-amber > .beyu-x10-sector-body > .beyu-x10-sector-index[aria-hidden=\"true\"]",
+    +       ],
+    +       Array [
+    +         ".beyu-x10-accent-navy > .beyu-x10-sector-body > .beyu-x10-sector-index[aria-hidden=\"true\"]",
+    +       ],
+    +     ],
+    +   },
+    + ]
+
+      189 |         results.violations.map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.map((node) => node.target) })),
+      190 |         `subpage ${pathname}`,
+    > 191 |       ).toEqual([]);
+          |         ^
+      192 |
+      193 |       for (const width of [320, 390, 768, 1024, 1366, 1440, 1920]) {
+      194 |         await page.setViewportSize({ width, height: 844 });
+        at /home/runner/work/BEYU-OS-1.0/BEYU-OS-1.0/tests/browser/homepage-accessibility.spec.ts:191:9
+
+    Error Context: tmp/browser-results/homepage-accessibility-pub-393b6-nd-responsive-zero-overflow/error-context.md
+
+  7) tests/browser/homepage-accessibility.spec.ts:201:7 › public homepage automated accessibility › regression: primary CTA contrast, header/drawer containment (320–1440px), and SVG text bounds 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('#sectors a.beyu-learn-btn').first()
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('#sectors a.beyu-learn-btn').first() with timeout 5000ms
+      - waiting for locator('#sectors a.beyu-learn-btn').first()
+
+
+      215 |       ]) {
+      216 |         const el = page.locator(selector).first();
+    > 217 |         await expect(el).toBeVisible();
+          |                          ^
+      218 |         const colors = await el.evaluate((node) => {
+      219 |           const style = getComputedStyle(node);
+      220 |           return { color: style.color, bg: style.backgroundColor };
+        at /home/runner/work/BEYU-OS-1.0/BEYU-OS-1.0/tests/browser/homepage-accessibility.spec.ts:217:26
+
+    Error Context: tmp/browser-results/homepage-accessibility-pub-a319a-–1440px-and-SVG-text-bounds/error-context.md
+
+  7 failed
+    tests/browser/homepage-accessibility.spec.ts:153:9 › public homepage automated accessibility › central: WCAG 2.2 AA ecosystem navigation across themes and layouts 
+    tests/browser/homepage-accessibility.spec.ts:153:9 › public homepage automated accessibility › health: WCAG 2.2 AA ecosystem navigation across themes and layouts 
+    tests/browser/homepage-accessibility.spec.ts:153:9 › public homepage automated accessibility › finance: WCAG 2.2 AA ecosystem navigation across themes and layouts 
+    tests/browser/homepage-accessibility.spec.ts:153:9 › public homepage automated accessibility › agriculture: WCAG 2.2 AA ecosystem navigation across themes and layouts 
+    tests/browser/homepage-accessibility.spec.ts:153:9 › public homepage automated accessibility › ujenzi: WCAG 2.2 AA ecosystem navigation across themes and layouts 
+    tests/browser/homepage-accessibility.spec.ts:179:7 › public homepage automated accessibility › central institutional subpages: WCAG 2.2 AA and responsive zero-overflow 
+    tests/browser/homepage-accessibility.spec.ts:201:7 › public homepage automated accessibility › regression: primary CTA contrast, header/drawer containment (320–1440px), and SVG text bounds 
