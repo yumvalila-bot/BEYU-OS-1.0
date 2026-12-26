@@ -3270,17 +3270,12 @@
     "viewport": "320x720",
     "url": "http://www.beyu.co.tz:3100/sign-in",
     "status": 200,
-    "ok": false,
-    "problems": [
-      "content clipped 390px past the viewport (svg.absolute.-right-14, div.beyu-login-glow.absolute)"
-    ],
+    "ok": true,
+    "problems": [],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 390,
-      "clipped": [
-        "svg.absolute.-right-14",
-        "div.beyu-login-glow.absolute"
-      ],
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 320,
       "logos": [
         {
@@ -3304,17 +3299,12 @@
     "viewport": "390x844",
     "url": "http://www.beyu.co.tz:3100/sign-in",
     "status": 200,
-    "ok": false,
-    "problems": [
-      "content clipped 355px past the viewport (svg.absolute.-right-14, div.beyu-login-glow.absolute)"
-    ],
+    "ok": true,
+    "problems": [],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 355,
-      "clipped": [
-        "svg.absolute.-right-14",
-        "div.beyu-login-glow.absolute"
-      ],
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 390,
       "logos": [
         {
@@ -3338,17 +3328,12 @@
     "viewport": "414x896",
     "url": "http://www.beyu.co.tz:3100/sign-in",
     "status": 200,
-    "ok": false,
-    "problems": [
-      "content clipped 343px past the viewport (svg.absolute.-right-14, div.beyu-login-glow.absolute)"
-    ],
+    "ok": true,
+    "problems": [],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 343,
-      "clipped": [
-        "svg.absolute.-right-14",
-        "div.beyu-login-glow.absolute"
-      ],
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 414,
       "logos": [
         {
@@ -3372,17 +3357,12 @@
     "viewport": "768x1024",
     "url": "http://www.beyu.co.tz:3100/sign-in",
     "status": 200,
-    "ok": false,
-    "problems": [
-      "content clipped 166px past the viewport (svg.absolute.-right-14, div.beyu-login-glow.absolute)"
-    ],
+    "ok": true,
+    "problems": [],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 166,
-      "clipped": [
-        "svg.absolute.-right-14",
-        "div.beyu-login-glow.absolute"
-      ],
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 768,
       "logos": [
         {
@@ -3406,17 +3386,12 @@
     "viewport": "1024x768",
     "url": "http://www.beyu.co.tz:3100/sign-in",
     "status": 200,
-    "ok": false,
-    "problems": [
-      "content clipped 56px past the viewport (svg.absolute.-right-14, div.beyu-login-glow.absolute)"
-    ],
+    "ok": true,
+    "problems": [],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 56,
-      "clipped": [
-        "svg.absolute.-right-14",
-        "div.beyu-login-glow.absolute"
-      ],
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1024,
       "logos": [
         {
@@ -3440,16 +3415,12 @@
     "viewport": "1180x820",
     "url": "http://www.beyu.co.tz:3100/sign-in",
     "status": 200,
-    "ok": false,
-    "problems": [
-      "content clipped 56px past the viewport (svg.absolute.-right-14)"
-    ],
+    "ok": true,
+    "problems": [],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 56,
-      "clipped": [
-        "svg.absolute.-right-14"
-      ],
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1180,
       "logos": [
         {
@@ -3473,16 +3444,12 @@
     "viewport": "1366x768",
     "url": "http://www.beyu.co.tz:3100/sign-in",
     "status": 200,
-    "ok": false,
-    "problems": [
-      "content clipped 56px past the viewport (svg.absolute.-right-14)"
-    ],
+    "ok": true,
+    "problems": [],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 56,
-      "clipped": [
-        "svg.absolute.-right-14"
-      ],
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1366,
       "logos": [
         {
@@ -3506,16 +3473,12 @@
     "viewport": "1440x900",
     "url": "http://www.beyu.co.tz:3100/sign-in",
     "status": 200,
-    "ok": false,
-    "problems": [
-      "content clipped 56px past the viewport (svg.absolute.-right-14)"
-    ],
+    "ok": true,
+    "problems": [],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 56,
-      "clipped": [
-        "svg.absolute.-right-14"
-      ],
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1440,
       "logos": [
         {
@@ -3540,16 +3503,12 @@
     "viewport": "1920x1080",
     "url": "http://www.beyu.co.tz:3100/sign-in",
     "status": 200,
-    "ok": false,
-    "problems": [
-      "content clipped 56px past the viewport (svg.absolute.-right-14)"
-    ],
+    "ok": true,
+    "problems": [],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 56,
-      "clipped": [
-        "svg.absolute.-right-14"
-      ],
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1920,
       "logos": [
         {
@@ -3573,17 +3532,12 @@
     "viewport": "320x720",
     "url": "http://www.beyu.co.tz:3100/sign-in",
     "status": 200,
-    "ok": false,
-    "problems": [
-      "content clipped 390px past the viewport (svg.absolute.-right-14, div.beyu-login-glow.absolute)"
-    ],
+    "ok": true,
+    "problems": [],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 390,
-      "clipped": [
-        "svg.absolute.-right-14",
-        "div.beyu-login-glow.absolute"
-      ],
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 320,
       "logos": [
         {
@@ -3607,17 +3561,12 @@
     "viewport": "390x844",
     "url": "http://www.beyu.co.tz:3100/sign-in",
     "status": 200,
-    "ok": false,
-    "problems": [
-      "content clipped 355px past the viewport (svg.absolute.-right-14, div.beyu-login-glow.absolute)"
-    ],
+    "ok": true,
+    "problems": [],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 355,
-      "clipped": [
-        "svg.absolute.-right-14",
-        "div.beyu-login-glow.absolute"
-      ],
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 390,
       "logos": [
         {
@@ -3641,17 +3590,12 @@
     "viewport": "414x896",
     "url": "http://www.beyu.co.tz:3100/sign-in",
     "status": 200,
-    "ok": false,
-    "problems": [
-      "content clipped 343px past the viewport (svg.absolute.-right-14, div.beyu-login-glow.absolute)"
-    ],
+    "ok": true,
+    "problems": [],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 343,
-      "clipped": [
-        "svg.absolute.-right-14",
-        "div.beyu-login-glow.absolute"
-      ],
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 414,
       "logos": [
         {
@@ -3675,17 +3619,12 @@
     "viewport": "768x1024",
     "url": "http://www.beyu.co.tz:3100/sign-in",
     "status": 200,
-    "ok": false,
-    "problems": [
-      "content clipped 166px past the viewport (svg.absolute.-right-14, div.beyu-login-glow.absolute)"
-    ],
+    "ok": true,
+    "problems": [],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 166,
-      "clipped": [
-        "svg.absolute.-right-14",
-        "div.beyu-login-glow.absolute"
-      ],
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 768,
       "logos": [
         {
@@ -3709,17 +3648,12 @@
     "viewport": "1024x768",
     "url": "http://www.beyu.co.tz:3100/sign-in",
     "status": 200,
-    "ok": false,
-    "problems": [
-      "content clipped 56px past the viewport (svg.absolute.-right-14, div.beyu-login-glow.absolute)"
-    ],
+    "ok": true,
+    "problems": [],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 56,
-      "clipped": [
-        "svg.absolute.-right-14",
-        "div.beyu-login-glow.absolute"
-      ],
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1024,
       "logos": [
         {
@@ -3743,16 +3677,12 @@
     "viewport": "1180x820",
     "url": "http://www.beyu.co.tz:3100/sign-in",
     "status": 200,
-    "ok": false,
-    "problems": [
-      "content clipped 56px past the viewport (svg.absolute.-right-14)"
-    ],
+    "ok": true,
+    "problems": [],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 56,
-      "clipped": [
-        "svg.absolute.-right-14"
-      ],
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1180,
       "logos": [
         {
@@ -3776,16 +3706,12 @@
     "viewport": "1366x768",
     "url": "http://www.beyu.co.tz:3100/sign-in",
     "status": 200,
-    "ok": false,
-    "problems": [
-      "content clipped 56px past the viewport (svg.absolute.-right-14)"
-    ],
+    "ok": true,
+    "problems": [],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 56,
-      "clipped": [
-        "svg.absolute.-right-14"
-      ],
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1366,
       "logos": [
         {
@@ -3809,16 +3735,12 @@
     "viewport": "1440x900",
     "url": "http://www.beyu.co.tz:3100/sign-in",
     "status": 200,
-    "ok": false,
-    "problems": [
-      "content clipped 56px past the viewport (svg.absolute.-right-14)"
-    ],
+    "ok": true,
+    "problems": [],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 56,
-      "clipped": [
-        "svg.absolute.-right-14"
-      ],
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1440,
       "logos": [
         {
@@ -3842,16 +3764,12 @@
     "viewport": "1920x1080",
     "url": "http://www.beyu.co.tz:3100/sign-in",
     "status": 200,
-    "ok": false,
-    "problems": [
-      "content clipped 56px past the viewport (svg.absolute.-right-14)"
-    ],
+    "ok": true,
+    "problems": [],
     "geometry": {
       "overflow": 0,
-      "clippedEdge": 56,
-      "clipped": [
-        "svg.absolute.-right-14"
-      ],
+      "clippedEdge": 0,
+      "clipped": [],
       "viewportWidth": 1920,
       "logos": [
         {

@@ -62,24 +62,24 @@ Viewports: 320x720, 390x844, 414x896, 768x1024, 1024x768, 1180x820, 1366x768, 14
 | about | dark | 1366x768 | 200 | 0px | 0px | — | — | 2 | pass |
 | about | dark | 1440x900 | 200 | 0px | 0px | — | — | 2 | pass |
 | about | dark | 1920x1080 | 200 | 0px | 0px | — | — | 2 | pass |
-| sign-in | light | 320x720 | 200 | 0px | 390px | — | — | 1 | content clipped 390px past the viewport (svg.absolute.-right-14, div.beyu-login-glow.absolute) |
-| sign-in | light | 390x844 | 200 | 0px | 355px | — | — | 1 | content clipped 355px past the viewport (svg.absolute.-right-14, div.beyu-login-glow.absolute) |
-| sign-in | light | 414x896 | 200 | 0px | 343px | — | — | 1 | content clipped 343px past the viewport (svg.absolute.-right-14, div.beyu-login-glow.absolute) |
-| sign-in | light | 768x1024 | 200 | 0px | 166px | — | — | 1 | content clipped 166px past the viewport (svg.absolute.-right-14, div.beyu-login-glow.absolute) |
-| sign-in | light | 1024x768 | 200 | 0px | 56px | — | — | 1 | content clipped 56px past the viewport (svg.absolute.-right-14, div.beyu-login-glow.absolute) |
-| sign-in | light | 1180x820 | 200 | 0px | 56px | — | — | 1 | content clipped 56px past the viewport (svg.absolute.-right-14) |
-| sign-in | light | 1366x768 | 200 | 0px | 56px | — | — | 1 | content clipped 56px past the viewport (svg.absolute.-right-14) |
-| sign-in | light | 1440x900 | 200 | 0px | 56px | — | — | 1 | content clipped 56px past the viewport (svg.absolute.-right-14) |
-| sign-in | light | 1920x1080 | 200 | 0px | 56px | — | — | 1 | content clipped 56px past the viewport (svg.absolute.-right-14) |
-| sign-in | dark | 320x720 | 200 | 0px | 390px | — | — | 1 | content clipped 390px past the viewport (svg.absolute.-right-14, div.beyu-login-glow.absolute) |
-| sign-in | dark | 390x844 | 200 | 0px | 355px | — | — | 1 | content clipped 355px past the viewport (svg.absolute.-right-14, div.beyu-login-glow.absolute) |
-| sign-in | dark | 414x896 | 200 | 0px | 343px | — | — | 1 | content clipped 343px past the viewport (svg.absolute.-right-14, div.beyu-login-glow.absolute) |
-| sign-in | dark | 768x1024 | 200 | 0px | 166px | — | — | 1 | content clipped 166px past the viewport (svg.absolute.-right-14, div.beyu-login-glow.absolute) |
-| sign-in | dark | 1024x768 | 200 | 0px | 56px | — | — | 1 | content clipped 56px past the viewport (svg.absolute.-right-14, div.beyu-login-glow.absolute) |
-| sign-in | dark | 1180x820 | 200 | 0px | 56px | — | — | 1 | content clipped 56px past the viewport (svg.absolute.-right-14) |
-| sign-in | dark | 1366x768 | 200 | 0px | 56px | — | — | 1 | content clipped 56px past the viewport (svg.absolute.-right-14) |
-| sign-in | dark | 1440x900 | 200 | 0px | 56px | — | — | 1 | content clipped 56px past the viewport (svg.absolute.-right-14) |
-| sign-in | dark | 1920x1080 | 200 | 0px | 56px | — | — | 1 | content clipped 56px past the viewport (svg.absolute.-right-14) |
+| sign-in | light | 320x720 | 200 | 0px | 0px | — | — | 1 | pass |
+| sign-in | light | 390x844 | 200 | 0px | 0px | — | — | 1 | pass |
+| sign-in | light | 414x896 | 200 | 0px | 0px | — | — | 1 | pass |
+| sign-in | light | 768x1024 | 200 | 0px | 0px | — | — | 1 | pass |
+| sign-in | light | 1024x768 | 200 | 0px | 0px | — | — | 1 | pass |
+| sign-in | light | 1180x820 | 200 | 0px | 0px | — | — | 1 | pass |
+| sign-in | light | 1366x768 | 200 | 0px | 0px | — | — | 1 | pass |
+| sign-in | light | 1440x900 | 200 | 0px | 0px | — | — | 1 | pass |
+| sign-in | light | 1920x1080 | 200 | 0px | 0px | — | — | 1 | pass |
+| sign-in | dark | 320x720 | 200 | 0px | 0px | — | — | 1 | pass |
+| sign-in | dark | 390x844 | 200 | 0px | 0px | — | — | 1 | pass |
+| sign-in | dark | 414x896 | 200 | 0px | 0px | — | — | 1 | pass |
+| sign-in | dark | 768x1024 | 200 | 0px | 0px | — | — | 1 | pass |
+| sign-in | dark | 1024x768 | 200 | 0px | 0px | — | — | 1 | pass |
+| sign-in | dark | 1180x820 | 200 | 0px | 0px | — | — | 1 | pass |
+| sign-in | dark | 1366x768 | 200 | 0px | 0px | — | — | 1 | pass |
+| sign-in | dark | 1440x900 | 200 | 0px | 0px | — | — | 1 | pass |
+| sign-in | dark | 1920x1080 | 200 | 0px | 0px | — | — | 1 | pass |
 | sector-health | light | 320x720 | 200 | 0px | 0px | — | — | 2 | pass |
 | sector-health | light | 390x844 | 200 | 0px | 0px | — | — | 2 | pass |
 | sector-health | light | 414x896 | 200 | 0px | 0px | — | — | 2 | pass |
@@ -102,5 +102,5 @@ Viewports: 320x720, 390x844, 414x896, 768x1024, 1024x768, 1180x820, 1366x768, 14
 ## Result
 
 - Captures: 90
-- Passing: 72
-- Failing: 18
+- Passing: 90
+- Failing: 0
