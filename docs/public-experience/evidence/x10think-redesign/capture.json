@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-26T11:18:05.121Z",
+  "capturedAt": "2026-12-26T12:24:25.596Z",
   "base": "http://127.0.0.1:3100",
   "canonicalHost": "beyu.co.tz",
   "routes": [
@@ -9,7 +9,7 @@
       "verdict": "APPROVED",
       "status": 200,
       "bytes": 178830,
-      "sha256": "a7292a22c4a729b1",
+      "sha256": "468973dac1411196",
       "title": "BEYU — Bridging Care. Building Trust.",
       "description": "BEYU is an African institution serving healthcare, finance, agriculture and infrastructure — bridging care and building trust from Dar es Salaam, Tanzania.",
       "robots": "index, follow",
@@ -23,7 +23,7 @@
       "verdict": "APPROVED",
       "status": 200,
       "bytes": 53265,
-      "sha256": "f94723cf05c1bd52",
+      "sha256": "c12ef5fc3c80b738",
       "title": "About BEYU | BEYU",
       "description": "BEYU is an African institution headquartered in Dar es Salaam, Tanzania, serving healthcare, finance, agriculture and infrastructure.",
       "robots": "index, follow",
@@ -37,7 +37,7 @@
       "verdict": "APPROVED",
       "status": 200,
       "bytes": 43720,
-      "sha256": "d0e1c8873f245534",
+      "sha256": "d6559e732d87f53f",
       "title": "Our Story | BEYU",
       "description": "The institutional philosophy behind BEYU: why care and trust belong together, and how a Tanzanian institution sets out to earn both.",
       "robots": "index, follow",
@@ -51,7 +51,7 @@
       "verdict": "APPROVED",
       "status": 200,
       "bytes": 46857,
-      "sha256": "b89b40e4a9711d2e",
+      "sha256": "b01e827b58bf55e8",
       "title": "Our Sectors | BEYU",
       "description": "BEYU serves four sectors: healthcare and care services, financial services, agriculture and agribusiness, and construction and infrastructure.",
       "robots": "index, follow",
@@ -65,7 +65,7 @@
       "verdict": "APPROVED",
       "status": 200,
       "bytes": 43193,
-      "sha256": "932791d197bc20b1",
+      "sha256": "0e8f5c127c88147a",
       "title": "Contact BEYU | BEYU",
       "description": "Official institutional contact channels for BEYU in Dar es Salaam, Tanzania: general inquiries, partnerships, media communiqués, and responsible security disclosure.",
       "robots": "index, follow",
@@ -79,7 +79,7 @@
       "verdict": "APPROVED",
       "status": 200,
       "bytes": 36337,
-      "sha256": "f17b7f7cb880a6b8",
+      "sha256": "9d72a8c1b0c09a45",
       "title": "News &amp; Events | BEYU",
       "description": "Governed institutional announcements, communiqués, and public events approved for public release by BEYU.",
       "robots": "index, follow",
@@ -93,7 +93,7 @@
       "verdict": "APPROVED",
       "status": 200,
       "bytes": 36611,
-      "sha256": "8cc3579d2ce4b0b2",
+      "sha256": "af6f9254c20634ca",
       "title": "Privacy Policy | BEYU",
       "description": "BEYU institutional privacy, personal data protection, consent, and confidentiality standards.",
       "robots": "index, follow",
@@ -107,7 +107,7 @@
       "verdict": "APPROVED",
       "status": 200,
       "bytes": 36225,
-      "sha256": "a237b2b0added7fd",
+      "sha256": "ccb3363da95269a9",
       "title": "Terms of Use | BEYU",
       "description": "Terms governing public access and authorised use of the BEYU public website.",
       "robots": "index, follow",
@@ -121,7 +121,7 @@
       "verdict": "APPROVED",
       "status": 200,
       "bytes": 38358,
-      "sha256": "30605299707f71cc",
+      "sha256": "0febfee310441978",
       "title": "Security &amp; Responsible Disclosure | BEYU",
       "description": "BEYU security architecture, fail-closed protections, and responsible vulnerability disclosure information.",
       "robots": "index, follow",
@@ -135,7 +135,7 @@
       "verdict": "WITHHELD",
       "status": 404,
       "bytes": 9329,
-      "sha256": "6a067172044e1518",
+      "sha256": "302c508e0c212991",
       "title": "BEYU — Bridging Care. Building Trust.",
       "description": "BEYU is an African institution serving healthcare, finance, agriculture and infrastructure — bridging care and building trust.",
       "robots": "noindex",
@@ -149,7 +149,7 @@
       "verdict": "WITHHELD",
       "status": 404,
       "bytes": 9307,
-      "sha256": "26a1bdc26531f50c",
+      "sha256": "30074a9a5af0f595",
       "title": "BEYU — Bridging Care. Building Trust.",
       "description": "BEYU is an African institution serving healthcare, finance, agriculture and infrastructure — bridging care and building trust.",
       "robots": "noindex",
@@ -163,7 +163,7 @@
       "verdict": "WITHHELD",
       "status": 404,
       "bytes": 9329,
-      "sha256": "a0d86d77f39ec1c9",
+      "sha256": "235a4b6f6d93c06b",
       "title": "BEYU — Bridging Care. Building Trust.",
       "description": "BEYU is an African institution serving healthcare, finance, agriculture and infrastructure — bridging care and building trust.",
       "robots": "noindex",
@@ -177,7 +177,7 @@
       "verdict": "WITHHELD",
       "status": 404,
       "bytes": 9301,
-      "sha256": "56955b1cdc2484cf",
+      "sha256": "6e1995d4332a3c48",
       "title": "BEYU — Bridging Care. Building Trust.",
       "description": "BEYU is an African institution serving healthcare, finance, agriculture and infrastructure — bridging care and building trust.",
       "robots": "noindex",
@@ -191,7 +191,7 @@
       "verdict": "WITHHELD",
       "status": 404,
       "bytes": 9309,
-      "sha256": "f167bb6fc5b662d6",
+      "sha256": "7c98feb16095edac",
       "title": "BEYU — Bridging Care. Building Trust.",
       "description": "BEYU is an African institution serving healthcare, finance, agriculture and infrastructure — bridging care and building trust.",
       "robots": "noindex",
@@ -205,7 +205,7 @@
       "verdict": "WITHHELD",
       "status": 404,
       "bytes": 9315,
-      "sha256": "e77f297621ec9bf4",
+      "sha256": "bd4d9c007ef267e7",
       "title": "BEYU — Bridging Care. Building Trust.",
       "description": "BEYU is an African institution serving healthcare, finance, agriculture and infrastructure — bridging care and building trust.",
       "robots": "noindex",
@@ -303,5 +303,31 @@
       "signInPresent": true,
       "forbidden": {}
     }
-  ]
+  ],
+  "infrastructure": {
+    "sitemap": {
+      "status": 200,
+      "locations": 9,
+      "withheldListed": [],
+      "approvedMissing": [],
+      "forbidden": {}
+    },
+    "robots": {
+      "status": 200,
+      "body": "User-Agent: *\nAllow: /\nAllow: /about\nAllow: /our-story\nAllow: /sectors\nAllow: /contact\nAllow: /news\nAllow: /privacy\nAllow: /terms\nAllow: /security\nDisallow: /os\nDisallow: /os/\nDisallow: /launcher\nDisallow: /launcher/\nDisallow: /sign-in\nDisallow: /sign-in/\nDisallow: /enroll\nDisallow: /enroll/\nDisallow: /forgot-password\nDisallow: /forgot-password/\nDisallow: /api\nDisallow: /api/\nDisallow: /admin\nDisallow: /admin/\nDisallow: /internal\nDisallow: /internal/\nDisallow: /hive\nDisallow: /hive/\nDisallow: /dashboard\nDisallow: /dashboard/\nDisallow: /settings\nDisallow: /settings/\nDisallow: /health/os\nDisallow: /health/os/\nDisallow: /noelia/internal\nDisallow: /noelia/internal/\nDisallow: /noelia/runtime\nDisallow: /noelia/runtime/\nDisallow: /noelia/cognitive-core\nDisallow: /noelia/cognitive-core/\nDisallow: /noelia/world-model\nDisallow: /noelia/world-model/\nDisallow: /noelia/council\nDisallow: /noelia/council/\n\nHost: www.beyu.co.tz\nSitemap: https://www.beyu.co.tz/sitemap.xml",
+      "withheldDisallowed": [
+        "/noelia"
+      ],
+      "sitemapReferenced": true
+    },
+    "feed": {
+      "status": 503,
+      "sample": "{\"items\":[],\"error\":{\"code\":\"PUBLIC_FEED_UNAVAILABLE\",\"message\":\"Public news and events are temporarily unavailable.\"}}",
+      "forbidden": {}
+    },
+    "jsonLd": {
+      "blocks": 2,
+      "forbidden": {}
+    }
+  }
 }
