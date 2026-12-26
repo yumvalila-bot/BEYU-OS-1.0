@@ -178,6 +178,58 @@ for (const label of [...APPROVED_HOSTS, ...WITHDRAWN_HOSTS]) {
   });
 }
 
+/**
+ * INFRASTRUCTURE SURFACES.
+ *
+ * A page that answers 404 can still be advertised: a sitemap entry, a robots
+ * exception, a public API row or a JSON-LD payload would publish the same
+ * material by another door. These are fetched and scanned with the same
+ * forbidden-term register as the HTML.
+ */
+results.infrastructure = {};
+
+{
+  const sitemap = await fetchPath("/sitemap.xml", ROUTE_HOST);
+  const robots = await fetchPath("/robots.txt", ROUTE_HOST);
+  const feed = await fetchPath("/api/public/content?limit=5", ROUTE_HOST);
+  const home = await fetchPath("/", ROUTE_HOST);
+
+  const sitemapBody = sitemap.body;
+  const robotsBody = robots.body;
+  const locs = [...sitemapBody.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+
+  results.infrastructure.sitemap = {
+    status: sitemap.status,
+    locations: locs.length,
+    // An entry for a withheld route would republish it. This is a failure, not a note.
+    withheldListed: WITHHELD_ROUTES.filter((path) => locs.some((loc) => new URL(loc).pathname === path)),
+    approvedMissing: APPROVED_ROUTES.filter((path) => !locs.some((loc) => new URL(loc).pathname === path)),
+    forbidden: scan(sitemapBody),
+  };
+  results.infrastructure.robots = {
+    status: robots.status,
+    body: robotsBody.trim(),
+    withheldDisallowed: WITHHELD_ROUTES.filter((path) => robotsBody.includes(path)),
+    sitemapReferenced: /sitemap/i.test(robotsBody),
+  };
+  results.infrastructure.feed = {
+    status: feed.status,
+    // Without a database the governed feed fails closed; the point of recording it
+    // is that it never returns an unfiltered or partially shaped row.
+    sample: feed.body.slice(0, 400),
+    forbidden: scan(visibleText(feed.body)),
+  };
+  results.infrastructure.jsonLd = {
+    blocks: (home.body.match(/application\/ld\+json/g) ?? []).length,
+    forbidden: scan((home.body.match(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g) ?? []).join(" ")),
+  };
+}
+
+const exposureFailures = [
+  ...results.infrastructure.sitemap.withheldListed.map((path) => `sitemap lists withheld route ${path}`),
+  ...results.infrastructure.robots.withheldDisallowed.map((path) => `robots.txt names withheld route ${path}`),
+];
+
 mkdirSync(OUT, { recursive: true });
 writeFileSync(join(OUT, "capture.json"), `${JSON.stringify(results, null, 2)}\n`);
 
@@ -224,6 +276,35 @@ ${rows}
 | --- | --- | --- | --- | --- | --- | --- |
 ${hostRows}
 
+## Infrastructure surfaces
+
+| Surface | HTTP | Finding |
+| --- | --- | --- |
+| \`/sitemap.xml\` | ${results.infrastructure.sitemap.status} | ${results.infrastructure.sitemap.locations} locations; withheld routes listed: ${
+  results.infrastructure.sitemap.withheldListed.length === 0 ? "**none**" : results.infrastructure.sitemap.withheldListed.join(", ")
+}; approved routes missing: ${
+  results.infrastructure.sitemap.approvedMissing.length === 0 ? "none" : results.infrastructure.sitemap.approvedMissing.join(", ")
+} |
+| \`/robots.txt\` | ${results.infrastructure.robots.status} | sitemap referenced: ${results.infrastructure.robots.sitemapReferenced ? "yes" : "no"}; withheld routes named: ${
+  results.infrastructure.robots.withheldDisallowed.length === 0 ? "**none**" : results.infrastructure.robots.withheldDisallowed.join(", ")
+} |
+| \`/api/public/content\` | ${results.infrastructure.feed.status} | anonymous read; forbidden terms: ${
+  Object.keys(results.infrastructure.feed.forbidden).length === 0 ? "clean" : JSON.stringify(results.infrastructure.feed.forbidden)
+} |
+| JSON-LD on \`/\` | — | ${results.infrastructure.jsonLd.blocks} block(s); forbidden terms: ${
+  Object.keys(results.infrastructure.jsonLd.forbidden).length === 0 ? "clean" : JSON.stringify(results.infrastructure.jsonLd.forbidden)
+} |
+
+\`robots.txt\` naming a withheld route would confirm it exists to anyone who reads
+the file, which is exactly what the 404 is there to avoid; a sitemap entry would
+republish it. Both are counted as exposure failures, not observations.
+
+### robots.txt as served
+
+\`\`\`
+${results.infrastructure.robots.body}
+\`\`\`
+
 ## Result
 
 - Approved routes served: ${results.routes.filter((r) => r.verdict === "APPROVED" && r.status === 200).length}/${APPROVED_ROUTES.length}
@@ -231,11 +312,13 @@ ${hostRows}
 - Withdrawn hostnames serving the institutional sign-in with noindex: ${
   results.hosts.filter((r) => r.verdict === "WITHDRAWN" && r.status === 200 && (r.robots ?? "").includes("noindex")).length
 }/${WITHDRAWN_HOSTS.length}
+- Withheld routes advertised in the sitemap or named in robots.txt: **${exposureFailures.length}**
 - Forbidden-term occurrences across every captured surface: **${forbiddenTotal}**
 
-A non-zero last figure is a confidentiality failure, not a cosmetic one.
+A non-zero figure on any of the last two lines is a confidentiality failure, not a
+cosmetic one.
 `;
 
 writeFileSync(join(OUT, "capture-report.md"), report);
 console.log(report);
-process.exitCode = forbiddenTotal === 0 ? 0 : 1;
+process.exitCode = forbiddenTotal === 0 && exposureFailures.length === 0 ? 0 : 1;
