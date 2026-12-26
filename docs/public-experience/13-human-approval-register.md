@@ -242,13 +242,18 @@ none of them should be done from a pull request.
 
 ## Appendix 2 — Sector copy inventory
 
+Numbered `S-`, not `C-`: the copy items that need a signature are `C-01 … C-22` in
+§B, and reusing that prefix here would make "C-03" ambiguous inside the one
+document whose purpose is itemised approval. These rows are pointers to the text,
+not items to sign individually.
+
 | # | Surface | File |
 | --- | --- | --- |
-| C-01 | Health — promise, mission, 12 areas, 3 notices | `src/lib/destination-homepages.ts` |
-| C-02 | Finance — same shape, including the notice that this is not an offer of financial services | `src/lib/destination-homepages.ts` |
-| C-03 | Agriculture — same shape, including "no acreage/volume/coverage claims" | `src/lib/destination-homepages.ts` |
-| C-04 | Ujenzi — same shape, including "no project list/contract values/licence claims" | `src/lib/destination-homepages.ts` |
-| C-05 | The four sector names, categories and one-line descriptions | `src/lib/public-site-content.ts` |
+| S-01 | Health — promise, mission, 12 areas, 3 notices | `src/lib/destination-homepages.ts` |
+| S-02 | Finance — same shape, including the notice that this is not an offer of financial services | `src/lib/destination-homepages.ts` |
+| S-03 | Agriculture — same shape, including "no acreage/volume/coverage claims" | `src/lib/destination-homepages.ts` |
+| S-04 | Ujenzi — same shape, including "no project list/contract values/licence claims" | `src/lib/destination-homepages.ts` |
+| S-05 | The four sector names, categories and one-line descriptions | `src/lib/public-site-content.ts` |
 
 ## Appendix 3 — Institutional pages
 
