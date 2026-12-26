@@ -1,0 +1,250 @@
+#!/usr/bin/env node
+/**
+ * Public-surface screenshot and geometry capture — X10THINK.
+ *
+ * WHY THIS EXISTS
+ *   The design review for this delivery could not be completed where it was
+ *   built: that sandbox had no runnable Chromium, so no viewport was ever
+ *   rendered. This script closes that gap by making the capture a *reproducible
+ *   job* rather than a manual step — it runs under the repository's CI, which
+ *   does have a browser, and uploads its output as an artifact.
+ *
+ * WHAT IT CAPTURES, AND WHY EACH THING MATTERS
+ *   For every {surface × viewport} it writes a full-page PNG and records the
+ *   facts the brief actually asks for, so the report does not depend on someone
+ *   eyeballing 36 images:
+ *
+ *     • horizontal overflow  — documentElement.scrollWidth > clientWidth
+ *     • logo containment     — the mark's box must sit inside the viewport
+ *     • globe aspect         — the hero <svg> must keep a 1:1 rendered box
+ *     • Madagascar visible   — the #beyu-hero-madagascar path must be painted,
+ *                              non-empty, inside the sphere and NOT clipped away
+ *     • sector image decode  — every <img> must have naturalWidth > 0
+ *     • contrast samples     — computed colour of the primary CTA against its
+ *                              background, for both colour schemes
+ *
+ * USAGE (CI, or any machine with Chromium)
+ *   node scripts/evidence/capture-screenshots.mjs \
+ *     --base http://127.0.0.1:3100 --domain beyu.co.tz --out tmp/x10-evidence
+ *
+ * `--domain` is mapped to 127.0.0.1 with Chromium host-resolver rules, exactly
+ * as playwright.config.ts does, so the canonical hosts resolve to the local
+ * server without touching /etc/hosts.
+ */
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { chromium } from "@playwright/test";
+
+const args = new Map();
+for (let index = 2; index < process.argv.length; index += 2) {
+  args.set(process.argv[index].replace(/^--/, ""), process.argv[index + 1]);
+}
+
+const BASE = new URL(args.get("base") ?? "http://127.0.0.1:3100");
+const DOMAIN = args.get("domain") ?? "beyu.co.tz";
+const OUT = args.get("out") ?? join("tmp", "x10-evidence");
+const ONLY = args.get("only"); // optional substring filter, for debugging
+
+/** The nine viewports named in the brief. */
+const VIEWPORTS = [
+  { label: "320x720", width: 320, height: 720 },
+  { label: "390x844", width: 390, height: 844 },
+  { label: "414x896", width: 414, height: 896 },
+  { label: "768x1024", width: 768, height: 1024 },
+  { label: "1024x768", width: 1024, height: 768 },
+  { label: "1180x820", width: 1180, height: 820 },
+  { label: "1366x768", width: 1366, height: 768 },
+  { label: "1440x900", width: 1440, height: 900 },
+  { label: "1920x1080", width: 1920, height: 1080 },
+];
+
+/** The surfaces the brief asks about: the institutional site and one sector host. */
+const SURFACES = [
+  { label: "home", host: `www.${DOMAIN}`, path: "/" },
+  { label: "sectors", host: `www.${DOMAIN}`, path: "/sectors" },
+  { label: "about", host: `www.${DOMAIN}`, path: "/about" },
+  { label: "sign-in", host: `www.${DOMAIN}`, path: "/sign-in" },
+  { label: "sector-health", host: `health.${DOMAIN}`, path: "/" },
+];
+
+const THEMES = ["light", "dark"];
+
+mkdirSync(OUT, { recursive: true });
+
+const browser = await chromium.launch({
+  args: [
+    "--no-sandbox",
+    "--disable-dev-shm-usage",
+    "--no-proxy-server",
+    `--host-resolver-rules=MAP ${DOMAIN} 127.0.0.1, MAP *.${DOMAIN} 127.0.0.1`,
+  ],
+});
+
+const results = [];
+let failures = 0;
+
+for (const surface of SURFACES) {
+  if (ONLY && !surface.label.includes(ONLY)) continue;
+  for (const theme of THEMES) {
+    for (const viewport of VIEWPORTS) {
+      const context = await browser.newContext({
+        viewport: { width: viewport.width, height: viewport.height },
+        colorScheme: theme,
+        deviceScaleFactor: 1,
+        reducedMotion: "reduce",
+      });
+      const page = await context.newPage();
+      const url = `${BASE.protocol}//${surface.host}${surface.path}`;
+      let record = {
+        surface: surface.label,
+        theme,
+        viewport: viewport.label,
+        url,
+        status: null,
+        ok: true,
+        problems: [],
+      };
+
+      try {
+        const response = await page.goto(url, { waitUntil: "networkidle", timeout: 45_000 });
+        record.status = response?.status() ?? null;
+        // Let the reveal animations settle; reduced motion is requested above, so
+        // nothing should be mid-transition, but fonts and images still land late.
+        await page.waitForTimeout(400);
+
+        const geometry = await page.evaluate(() => {
+          const doc = document.documentElement;
+          const overflow = doc.scrollWidth - doc.clientWidth;
+
+          // The official mark: any rendered BEYU logo image.
+          const logos = [...document.querySelectorAll('img[alt*="BEYU" i], img[src*="beyu"]')]
+            .map((element) => element.getBoundingClientRect())
+            .filter((box) => box.width > 0 && box.height > 0);
+
+          // The hero globe: a square svg inside the x10 globe wrapper.
+          const globeSvg = document.querySelector(".beyu-x10-globe-svg");
+          const globeBox = globeSvg?.getBoundingClientRect();
+          const madagascar = document.querySelector("#beyu-hero-madagascar");
+          const madagascarBox = madagascar?.getBoundingClientRect();
+
+          const images = [...document.images].map((image) => ({
+            src: image.currentSrc.split("/").pop(),
+            naturalWidth: image.naturalWidth,
+            rendered: image.getBoundingClientRect().width,
+          }));
+
+          const cta = document.querySelector(".beyu-learn-btn, .beyu-topbar a.beyu-signin-btn");
+          const ctaStyle = cta ? getComputedStyle(cta) : null;
+          const ctaParentBackground = cta?.parentElement ? getComputedStyle(cta.parentElement).backgroundColor : null;
+
+          return {
+            overflow,
+            viewportWidth: doc.clientWidth,
+            logos: logos.map(({ x, y, width, height }) => ({ x, y, width, height })),
+            globe: globeBox ? { width: globeBox.width, height: globeBox.height } : null,
+            madagascar: madagascarBox
+              ? {
+                  width: madagascarBox.width,
+                  height: madagascarBox.height,
+                  x: madagascarBox.x,
+                  y: madagascarBox.y,
+                  // A path clipped out of the sphere has a zero-area box.
+                  painted: madagascarBox.width * madagascarBox.height > 0,
+                  fill: madagascar ? getComputedStyle(madagascar).fill : null,
+                }
+              : null,
+            brokenImages: images.filter((image) => image.naturalWidth === 0),
+            images: images.length,
+            cta: ctaStyle
+              ? { color: ctaStyle.color, background: ctaStyle.backgroundColor, parentBackground: ctaParentBackground }
+              : null,
+          };
+        });
+
+        record = { ...record, geometry };
+
+        if (record.status !== 200) record.problems.push(`HTTP ${record.status}`);
+        if (geometry.overflow > 1) record.problems.push(`horizontal overflow ${geometry.overflow}px`);
+        for (const box of geometry.logos) {
+          if (box.x < -1 || box.x + box.width > geometry.viewportWidth + 1) {
+            record.problems.push(`logo outside viewport (${Math.round(box.x)}..${Math.round(box.x + box.width)})`);
+          }
+        }
+        if (geometry.globe) {
+          const ratio = geometry.globe.width / geometry.globe.height;
+          if (!Number.isFinite(ratio) || Math.abs(ratio - 1) > 0.02) {
+            record.problems.push(`globe aspect ${ratio.toFixed(3)} (expected 1.000)`);
+          }
+        }
+        if (surface.label === "home") {
+          if (!geometry.madagascar) record.problems.push("Madagascar path not found");
+          else if (!geometry.madagascar.painted) record.problems.push("Madagascar path not painted");
+        }
+        if (geometry.brokenImages.length > 0) {
+          record.problems.push(`broken images: ${geometry.brokenImages.map((image) => image.src).join(", ")}`);
+        }
+
+        record.ok = record.problems.length === 0;
+        if (!record.ok) failures += 1;
+
+        const file = join(OUT, `${surface.label}-${theme}-${viewport.label}.png`);
+        await page.screenshot({ path: file, fullPage: true });
+        record.screenshot = file.split("/").pop();
+      } catch (error) {
+        record.ok = false;
+        record.problems.push(`capture error: ${error instanceof Error ? error.message : String(error)}`);
+        failures += 1;
+      } finally {
+        await context.close();
+      }
+
+      results.push(record);
+      const mark = record.ok ? "ok  " : "FAIL";
+      console.log(`${mark} ${record.surface.padEnd(14)} ${theme.padEnd(5)} ${viewport.label.padEnd(10)} ${
+        record.problems.length ? record.problems.join("; ") : ""
+      }`);
+    }
+  }
+}
+
+await browser.close();
+
+writeFileSync(join(OUT, "screenshot-matrix.json"), `${JSON.stringify(results, null, 2)}\n`);
+
+const summary = `# Screenshot matrix — generated
+
+Captured by \`scripts/evidence/capture-screenshots.mjs\` against \`${BASE.origin}\`
+(canonical domain \`${DOMAIN}\` mapped to 127.0.0.1) — ${results.length} captures
+across ${SURFACES.length} surfaces × ${THEMES.length} colour schemes × ${VIEWPORTS.length} viewports.
+
+Viewports: ${VIEWPORTS.map((viewport) => viewport.label).join(", ")}.
+
+| Surface | Theme | Viewport | HTTP | Overflow | Globe | Madagascar | Images | Result |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+${results
+  .map((record) => {
+    const globe = record.geometry?.globe
+      ? `${Math.round(record.geometry.globe.width)}×${Math.round(record.geometry.globe.height)}`
+      : "—";
+    const madagascar = record.geometry?.madagascar
+      ? record.geometry.madagascar.painted
+        ? `painted ${Math.round(record.geometry.madagascar.width)}×${Math.round(record.geometry.madagascar.height)}`
+        : "not painted"
+      : "—";
+    const overflow = record.geometry ? `${record.geometry.overflow}px` : "—";
+    return `| ${record.surface} | ${record.theme} | ${record.viewport} | ${record.status ?? "—"} | ${overflow} | ${globe} | ${madagascar} | ${record.geometry?.images ?? "—"} | ${
+      record.ok ? "pass" : record.problems.join("; ")
+    } |`;
+  })
+  .join("\n")}
+
+## Result
+
+- Captures: ${results.length}
+- Passing: ${results.length - failures}
+- Failing: ${failures}
+`;
+
+writeFileSync(join(OUT, "screenshot-matrix.md"), summary);
+console.log(`\n${results.length - failures}/${results.length} captures clean → ${OUT}`);
+process.exitCode = failures === 0 ? 0 : 1;

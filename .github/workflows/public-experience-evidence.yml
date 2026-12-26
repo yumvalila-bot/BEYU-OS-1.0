@@ -1,0 +1,142 @@
+# BEYU X10THINK — public experience evidence.
+#
+# WHY THIS WORKFLOW EXISTS
+#   The redesign was built in an environment with no runnable Chromium (the
+#   Playwright CDN was outside its egress allowlist, @sparticuz/chromium had no
+#   libnss3, and @zshot/cli trapped at CEF zygote launch). So the visual review
+#   could not be completed there, and the delivery was recorded as CONDITIONALLY
+#   READY with "rendered verification" as its blocking condition.
+#
+#   This workflow is the resolution of that condition: the same repository, the
+#   same components, a real browser. It captures the nine brief viewports across
+#   five surfaces in both colour schemes, records the geometry facts the brief
+#   asks about (overflow, logo containment, globe aspect, Madagascar painted,
+#   broken images), runs the axe-core WCAG 2.2 AA spec, and uploads the whole lot
+#   as an artifact that a human can download and read.
+#
+# WHAT IT IS NOT
+#   It deploys nothing, merges nothing and needs no secret. It runs a development
+#   server on loopback inside the runner. `permissions` is read-only, and the
+#   canonical host names are mapped to 127.0.0.1 with Chromium host-resolver
+#   rules — the run never touches a real domain.
+#
+# WHY `next dev` AND NOT `next build`
+#   The public pages are force-dynamic and several of them read PostgreSQL at
+#   request time. A production build would need DATABASE_URL; a development
+#   server serves the anonymous public surfaces without one, which is exactly
+#   what is being evidenced.
+
+name: BEYU X10THINK — public experience evidence
+
+on:
+  pull_request:
+    paths:
+      - "src/app/**"
+      - "src/components/**"
+      - "src/lib/public-site-content.ts"
+      - "src/lib/public-surface-gate.ts"
+      - "src/lib/destination-homepages.ts"
+      - "src/app/globals.css"
+      - "public/brand/**"
+      - "scripts/evidence/**"
+      - "tests/browser/**"
+      - ".github/workflows/public-experience-evidence.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: true
+  NEXT_TELEMETRY_DISABLED: "1"
+  BEYU_CANONICAL_DOMAIN: beyu.co.tz
+  BEYU_TEST_CANONICAL_DOMAIN: beyu.co.tz
+  BEYU_TEST_BASE_URL: http://127.0.0.1:3100
+
+jobs:
+  evidence:
+    name: Render the public site and capture the matrix
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Start the public site
+        run: |
+          npx next dev -p 3100 -H 127.0.0.1 > tmp-next-dev.log 2>&1 &
+          echo $! > tmp-next-dev.pid
+          for attempt in $(seq 1 90); do
+            if curl -sf -H "Host: www.beyu.co.tz" http://127.0.0.1:3100/ > /dev/null; then
+              echo "ready after ${attempt}s"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::the development server never became ready"
+          tail -50 tmp-next-dev.log
+          exit 1
+
+      # The capture is the deliverable. If a capture fails it must not stop the
+      # accessibility run below, and vice versa — both artifacts are evidence.
+      - name: Capture the screenshot and geometry matrix
+        continue-on-error: true
+        run: node scripts/evidence/capture-screenshots.mjs --base http://127.0.0.1:3100 --domain beyu.co.tz --out tmp/x10-evidence
+
+      - name: Capture the served-HTML confidentiality report
+        continue-on-error: true
+        run: node scripts/evidence/capture-public-surface.mjs --base http://127.0.0.1:3100 --host beyu.co.tz --out tmp/x10-evidence
+
+      - name: Run the confidentiality suite against the rendered site
+        continue-on-error: true
+        run: npx vitest run tests/security/public-surface-confidentiality.test.ts --reporter=verbose > tmp/x10-evidence/confidentiality-rendered.txt 2>&1
+
+      - name: Run the WCAG 2.2 AA browser gate
+        continue-on-error: true
+        run: npx playwright test tests/browser/homepage-accessibility.spec.ts > tmp/x10-evidence/axe-and-layout.txt 2>&1
+
+      - name: Summarise
+        if: always()
+        run: |
+          {
+            echo "### BEYU X10THINK public experience evidence"
+            echo
+            if [ -f tmp/x10-evidence/screenshot-matrix.md ]; then
+              sed -n '/## Result/,/^$/p' tmp/x10-evidence/screenshot-matrix.md
+            else
+              echo "Screenshot matrix was not produced."
+            fi
+            echo
+            echo "Download the \`x10think-evidence\` artifact for the images and the reports."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Stop the public site
+        if: always()
+        run: |
+          if [ -f tmp-next-dev.pid ]; then kill "$(cat tmp-next-dev.pid)" 2>/dev/null || true; fi
+          if [ -f tmp-next-dev.log ]; then cp tmp-next-dev.log tmp/x10-evidence/next-dev.log || true; fi
+
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: x10think-evidence
+          path: |
+            tmp/x10-evidence
+            tmp/browser-results
+          if-no-files-found: warn
+          retention-days: 30

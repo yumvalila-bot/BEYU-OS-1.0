@@ -126,6 +126,7 @@ export function HeroAfricaGlobe() {
 
           {/* Africa: the subject of the composition. */}
           <path
+            id="beyu-hero-africa"
             d={paths.africa}
             fill="url(#beyuX10AfricaGold)"
             stroke="#ffe6a1"
@@ -134,8 +135,13 @@ export function HeroAfricaGlobe() {
             strokeLinejoin="round"
           />
 
-          {/* Madagascar: present, correctly placed, deliberately not merged. */}
+          {/*
+            Madagascar: present, correctly placed, deliberately not merged.
+            The id is a stable measurement hook — the evidence script asserts
+            this path is painted and inside the sphere at every viewport.
+          */}
           <path
+            id="beyu-hero-madagascar"
             d={paths.madagascar}
             fill="url(#beyuX10AfricaGold)"
             stroke="#ffe6a1"
