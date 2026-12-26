@@ -160,6 +160,15 @@ jobs:
         continue-on-error: true
         run: npx vitest run tests/security/public-surface-confidentiality.test.ts --reporter=verbose > tmp/x10-evidence/confidentiality-rendered.txt 2>&1
 
+      # The final review package: the named viewports, the four sector
+      # destinations, the navigation states, and the confidentiality behaviour,
+      # written straight into the repository so it is reviewable in place.
+      - name: Capture the PR #165 final evidence package
+        continue-on-error: true
+        run: |
+          node scripts/evidence/capture-pr165-final.mjs --base http://127.0.0.1:3100 \
+            --domain beyu.co.tz --out docs/public-experience/evidence/pr-165-final
+
       # A failing axe assertion can report "no hydration marker" without saying
       # whether the bundle 404'd, threw, or was blocked by a response header.
       # This step answers that in the same run, and is published with the rest.
@@ -187,13 +196,18 @@ jobs:
           cp tmp/x10-evidence/confidentiality-rendered.txt "$EVIDENCE/confidentiality-rendered.txt" || true
           cp tmp/x10-evidence/axe-and-layout.txt "$EVIDENCE/axe-and-layout.txt" || true
           cp tmp/x10-evidence/hydration-diagnostics.txt "$EVIDENCE/hydration-diagnostics.txt" || true
+          # `pr-165-final/` is written directly into the tree by the capture step
+          # (it is the deliverable, not an intermediate), so there is nothing to
+          # copy for it here.
           # Report file sizes, so an unexpectedly large commit is visible in the log.
-          du -sh "$EVIDENCE" || true
-          if ! git diff --quiet -- "$EVIDENCE" || [ -n "$(git ls-files --others --exclude-standard "$EVIDENCE")" ]; then
+          FINAL=docs/public-experience/evidence/pr-165-final
+          du -sh "$EVIDENCE" "$FINAL" 2>/dev/null || true
+          if ! git diff --quiet -- "$EVIDENCE" "$FINAL" \
+            || [ -n "$(git ls-files --others --exclude-standard "$EVIDENCE" "$FINAL")" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add "$EVIDENCE"
-            git commit -m "evidence: rendered matrix captured by CI (${{ github.sha }})"
+            git add "$EVIDENCE" "$FINAL"
+            git commit -m "evidence: rendered matrix and PR #165 final package captured by CI (${{ github.sha }})"
             git push
           else
             echo "No evidence change to publish."
