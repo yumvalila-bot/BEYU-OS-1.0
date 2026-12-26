@@ -37,14 +37,22 @@ No file-wide exclusion, API-key-name blanket suppression, workflow weakening, or
 
 ## Verification recorded
 
-- `node --test tests/ci/secret-scan-redaction.test.mjs` — **46/46 passed**.
-- `node scripts/ci/scan-credential-literals.mjs` — **passed** (1,686 tracked source files in this workspace).
+- `node --test tests/ci/secret-scan-redaction.test.mjs` — **46/46 passed** for the original history-scanner repair at PR head `f9602b8`; the current head adds two independent-scanner regressions (see follow-up below).
+- `node scripts/ci/scan-credential-literals.mjs` — **passed** (1,686 tracked source files in the original repair workspace).
 - `node scripts/ci/scan-history-literals.mjs` — **passed** (200 recent commits in the current workspace refs).
 - Reproduced the original PR merge checkout in a detached temporary worktree at `64f265f9bbab6bb88860861cbce3de795a3703c0`, running the updated scanner against that Git history — **passed**, no findings across 200 commits.
-- `npm run scan:secrets` — **not clean**: it reports three `api-key-assignment` warnings for the existing provider environment-name strings in unchanged `src/lib/noelia/cloud-provider-adapters.ts:568–570`. Those values are configuration variable names, not credential material, but this independent scanner has not been repaired here; its findings remain visible and are not suppressed.
+- At this original repair checkpoint, `npm run scan:secrets` reported three `api-key-assignment` findings in later-added provider metadata because its property name implied the values were credential material. Follow-up verification below establishes that these were environment-variable names, and resolves the ambiguity in the source without changing or exempting the scanner.
 - Existing workflow “Credential literal scan” grep command — **passed** on the working tree.
 - `git diff --check` — **passed**.
 - Original Actions run metadata shows high-confidence tree scan, high-confidence bounded history scan, scanner diagnostic tests, root PostgreSQL security gate, and DB-free P3 governance job passed; step 6 failed. The exact downloaded step log could not be retrieved in this environment (Actions log endpoint returned EOF), so its raw failure text is unavailable. The local reproduction identifies the same scanner finding and the corrected PR-merge-history scan is clean.
+
+## Independent scanner follow-up at PR head `4573ca2`
+
+The three `scan:secrets` findings were false positives from a misleading metadata property: each string is the *name* of an environment variable, never an API-key value. Renamed only that field from `apiKey` to `apiKeyEnv` in `CLOUD_PROVIDER_ENV`; provider behavior and lookup paths are unchanged. The heuristic scanner and its pattern were not weakened or allowlisted.
+
+- `node --test tests/ci/secret-scan-redaction.test.mjs` — **48/48 passed**, including two regression cases: an `apiKeyEnv` reference is accepted; a literal in `apiKey` is still rejected and its value is not printed.
+- `npm run scan:secrets` — **PASS**, clean across **3,134 tracked files**.
+- The change is on the working tree for continuation commit; recorded checks above are local, not yet CI on that continuation SHA.
 
 ## Limits
 

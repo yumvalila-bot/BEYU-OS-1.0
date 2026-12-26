@@ -346,6 +346,26 @@ function scanTrackedLiterals(dir) {
   return spawnSync(process.execPath, [join(process.cwd(), 'scripts/ci/scan-credential-literals.mjs')], { cwd: dir, encoding: 'utf8' });
 }
 
+function scanGeneralSecrets(dir) {
+  return spawnSync(process.execPath, [join(process.cwd(), 'scripts/scan-secrets.mjs')], { cwd: dir, encoding: 'utf8' });
+}
+
+test('general secret scan accepts explicitly named environment-key references', () => fixture(dir => {
+  writeFileSync(join(dir, 'src/provider-env.ts'), 'const provider = { apiKeyEnv: "NOELIA_GEMINI_API_KEY" };\n');
+  execFileSync('git', ['add', 'src/provider-env.ts'], { cwd: dir });
+  const result = scanGeneralSecrets(dir);
+  assert.equal(result.status, 0, result.stderr);
+}));
+
+test('general secret scan still rejects a literal value in an apiKey property without disclosure', () => fixture(dir => {
+  const value = 'synthetic-' + 'provider-secret-value-91827';
+  writeFileSync(join(dir, 'src/provider-config.ts'), `const provider = { apiKey: "${value}" };\n`);
+  execFileSync('git', ['add', 'src/provider-config.ts'], { cwd: dir });
+  const result = scanGeneralSecrets(dir);
+  assert.equal(result.status, 1);
+  assert.ok(result.stderr.includes('src/provider-config.ts:1:api-key-assignment'));
+  assert.ok(!(result.stdout + result.stderr).includes(value));
+}));
 test('current tracked-tree scan accepts environment names, empty values, and exact placeholders', () => fixture(dir => {
   const envName = 'ENV_OLLAMA_' + 'API_KEY';
   const envValue = 'NOELIA_OLLAMA_' + 'API_KEY';

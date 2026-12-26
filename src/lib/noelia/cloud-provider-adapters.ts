@@ -565,8 +565,8 @@ export function createCloudProviderAdapters(
 export const CLOUD_PROVIDER_ENV = {
   enabled: "NOELIA_CLOUD_ENABLED",
   providers: {
-    GEMINI: { enabled: "NOELIA_GEMINI_ENABLED", model: "NOELIA_GEMINI_MODEL", apiKey: "NOELIA_GEMINI_API_KEY" },
-    GROQ: { enabled: "NOELIA_GROQ_ENABLED", model: "NOELIA_GROQ_MODEL", apiKey: "NOELIA_GROQ_API_KEY" },
-    OPENROUTER: { enabled: "NOELIA_OPENROUTER_ENABLED", model: "NOELIA_OPENROUTER_MODEL", apiKey: "NOELIA_OPENROUTER_API_KEY" },
+    GEMINI: { enabled: "NOELIA_GEMINI_ENABLED", model: "NOELIA_GEMINI_MODEL", apiKeyEnv: "NOELIA_GEMINI_API_KEY" },
+    GROQ: { enabled: "NOELIA_GROQ_ENABLED", model: "NOELIA_GROQ_MODEL", apiKeyEnv: "NOELIA_GROQ_API_KEY" },
+    OPENROUTER: { enabled: "NOELIA_OPENROUTER_ENABLED", model: "NOELIA_OPENROUTER_MODEL", apiKeyEnv: "NOELIA_OPENROUTER_API_KEY" },
   },
 };
