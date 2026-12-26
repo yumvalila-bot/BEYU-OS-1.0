@@ -1,6 +1,6 @@
 # BEYU X10THINK — public experience delivery
 
-**Status: CONDITIONALLY READY FOR HUMAN REVIEW.**
+**Status: READY FOR HUMAN REVIEW.**
 See `14-verdict-and-next-steps.md` for the verdict and the conditions.
 
 This directory is the complete record of the X10THINK public-website engagement:
@@ -40,5 +40,10 @@ server-side (`src/lib/public-surface-gate.ts`), not stylistic.
 | 13 | [Human approval register](13-human-approval-register.md) | Prose and decisions that need a human signature |
 | 14 | [Verdict and next steps](14-verdict-and-next-steps.md) | The verdict, and the shortest path to READY |
 
-Evidence: [`evidence/x10think-redesign/`](evidence/x10think-redesign/) —
-the capture report, the machine-readable capture, and the hero-globe render.
+Evidence: [`evidence/x10think-redesign/`](evidence/x10think-redesign/) — the
+ninety-capture screenshot matrix with per-capture geometry, the axe-core WCAG 2.2
+A/AA log (7/7), the rendered confidentiality suite (56/56), the client-hydration
+diagnostic, the curated `after/` and `before/` JPEGs, the capture report, the
+machine-readable capture and the hero-globe render. All of it is produced by
+`.github/workflows/public-experience-evidence.yml` and committed into the branch,
+so the review does not depend on downloading an artifact.

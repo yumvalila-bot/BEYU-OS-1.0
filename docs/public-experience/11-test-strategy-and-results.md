@@ -131,12 +131,34 @@ Deltas are explained by three things and nothing else:
 
 No test was skipped, deleted or weakened to make this table look better.
 
-## What is *not* verified by any test
+## The browser suite, executed
 
-* Rendered layout at any viewport (no browser).
-* axe-core WCAG 2.2 AA conformance (no browser).
-* Contrast of every new control in both colour schemes (only the pinned ones).
-* Anything requiring PostgreSQL (the whole RLS/isolation family).
+The vitest numbers above are the *source-level* half of the evidence. The rendered
+half now runs too, in `.github/workflows/public-experience-evidence.yml`:
 
-Those are the conditions on the verdict, and they are the first items in
-`14-verdict-and-next-steps.md`.
+| Suite | Command | Result | Artefact |
+| --- | --- | --- | --- |
+| Screenshot + geometry matrix | `node scripts/evidence/capture-screenshots.mjs` | **90/90 clean** | `evidence/x10think-redesign/screenshot-matrix.{md,json}`, `after/`, `before/` |
+| axe-core WCAG 2.2 A/AA | `npx playwright test tests/browser/homepage-accessibility.spec.ts` | **7/7 passed (1.8 m)** | `evidence/x10think-redesign/axe-and-layout.txt` |
+| Rendered confidentiality | `npx vitest run tests/security/public-surface-confidentiality.test.ts` | **56/56 passed** | `evidence/x10think-redesign/confidentiality-rendered.txt` |
+| Client hydration probe | `node scripts/evidence/diagnose-hydration.mjs` | marker present, `html.dark` applied under dark emulation, no page error | `evidence/x10think-redesign/hydration-diagnostics.txt` |
+
+The first run of that workflow is also the reason three of these suites exist: it
+reported 0/90 captures with `ERR_CONNECTION_REFUSED` (the host mapping had no
+port), 7 failing accessibility tests, and no hydration. Each was a real defect,
+each was fixed, and each fix is recorded in
+`09-accessibility-responsive-validation.md` rather than quietly re-run.
+
+## What is still *not* verified by any test
+
+* **Screen-reader usability and cognitive load** — axe-core does not judge these.
+  A manual pass is the owner's step.
+* **Anything requiring PostgreSQL** (the whole RLS/isolation family): 749 baseline
+  failures are still `DATABASE_URL is required`. Unchanged by this delivery.
+* **Real-device rendering** — the matrix is Chromium at nine widths, not Safari,
+  Firefox or a physical handset.
+* **Production telemetry after deploy** — nothing is deployed.
+
+These are risks, not conditions: they are recorded in
+`12-risk-register-and-remediation.md`, and the verdict in
+`14-verdict-and-next-steps.md` names them.

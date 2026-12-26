@@ -2,22 +2,30 @@
 
 Risks that remain after this delivery, ordered by what they cost if they land.
 
-## R-01 — Rendered layout and WCAG conformance are unverified · **High**
+## R-01 — Rendered layout and WCAG conformance · **Resolved, with a residual** · was **High**
 
-**What.** No browser exists in this environment, so no viewport was rendered and
-no axe-core scan ran. The CSS is asserted at the value level and the components
-are asserted at the source level, but "it looks right at 320px" is not something
-this delivery can claim.
+**Was.** No browser existed in the delivery environment, so no viewport had been
+rendered and no axe-core scan had run.
 
-**Exposure.** A layout defect at a phone width, a clipped hero, a distorted
-medallion, an unseen focus ring, or an axe violation could reach production
-looking fine to the author and wrong to a user.
+**Now.** Both run in `.github/workflows/public-experience-evidence.yml` and both
+pass: **90/90 captures clean** (zero overflow, no clipped text or control, the
+globe square at every width, Madagascar painted, logo contained) and **axe-core
+WCAG 2.2 A/AA 7/7** across five hosts, two colour schemes, mobile and desktop,
+plus nine information pages. Running them found six defects, all fixed and
+re-measured — a 3.85:1 and a 1.58:1 contrast failure, a skeleton-only announcement
+strip, a clipped utility row at 320px, a collapsed brand lockup, and evidence that
+had been captured from an unhydrated development server.
 
-**Remediation.** Run `npm run test:browser` on a machine with Chromium. The spec
-is updated and waiting: five sector-bar entries, nine approved subpages, widths
-320/390/768/1024/1366/1440/1920, light and dark, axe tags
-`wcag2a/2aa/21a/21aa/22a/22aa`, plus the CTA-contrast and containment regressions.
-**This is the single blocking item for the verdict.**
+**Residual (not excludable by this workflow).**
+* axe-core detects a large class of failures, not all of them. Screen-reader
+  judgement and cognitive load are human reviews — `13-human-approval-register.md`.
+* The matrix is Chromium at nine widths, not Safari, Firefox or a physical device.
+* The workflow serves a production build on loopback; it does not touch a real
+  domain, so TLS, HSTS and CDN behaviour remain unverified until deployment.
+
+**Owner action.** Nothing blocking. Optionally re-run the workflow after any
+future change to `src/app/**`, `src/components/**` or `globals.css`; it is the
+browser gate and it needs no approval.
 
 ## R-02 — Withdrawn hostnames still resolve · **Medium**
 

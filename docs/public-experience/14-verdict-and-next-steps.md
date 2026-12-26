@@ -2,27 +2,47 @@
 
 ## Verdict
 
-> ## CONDITIONALLY READY FOR HUMAN REVIEW
+> ## READY FOR HUMAN REVIEW
 
-Not BLOCKED: the work exists, compiles, lints, and is evidenced; the confidentiality
-objective is met and mechanically enforced.
+The rendered verification that the first verdict could not perform has now been
+performed, in a real browser, against the artefact that ships. The confidentiality
+objective is met and mechanically enforced; the public surfaces pass axe-core
+WCAG 2.2 A/AA on every approved host in both colour schemes; and ninety captures
+across five surfaces, two colour schemes and nine viewports are committed in
+`evidence/x10think-redesign/`.
 
-Not READY: two things cannot be claimed from this environment, and one of them is a
-release gate.
+Two things still stand between this branch and publication, and neither of them is
+an engineering question this environment can answer.
 
-## Why "conditionally"
+## What changed since the conditional verdict
 
-**Condition 1 — rendered verification (blocking).**
-No browser can run here. The nine viewports have not been rendered, no axe-core
-scan has been executed, and no screenshots exist. The Playwright spec is updated
-and waiting; until it runs, nobody can say the redesign looks right at 320px or
-passes WCAG 2.2 AA.
-→ `09-accessibility-responsive-validation.md`, `evidence/x10think-redesign/screenshot-manifest.md`
+**Condition 1 — rendered verification — is resolved.** The URL that was a blank
+in the first delivery now has contents:
 
-**Condition 2 — the owner's words (non-blocking, but must precede publication).**
-The hero copy, the four sector descriptions and the rewritten institutional pages
-are proposed prose. They are drafted to be true and non-claiming, but they are not
-the owner's.
+- `.github/workflows/public-experience-evidence.yml` — `next build` + `next start`
+  on a hosted runner, Chromium 1.63, canonical host names mapped to `127.0.0.1`,
+  nothing deployed and no secret used.
+- `evidence/x10think-redesign/screenshot-matrix.md` — **90 captures, 90 clean**:
+  zero horizontal overflow, zero clipped text or controls, the globe square at
+  every width, Madagascar painted in every capture, the logo inside the viewport.
+- `evidence/x10think-redesign/axe-and-layout.txt` — **7/7 passing** (five hosts ×
+  two schemes × mobile and desktop, nine information pages, CTA and containment).
+- `evidence/x10think-redesign/confidentiality-rendered.txt` — **56/56 passing**
+  against the rendered site, including "returns 404 for every withheld route".
+- `evidence/x10think-redesign/after/` and `before/` — the curated before/after
+  JPEGs, plus `before-matrix.md` for the branch point.
+
+Running it found six defects that no static assertion could see, two of which this
+delivery had introduced (a 3.85:1 and a 1.58:1 contrast failure, a skeleton-only
+announcement strip, a clipped utility row at 320px, a collapsed brand lockup, and
+evidence that was never hydrated because it was captured from `next dev`). All six
+are fixed on the branch and re-measured; the finding-by-finding record is in
+`09-accessibility-responsive-validation.md`.
+
+**Condition 2 — the owner's words — remains, and is not an engineering
+condition.** The hero copy, the four sector descriptions and the rewritten
+institutional pages are proposed prose. They are drafted to be true and
+non-claiming, but they are not the owner's.
 → `13-human-approval-register.md`
 
 ## What is done and defensible
@@ -37,23 +57,25 @@ the owner's.
 | Copy remediation | Seven pages rewritten; internal vocabulary removed from every anonymous surface |
 | Sign-in surface | Internal control-plane strip, catalogue description and role directory removed |
 | SEO | Withheld routes out of the policy and the sitemap; withdrawn hosts neutral + noindex |
+| Rendered verification | 90/90 captures clean in Chromium; axe-core 7/7 WCAG 2.2 A/AA; hydration confirmed |
 | Type check | 0 errors |
 | Lint | 0 errors, 1 pre-existing warning |
 | Brand provenance | `brand:check` passes |
 | Tests | Baseline compared like-for-like; no regressions; net new passing tests |
 | Delivery | One pull request. No merge, no deploy, no DNS, no env, no secrets |
 
-## The shortest path to READY
+## The shortest path to publication
 
-1. **Run the browser gate** on a machine with Chromium:
+1. **Re-run the evidence workflow** whenever the branch moves — it is
+   `workflow_dispatch`-able and re-runs on any change to `src/app/**`,
+   `src/components/**`, `src/lib/public-site-content.ts`, `globals.css`,
+   `scripts/evidence/**`, `tests/browser/**` or the workflow itself. It is the
+   browser gate; it needs no secret and no approval to run.
    ```bash
-   npx playwright install chromium
-   BEYU_TEST_CANONICAL_DOMAIN=beyu.co.tz BEYU_TEST_BASE_URL=http://127.0.0.1:3100 npm run test:browser
+   gh workflow run public-experience-evidence.yml --ref <branch>
    ```
-   Fix anything it reports, then re-run. This converts Condition 1 from unknown to
-   known either way.
-2. **Capture the screenshots** at the nine viewports into
-   `evidence/x10think-redesign/` (`screenshot-manifest.md` has the exact matrix).
+2. **Read the two artefacts that matter**: `screenshot-matrix.md` (must be 90/90)
+   and `axe-and-layout.txt` (must be 7 passed). Both are committed, not attached.
 3. **Owner reads the copy** and signs or amends `13-human-approval-register.md`
    sections B–D.
 4. **Decide A-01**: publish, retire DNS, or leave the three withdrawn hosts gated.

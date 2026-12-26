@@ -5397,6 +5397,18 @@ a.beyu-dest-directory-card:hover {
   gap: 1px;
 }
 
+/*
+ * Stacking the lockup exposed an inherited `max-width: 150px` with ellipsis on
+ * the motto, which elided it to "BRIDGING CARE. BUILDI…" in the /sectors capture.
+ * The lockup is a fixed two-line mark: it is never truncated to fit. Below 520px
+ * the motto is removed entirely rather than shortened.
+ */
+.beyu-home-shell .beyu-brand-tag {
+  max-width: none;
+  overflow: visible;
+  text-overflow: clip;
+}
+
 /* ========================================================================== */
 /* X10 · narrow-viewport hardening                                            */
 /* ========================================================================== */
