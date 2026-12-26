@@ -160,6 +160,42 @@ for (const surface of SURFACES) {
           const doc = document.documentElement;
           const overflow = doc.scrollWidth - doc.clientWidth;
 
+          /**
+           * `scrollWidth` cannot see content that a `overflow-x: clip` ancestor
+           * has already cut off — the page reports zero overflow while words
+           * lose their last letters. Measure the actual painted right edge
+           * instead: any element whose box crosses the viewport is clipped
+           * content, whatever the document says.
+           */
+          const viewportWidth = doc.clientWidth;
+          let clippedEdge = 0;
+          const clipped = [];
+          for (const element of document.body.querySelectorAll("*")) {
+            const box = element.getBoundingClientRect();
+            if (box.width === 0 || box.height === 0) continue;
+            if (box.right <= viewportWidth + 1) continue;
+            // Ignore boxes inside a scroll container that is itself contained:
+            // their overflow is reachable by scrolling.
+            let scroller = element.parentElement;
+            let reachable = false;
+            while (scroller && scroller !== document.body) {
+              const style = getComputedStyle(scroller);
+              if (style.overflowX === "auto" || style.overflowX === "scroll") {
+                const box2 = scroller.getBoundingClientRect();
+                if (box2.right <= viewportWidth + 1) {
+                  reachable = true;
+                  break;
+                }
+              }
+              scroller = scroller.parentElement;
+            }
+            if (reachable) continue;
+            clippedEdge = Math.max(clippedEdge, box.right - viewportWidth);
+            if (clipped.length < 5) {
+              clipped.push(`${element.tagName.toLowerCase()}.${(element.className || "").toString().split(" ").filter(Boolean).slice(0, 2).join(".")}`);
+            }
+          }
+
           // The official mark: any rendered BEYU logo image.
           const logos = [...document.querySelectorAll('img[alt*="BEYU" i], img[src*="beyu"]')]
             .map((element) => element.getBoundingClientRect())
@@ -183,7 +219,9 @@ for (const surface of SURFACES) {
 
           return {
             overflow,
-            viewportWidth: doc.clientWidth,
+            clippedEdge: Math.round(clippedEdge),
+            clipped,
+            viewportWidth,
             logos: logos.map(({ x, y, width, height }) => ({ x, y, width, height })),
             globe: globeBox ? { width: globeBox.width, height: globeBox.height } : null,
             madagascar: madagascarBox
@@ -230,6 +268,11 @@ for (const surface of SURFACES) {
           continue;
         }
         if (geometry.overflow > 1) record.problems.push(`horizontal overflow ${geometry.overflow}px`);
+        if (geometry.clippedEdge > 1) {
+          record.problems.push(
+            `content clipped ${geometry.clippedEdge}px past the viewport (${geometry.clipped.join(", ")})`,
+          );
+        }
         for (const box of geometry.logos) {
           if (box.x < -1 || box.x + box.width > geometry.viewportWidth + 1) {
             record.problems.push(`logo outside viewport (${Math.round(box.x)}..${Math.round(box.x + box.width)})`);
@@ -294,8 +337,8 @@ across ${SURFACES.length} surfaces × ${THEMES.length} colour schemes × ${VIEWP
 
 Viewports: ${VIEWPORTS.map((viewport) => viewport.label).join(", ")}.
 
-| Surface | Theme | Viewport | HTTP | Overflow | Globe | Madagascar | Images | Result |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Surface | Theme | Viewport | HTTP | Overflow | Clipped | Globe | Madagascar | Images | Result |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 ${results
   .map((record) => {
     const globe = record.geometry?.globe
@@ -307,7 +350,8 @@ ${results
         : "not painted"
       : "—";
     const overflow = record.geometry ? `${record.geometry.overflow}px` : "—";
-    return `| ${record.surface} | ${record.theme} | ${record.viewport} | ${record.status ?? "—"} | ${overflow} | ${globe} | ${madagascar} | ${record.geometry?.images ?? "—"} | ${
+    const clipped = record.geometry ? `${record.geometry.clippedEdge ?? 0}px` : "—";
+    return `| ${record.surface} | ${record.theme} | ${record.viewport} | ${record.status ?? "—"} | ${overflow} | ${clipped} | ${globe} | ${madagascar} | ${record.geometry?.images ?? "—"} | ${
       record.ok ? "pass" : record.problems.join("; ")
     } |`;
   })

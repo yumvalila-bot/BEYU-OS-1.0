@@ -159,7 +159,11 @@ describe("BEYU X10 — honest institutional content", () => {
   });
 
   it("preserves the live governed news feed and introduces no static replacement content", () => {
-    expect(page).toContain("<PublicNewsEvents limit={3} />");
+    // The strip is still the governed feed, but the server now answers first:
+    // the homepage passes the announcements it read so the first paint is real
+    // content (or the honest empty state) instead of skeleton placeholders.
+    expect(page).toContain("<PublicNewsEvents limit={3} initial={announcements} />");
+    expect(page).toContain("loadPublishedAnnouncements(3)");
     expect(page).not.toContain("2024");
   });
 

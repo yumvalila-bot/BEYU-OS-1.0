@@ -82,15 +82,24 @@ export function PublicUtilityBar({ showSearch = false }: { showSearch?: boolean 
           <a href={OFFICIAL_BEYU_CONTACT.phoneHref}>{OFFICIAL_BEYU_CONTACT.phoneDisplay}</a>
           <span className="beyu-utility-sep" aria-hidden="true">|</span>
           <a href={OFFICIAL_BEYU_CONTACT.emailHref}>{OFFICIAL_BEYU_CONTACT.email}</a>
-          <span className="beyu-utility-sep" aria-hidden="true">|</span>
-          <span>{OFFICIAL_BEYU_CONTACT.country}</span>
+          {/*
+            The country and the second announced language are dropped on narrow
+            phones (see the utility-bar media queries in globals.css). They are
+            context, not the contact channel, and leaving them in forced the row
+            past the viewport where the shell's `overflow-x: clip` silently cut
+            "Tanzania" in half instead of wrapping it.
+          */}
+          <span className="beyu-utility-sep beyu-utility-sep-country" aria-hidden="true">|</span>
+          <span className="beyu-utility-country">{OFFICIAL_BEYU_CONTACT.country}</span>
         </div>
 
         <div className="beyu-utility-right">
           <span className="beyu-utility-lang" aria-label="Language availability">
             <strong>English</strong>
-            <span className="beyu-utility-sep" aria-hidden="true">|</span>
-            <span title="Kiswahili localisation is planned for a future release">Kiswahili</span>
+            <span className="beyu-utility-sep beyu-utility-sep-lang" aria-hidden="true">|</span>
+            <span className="beyu-utility-lang-alt" title="Kiswahili localisation is planned for a future release">
+              Kiswahili
+            </span>
           </span>
           {showSearch && (
             <form

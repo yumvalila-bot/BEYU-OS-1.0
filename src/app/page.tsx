@@ -50,6 +50,8 @@ import { ValueEmblemIcon } from "@/components/public-interactive-diagrams";
 import { ScrollReveal } from "@/components/public-motion";
 import { PublicDesktopPrimaryNav, type PublicNavLink } from "@/components/public-nav-menu";
 import { PublicNewsEvents } from "@/components/public-news-events";
+import type { PublicFeedItem } from "@/lib/public-content";
+import { loadPublishedAnnouncements } from "@/lib/public-announcements";
 import {
   buildPublicSectorNavigation,
   PublicInstitutionalFooter,
@@ -147,9 +149,17 @@ const BOOTSTRAP_IDENTITIES: BootstrapIdentity[] = [
 export function MarketingPage({
   entryHref,
   apexHref = "/",
+  announcements,
 }: {
   entryHref: (destination: CanonicalHostedDestination) => string;
   apexHref?: string;
+  /**
+   * Server-read public announcements, or `undefined` when the governed feed
+   * could not be read. `undefined` leaves the strip to fetch on the client;
+   * `[]` renders the honest "nothing published yet" state. See
+   * `@/lib/public-announcements`.
+   */
+  announcements?: PublicFeedItem[];
 }) {
   const navigation = buildPublicSectorNavigation(entryHref, apexHref);
   const sectorLinks: PublicNavLink[] = PUBLIC_SECTORS.map((sector) => ({
@@ -390,7 +400,7 @@ export function MarketingPage({
                   View all news <span aria-hidden="true">›</span>
                 </Link>
               </div>
-              <PublicNewsEvents limit={3} />
+              <PublicNewsEvents limit={3} initial={announcements} />
             </div>
 
             <aside className="beyu-journey-card" aria-labelledby="join-journey-heading">
@@ -487,7 +497,11 @@ export async function CanonicalEntryPage({
       return (
         <>
           {jsonLd ? <JsonLd data={jsonLd} /> : null}
-          <MarketingPage entryHref={await entryHrefForRequest()} apexHref={await apexHrefForRequest()} />
+          <MarketingPage
+            entryHref={await entryHrefForRequest()}
+            apexHref={await apexHrefForRequest()}
+            announcements={await loadPublishedAnnouncements(3)}
+          />
         </>
       );
     }

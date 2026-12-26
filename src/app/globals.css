@@ -5380,3 +5380,55 @@ a.beyu-dest-directory-card:hover {
 .beyu-public-page {
   overflow-x: clip;
 }
+
+/* ========================================================================== */
+/* X10 · narrow-viewport hardening                                            */
+/* ========================================================================== */
+/*
+ * Measured, not guessed: in the 320×720 evidence capture the utility row ran
+ * past the viewport — "Tanzania" lost its last letter — and the sector switcher
+ * clipped its first pill. The page still reported zero horizontal overflow
+ * because `.beyu-home-shell` sets `overflow-x: clip`, which turns an overflow
+ * into silently missing text rather than a scrollbar. A clipped word is worse
+ * than a wrapped one: the reader cannot recover it.
+ *
+ * The contact channel and the language of record are what a phone visitor
+ * needs. Context (country, second language) is announced on the widths where it
+ * fits, and the contact channel keeps its place at every width.
+ */
+@media (max-width: 560px) {
+  .beyu-utility-country,
+  .beyu-utility-sep-country {
+    display: none;
+  }
+  .beyu-utility-inner {
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+@media (max-width: 420px) {
+  .beyu-utility-lang-alt,
+  .beyu-utility-sep-lang {
+    display: none;
+  }
+  .beyu-utility-search-input {
+    width: min(42vw, 132px);
+  }
+}
+
+/*
+ * Centring an overflowing row in a scroll container pushes its first item past
+ * the unreachable left edge. Below the width where the five entries genuinely
+ * fit, the switcher starts at the inline edge and scrolls to the right, so no
+ * pill is ever half-visible with no way to reach it.
+ */
+@media (max-width: 720px) {
+  .beyu-x10-sectorbar .beyu-ecosystem-inner,
+  .beyu-x10-sectorbar .beyu-ecosystem-list {
+    justify-content: flex-start;
+  }
+  .beyu-x10-sectorbar .beyu-ecosystem-inner {
+    padding-inline: 2px;
+  }
+}
