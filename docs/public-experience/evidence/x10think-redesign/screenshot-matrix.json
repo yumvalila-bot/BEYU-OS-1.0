@@ -3,990 +3,4312 @@
     "surface": "home",
     "theme": "light",
     "viewport": "320x720",
-    "url": "http://www.beyu.co.tz/",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/\nCall log:\n  - navigating to \"http://www.beyu.co.tz/\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 320,
+      "logos": [
+        {
+          "x": 13,
+          "y": 99,
+          "width": 32,
+          "height": 38
+        },
+        {
+          "x": 111.6875,
+          "y": 329.1640625,
+          "width": 96.625,
+          "height": 123.671875
+        },
+        {
+          "x": 13,
+          "y": 1423.46875,
+          "width": 294,
+          "height": 109.078125
+        },
+        {
+          "x": 13,
+          "y": 1824.484375,
+          "width": 294,
+          "height": 109.078125
+        },
+        {
+          "x": 13,
+          "y": 2242.75,
+          "width": 294,
+          "height": 109.078125
+        },
+        {
+          "x": 13,
+          "y": 2643.765625,
+          "width": 294,
+          "height": 109.078125
+        },
+        {
+          "x": 18,
+          "y": 7141.15625,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": {
+        "width": 296,
+        "height": 296
+      },
+      "madagascar": {
+        "width": 15.77679443359375,
+        "height": 28.26800537109375,
+        "x": 208.3664093017578,
+        "y": 421.2807922363281,
+        "painted": true,
+        "fill": "url(\"#beyuX10AfricaGold\")"
+      },
+      "brokenImages": [],
+      "images": 7,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "home-light-320x720.png",
+    "curated": "home-light-320x720.jpg"
   },
   {
     "surface": "home",
     "theme": "light",
     "viewport": "390x844",
-    "url": "http://www.beyu.co.tz/",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/\nCall log:\n  - navigating to \"http://www.beyu.co.tz/\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 390,
+      "logos": [
+        {
+          "x": 13,
+          "y": 99,
+          "width": 32,
+          "height": 38
+        },
+        {
+          "x": 134.78125,
+          "y": 348.921875,
+          "width": 120.4375,
+          "height": 154.15625
+        },
+        {
+          "x": 13,
+          "y": 1424.59375,
+          "width": 364,
+          "height": 135.046875
+        },
+        {
+          "x": 13,
+          "y": 1828.90625,
+          "width": 364,
+          "height": 135.046875
+        },
+        {
+          "x": 13,
+          "y": 2250.46875,
+          "width": 364,
+          "height": 135.046875
+        },
+        {
+          "x": 13,
+          "y": 2654.78125,
+          "width": 364,
+          "height": 135.046875
+        },
+        {
+          "x": 18,
+          "y": 6928.546875,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": {
+        "width": 366,
+        "height": 366
+      },
+      "madagascar": {
+        "width": 19.507781982421875,
+        "height": 34.952972412109375,
+        "x": 254.80441284179688,
+        "y": 463.4418029785156,
+        "painted": true,
+        "fill": "url(\"#beyuX10AfricaGold\")"
+      },
+      "brokenImages": [],
+      "images": 7,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "home-light-390x844.png"
   },
   {
     "surface": "home",
     "theme": "light",
     "viewport": "414x896",
-    "url": "http://www.beyu.co.tz/",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/\nCall log:\n  - navigating to \"http://www.beyu.co.tz/\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 414,
+      "logos": [
+        {
+          "x": 13,
+          "y": 98,
+          "width": 34,
+          "height": 38
+        },
+        {
+          "x": 142.703125,
+          "y": 355.703125,
+          "width": 128.59375,
+          "height": 164.59375
+        },
+        {
+          "x": 13,
+          "y": 1448.59375,
+          "width": 388,
+          "height": 143.953125
+        },
+        {
+          "x": 13,
+          "y": 1861.8125,
+          "width": 388,
+          "height": 143.953125
+        },
+        {
+          "x": 13,
+          "y": 2275.03125,
+          "width": 388,
+          "height": 143.953125
+        },
+        {
+          "x": 13,
+          "y": 2688.25,
+          "width": 388,
+          "height": 143.953125
+        },
+        {
+          "x": 18,
+          "y": 6897.5625,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": {
+        "width": 390,
+        "height": 390
+      },
+      "madagascar": {
+        "width": 20.7869873046875,
+        "height": 37.2449951171875,
+        "x": 270.72601318359375,
+        "y": 477.89697265625,
+        "painted": true,
+        "fill": "url(\"#beyuX10AfricaGold\")"
+      },
+      "brokenImages": [],
+      "images": 7,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "home-light-414x896.png"
   },
   {
     "surface": "home",
     "theme": "light",
     "viewport": "768x1024",
-    "url": "http://www.beyu.co.tz/",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/\nCall log:\n  - navigating to \"http://www.beyu.co.tz/\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 768,
+      "logos": [
+        {
+          "x": 29,
+          "y": 74,
+          "width": 38,
+          "height": 38
+        },
+        {
+          "x": 314.59375,
+          "y": 350.2421875,
+          "width": 138.796875,
+          "height": 177.65625
+        },
+        {
+          "x": 25,
+          "y": 1312.84375,
+          "width": 351,
+          "height": 114.34375
+        },
+        {
+          "x": 392,
+          "y": 1312.84375,
+          "width": 351,
+          "height": 114.34375
+        },
+        {
+          "x": 25,
+          "y": 1723.125,
+          "width": 351,
+          "height": 114.34375
+        },
+        {
+          "x": 392,
+          "y": 1723.125,
+          "width": 351,
+          "height": 114.34375
+        },
+        {
+          "x": 30,
+          "y": 5022.46875,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": {
+        "width": 420,
+        "height": 420
+      },
+      "madagascar": {
+        "width": 22.385986328125,
+        "height": 40.1099853515625,
+        "x": 452.6280212402344,
+        "y": 482.04412841796875,
+        "painted": true,
+        "fill": "url(\"#beyuX10AfricaGold\")"
+      },
+      "brokenImages": [],
+      "images": 7,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "home-light-768x1024.png",
+    "curated": "home-light-768x1024.jpg"
   },
   {
     "surface": "home",
     "theme": "light",
     "viewport": "1024x768",
-    "url": "http://www.beyu.co.tz/",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/\nCall log:\n  - navigating to \"http://www.beyu.co.tz/\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1024,
+      "logos": [
+        {
+          "x": 29,
+          "y": 74,
+          "width": 38,
+          "height": 38
+        },
+        {
+          "x": 704.40625,
+          "y": 372.421875,
+          "width": 147,
+          "height": 188.15625
+        },
+        {
+          "x": 25,
+          "y": 1027.875,
+          "width": 476.78125,
+          "height": 155.328125
+        },
+        {
+          "x": 522.203125,
+          "y": 1027.875,
+          "width": 476.796875,
+          "height": 155.328125
+        },
+        {
+          "x": 25,
+          "y": 1461.609375,
+          "width": 476.78125,
+          "height": 155.328125
+        },
+        {
+          "x": 522.203125,
+          "y": 1461.609375,
+          "width": 476.796875,
+          "height": 155.328125
+        },
+        {
+          "x": 30,
+          "y": 4302.96875,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": {
+        "width": 444.140625,
+        "height": 444.140625
+      },
+      "madagascar": {
+        "width": 23.672607421875,
+        "height": 42.415435791015625,
+        "x": 850.4866943359375,
+        "y": 511.9433898925781,
+        "painted": true,
+        "fill": "url(\"#beyuX10AfricaGold\")"
+      },
+      "brokenImages": [],
+      "images": 7,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "home-light-1024x768.png"
   },
   {
     "surface": "home",
     "theme": "light",
     "viewport": "1180x820",
-    "url": "http://www.beyu.co.tz/",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/\nCall log:\n  - navigating to \"http://www.beyu.co.tz/\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1180,
+      "logos": [
+        {
+          "x": 29,
+          "y": 74,
+          "width": 38,
+          "height": 38
+        },
+        {
+          "x": 812.75,
+          "y": 401.8828125,
+          "width": 171.1875,
+          "height": 219.109375
+        },
+        {
+          "x": 25,
+          "y": 1152.28125,
+          "width": 553.375,
+          "height": 180.28125
+        },
+        {
+          "x": 601.609375,
+          "y": 1152.28125,
+          "width": 553.390625,
+          "height": 180.28125
+        },
+        {
+          "x": 25,
+          "y": 1594.890625,
+          "width": 553.375,
+          "height": 180.28125
+        },
+        {
+          "x": 601.609375,
+          "y": 1594.890625,
+          "width": 553.390625,
+          "height": 180.28125
+        },
+        {
+          "x": 30,
+          "y": 4383.125,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": {
+        "width": 515.296875,
+        "height": 515.296875
+      },
+      "madagascar": {
+        "width": 27.46527099609375,
+        "height": 49.21087646484375,
+        "x": 982.5510864257812,
+        "y": 564.16015625,
+        "painted": true,
+        "fill": "url(\"#beyuX10AfricaGold\")"
+      },
+      "brokenImages": [],
+      "images": 7,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "home-light-1180x820.png"
   },
   {
     "surface": "home",
     "theme": "light",
     "viewport": "1366x768",
-    "url": "http://www.beyu.co.tz/",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/\nCall log:\n  - navigating to \"http://www.beyu.co.tz/\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1366,
+      "logos": [
+        {
+          "x": 48,
+          "y": 74,
+          "width": 38,
+          "height": 38
+        },
+        {
+          "x": 938.75,
+          "y": 425.65625,
+          "width": 186.390625,
+          "height": 238.578125
+        },
+        {
+          "x": 44,
+          "y": 1236.640625,
+          "width": 301.5,
+          "height": 98.21875
+        },
+        {
+          "x": 369.5,
+          "y": 1236.640625,
+          "width": 301.5,
+          "height": 98.21875
+        },
+        {
+          "x": 695,
+          "y": 1236.640625,
+          "width": 301.5,
+          "height": 98.21875
+        },
+        {
+          "x": 1020.5,
+          "y": 1236.640625,
+          "width": 301.5,
+          "height": 98.21875
+        },
+        {
+          "x": 49,
+          "y": 3826.984375,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": {
+        "width": 560,
+        "height": 560
+      },
+      "madagascar": {
+        "width": 29.8480224609375,
+        "height": 53.48004150390625,
+        "x": 1123.4571533203125,
+        "y": 602.2410888671875,
+        "painted": true,
+        "fill": "url(\"#beyuX10AfricaGold\")"
+      },
+      "brokenImages": [],
+      "images": 7,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "home-light-1366x768.png"
   },
   {
     "surface": "home",
     "theme": "light",
     "viewport": "1440x900",
-    "url": "http://www.beyu.co.tz/",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/\nCall log:\n  - navigating to \"http://www.beyu.co.tz/\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1440,
+      "logos": [
+        {
+          "x": 85,
+          "y": 74,
+          "width": 38,
+          "height": 38
+        },
+        {
+          "x": 976.078125,
+          "y": 427.703125,
+          "width": 186.390625,
+          "height": 238.578125
+        },
+        {
+          "x": 81,
+          "y": 1239.46875,
+          "width": 301.5,
+          "height": 98.21875
+        },
+        {
+          "x": 406.5,
+          "y": 1239.46875,
+          "width": 301.5,
+          "height": 98.21875
+        },
+        {
+          "x": 732,
+          "y": 1239.46875,
+          "width": 301.5,
+          "height": 98.21875
+        },
+        {
+          "x": 1057.5,
+          "y": 1239.46875,
+          "width": 301.5,
+          "height": 98.21875
+        },
+        {
+          "x": 86,
+          "y": 3842.703125,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": {
+        "width": 560,
+        "height": 560
+      },
+      "madagascar": {
+        "width": 29.8480224609375,
+        "height": 53.48004150390625,
+        "x": 1160.7852783203125,
+        "y": 604.2879638671875,
+        "painted": true,
+        "fill": "url(\"#beyuX10AfricaGold\")"
+      },
+      "brokenImages": [],
+      "images": 7,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "home-light-1440x900.png",
+    "curated": "home-light-1440x900.jpg"
   },
   {
     "surface": "home",
     "theme": "light",
     "viewport": "1920x1080",
-    "url": "http://www.beyu.co.tz/",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/\nCall log:\n  - navigating to \"http://www.beyu.co.tz/\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1920,
+      "logos": [
+        {
+          "x": 325,
+          "y": 74,
+          "width": 38,
+          "height": 38
+        },
+        {
+          "x": 1216.078125,
+          "y": 427.703125,
+          "width": 186.390625,
+          "height": 238.578125
+        },
+        {
+          "x": 321,
+          "y": 1239.46875,
+          "width": 301.5,
+          "height": 98.21875
+        },
+        {
+          "x": 646.5,
+          "y": 1239.46875,
+          "width": 301.5,
+          "height": 98.21875
+        },
+        {
+          "x": 972,
+          "y": 1239.46875,
+          "width": 301.5,
+          "height": 98.21875
+        },
+        {
+          "x": 1297.5,
+          "y": 1239.46875,
+          "width": 301.5,
+          "height": 98.21875
+        },
+        {
+          "x": 326,
+          "y": 3849.109375,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": {
+        "width": 560,
+        "height": 560
+      },
+      "madagascar": {
+        "width": 29.8480224609375,
+        "height": 53.48004150390625,
+        "x": 1400.7852783203125,
+        "y": 604.2879638671875,
+        "painted": true,
+        "fill": "url(\"#beyuX10AfricaGold\")"
+      },
+      "brokenImages": [],
+      "images": 7,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "home-light-1920x1080.png",
+    "curated": "home-light-1920x1080.jpg"
   },
   {
     "surface": "home",
     "theme": "dark",
     "viewport": "320x720",
-    "url": "http://www.beyu.co.tz/",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/\nCall log:\n  - navigating to \"http://www.beyu.co.tz/\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 320,
+      "logos": [
+        {
+          "x": 13,
+          "y": 99,
+          "width": 32,
+          "height": 38
+        },
+        {
+          "x": 111.6875,
+          "y": 329.1640625,
+          "width": 96.625,
+          "height": 123.671875
+        },
+        {
+          "x": 13,
+          "y": 1423.46875,
+          "width": 294,
+          "height": 109.078125
+        },
+        {
+          "x": 13,
+          "y": 1824.484375,
+          "width": 294,
+          "height": 109.078125
+        },
+        {
+          "x": 13,
+          "y": 2242.75,
+          "width": 294,
+          "height": 109.078125
+        },
+        {
+          "x": 13,
+          "y": 2643.765625,
+          "width": 294,
+          "height": 109.078125
+        },
+        {
+          "x": 18,
+          "y": 7141.15625,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": {
+        "width": 296,
+        "height": 296
+      },
+      "madagascar": {
+        "width": 15.77679443359375,
+        "height": 28.26800537109375,
+        "x": 208.3664093017578,
+        "y": 421.2807922363281,
+        "painted": true,
+        "fill": "url(\"#beyuX10AfricaGold\")"
+      },
+      "brokenImages": [],
+      "images": 7,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "home-dark-320x720.png"
   },
   {
     "surface": "home",
     "theme": "dark",
     "viewport": "390x844",
-    "url": "http://www.beyu.co.tz/",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/\nCall log:\n  - navigating to \"http://www.beyu.co.tz/\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 390,
+      "logos": [
+        {
+          "x": 13,
+          "y": 99,
+          "width": 32,
+          "height": 38
+        },
+        {
+          "x": 134.78125,
+          "y": 348.921875,
+          "width": 120.4375,
+          "height": 154.15625
+        },
+        {
+          "x": 13,
+          "y": 1424.59375,
+          "width": 364,
+          "height": 135.046875
+        },
+        {
+          "x": 13,
+          "y": 1828.90625,
+          "width": 364,
+          "height": 135.046875
+        },
+        {
+          "x": 13,
+          "y": 2250.46875,
+          "width": 364,
+          "height": 135.046875
+        },
+        {
+          "x": 13,
+          "y": 2654.78125,
+          "width": 364,
+          "height": 135.046875
+        },
+        {
+          "x": 18,
+          "y": 6928.546875,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": {
+        "width": 366,
+        "height": 366
+      },
+      "madagascar": {
+        "width": 19.507781982421875,
+        "height": 34.952972412109375,
+        "x": 254.80441284179688,
+        "y": 463.4418029785156,
+        "painted": true,
+        "fill": "url(\"#beyuX10AfricaGold\")"
+      },
+      "brokenImages": [],
+      "images": 7,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "home-dark-390x844.png"
   },
   {
     "surface": "home",
     "theme": "dark",
     "viewport": "414x896",
-    "url": "http://www.beyu.co.tz/",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/\nCall log:\n  - navigating to \"http://www.beyu.co.tz/\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 414,
+      "logos": [
+        {
+          "x": 13,
+          "y": 98,
+          "width": 34,
+          "height": 38
+        },
+        {
+          "x": 142.703125,
+          "y": 355.703125,
+          "width": 128.59375,
+          "height": 164.59375
+        },
+        {
+          "x": 13,
+          "y": 1448.59375,
+          "width": 388,
+          "height": 143.953125
+        },
+        {
+          "x": 13,
+          "y": 1861.8125,
+          "width": 388,
+          "height": 143.953125
+        },
+        {
+          "x": 13,
+          "y": 2275.03125,
+          "width": 388,
+          "height": 143.953125
+        },
+        {
+          "x": 13,
+          "y": 2688.25,
+          "width": 388,
+          "height": 143.953125
+        },
+        {
+          "x": 18,
+          "y": 6897.5625,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": {
+        "width": 390,
+        "height": 390
+      },
+      "madagascar": {
+        "width": 20.7869873046875,
+        "height": 37.2449951171875,
+        "x": 270.72601318359375,
+        "y": 477.89697265625,
+        "painted": true,
+        "fill": "url(\"#beyuX10AfricaGold\")"
+      },
+      "brokenImages": [],
+      "images": 7,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "home-dark-414x896.png"
   },
   {
     "surface": "home",
     "theme": "dark",
     "viewport": "768x1024",
-    "url": "http://www.beyu.co.tz/",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/\nCall log:\n  - navigating to \"http://www.beyu.co.tz/\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 768,
+      "logos": [
+        {
+          "x": 29,
+          "y": 74,
+          "width": 38,
+          "height": 38
+        },
+        {
+          "x": 314.59375,
+          "y": 350.2421875,
+          "width": 138.796875,
+          "height": 177.65625
+        },
+        {
+          "x": 25,
+          "y": 1312.84375,
+          "width": 351,
+          "height": 114.34375
+        },
+        {
+          "x": 392,
+          "y": 1312.84375,
+          "width": 351,
+          "height": 114.34375
+        },
+        {
+          "x": 25,
+          "y": 1723.125,
+          "width": 351,
+          "height": 114.34375
+        },
+        {
+          "x": 392,
+          "y": 1723.125,
+          "width": 351,
+          "height": 114.34375
+        },
+        {
+          "x": 30,
+          "y": 5022.46875,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": {
+        "width": 420,
+        "height": 420
+      },
+      "madagascar": {
+        "width": 22.385986328125,
+        "height": 40.1099853515625,
+        "x": 452.6280212402344,
+        "y": 482.04412841796875,
+        "painted": true,
+        "fill": "url(\"#beyuX10AfricaGold\")"
+      },
+      "brokenImages": [],
+      "images": 7,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "home-dark-768x1024.png"
   },
   {
     "surface": "home",
     "theme": "dark",
     "viewport": "1024x768",
-    "url": "http://www.beyu.co.tz/",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/\nCall log:\n  - navigating to \"http://www.beyu.co.tz/\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1024,
+      "logos": [
+        {
+          "x": 29,
+          "y": 74,
+          "width": 38,
+          "height": 38
+        },
+        {
+          "x": 704.40625,
+          "y": 372.421875,
+          "width": 147,
+          "height": 188.15625
+        },
+        {
+          "x": 25,
+          "y": 1027.875,
+          "width": 476.78125,
+          "height": 155.328125
+        },
+        {
+          "x": 522.203125,
+          "y": 1027.875,
+          "width": 476.796875,
+          "height": 155.328125
+        },
+        {
+          "x": 25,
+          "y": 1461.609375,
+          "width": 476.78125,
+          "height": 155.328125
+        },
+        {
+          "x": 522.203125,
+          "y": 1461.609375,
+          "width": 476.796875,
+          "height": 155.328125
+        },
+        {
+          "x": 30,
+          "y": 4302.96875,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": {
+        "width": 444.140625,
+        "height": 444.140625
+      },
+      "madagascar": {
+        "width": 23.672607421875,
+        "height": 42.415435791015625,
+        "x": 850.4866943359375,
+        "y": 511.9433898925781,
+        "painted": true,
+        "fill": "url(\"#beyuX10AfricaGold\")"
+      },
+      "brokenImages": [],
+      "images": 7,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "home-dark-1024x768.png"
   },
   {
     "surface": "home",
     "theme": "dark",
     "viewport": "1180x820",
-    "url": "http://www.beyu.co.tz/",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/\nCall log:\n  - navigating to \"http://www.beyu.co.tz/\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1180,
+      "logos": [
+        {
+          "x": 29,
+          "y": 74,
+          "width": 38,
+          "height": 38
+        },
+        {
+          "x": 812.75,
+          "y": 401.8828125,
+          "width": 171.1875,
+          "height": 219.109375
+        },
+        {
+          "x": 25,
+          "y": 1152.28125,
+          "width": 553.375,
+          "height": 180.28125
+        },
+        {
+          "x": 601.609375,
+          "y": 1152.28125,
+          "width": 553.390625,
+          "height": 180.28125
+        },
+        {
+          "x": 25,
+          "y": 1594.890625,
+          "width": 553.375,
+          "height": 180.28125
+        },
+        {
+          "x": 601.609375,
+          "y": 1594.890625,
+          "width": 553.390625,
+          "height": 180.28125
+        },
+        {
+          "x": 30,
+          "y": 4383.125,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": {
+        "width": 515.296875,
+        "height": 515.296875
+      },
+      "madagascar": {
+        "width": 27.46527099609375,
+        "height": 49.21087646484375,
+        "x": 982.5510864257812,
+        "y": 564.16015625,
+        "painted": true,
+        "fill": "url(\"#beyuX10AfricaGold\")"
+      },
+      "brokenImages": [],
+      "images": 7,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "home-dark-1180x820.png"
   },
   {
     "surface": "home",
     "theme": "dark",
     "viewport": "1366x768",
-    "url": "http://www.beyu.co.tz/",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/\nCall log:\n  - navigating to \"http://www.beyu.co.tz/\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1366,
+      "logos": [
+        {
+          "x": 48,
+          "y": 74,
+          "width": 38,
+          "height": 38
+        },
+        {
+          "x": 938.75,
+          "y": 425.65625,
+          "width": 186.390625,
+          "height": 238.578125
+        },
+        {
+          "x": 44,
+          "y": 1236.640625,
+          "width": 301.5,
+          "height": 98.21875
+        },
+        {
+          "x": 369.5,
+          "y": 1236.640625,
+          "width": 301.5,
+          "height": 98.21875
+        },
+        {
+          "x": 695,
+          "y": 1236.640625,
+          "width": 301.5,
+          "height": 98.21875
+        },
+        {
+          "x": 1020.5,
+          "y": 1236.640625,
+          "width": 301.5,
+          "height": 98.21875
+        },
+        {
+          "x": 49,
+          "y": 3826.984375,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": {
+        "width": 560,
+        "height": 560
+      },
+      "madagascar": {
+        "width": 29.8480224609375,
+        "height": 53.48004150390625,
+        "x": 1123.4571533203125,
+        "y": 602.2410888671875,
+        "painted": true,
+        "fill": "url(\"#beyuX10AfricaGold\")"
+      },
+      "brokenImages": [],
+      "images": 7,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "home-dark-1366x768.png"
   },
   {
     "surface": "home",
     "theme": "dark",
     "viewport": "1440x900",
-    "url": "http://www.beyu.co.tz/",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/\nCall log:\n  - navigating to \"http://www.beyu.co.tz/\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1440,
+      "logos": [
+        {
+          "x": 85,
+          "y": 74,
+          "width": 38,
+          "height": 38
+        },
+        {
+          "x": 976.078125,
+          "y": 427.703125,
+          "width": 186.390625,
+          "height": 238.578125
+        },
+        {
+          "x": 81,
+          "y": 1239.46875,
+          "width": 301.5,
+          "height": 98.21875
+        },
+        {
+          "x": 406.5,
+          "y": 1239.46875,
+          "width": 301.5,
+          "height": 98.21875
+        },
+        {
+          "x": 732,
+          "y": 1239.46875,
+          "width": 301.5,
+          "height": 98.21875
+        },
+        {
+          "x": 1057.5,
+          "y": 1239.46875,
+          "width": 301.5,
+          "height": 98.21875
+        },
+        {
+          "x": 86,
+          "y": 3842.703125,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": {
+        "width": 560,
+        "height": 560
+      },
+      "madagascar": {
+        "width": 29.8480224609375,
+        "height": 53.48004150390625,
+        "x": 1160.7852783203125,
+        "y": 604.2879638671875,
+        "painted": true,
+        "fill": "url(\"#beyuX10AfricaGold\")"
+      },
+      "brokenImages": [],
+      "images": 7,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "home-dark-1440x900.png",
+    "curated": "home-dark-1440x900.jpg"
   },
   {
     "surface": "home",
     "theme": "dark",
     "viewport": "1920x1080",
-    "url": "http://www.beyu.co.tz/",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/\nCall log:\n  - navigating to \"http://www.beyu.co.tz/\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1920,
+      "logos": [
+        {
+          "x": 325,
+          "y": 74,
+          "width": 38,
+          "height": 38
+        },
+        {
+          "x": 1216.078125,
+          "y": 427.703125,
+          "width": 186.390625,
+          "height": 238.578125
+        },
+        {
+          "x": 321,
+          "y": 1239.46875,
+          "width": 301.5,
+          "height": 98.21875
+        },
+        {
+          "x": 646.5,
+          "y": 1239.46875,
+          "width": 301.5,
+          "height": 98.21875
+        },
+        {
+          "x": 972,
+          "y": 1239.46875,
+          "width": 301.5,
+          "height": 98.21875
+        },
+        {
+          "x": 1297.5,
+          "y": 1239.46875,
+          "width": 301.5,
+          "height": 98.21875
+        },
+        {
+          "x": 326,
+          "y": 3849.109375,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": {
+        "width": 560,
+        "height": 560
+      },
+      "madagascar": {
+        "width": 29.8480224609375,
+        "height": 53.48004150390625,
+        "x": 1400.7852783203125,
+        "y": 604.2879638671875,
+        "painted": true,
+        "fill": "url(\"#beyuX10AfricaGold\")"
+      },
+      "brokenImages": [],
+      "images": 7,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "home-dark-1920x1080.png"
   },
   {
     "surface": "sectors",
     "theme": "light",
     "viewport": "320x720",
-    "url": "http://www.beyu.co.tz/sectors",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sectors\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sectors\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/sectors",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 320,
+      "logos": [
+        {
+          "x": 13,
+          "y": 99,
+          "width": 32,
+          "height": 38
+        },
+        {
+          "x": 12,
+          "y": 815.375,
+          "width": 296,
+          "height": 109.8125
+        },
+        {
+          "x": 12,
+          "y": 1215.125,
+          "width": 296,
+          "height": 109.8125
+        },
+        {
+          "x": 12,
+          "y": 1632.125,
+          "width": 296,
+          "height": 109.8125
+        },
+        {
+          "x": 12,
+          "y": 2031.875,
+          "width": 296,
+          "height": 109.8125
+        },
+        {
+          "x": 18,
+          "y": 2833.125,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 6,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "sectors-light-320x720.png"
   },
   {
     "surface": "sectors",
     "theme": "light",
     "viewport": "390x844",
-    "url": "http://www.beyu.co.tz/sectors",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sectors\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sectors\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/sectors",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 390,
+      "logos": [
+        {
+          "x": 13,
+          "y": 99,
+          "width": 32,
+          "height": 38
+        },
+        {
+          "x": 12,
+          "y": 733.6875,
+          "width": 366,
+          "height": 135.796875
+        },
+        {
+          "x": 12,
+          "y": 1136.75,
+          "width": 366,
+          "height": 135.796875
+        },
+        {
+          "x": 12,
+          "y": 1557.0625,
+          "width": 366,
+          "height": 135.796875
+        },
+        {
+          "x": 12,
+          "y": 1960.125,
+          "width": 366,
+          "height": 135.796875
+        },
+        {
+          "x": 18,
+          "y": 2770.109375,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 6,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "sectors-light-390x844.png"
   },
   {
     "surface": "sectors",
     "theme": "light",
     "viewport": "414x896",
-    "url": "http://www.beyu.co.tz/sectors",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sectors\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sectors\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/sectors",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 414,
+      "logos": [
+        {
+          "x": 13,
+          "y": 98,
+          "width": 34,
+          "height": 38
+        },
+        {
+          "x": 12,
+          "y": 733.6875,
+          "width": 390,
+          "height": 144.703125
+        },
+        {
+          "x": 12,
+          "y": 1145.65625,
+          "width": 390,
+          "height": 144.703125
+        },
+        {
+          "x": 12,
+          "y": 1557.625,
+          "width": 390,
+          "height": 144.703125
+        },
+        {
+          "x": 12,
+          "y": 1969.59375,
+          "width": 390,
+          "height": 144.703125
+        },
+        {
+          "x": 18,
+          "y": 2765.8125,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 6,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "sectors-light-414x896.png"
   },
   {
     "surface": "sectors",
     "theme": "light",
     "viewport": "768x1024",
-    "url": "http://www.beyu.co.tz/sectors",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sectors\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sectors\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/sectors",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 768,
+      "logos": [
+        {
+          "x": 29,
+          "y": 74,
+          "width": 38,
+          "height": 38
+        },
+        {
+          "x": 20,
+          "y": 618.6875,
+          "width": 357,
+          "height": 116.296875
+        },
+        {
+          "x": 391,
+          "y": 618.6875,
+          "width": 357,
+          "height": 116.296875
+        },
+        {
+          "x": 20,
+          "y": 1028.921875,
+          "width": 357,
+          "height": 116.296875
+        },
+        {
+          "x": 391,
+          "y": 1028.921875,
+          "width": 357,
+          "height": 116.296875
+        },
+        {
+          "x": 30,
+          "y": 1797.90625,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 6,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "sectors-light-768x1024.png"
   },
   {
     "surface": "sectors",
     "theme": "light",
     "viewport": "1024x768",
-    "url": "http://www.beyu.co.tz/sectors",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sectors\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sectors\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/sectors",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1024,
+      "logos": [
+        {
+          "x": 29,
+          "y": 74,
+          "width": 38,
+          "height": 38
+        },
+        {
+          "x": 20,
+          "y": 630.75,
+          "width": 482.78125,
+          "height": 157.28125
+        },
+        {
+          "x": 521.203125,
+          "y": 630.75,
+          "width": 482.796875,
+          "height": 157.28125
+        },
+        {
+          "x": 20,
+          "y": 1064.4375,
+          "width": 482.78125,
+          "height": 157.28125
+        },
+        {
+          "x": 521.203125,
+          "y": 1064.4375,
+          "width": 482.796875,
+          "height": 157.28125
+        },
+        {
+          "x": 30,
+          "y": 1857.515625,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 6,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "sectors-light-1024x768.png"
   },
   {
     "surface": "sectors",
     "theme": "light",
     "viewport": "1180x820",
-    "url": "http://www.beyu.co.tz/sectors",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sectors\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sectors\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/sectors",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1180,
+      "logos": [
+        {
+          "x": 29,
+          "y": 74,
+          "width": 38,
+          "height": 38
+        },
+        {
+          "x": 20,
+          "y": 639.09375,
+          "width": 559.375,
+          "height": 182.234375
+        },
+        {
+          "x": 600.609375,
+          "y": 639.09375,
+          "width": 559.390625,
+          "height": 182.234375
+        },
+        {
+          "x": 20,
+          "y": 1081.65625,
+          "width": 559.375,
+          "height": 182.234375
+        },
+        {
+          "x": 600.609375,
+          "y": 1081.65625,
+          "width": 559.390625,
+          "height": 182.234375
+        },
+        {
+          "x": 30,
+          "y": 1893.328125,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 6,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "sectors-light-1180x820.png"
   },
   {
     "surface": "sectors",
     "theme": "light",
     "viewport": "1366x768",
-    "url": "http://www.beyu.co.tz/sectors",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sectors\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sectors\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/sectors",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1366,
+      "logos": [
+        {
+          "x": 48,
+          "y": 74,
+          "width": 38,
+          "height": 38
+        },
+        {
+          "x": 63,
+          "y": 644.6875,
+          "width": 293.5,
+          "height": 95.609375
+        },
+        {
+          "x": 378.5,
+          "y": 644.6875,
+          "width": 293.5,
+          "height": 95.609375
+        },
+        {
+          "x": 694,
+          "y": 644.6875,
+          "width": 293.5,
+          "height": 95.609375
+        },
+        {
+          "x": 1009.5,
+          "y": 644.6875,
+          "width": 293.5,
+          "height": 95.609375
+        },
+        {
+          "x": 49,
+          "y": 1469.59375,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 6,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "sectors-light-1366x768.png"
   },
   {
     "surface": "sectors",
     "theme": "light",
     "viewport": "1440x900",
-    "url": "http://www.beyu.co.tz/sectors",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sectors\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sectors\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/sectors",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1440,
+      "logos": [
+        {
+          "x": 85,
+          "y": 74,
+          "width": 38,
+          "height": 38
+        },
+        {
+          "x": 100,
+          "y": 645.25,
+          "width": 293.5,
+          "height": 95.609375
+        },
+        {
+          "x": 415.5,
+          "y": 645.25,
+          "width": 293.5,
+          "height": 95.609375
+        },
+        {
+          "x": 731,
+          "y": 645.25,
+          "width": 293.5,
+          "height": 95.609375
+        },
+        {
+          "x": 1046.5,
+          "y": 645.25,
+          "width": 293.5,
+          "height": 95.609375
+        },
+        {
+          "x": 86,
+          "y": 1470.71875,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 6,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "sectors-light-1440x900.png",
+    "curated": "sectors-light-1440x900.jpg"
   },
   {
     "surface": "sectors",
     "theme": "light",
     "viewport": "1920x1080",
-    "url": "http://www.beyu.co.tz/sectors",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sectors\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sectors\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/sectors",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1920,
+      "logos": [
+        {
+          "x": 325,
+          "y": 74,
+          "width": 38,
+          "height": 38
+        },
+        {
+          "x": 340,
+          "y": 645.25,
+          "width": 293.5,
+          "height": 95.609375
+        },
+        {
+          "x": 655.5,
+          "y": 645.25,
+          "width": 293.5,
+          "height": 95.609375
+        },
+        {
+          "x": 971,
+          "y": 645.25,
+          "width": 293.5,
+          "height": 95.609375
+        },
+        {
+          "x": 1286.5,
+          "y": 645.25,
+          "width": 293.5,
+          "height": 95.609375
+        },
+        {
+          "x": 326,
+          "y": 1470.71875,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 6,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "sectors-light-1920x1080.png"
   },
   {
     "surface": "sectors",
     "theme": "dark",
     "viewport": "320x720",
-    "url": "http://www.beyu.co.tz/sectors",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sectors\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sectors\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/sectors",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 320,
+      "logos": [
+        {
+          "x": 13,
+          "y": 99,
+          "width": 32,
+          "height": 38
+        },
+        {
+          "x": 12,
+          "y": 815.375,
+          "width": 296,
+          "height": 109.8125
+        },
+        {
+          "x": 12,
+          "y": 1215.125,
+          "width": 296,
+          "height": 109.8125
+        },
+        {
+          "x": 12,
+          "y": 1632.125,
+          "width": 296,
+          "height": 109.8125
+        },
+        {
+          "x": 12,
+          "y": 2031.875,
+          "width": 296,
+          "height": 109.8125
+        },
+        {
+          "x": 18,
+          "y": 2833.125,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 6,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "sectors-dark-320x720.png"
   },
   {
     "surface": "sectors",
     "theme": "dark",
     "viewport": "390x844",
-    "url": "http://www.beyu.co.tz/sectors",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sectors\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sectors\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/sectors",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 390,
+      "logos": [
+        {
+          "x": 13,
+          "y": 99,
+          "width": 32,
+          "height": 38
+        },
+        {
+          "x": 12,
+          "y": 733.6875,
+          "width": 366,
+          "height": 135.796875
+        },
+        {
+          "x": 12,
+          "y": 1136.75,
+          "width": 366,
+          "height": 135.796875
+        },
+        {
+          "x": 12,
+          "y": 1557.0625,
+          "width": 366,
+          "height": 135.796875
+        },
+        {
+          "x": 12,
+          "y": 1960.125,
+          "width": 366,
+          "height": 135.796875
+        },
+        {
+          "x": 18,
+          "y": 2770.109375,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 6,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "sectors-dark-390x844.png"
   },
   {
     "surface": "sectors",
     "theme": "dark",
     "viewport": "414x896",
-    "url": "http://www.beyu.co.tz/sectors",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sectors\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sectors\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/sectors",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 414,
+      "logos": [
+        {
+          "x": 13,
+          "y": 98,
+          "width": 34,
+          "height": 38
+        },
+        {
+          "x": 12,
+          "y": 733.6875,
+          "width": 390,
+          "height": 144.703125
+        },
+        {
+          "x": 12,
+          "y": 1145.65625,
+          "width": 390,
+          "height": 144.703125
+        },
+        {
+          "x": 12,
+          "y": 1557.625,
+          "width": 390,
+          "height": 144.703125
+        },
+        {
+          "x": 12,
+          "y": 1969.59375,
+          "width": 390,
+          "height": 144.703125
+        },
+        {
+          "x": 18,
+          "y": 2765.8125,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 6,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "sectors-dark-414x896.png"
   },
   {
     "surface": "sectors",
     "theme": "dark",
     "viewport": "768x1024",
-    "url": "http://www.beyu.co.tz/sectors",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sectors\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sectors\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/sectors",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 768,
+      "logos": [
+        {
+          "x": 29,
+          "y": 74,
+          "width": 38,
+          "height": 38
+        },
+        {
+          "x": 20,
+          "y": 618.6875,
+          "width": 357,
+          "height": 116.296875
+        },
+        {
+          "x": 391,
+          "y": 618.6875,
+          "width": 357,
+          "height": 116.296875
+        },
+        {
+          "x": 20,
+          "y": 1028.921875,
+          "width": 357,
+          "height": 116.296875
+        },
+        {
+          "x": 391,
+          "y": 1028.921875,
+          "width": 357,
+          "height": 116.296875
+        },
+        {
+          "x": 30,
+          "y": 1797.90625,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 6,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "sectors-dark-768x1024.png"
   },
   {
     "surface": "sectors",
     "theme": "dark",
     "viewport": "1024x768",
-    "url": "http://www.beyu.co.tz/sectors",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sectors\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sectors\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/sectors",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1024,
+      "logos": [
+        {
+          "x": 29,
+          "y": 74,
+          "width": 38,
+          "height": 38
+        },
+        {
+          "x": 20,
+          "y": 630.75,
+          "width": 482.78125,
+          "height": 157.28125
+        },
+        {
+          "x": 521.203125,
+          "y": 630.75,
+          "width": 482.796875,
+          "height": 157.28125
+        },
+        {
+          "x": 20,
+          "y": 1064.4375,
+          "width": 482.78125,
+          "height": 157.28125
+        },
+        {
+          "x": 521.203125,
+          "y": 1064.4375,
+          "width": 482.796875,
+          "height": 157.28125
+        },
+        {
+          "x": 30,
+          "y": 1857.515625,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 6,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "sectors-dark-1024x768.png"
   },
   {
     "surface": "sectors",
     "theme": "dark",
     "viewport": "1180x820",
-    "url": "http://www.beyu.co.tz/sectors",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sectors\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sectors\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/sectors",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1180,
+      "logos": [
+        {
+          "x": 29,
+          "y": 74,
+          "width": 38,
+          "height": 38
+        },
+        {
+          "x": 20,
+          "y": 639.09375,
+          "width": 559.375,
+          "height": 182.234375
+        },
+        {
+          "x": 600.609375,
+          "y": 639.09375,
+          "width": 559.390625,
+          "height": 182.234375
+        },
+        {
+          "x": 20,
+          "y": 1081.65625,
+          "width": 559.375,
+          "height": 182.234375
+        },
+        {
+          "x": 600.609375,
+          "y": 1081.65625,
+          "width": 559.390625,
+          "height": 182.234375
+        },
+        {
+          "x": 30,
+          "y": 1893.328125,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 6,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "sectors-dark-1180x820.png"
   },
   {
     "surface": "sectors",
     "theme": "dark",
     "viewport": "1366x768",
-    "url": "http://www.beyu.co.tz/sectors",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sectors\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sectors\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/sectors",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1366,
+      "logos": [
+        {
+          "x": 48,
+          "y": 74,
+          "width": 38,
+          "height": 38
+        },
+        {
+          "x": 63,
+          "y": 644.6875,
+          "width": 293.5,
+          "height": 95.609375
+        },
+        {
+          "x": 378.5,
+          "y": 644.6875,
+          "width": 293.5,
+          "height": 95.609375
+        },
+        {
+          "x": 694,
+          "y": 644.6875,
+          "width": 293.5,
+          "height": 95.609375
+        },
+        {
+          "x": 1009.5,
+          "y": 644.6875,
+          "width": 293.5,
+          "height": 95.609375
+        },
+        {
+          "x": 49,
+          "y": 1469.59375,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 6,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "sectors-dark-1366x768.png"
   },
   {
     "surface": "sectors",
     "theme": "dark",
     "viewport": "1440x900",
-    "url": "http://www.beyu.co.tz/sectors",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sectors\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sectors\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/sectors",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1440,
+      "logos": [
+        {
+          "x": 85,
+          "y": 74,
+          "width": 38,
+          "height": 38
+        },
+        {
+          "x": 100,
+          "y": 645.25,
+          "width": 293.5,
+          "height": 95.609375
+        },
+        {
+          "x": 415.5,
+          "y": 645.25,
+          "width": 293.5,
+          "height": 95.609375
+        },
+        {
+          "x": 731,
+          "y": 645.25,
+          "width": 293.5,
+          "height": 95.609375
+        },
+        {
+          "x": 1046.5,
+          "y": 645.25,
+          "width": 293.5,
+          "height": 95.609375
+        },
+        {
+          "x": 86,
+          "y": 1470.71875,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 6,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "sectors-dark-1440x900.png"
   },
   {
     "surface": "sectors",
     "theme": "dark",
     "viewport": "1920x1080",
-    "url": "http://www.beyu.co.tz/sectors",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sectors\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sectors\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/sectors",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1920,
+      "logos": [
+        {
+          "x": 325,
+          "y": 74,
+          "width": 38,
+          "height": 38
+        },
+        {
+          "x": 340,
+          "y": 645.25,
+          "width": 293.5,
+          "height": 95.609375
+        },
+        {
+          "x": 655.5,
+          "y": 645.25,
+          "width": 293.5,
+          "height": 95.609375
+        },
+        {
+          "x": 971,
+          "y": 645.25,
+          "width": 293.5,
+          "height": 95.609375
+        },
+        {
+          "x": 1286.5,
+          "y": 645.25,
+          "width": 293.5,
+          "height": 95.609375
+        },
+        {
+          "x": 326,
+          "y": 1470.71875,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 6,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "sectors-dark-1920x1080.png"
   },
   {
     "surface": "about",
     "theme": "light",
     "viewport": "320x720",
-    "url": "http://www.beyu.co.tz/about",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/about\nCall log:\n  - navigating to \"http://www.beyu.co.tz/about\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/about",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 320,
+      "logos": [
+        {
+          "x": 13,
+          "y": 99,
+          "width": 32,
+          "height": 38
+        },
+        {
+          "x": 18,
+          "y": 4926.5625,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 2,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "about-light-320x720.png"
   },
   {
     "surface": "about",
     "theme": "light",
     "viewport": "390x844",
-    "url": "http://www.beyu.co.tz/about",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/about\nCall log:\n  - navigating to \"http://www.beyu.co.tz/about\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/about",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 390,
+      "logos": [
+        {
+          "x": 13,
+          "y": 99,
+          "width": 32,
+          "height": 38
+        },
+        {
+          "x": 18,
+          "y": 4320.40625,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 2,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "about-light-390x844.png"
   },
   {
     "surface": "about",
     "theme": "light",
     "viewport": "414x896",
-    "url": "http://www.beyu.co.tz/about",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/about\nCall log:\n  - navigating to \"http://www.beyu.co.tz/about\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/about",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 414,
+      "logos": [
+        {
+          "x": 13,
+          "y": 98,
+          "width": 34,
+          "height": 38
+        },
+        {
+          "x": 18,
+          "y": 4186.515625,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 2,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "about-light-414x896.png"
   },
   {
     "surface": "about",
     "theme": "light",
     "viewport": "768x1024",
-    "url": "http://www.beyu.co.tz/about",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/about\nCall log:\n  - navigating to \"http://www.beyu.co.tz/about\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/about",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 768,
+      "logos": [
+        {
+          "x": 29,
+          "y": 74,
+          "width": 38,
+          "height": 38
+        },
+        {
+          "x": 30,
+          "y": 3032.09375,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 2,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "about-light-768x1024.png"
   },
   {
     "surface": "about",
     "theme": "light",
     "viewport": "1024x768",
-    "url": "http://www.beyu.co.tz/about",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/about\nCall log:\n  - navigating to \"http://www.beyu.co.tz/about\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/about",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1024,
+      "logos": [
+        {
+          "x": 29,
+          "y": 74,
+          "width": 38,
+          "height": 38
+        },
+        {
+          "x": 30,
+          "y": 2515.78125,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 2,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "about-light-1024x768.png"
   },
   {
     "surface": "about",
     "theme": "light",
     "viewport": "1180x820",
-    "url": "http://www.beyu.co.tz/about",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/about\nCall log:\n  - navigating to \"http://www.beyu.co.tz/about\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/about",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1180,
+      "logos": [
+        {
+          "x": 29,
+          "y": 74,
+          "width": 38,
+          "height": 38
+        },
+        {
+          "x": 30,
+          "y": 2234.546875,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 2,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "about-light-1180x820.png"
   },
   {
     "surface": "about",
     "theme": "light",
     "viewport": "1366x768",
-    "url": "http://www.beyu.co.tz/about",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/about\nCall log:\n  - navigating to \"http://www.beyu.co.tz/about\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/about",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1366,
+      "logos": [
+        {
+          "x": 48,
+          "y": 74,
+          "width": 38,
+          "height": 38
+        },
+        {
+          "x": 49,
+          "y": 2207.9375,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 2,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "about-light-1366x768.png"
   },
   {
     "surface": "about",
     "theme": "light",
     "viewport": "1440x900",
-    "url": "http://www.beyu.co.tz/about",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/about\nCall log:\n  - navigating to \"http://www.beyu.co.tz/about\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/about",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1440,
+      "logos": [
+        {
+          "x": 85,
+          "y": 74,
+          "width": 38,
+          "height": 38
+        },
+        {
+          "x": 86,
+          "y": 2209.0625,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 2,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "about-light-1440x900.png",
+    "curated": "about-light-1440x900.jpg"
   },
   {
     "surface": "about",
     "theme": "light",
     "viewport": "1920x1080",
-    "url": "http://www.beyu.co.tz/about",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/about\nCall log:\n  - navigating to \"http://www.beyu.co.tz/about\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/about",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1920,
+      "logos": [
+        {
+          "x": 325,
+          "y": 74,
+          "width": 38,
+          "height": 38
+        },
+        {
+          "x": 326,
+          "y": 2209.0625,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 2,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "about-light-1920x1080.png"
   },
   {
     "surface": "about",
     "theme": "dark",
     "viewport": "320x720",
-    "url": "http://www.beyu.co.tz/about",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/about\nCall log:\n  - navigating to \"http://www.beyu.co.tz/about\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/about",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 320,
+      "logos": [
+        {
+          "x": 13,
+          "y": 99,
+          "width": 32,
+          "height": 38
+        },
+        {
+          "x": 18,
+          "y": 4926.5625,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 2,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "about-dark-320x720.png"
   },
   {
     "surface": "about",
     "theme": "dark",
     "viewport": "390x844",
-    "url": "http://www.beyu.co.tz/about",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/about\nCall log:\n  - navigating to \"http://www.beyu.co.tz/about\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/about",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 390,
+      "logos": [
+        {
+          "x": 13,
+          "y": 99,
+          "width": 32,
+          "height": 38
+        },
+        {
+          "x": 18,
+          "y": 4320.40625,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 2,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "about-dark-390x844.png"
   },
   {
     "surface": "about",
     "theme": "dark",
     "viewport": "414x896",
-    "url": "http://www.beyu.co.tz/about",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/about\nCall log:\n  - navigating to \"http://www.beyu.co.tz/about\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/about",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 414,
+      "logos": [
+        {
+          "x": 13,
+          "y": 98,
+          "width": 34,
+          "height": 38
+        },
+        {
+          "x": 18,
+          "y": 4186.515625,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 2,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "about-dark-414x896.png"
   },
   {
     "surface": "about",
     "theme": "dark",
     "viewport": "768x1024",
-    "url": "http://www.beyu.co.tz/about",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/about\nCall log:\n  - navigating to \"http://www.beyu.co.tz/about\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/about",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 768,
+      "logos": [
+        {
+          "x": 29,
+          "y": 74,
+          "width": 38,
+          "height": 38
+        },
+        {
+          "x": 30,
+          "y": 3032.09375,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 2,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "about-dark-768x1024.png"
   },
   {
     "surface": "about",
     "theme": "dark",
     "viewport": "1024x768",
-    "url": "http://www.beyu.co.tz/about",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/about\nCall log:\n  - navigating to \"http://www.beyu.co.tz/about\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/about",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1024,
+      "logos": [
+        {
+          "x": 29,
+          "y": 74,
+          "width": 38,
+          "height": 38
+        },
+        {
+          "x": 30,
+          "y": 2515.78125,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 2,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "about-dark-1024x768.png"
   },
   {
     "surface": "about",
     "theme": "dark",
     "viewport": "1180x820",
-    "url": "http://www.beyu.co.tz/about",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/about\nCall log:\n  - navigating to \"http://www.beyu.co.tz/about\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/about",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1180,
+      "logos": [
+        {
+          "x": 29,
+          "y": 74,
+          "width": 38,
+          "height": 38
+        },
+        {
+          "x": 30,
+          "y": 2234.546875,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 2,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "about-dark-1180x820.png"
   },
   {
     "surface": "about",
     "theme": "dark",
     "viewport": "1366x768",
-    "url": "http://www.beyu.co.tz/about",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/about\nCall log:\n  - navigating to \"http://www.beyu.co.tz/about\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/about",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1366,
+      "logos": [
+        {
+          "x": 48,
+          "y": 74,
+          "width": 38,
+          "height": 38
+        },
+        {
+          "x": 49,
+          "y": 2207.9375,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 2,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "about-dark-1366x768.png"
   },
   {
     "surface": "about",
     "theme": "dark",
     "viewport": "1440x900",
-    "url": "http://www.beyu.co.tz/about",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/about\nCall log:\n  - navigating to \"http://www.beyu.co.tz/about\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/about",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1440,
+      "logos": [
+        {
+          "x": 85,
+          "y": 74,
+          "width": 38,
+          "height": 38
+        },
+        {
+          "x": 86,
+          "y": 2209.0625,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 2,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "about-dark-1440x900.png"
   },
   {
     "surface": "about",
     "theme": "dark",
     "viewport": "1920x1080",
-    "url": "http://www.beyu.co.tz/about",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/about\nCall log:\n  - navigating to \"http://www.beyu.co.tz/about\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/about",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1920,
+      "logos": [
+        {
+          "x": 325,
+          "y": 74,
+          "width": 38,
+          "height": 38
+        },
+        {
+          "x": 326,
+          "y": 2209.0625,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 2,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "about-dark-1920x1080.png"
   },
   {
     "surface": "sign-in",
     "theme": "light",
     "viewport": "320x720",
-    "url": "http://www.beyu.co.tz/sign-in",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sign-in\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sign-in\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/sign-in",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 320,
+      "logos": [
+        {
+          "x": 104,
+          "y": 121.25,
+          "width": 112,
+          "height": 112
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 1,
+      "cta": null
+    },
+    "screenshot": "sign-in-light-320x720.png"
   },
   {
     "surface": "sign-in",
     "theme": "light",
     "viewport": "390x844",
-    "url": "http://www.beyu.co.tz/sign-in",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sign-in\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sign-in\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/sign-in",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 390,
+      "logos": [
+        {
+          "x": 139,
+          "y": 121.25,
+          "width": 112,
+          "height": 112
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 1,
+      "cta": null
+    },
+    "screenshot": "sign-in-light-390x844.png"
   },
   {
     "surface": "sign-in",
     "theme": "light",
     "viewport": "414x896",
-    "url": "http://www.beyu.co.tz/sign-in",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sign-in\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sign-in\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/sign-in",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 414,
+      "logos": [
+        {
+          "x": 151,
+          "y": 92,
+          "width": 112,
+          "height": 112
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 1,
+      "cta": null
+    },
+    "screenshot": "sign-in-light-414x896.png"
   },
   {
     "surface": "sign-in",
     "theme": "light",
     "viewport": "768x1024",
-    "url": "http://www.beyu.co.tz/sign-in",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sign-in\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sign-in\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/sign-in",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 768,
+      "logos": [
+        {
+          "x": 328,
+          "y": 112,
+          "width": 112,
+          "height": 112
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 1,
+      "cta": null
+    },
+    "screenshot": "sign-in-light-768x1024.png"
   },
   {
     "surface": "sign-in",
     "theme": "light",
     "viewport": "1024x768",
-    "url": "http://www.beyu.co.tz/sign-in",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sign-in\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sign-in\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/sign-in",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1024,
+      "logos": [
+        {
+          "x": 456,
+          "y": 112,
+          "width": 112,
+          "height": 112
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 1,
+      "cta": null
+    },
+    "screenshot": "sign-in-light-1024x768.png"
   },
   {
     "surface": "sign-in",
     "theme": "light",
     "viewport": "1180x820",
-    "url": "http://www.beyu.co.tz/sign-in",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sign-in\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sign-in\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/sign-in",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1180,
+      "logos": [
+        {
+          "x": 534,
+          "y": 112,
+          "width": 112,
+          "height": 112
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 1,
+      "cta": null
+    },
+    "screenshot": "sign-in-light-1180x820.png"
   },
   {
     "surface": "sign-in",
     "theme": "light",
     "viewport": "1366x768",
-    "url": "http://www.beyu.co.tz/sign-in",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sign-in\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sign-in\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/sign-in",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1366,
+      "logos": [
+        {
+          "x": 627,
+          "y": 112,
+          "width": 112,
+          "height": 112
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 1,
+      "cta": null
+    },
+    "screenshot": "sign-in-light-1366x768.png"
   },
   {
     "surface": "sign-in",
     "theme": "light",
     "viewport": "1440x900",
-    "url": "http://www.beyu.co.tz/sign-in",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sign-in\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sign-in\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/sign-in",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1440,
+      "logos": [
+        {
+          "x": 664,
+          "y": 112,
+          "width": 112,
+          "height": 112
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 1,
+      "cta": null
+    },
+    "screenshot": "sign-in-light-1440x900.png",
+    "curated": "sign-in-light-1440x900.jpg"
   },
   {
     "surface": "sign-in",
     "theme": "light",
     "viewport": "1920x1080",
-    "url": "http://www.beyu.co.tz/sign-in",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sign-in\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sign-in\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/sign-in",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1920,
+      "logos": [
+        {
+          "x": 904,
+          "y": 112,
+          "width": 112,
+          "height": 112
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 1,
+      "cta": null
+    },
+    "screenshot": "sign-in-light-1920x1080.png"
   },
   {
     "surface": "sign-in",
     "theme": "dark",
     "viewport": "320x720",
-    "url": "http://www.beyu.co.tz/sign-in",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sign-in\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sign-in\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/sign-in",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 320,
+      "logos": [
+        {
+          "x": 104,
+          "y": 121.25,
+          "width": 112,
+          "height": 112
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 1,
+      "cta": null
+    },
+    "screenshot": "sign-in-dark-320x720.png"
   },
   {
     "surface": "sign-in",
     "theme": "dark",
     "viewport": "390x844",
-    "url": "http://www.beyu.co.tz/sign-in",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sign-in\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sign-in\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/sign-in",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 390,
+      "logos": [
+        {
+          "x": 139,
+          "y": 121.25,
+          "width": 112,
+          "height": 112
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 1,
+      "cta": null
+    },
+    "screenshot": "sign-in-dark-390x844.png"
   },
   {
     "surface": "sign-in",
     "theme": "dark",
     "viewport": "414x896",
-    "url": "http://www.beyu.co.tz/sign-in",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sign-in\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sign-in\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/sign-in",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 414,
+      "logos": [
+        {
+          "x": 151,
+          "y": 92,
+          "width": 112,
+          "height": 112
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 1,
+      "cta": null
+    },
+    "screenshot": "sign-in-dark-414x896.png"
   },
   {
     "surface": "sign-in",
     "theme": "dark",
     "viewport": "768x1024",
-    "url": "http://www.beyu.co.tz/sign-in",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sign-in\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sign-in\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/sign-in",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 768,
+      "logos": [
+        {
+          "x": 328,
+          "y": 112,
+          "width": 112,
+          "height": 112
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 1,
+      "cta": null
+    },
+    "screenshot": "sign-in-dark-768x1024.png"
   },
   {
     "surface": "sign-in",
     "theme": "dark",
     "viewport": "1024x768",
-    "url": "http://www.beyu.co.tz/sign-in",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sign-in\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sign-in\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/sign-in",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1024,
+      "logos": [
+        {
+          "x": 456,
+          "y": 112,
+          "width": 112,
+          "height": 112
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 1,
+      "cta": null
+    },
+    "screenshot": "sign-in-dark-1024x768.png"
   },
   {
     "surface": "sign-in",
     "theme": "dark",
     "viewport": "1180x820",
-    "url": "http://www.beyu.co.tz/sign-in",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sign-in\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sign-in\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/sign-in",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1180,
+      "logos": [
+        {
+          "x": 534,
+          "y": 112,
+          "width": 112,
+          "height": 112
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 1,
+      "cta": null
+    },
+    "screenshot": "sign-in-dark-1180x820.png"
   },
   {
     "surface": "sign-in",
     "theme": "dark",
     "viewport": "1366x768",
-    "url": "http://www.beyu.co.tz/sign-in",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sign-in\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sign-in\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/sign-in",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1366,
+      "logos": [
+        {
+          "x": 627,
+          "y": 112,
+          "width": 112,
+          "height": 112
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 1,
+      "cta": null
+    },
+    "screenshot": "sign-in-dark-1366x768.png"
   },
   {
     "surface": "sign-in",
     "theme": "dark",
     "viewport": "1440x900",
-    "url": "http://www.beyu.co.tz/sign-in",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sign-in\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sign-in\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/sign-in",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1440,
+      "logos": [
+        {
+          "x": 664,
+          "y": 112,
+          "width": 112,
+          "height": 112
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 1,
+      "cta": null
+    },
+    "screenshot": "sign-in-dark-1440x900.png"
   },
   {
     "surface": "sign-in",
     "theme": "dark",
     "viewport": "1920x1080",
-    "url": "http://www.beyu.co.tz/sign-in",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://www.beyu.co.tz/sign-in\nCall log:\n  - navigating to \"http://www.beyu.co.tz/sign-in\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://www.beyu.co.tz:3100/sign-in",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1920,
+      "logos": [
+        {
+          "x": 904,
+          "y": 112,
+          "width": 112,
+          "height": 112
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 1,
+      "cta": null
+    },
+    "screenshot": "sign-in-dark-1920x1080.png"
   },
   {
     "surface": "sector-health",
     "theme": "light",
     "viewport": "320x720",
-    "url": "http://health.beyu.co.tz/",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://health.beyu.co.tz/\nCall log:\n  - navigating to \"http://health.beyu.co.tz/\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://health.beyu.co.tz:3100/",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 320,
+      "logos": [
+        {
+          "x": 13,
+          "y": 79,
+          "width": 32,
+          "height": 36
+        },
+        {
+          "x": 18,
+          "y": 5423.625,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 2,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "sector-health-light-320x720.png"
   },
   {
     "surface": "sector-health",
     "theme": "light",
     "viewport": "390x844",
-    "url": "http://health.beyu.co.tz/",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://health.beyu.co.tz/\nCall log:\n  - navigating to \"http://health.beyu.co.tz/\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://health.beyu.co.tz:3100/",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 390,
+      "logos": [
+        {
+          "x": 13,
+          "y": 79,
+          "width": 32,
+          "height": 36
+        },
+        {
+          "x": 18,
+          "y": 4923.890625,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 2,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "sector-health-light-390x844.png",
+    "curated": "sector-health-light-390x844.jpg"
   },
   {
     "surface": "sector-health",
     "theme": "light",
     "viewport": "414x896",
-    "url": "http://health.beyu.co.tz/",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://health.beyu.co.tz/\nCall log:\n  - navigating to \"http://health.beyu.co.tz/\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://health.beyu.co.tz:3100/",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 414,
+      "logos": [
+        {
+          "x": 13,
+          "y": 78,
+          "width": 34,
+          "height": 36
+        },
+        {
+          "x": 18,
+          "y": 4851.890625,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 2,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "sector-health-light-414x896.png"
   },
   {
     "surface": "sector-health",
     "theme": "light",
     "viewport": "768x1024",
-    "url": "http://health.beyu.co.tz/",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://health.beyu.co.tz/\nCall log:\n  - navigating to \"http://health.beyu.co.tz/\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://health.beyu.co.tz:3100/",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 768,
+      "logos": [
+        {
+          "x": 30,
+          "y": 65,
+          "width": 36,
+          "height": 36
+        },
+        {
+          "x": 30,
+          "y": 3680.25,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 2,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "sector-health-light-768x1024.png"
   },
   {
     "surface": "sector-health",
     "theme": "light",
     "viewport": "1024x768",
-    "url": "http://health.beyu.co.tz/",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://health.beyu.co.tz/\nCall log:\n  - navigating to \"http://health.beyu.co.tz/\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://health.beyu.co.tz:3100/",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1024,
+      "logos": [
+        {
+          "x": 30,
+          "y": 65,
+          "width": 36,
+          "height": 36
+        },
+        {
+          "x": 30,
+          "y": 3155.75,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 2,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "sector-health-light-1024x768.png"
   },
   {
     "surface": "sector-health",
     "theme": "light",
     "viewport": "1180x820",
-    "url": "http://health.beyu.co.tz/",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://health.beyu.co.tz/\nCall log:\n  - navigating to \"http://health.beyu.co.tz/\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://health.beyu.co.tz:3100/",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1180,
+      "logos": [
+        {
+          "x": 30,
+          "y": 65,
+          "width": 36,
+          "height": 36
+        },
+        {
+          "x": 30,
+          "y": 2639.59375,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 2,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "sector-health-light-1180x820.png"
   },
   {
     "surface": "sector-health",
     "theme": "light",
     "viewport": "1366x768",
-    "url": "http://health.beyu.co.tz/",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://health.beyu.co.tz/\nCall log:\n  - navigating to \"http://health.beyu.co.tz/\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://health.beyu.co.tz:3100/",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1366,
+      "logos": [
+        {
+          "x": 49,
+          "y": 65,
+          "width": 36,
+          "height": 36
+        },
+        {
+          "x": 49,
+          "y": 2663.6875,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 2,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "sector-health-light-1366x768.png"
   },
   {
     "surface": "sector-health",
     "theme": "light",
     "viewport": "1440x900",
-    "url": "http://health.beyu.co.tz/",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://health.beyu.co.tz/\nCall log:\n  - navigating to \"http://health.beyu.co.tz/\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://health.beyu.co.tz:3100/",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1440,
+      "logos": [
+        {
+          "x": 86,
+          "y": 65,
+          "width": 36,
+          "height": 36
+        },
+        {
+          "x": 86,
+          "y": 2664.5625,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 2,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "sector-health-light-1440x900.png",
+    "curated": "sector-health-light-1440x900.jpg"
   },
   {
     "surface": "sector-health",
     "theme": "light",
     "viewport": "1920x1080",
-    "url": "http://health.beyu.co.tz/",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://health.beyu.co.tz/\nCall log:\n  - navigating to \"http://health.beyu.co.tz/\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://health.beyu.co.tz:3100/",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1920,
+      "logos": [
+        {
+          "x": 326,
+          "y": 65,
+          "width": 36,
+          "height": 36
+        },
+        {
+          "x": 326,
+          "y": 2664.5625,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 2,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "sector-health-light-1920x1080.png"
   },
   {
     "surface": "sector-health",
     "theme": "dark",
     "viewport": "320x720",
-    "url": "http://health.beyu.co.tz/",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://health.beyu.co.tz/\nCall log:\n  - navigating to \"http://health.beyu.co.tz/\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://health.beyu.co.tz:3100/",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 320,
+      "logos": [
+        {
+          "x": 13,
+          "y": 79,
+          "width": 32,
+          "height": 36
+        },
+        {
+          "x": 18,
+          "y": 5423.625,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 2,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "sector-health-dark-320x720.png"
   },
   {
     "surface": "sector-health",
     "theme": "dark",
     "viewport": "390x844",
-    "url": "http://health.beyu.co.tz/",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://health.beyu.co.tz/\nCall log:\n  - navigating to \"http://health.beyu.co.tz/\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://health.beyu.co.tz:3100/",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 390,
+      "logos": [
+        {
+          "x": 13,
+          "y": 79,
+          "width": 32,
+          "height": 36
+        },
+        {
+          "x": 18,
+          "y": 4923.890625,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 2,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "sector-health-dark-390x844.png"
   },
   {
     "surface": "sector-health",
     "theme": "dark",
     "viewport": "414x896",
-    "url": "http://health.beyu.co.tz/",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://health.beyu.co.tz/\nCall log:\n  - navigating to \"http://health.beyu.co.tz/\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://health.beyu.co.tz:3100/",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 414,
+      "logos": [
+        {
+          "x": 13,
+          "y": 78,
+          "width": 34,
+          "height": 36
+        },
+        {
+          "x": 18,
+          "y": 4851.890625,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 2,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "sector-health-dark-414x896.png"
   },
   {
     "surface": "sector-health",
     "theme": "dark",
     "viewport": "768x1024",
-    "url": "http://health.beyu.co.tz/",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://health.beyu.co.tz/\nCall log:\n  - navigating to \"http://health.beyu.co.tz/\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://health.beyu.co.tz:3100/",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 768,
+      "logos": [
+        {
+          "x": 30,
+          "y": 65,
+          "width": 36,
+          "height": 36
+        },
+        {
+          "x": 30,
+          "y": 3680.25,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 2,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "sector-health-dark-768x1024.png"
   },
   {
     "surface": "sector-health",
     "theme": "dark",
     "viewport": "1024x768",
-    "url": "http://health.beyu.co.tz/",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://health.beyu.co.tz/\nCall log:\n  - navigating to \"http://health.beyu.co.tz/\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://health.beyu.co.tz:3100/",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1024,
+      "logos": [
+        {
+          "x": 30,
+          "y": 65,
+          "width": 36,
+          "height": 36
+        },
+        {
+          "x": 30,
+          "y": 3155.75,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 2,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "sector-health-dark-1024x768.png"
   },
   {
     "surface": "sector-health",
     "theme": "dark",
     "viewport": "1180x820",
-    "url": "http://health.beyu.co.tz/",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://health.beyu.co.tz/\nCall log:\n  - navigating to \"http://health.beyu.co.tz/\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://health.beyu.co.tz:3100/",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1180,
+      "logos": [
+        {
+          "x": 30,
+          "y": 65,
+          "width": 36,
+          "height": 36
+        },
+        {
+          "x": 30,
+          "y": 2639.59375,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 2,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "sector-health-dark-1180x820.png"
   },
   {
     "surface": "sector-health",
     "theme": "dark",
     "viewport": "1366x768",
-    "url": "http://health.beyu.co.tz/",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://health.beyu.co.tz/\nCall log:\n  - navigating to \"http://health.beyu.co.tz/\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://health.beyu.co.tz:3100/",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1366,
+      "logos": [
+        {
+          "x": 49,
+          "y": 65,
+          "width": 36,
+          "height": 36
+        },
+        {
+          "x": 49,
+          "y": 2663.6875,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 2,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "sector-health-dark-1366x768.png"
   },
   {
     "surface": "sector-health",
     "theme": "dark",
     "viewport": "1440x900",
-    "url": "http://health.beyu.co.tz/",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://health.beyu.co.tz/\nCall log:\n  - navigating to \"http://health.beyu.co.tz/\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://health.beyu.co.tz:3100/",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1440,
+      "logos": [
+        {
+          "x": 86,
+          "y": 65,
+          "width": 36,
+          "height": 36
+        },
+        {
+          "x": 86,
+          "y": 2664.5625,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 2,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "sector-health-dark-1440x900.png"
   },
   {
     "surface": "sector-health",
     "theme": "dark",
     "viewport": "1920x1080",
-    "url": "http://health.beyu.co.tz/",
-    "status": null,
-    "ok": false,
-    "problems": [
-      "capture error: page.goto: net::ERR_CONNECTION_REFUSED at http://health.beyu.co.tz/\nCall log:\n  - navigating to \"http://health.beyu.co.tz/\", waiting until \"networkidle\"\n"
-    ]
+    "url": "http://health.beyu.co.tz:3100/",
+    "status": 200,
+    "ok": true,
+    "problems": [],
+    "geometry": {
+      "overflow": 0,
+      "viewportWidth": 1920,
+      "logos": [
+        {
+          "x": 326,
+          "y": 65,
+          "width": 36,
+          "height": 36
+        },
+        {
+          "x": 326,
+          "y": 2664.5625,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "globe": null,
+      "madagascar": null,
+      "brokenImages": [],
+      "images": 2,
+      "cta": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(11, 31, 77)",
+        "parentBackground": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "screenshot": "sector-health-dark-1920x1080.png"
   }
 ]
