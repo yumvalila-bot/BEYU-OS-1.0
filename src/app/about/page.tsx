@@ -1,92 +1,83 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PublicInfoShell } from "@/components/public-info-shell";
-import {
-  GovernanceCallout,
-  InstitutionalCard,
-  SectionHeader,
-  ValuePillarCard,
-} from "@/components/public-design-system";
+import { InstitutionalCard, SectionHeader, ValuePillarCard } from "@/components/public-design-system";
 import { ValueEmblemIcon } from "@/components/public-interactive-diagrams";
-import { canonicalHostForRequest } from "@/lib/canonical-host";
+import { canonicalHostForRequest, entryHrefForRequest } from "@/lib/canonical-host";
 import { canonicalHostOptionsFromEnvironment } from "@/lib/canonical-hosts";
 import { publicMetadataForResolution } from "@/lib/seo/metadata";
+import { PUBLIC_INSTITUTION, PUBLIC_SECTORS, PUBLIC_VALUES } from "@/lib/public-site-content";
 
 export async function generateMetadata(): Promise<Metadata> {
   return publicMetadataForResolution(await canonicalHostForRequest(), canonicalHostOptionsFromEnvironment(), {
     pathname: "/about",
     title: "About BEYU",
     description:
-      "Institutional overview of BEYU: constitutional enterprise architecture, purpose, values, and multi-sector stewardship rooted in Tanzania.",
+      "BEYU is an African institution headquartered in Dar es Salaam, Tanzania, serving healthcare, finance, agriculture and infrastructure.",
   });
 }
 
-export default function AboutBeyuPage() {
+/**
+ * ABOUT BEYU — public institutional profile.
+ *
+ * CONFIDENTIALITY NOTE: the public profile states mission, purpose, values and
+ * the four sectors. It states nothing about ownership, holding structures,
+ * governance bodies, private stewardship, the separately governed nonprofit
+ * institution or the platform's internal architecture. Those facts remain
+ * accurate, internal and unchanged — they are simply not public.
+ */
+export default async function AboutBeyuPage() {
+  const entryHref = await entryHrefForRequest();
+
   return (
     <PublicInfoShell
       activeRoute="about"
-      eyebrow="BEYU Institutional Profile"
+      eyebrow="BEYU INSTITUTIONAL PROFILE"
       title="About BEYU"
-      subtitle="Bridging Care. Building Trust. — A constitutional enterprise operating ecosystem built in Tanzania to unite disciplined governance, multi-sector execution, and human-accountable intelligence."
+      subtitle={PUBLIC_INSTITUTION.motto + " A Tanzanian institution serving healthcare, finance, agriculture and infrastructure with care, integrity and a long-term horizon."}
       breadcrumbs={[{ label: "About BEYU" }]}
     >
       <div className="beyu-page-stack">
         <div className="beyu-doc-card">
           <section>
-            <h2>Institutional Purpose</h2>
-            <p>
-              BEYU is a constitutional enterprise institution headquartered in Dar es Salaam, Tanzania. Our purpose
-              is to build enduring African operating capacity across essential sectors — healthcare, finance,
-              agriculture, and engineering construction — alongside generational family stewardship and an
-              independent nonprofit sister organization, <strong>BEYU Foundation</strong>.
-            </p>
+            <h2>Institutional purpose</h2>
+            <p>{PUBLIC_INSTITUTION.introduction.lead}</p>
+            <p>{PUBLIC_INSTITUTION.introduction.body}</p>
           </section>
 
           <section>
-            <h2>Why a Constitutional Operating Ecosystem?</h2>
+            <h2>How we hold ourselves to account</h2>
             <p>
-              Conventional multi-entity groups often fracture into isolated spreadsheets, duplicated user directories,
-              and opaque decision paths. BEYU solves this structurally: every operating unit runs on one shared
-              constitutional kernel where identity, role and attribute authorization, entity scope, Row Level
-              Security, and hash-chained audit provenance are enforced by default.
+              BEYU&apos;s reputation depends on being believable. We separate the preparation of a decision from
+              its approval, we keep records that cannot be quietly altered, and we publish only what we can
+              substantiate. Where a figure is not supported by an approved record, we do not present it.
+            </p>
+            <p>
+              That discipline is not a slogan: it is the reason partners in healthcare, finance, agriculture and
+              infrastructure can rely on what BEYU says when it says it.
             </p>
           </section>
         </div>
 
-        <section aria-labelledby="about-layers-heading">
+        <section aria-labelledby="about-sectors-heading">
           <SectionHeader
-            id="about-layers-heading"
-            eyebrow="ARCHITECTURAL SUMMARY"
-            title="Three Foundational Pillars"
-            subtitle="Every capability across BEYU maps cleanly to one of three governed layers."
+            id="about-sectors-heading"
+            eyebrow="WHERE WE WORK"
+            title="Four Sectors, One Institution"
+            subtitle="Each sector is led to its own professional standards. Shared commitments to care, integrity and accountability hold them together."
           />
-          <div className="beyu-ds-grid-3">
-            <InstitutionalCard
-              eyebrow="Layer 01"
-              badge="Control Plane"
-              title="Constitutional Control Plane"
-              description="Governs institutional charters, board resolutions, Multi-Company Management (MCM), Segregation of Duties, and policy boundaries."
-              href="/governance"
-              ctaLabel="Governance & Structure"
-            />
-            <InstitutionalCard
-              eyebrow="Layer 02"
-              badge="Closed at Four"
-              accent="green"
-              title="Enterprise Operating Kernel"
-              description="Powers Health OS, Finance OS, Agriculture OS, and Ujenzi OS on one GlobalUserID, canonical HCM workforce master, and forced PostgreSQL RLS."
-              href="/ecosystem"
-              ctaLabel="Explore Ecosystem"
-            />
-            <InstitutionalCard
-              eyebrow="Layer 03"
-              badge="NOELIA • HIVE"
-              accent="navy"
-              title="Governed Intelligence Layer"
-              description="Provides permission-aware decision support and institutional memory through one canonical AI identity — NOELIA — under human accountability."
-              href="/noelia"
-              ctaLabel="Explore NOELIA"
-            />
+          <div className="beyu-ds-grid-2">
+            {PUBLIC_SECTORS.map((sector) => (
+              <InstitutionalCard
+                key={sector.code}
+                eyebrow={sector.category}
+                accent={sector.accent === "green" ? "green" : sector.accent === "navy" ? "navy" : "gold"}
+                title={sector.name}
+                description={sector.description}
+                href={entryHref(sector.destination)}
+                ctaLabel={`Explore ${sector.name}`}
+              />
+            ))}
           </div>
         </section>
 
@@ -97,57 +88,26 @@ export default function AboutBeyuPage() {
             title="Our Five Guiding Commitments"
           />
           <div className="beyu-ds-grid-5">
-            <ValuePillarCard
-              title="Trust"
-              statement="The foundation of everything we do."
-              detail="Verifiable authority, clear charters, and attributable records."
-              icon={<ValueEmblemIcon value="trust" />}
-            />
-            <ValuePillarCard
-              title="Care"
-              statement="Compassion across communities."
-              detail="Safeguarding patients, families, workers, and beneficiaries."
-              icon={<ValueEmblemIcon value="care" />}
-            />
-            <ValuePillarCard
-              title="Integrity"
-              statement="Honesty and transparency in all actions."
-              detail="Immutable ledger truth and independent maker-checker review."
-              icon={<ValueEmblemIcon value="integrity" />}
-            />
-            <ValuePillarCard
-              title="Innovation"
-              statement="Technology for a healthier tomorrow."
-              detail="Disciplined engineering and governed intelligence on HIVE."
-              icon={<ValueEmblemIcon value="innovation" />}
-            />
-            <ValuePillarCard
-              title="Impact"
-              statement="Shaping a healthier environment."
-              detail="Long-horizon stewardship rooted in Tanzania and East Africa."
-              icon={<ValueEmblemIcon value="impact" />}
-            />
+            {PUBLIC_VALUES.map((value) => (
+              <ValuePillarCard
+                key={value.key}
+                title={value.title}
+                statement={value.statement}
+                detail={value.detail}
+                icon={<ValueEmblemIcon value={value.key} />}
+              />
+            ))}
           </div>
         </section>
 
-        <GovernanceCallout
-          title="Institutional Boundaries & Public Transparency"
-          items={[
-            "BEYU operates exactly four Sector Operating Systems: Health OS, Finance OS, Agriculture OS, and Ujenzi OS.",
-            "BEYU Foundation is a separately governed nonprofit sister organization — not a commercial subsidiary or Sector OS.",
-            "Family Office is a shared institutional capability within BEYU OS, organized across six canonical categories.",
-            "Public pages present institutional architecture and verified announcements only; workspace access is always decided server-side after sign-in.",
-          ]}
-        />
-
         <div className="beyu-doc-card">
           <section>
-            <h2>Continue Exploring BEYU</h2>
+            <h2>Continue exploring BEYU</h2>
             <p>
-              Read <Link href="/our-story" className="beyu-inline-link">Our Story</Link>, examine{" "}
-              <Link href="/governance" className="beyu-inline-link">Governance &amp; Structure</Link>, browse the{" "}
-              <Link href="/sectors" className="beyu-inline-link">Sector &amp; Destination Directory</Link>, or reach our
-              institutional desk via the <Link href="/contact" className="beyu-inline-link">Contact page</Link>.
+              Read <Link href="/our-story" className="beyu-inline-link">Our Story</Link>, browse our{" "}
+              <Link href="/sectors" className="beyu-inline-link">sectors</Link>, read{" "}
+              <Link href="/news" className="beyu-inline-link">published announcements</Link>, or reach the
+              institutional desk through the <Link href="/contact" className="beyu-inline-link">contact page</Link>.
             </p>
           </section>
         </div>

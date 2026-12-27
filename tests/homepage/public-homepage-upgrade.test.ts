@@ -6,6 +6,8 @@ const destinationHomepage = readFileSync(new URL("../../src/app/destination-home
 const artwork = readFileSync(new URL("../../src/components/homepage-artwork.tsx", import.meta.url), "utf8");
 const newsFeed = readFileSync(new URL("../../src/components/public-news-events.tsx", import.meta.url), "utf8");
 const governedSignIn = readFileSync(new URL("../../src/app/governed-sign-in.tsx", import.meta.url), "utf8");
+const heroGlobe = readFileSync(new URL("../../src/components/hero-africa-globe.tsx", import.meta.url), "utf8");
+const publicNavigation = readFileSync(new URL("../../src/components/public-navigation.tsx", import.meta.url), "utf8");
 const loginSurface = readFileSync(new URL("../../src/app/login-surface.tsx", import.meta.url), "utf8");
 
 describe("BEYU public homepage reference upgrade and constitutional fidelity", () => {
@@ -29,9 +31,16 @@ describe("BEYU public homepage reference upgrade and constitutional fidelity", (
     expect(page).not.toContain("BEYUHEALTH.OS");
   });
 
-  it("renders NOELIA via the canonical byte-exact asset registry with plain <img> and never uses screenshot substitutes", () => {
-    expect(page).toContain("NOELIA_CANONICAL_APPEARANCE.path");
+  it("renders the official institutional mark from the canonical registry with plain <img> and never uses screenshot substitutes", () => {
+    // SUPERSEDED BY X10: the homepage used to render the NOELIA portrait. The
+    // governed-intelligence identity is not an approved public surface, so the
+    // homepage now carries the official BEYU mark instead. The intent of this
+    // test is unchanged: one canonical registry, plain <img>, no screenshot
+    // stand-ins for an asset.
+    expect(page).toContain("<BeyuOsLogo");
+    expect(heroGlobe).toContain("BEYU_OS_ASSETS.official");
     expect(page).not.toContain('from "next/image"');
+    expect(page).not.toContain("NOELIA");
     expect(page).not.toContain("Beyu home page .png");
     expect(page).not.toContain("BEYU LOGIN PAGE .png");
   });
@@ -50,18 +59,22 @@ describe("BEYU public homepage reference upgrade and constitutional fidelity", (
     expect(existsSync(new URL("../../src/app/terms/page.tsx", import.meta.url))).toBe(true);
     expect(existsSync(new URL("../../src/app/security/page.tsx", import.meta.url))).toBe(true);
 
-    expect(page).toContain('href="/news"');
-    expect(page).toContain('href="/privacy"');
-    expect(page).toContain('href="/terms"');
-    expect(page).toContain('href="/security"');
+    // The four institutional pages are linked from the footer rather than the
+    // homepage body, which keeps the hero on the four approved sectors.
+    expect(publicNavigation).toContain('href="/news"');
+    expect(publicNavigation).toContain('href="/privacy"');
+    expect(publicNavigation).toContain('href="/terms"');
+    expect(publicNavigation).toContain('href="/security"');
   });
 
   it("includes reference homepage icons and connects canonical sign-in cleanly to public institutional pages", () => {
+    // X10 rebuilt the homepage composition: the reference icons it pinned
+    // (QuickAccess, and the capability slogan) described the internal platform.
+    // The retained icons are the ones the public page still uses.
     expect(page).toContain("<SignInLockIcon");
-    expect(page).toContain("<QuickAccessIcon");
     expect(page).toContain("<NewsMegaphoneIcon");
     expect(page).toContain("<JourneyHandshakeBadge");
-    expect(page).toContain("Powering the BEYU ecosystem with integrated capabilities.");
+    expect(page).not.toContain("Powering the BEYU ecosystem with integrated capabilities.");
 
     expect(governedSignIn).toContain("lg:sticky lg:top-8");
     expect(governedSignIn).toContain("Return to BEYU Homepage");

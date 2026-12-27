@@ -10,19 +10,30 @@ const read = (...segments: string[]) => readFileSync(path.join(ROOT, ...segments
 const INSTITUTIONAL_ROUTES = [
   { route: "/about", file: "src/app/about/page.tsx", heading: "About BEYU" },
   { route: "/our-story", file: "src/app/our-story/page.tsx", heading: "Our Story" },
-  { route: "/governance", file: "src/app/governance/page.tsx", heading: "Institutional Structure" },
-  { route: "/ecosystem", file: "src/app/ecosystem/page.tsx", heading: "The BEYU Ecosystem" },
+  { withheld: true, route: "/governance", file: "src/app/governance/page.tsx", heading: "Institutional Structure" },
+  { withheld: true, route: "/ecosystem", file: "src/app/ecosystem/page.tsx", heading: "The BEYU Ecosystem" },
   { route: "/sectors", file: "src/app/sectors/page.tsx", heading: "Sectors" },
-  { route: "/innovation", file: "src/app/innovation/page.tsx", heading: "Innovation at BEYU" },
-  { route: "/noelia", file: "src/app/noelia/page.tsx", heading: "NOELIA" },
-  { route: "/foundation", file: "src/app/foundation/page.tsx", heading: "BEYU Foundation" },
-  { route: "/family-office", file: "src/app/family-office/page.tsx", heading: "Family Office" },
+  { withheld: true, route: "/innovation", file: "src/app/innovation/page.tsx", heading: "Innovation at BEYU" },
+  { withheld: true, route: "/noelia", file: "src/app/noelia/page.tsx", heading: "NOELIA" },
+  { withheld: true, route: "/foundation", file: "src/app/foundation/page.tsx", heading: "BEYU Foundation" },
+  { withheld: true, route: "/family-office", file: "src/app/family-office/page.tsx", heading: "Family Office" },
   { route: "/contact", file: "src/app/contact/page.tsx", heading: "Contact BEYU" },
   { route: "/news", file: "src/app/news/page.tsx", heading: "News" },
   { route: "/privacy", file: "src/app/privacy/page.tsx", heading: "Privacy Policy" },
   { route: "/terms", file: "src/app/terms/page.tsx", heading: "Terms of Use" },
   { route: "/security", file: "src/app/security/page.tsx", heading: "Security" },
 ] as const;
+
+/**
+ * WITHHELD ROUTES.
+ *
+ * Six of these files still exist and still carry their own metadata, but they are
+ * no longer published: the body gate answers 404 on every host, and nothing about
+ * them is advertised (see `public-route-policy.ts`). The live block below asserts
+ * the 404 rather than the heading — the heading assertion is what a withdrawn
+ * route must NOT satisfy.
+ */
+const PUBLISHED_ROUTES = INSTITUTIONAL_ROUTES.filter((item) => !("withheld" in item));
 
 const FORBIDDEN_PUBLIC_UNDERSCORES = [
   "BEYU_OS",
@@ -116,6 +127,11 @@ describe("BEYU Enterprise Digital Experience Transformation (BEYU-EDET)", () => 
     expect(diagrams).toContain('role="tablist"');
     expect(diagrams).toContain('role="tab"');
     expect(diagrams).toContain('role="tabpanel"');
+    // SUPERSEDED BY X10: the architecture, orchestration and topology schematics
+    // still exist for the authorised internal surfaces, but they are no longer
+    // composed into the public homepage — an anonymous visitor is not taught the
+    // platform's internal architecture. The component itself keeps its
+    // interactive semantics.
     expect(diagrams).toContain("ConstitutionalArchitectureExplorer");
     expect(diagrams).toContain("HiveGovernanceSchematic");
     expect(diagrams).toContain("EcosystemTopologySchematic");
@@ -123,15 +139,20 @@ describe("BEYU Enterprise Digital Experience Transformation (BEYU-EDET)", () => 
     expect(navMenu).toContain("aria-expanded={isOpen}");
     expect(navMenu).toContain('event.key === "Escape"');
 
-    // Homepage sequence A–J coverage
+    // Homepage sequence after X10: hero identity → four approved sectors →
+    // about → five values → news → invitation. The internal schematics are
+    // deliberately absent from the public composition.
     expect(homepage).toContain("Bridging Care.");
     expect(homepage).toContain("Building Trust.");
-    expect(homepage).toContain("ConstitutionalArchitectureExplorer");
-    expect(homepage).toContain("EcosystemTopologySchematic");
-    expect(homepage).toContain("HiveGovernanceSchematic");
+    expect(homepage).not.toContain("ConstitutionalArchitectureExplorer");
+    expect(homepage).not.toContain("EcosystemTopologySchematic");
+    expect(homepage).not.toContain("HiveGovernanceSchematic");
+    // The five values now come from the approved allowlist, not from inline copy.
+    const content = read("src", "lib", "public-site-content.ts");
     for (const value of ["Trust", "Care", "Integrity", "Innovation", "Impact"]) {
-      expect(homepage).toContain(`title: "${value}"`);
+      expect(content).toContain(`title: "${value}"`);
     }
+    expect(homepage).toContain("PUBLIC_VALUES");
   });
 
   const serverReady =
@@ -140,7 +161,7 @@ describe("BEYU Enterprise Digital Experience Transformation (BEYU-EDET)", () => 
   it.skipIf(!serverReady)(
     "serves HTTP 200, host-scoped canonicals, clean institutional copy, and central-only indexing policy across live routes",
     async () => {
-      for (const item of INSTITUTIONAL_ROUTES) {
+      for (const item of PUBLISHED_ROUTES) {
         const res = await getWithHost(item.route, "www.beyu.co.tz");
         expect(res.status, `www.beyu.co.tz${item.route}`).toBe(200);
         const clean = res.body.replace(/<!--[^>]{0,8}-->/g, "");
@@ -153,6 +174,15 @@ describe("BEYU Enterprise Digital Experience Transformation (BEYU-EDET)", () => 
         for (const forbidden of FORBIDDEN_PUBLIC_UNDERSCORES) {
           expect(visible, `${item.route} must not expose ${forbidden}`).not.toContain(forbidden);
         }
+      }
+
+      // The withheld routes answer 404 on the canonical host and say nothing
+      // about themselves on the page that answers instead.
+      for (const item of INSTITUTIONAL_ROUTES) {
+        if (!("withheld" in item)) continue;
+        const res = await getWithHost(item.route, "www.beyu.co.tz");
+        expect(res.status, `www.beyu.co.tz${item.route}`).toBe(404);
+        expect(res.body, item.route).not.toContain(item.heading);
       }
 
       // Verify central-only routes emit noindex on non-central hosts while remaining reachable

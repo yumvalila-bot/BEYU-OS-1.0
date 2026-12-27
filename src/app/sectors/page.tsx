@@ -1,117 +1,103 @@
 import type { Metadata } from "next";
 import { PublicInfoShell } from "@/components/public-info-shell";
-import {
-  GovernanceCallout,
-  InstitutionalCard,
-  SectionHeader,
-} from "@/components/public-design-system";
-import { apexHrefForRequest, canonicalHostForRequest, entryHrefForRequest } from "@/lib/canonical-host";
+import { SectionHeader } from "@/components/public-design-system";
+import { ScrollReveal } from "@/components/public-motion";
+import { canonicalHostForRequest, entryHrefForRequest } from "@/lib/canonical-host";
 import { canonicalHostOptionsFromEnvironment } from "@/lib/canonical-hosts";
-import {
-  BEYU_CONTROL_PLANE,
-  CANONICAL_SURFACES,
-  DESTINATION_TYPE_LABEL,
-  FOUNDATION_ORGANIZATION,
-  SECTOR_OPERATING_SYSTEMS,
-} from "@/lib/operating-system-catalog";
 import { publicMetadataForResolution } from "@/lib/seo/metadata";
+import { PUBLIC_SECTORS } from "@/lib/public-site-content";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   return publicMetadataForResolution(await canonicalHostForRequest(), canonicalHostOptionsFromEnvironment(), {
     pathname: "/sectors",
-    title: "Sectors & Connected Destinations",
+    title: "Our Sectors",
     description:
-      "Directory of BEYU's eight canonical institutional destinations: BEYU Central, four Sector Operating Systems, BEYU Foundation, Family Office, and Noelia AI.",
+      "BEYU serves four sectors: healthcare and care services, financial services, agriculture and agribusiness, and construction and infrastructure.",
   });
 }
 
+/**
+ * The public sector directory.
+ *
+ * It presents exactly the four approved sectors and nothing else. The previous
+ * version published an eight-destination directory that named a nonprofit
+ * sister institution, a private family stewardship capability and an internal
+ * AI surface — none of which is approved for public presentation. Those pages
+ * are retained in the repository and gated by `@/lib/public-surface-gate`.
+ *
+ * The cards reuse the homepage's own `beyu-x10-*` composition, so there is one
+ * sector card in the design system and the original reference imagery is used
+ * in both places.
+ */
 export default async function SectorsDirectoryPage() {
   const entryHref = await entryHrefForRequest();
-  const apexHref = await apexHrefForRequest();
-  const allHosted = [
-    ...SECTOR_OPERATING_SYSTEMS,
-    FOUNDATION_ORGANIZATION,
-    ...CANONICAL_SURFACES,
-  ] as const;
 
   return (
     <PublicInfoShell
       activeRoute="sectors"
-      eyebrow="Eight Canonical Public Destinations"
-      title="Sectors & Connected Destinations"
-      subtitle="Every destination in the BEYU ecosystem serves its own governed public homepage and enforces independent server-side authorization before opening any workspace."
-      breadcrumbs={[
-        { label: "Our Ecosystem", href: "/ecosystem" },
-        { label: "Sectors & Destinations" },
-      ]}
+      eyebrow="OUR SECTORS"
+      title="Four Sectors. One Institution."
+      subtitle="BEYU serves healthcare, finance, agriculture and infrastructure — each held to its own professional standards, and all held to one institutional standard of care."
+      breadcrumbs={[{ label: "Our Sectors" }]}
     >
       <div className="beyu-page-stack">
-        <section aria-labelledby="dir-central-heading">
-          <SectionHeader
-            id="dir-central-heading"
-            eyebrow="01 · CENTRAL INSTITUTIONAL FRONT DOOR"
-            title="Control Plane & Institutional Hub"
-          />
-          <InstitutionalCard
-            eyebrow={DESTINATION_TYPE_LABEL[BEYU_CONTROL_PLANE.destinationType]}
-            badge={BEYU_CONTROL_PLANE.status}
-            title="BEYU Central"
-            description={BEYU_CONTROL_PLANE.description}
-            href={apexHref}
-            ctaLabel="Open BEYU Central"
-          >
-            <ul className="beyu-arch-detail-list" style={{ marginTop: 12 }}>
-              {BEYU_CONTROL_PLANE.highlights.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </InstitutionalCard>
-        </section>
-
         <section aria-labelledby="dir-all-heading">
           <SectionHeader
             id="dir-all-heading"
-            eyebrow="02–08 · CONNECTED ECOSYSTEM DESTINATIONS"
-            title="Sector Operating Systems, Sister Organization & Shared Surfaces"
-            subtitle="Ordered canonically: the four Sector Operating Systems, the independent nonprofit sister organization BEYU Foundation, Family Office shared capability, and Noelia AI."
+            eyebrow="THE FOUR SECTORS"
+            title="Where BEYU Works"
+            subtitle="Each sector has its own public introduction. Reaching a sector never grants access to anything; authorised colleagues and partners sign in separately."
           />
-          <div className="beyu-ds-grid-2">
-            {allHosted.map((dest, idx) => (
-              <InstitutionalCard
-                key={dest.code}
-                eyebrow={`0${idx + 2} · ${DESTINATION_TYPE_LABEL[dest.destinationType]}`}
-                badge={dest.status}
-                accent={
-                  dest.code === "AGRICULTURE" || dest.code === "FOUNDATION"
-                    ? "green"
-                    : dest.code === "NOELIA_AI"
-                      ? "navy"
-                      : "gold"
-                }
-                title={dest.name}
-                description={dest.description}
-                href={entryHref(dest)}
-                ctaLabel={`Visit ${dest.name}`}
-              >
-                <ul className="beyu-arch-detail-list" style={{ marginTop: 12 }}>
-                  {dest.highlights.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </InstitutionalCard>
+
+          <div className="beyu-x10-sector-grid">
+            {PUBLIC_SECTORS.map((sector, index) => (
+              <ScrollReveal key={sector.code} delayMs={index * 60}>
+                <article className={`beyu-x10-sector-card beyu-x10-accent-${sector.accent}`}>
+                  <div className="beyu-x10-sector-media">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={sector.image.src}
+                      srcSet={sector.image.srcSet}
+                      sizes="(max-width: 640px) 92vw, (max-width: 1080px) 46vw, 300px"
+                      width={sector.image.width}
+                      height={sector.image.height}
+                      alt={sector.image.alt}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                  <div className="beyu-x10-sector-body">
+                    <p className="beyu-x10-sector-index" aria-hidden="true">
+                      0{index + 1}
+                    </p>
+                    <h3 className="beyu-x10-sector-name">{sector.name}</h3>
+                    <p className="beyu-x10-sector-category">{sector.category}</p>
+                    <p className="beyu-x10-sector-description">{sector.description}</p>
+                    <a className="beyu-x10-sector-cta" href={entryHref(sector.destination)}>
+                      Explore {sector.name} <span aria-hidden="true">›</span>
+                    </a>
+                  </div>
+                </article>
+              </ScrollReveal>
             ))}
           </div>
         </section>
 
-        <GovernanceCallout
-          title="Host Isolation & Zero-Trust Access Rule"
-          items={[
-            "Hostname resolution selects public presentation context only — reaching any destination URL never grants or implies authorization.",
-            "Authenticated sessions are re-evaluated per destination against live tenant scope, entity scope, classification tier, RBAC/ABAC permissions, and database Row Level Security.",
-          ]}
-        />
+        <section aria-labelledby="dir-contact-heading">
+          <SectionHeader
+            id="dir-contact-heading"
+            eyebrow="WORKING WITH BEYU"
+            title="Partnership &amp; Enquiries"
+            subtitle="Institutional partnerships, supplier enquiries and career questions all begin with the official contact channel."
+          />
+          <p>
+            <a className="beyu-learn-btn" href="/contact">
+              Contact BEYU <span aria-hidden="true">›</span>
+            </a>
+          </p>
+        </section>
       </div>
     </PublicInfoShell>
   );

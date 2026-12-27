@@ -307,8 +307,11 @@ describe("D. security is not traded for visual fidelity", () => {
     expect(PAGE).toContain("<DestinationHomepage");
     expect(PAGE).toContain("<MarketingPage");
     // The NEUTRAL host keeps the governed control-plane sign-in: no homepage
-    // branch may fire without a selected destination or the control plane.
-    expect(PAGE).toContain("if (selectedDestination)");
+    // branch may fire without a selected destination that is APPROVED for public
+    // presentation. X10 added the allowlist to this condition, so a withdrawn
+    // destination host resolves to the institutional sign-in instead of a
+    // homepage — the guard is now stricter, not looser.
+    expect(PAGE).toContain("if (selectedDestination && publicDestination)");
     expect(PAGE).toContain("<GovernedSignIn");
     expect(PAGE).not.toContain("ControlPlaneSignIn");
     expect(GOVERNED).toContain("<SignInForm");

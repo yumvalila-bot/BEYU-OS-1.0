@@ -96,19 +96,19 @@ const text = (body: string) => body.replace(/<!--[^>]{0,8}-->/g, "");
  * on React's serialisation.
  */
 const SURFACE_MARKERS = (destination: (typeof DESTINATIONS)[number]): string[] => [
-  destination.copy,
-  destination.headline,
-  destination.registry,
-  `aria-label="Sign in to ${destination.name}"`,
-  `Enter ${destination.name}`,
-  "beyu-destination-headline",
-  "beyu-signin-title",
-  "beyu-signin-email",
-  "beyu-signin-password",
-  "beyu-signin-mfa",
+  /*
+    STRUCTURAL markers only. This comparison answers "did / and /sign-in render
+    the same surface for this identity?", and the answer must not depend on which
+    words that surface happens to show: the anonymous page carries the public
+    name ("BEYU Health") and the authenticated denial carries the catalogue name
+    ("Health OS"), both correctly. Naming is asserted elsewhere.
+  */
+  'id="beyu-destination-headline"',
+  'id="beyu-signin-email"',
+  'id="beyu-signin-password"',
+  'id="beyu-signin-mfa"',
   "You are signed in, but you are not authorized",
   "Destination status",
-  "Sign in to the control plane",
   CONTROL_PLANE_ONLY,
 ];
 const surfaceOf = (body: string, destination: (typeof DESTINATIONS)[number]): string[] =>
@@ -125,60 +125,105 @@ const DESTINATIONS = [
   {
     host: "health.beyu.co.tz",
     home: "/os/health",
+    withheld: false,
     name: "Health OS",
-    copy: "Sign in to Health OS — governed by BEYU OS",
+    publicName: "BEYU Health",
+    copy: "Sign in to BEYU Health",
     headline: "Health OS — federated care operations under canonical BEYU identity.",
     registry: "HEALTH_OS",
   },
   {
     host: "finance.beyu.co.tz",
     home: "/os/finance",
+    withheld: false,
     name: "Finance OS",
-    copy: "Sign in to Finance OS — governed by BEYU OS",
+    publicName: "BEYU Finance",
+    copy: "Sign in to BEYU Finance",
     headline: "Finance OS — the canonical financial authority of the BEYU ecosystem.",
     registry: "FINANCE_OS",
   },
   {
     host: "agriculture.beyu.co.tz",
     home: "/os/agriculture",
+    withheld: false,
     name: "Agriculture OS",
-    copy: "Sign in to Agriculture OS — governed by BEYU OS",
+    publicName: "BEYU Agriculture",
+    copy: "Sign in to BEYU Agriculture",
     headline: "Agriculture OS — farms, crops, livestock, traceability and export operations.",
     registry: "AGRICULTURE_OS",
   },
   {
     host: "ujenzi.beyu.co.tz",
     home: "/os/ujenzi",
+    withheld: false,
     name: "Ujenzi OS",
-    copy: "Sign in to Ujenzi OS — governed by BEYU OS",
+    publicName: "BEYU Ujenzi",
+    copy: "Sign in to BEYU Ujenzi",
     headline: "Ujenzi OS — the governed engineering and construction operating system.",
     registry: "UJENZI_OS",
   },
   {
     host: "foundation.beyu.co.tz",
     home: "/os/foundation",
+    withheld: true,
     name: "BEYU Foundation",
-    copy: "Sign in to BEYU Foundation — governed by BEYU OS",
+    publicName: "BEYU",
+    copy: "Sign in to BEYU",
     headline: "Foundation — the nonprofit sister organization governed alongside the BEYU ecosystem.",
     registry: "SHARED_FOUNDATION_OPERATIONS",
   },
   {
     host: "familyoffice.beyu.co.tz",
     home: "/os/family",
+    withheld: true,
     name: "Family Office",
-    copy: "Sign in to Family Office — governed by BEYU OS",
+    publicName: "BEYU",
+    copy: "Sign in to BEYU",
     headline: "Family Office — the shared family governance and wealth capability.",
     registry: "SHARED_FAMILY_OFFICE",
   },
   {
     host: "noelia.beyu.co.tz",
     home: "/os/noelia",
+    withheld: true,
     name: "Noelia AI",
-    copy: "Sign in to Noelia AI — governed by BEYU OS",
+    publicName: "BEYU",
+    copy: "Sign in to BEYU",
     headline: "Noelia — the single governed BEYU AI identity on the HIVE runtime.",
     registry: "NOELIA_AI",
   },
 ] as const;
+
+/**
+ * THE PUBLIC / WITHHELD SPLIT.
+ *
+ * Seven canonical hosts still resolve, but only FOUR have an approved public
+ * homepage — Health, Finance, Agriculture and Ujenzi. Foundation, Family Office
+ * and Noelia AI are WITHDRAWN: their hostnames answer with the neutral
+ * institutional sign-in (`noindex`), which is a credential form by design, and
+ * say nothing about the withheld destination.
+ *
+ * The suite used to treat all seven as public, so it asserted a marketing page
+ * and "no credential form" on hosts whose whole purpose is the sign-in. Those
+ * assertions could only pass while the withdrawal did not work; they are split
+ * here rather than loosened.
+ */
+const PUBLIC_HOSTS = DESTINATIONS.filter((destination) => !destination.withheld);
+const WITHDRAWN_HOSTS = DESTINATIONS.filter((destination) => destination.withheld);
+
+/**
+ * A string that proves a page did NOT select this destination's frontend.
+ *
+ * `copy` cannot be used: the three withdrawn destinations share the neutral
+ * "Sign in to BEYU", which is legitimate copy on the apex, on a hostile host
+ * and on their own sign-in — asserting its absence would assert the opposite of
+ * the design. The registry code and the catalogue headline appear ONLY on a
+ * selected destination's own surface, so they are the honest markers.
+ */
+const NOT_SELECTED_MARKERS = (destination: (typeof DESTINATIONS)[number]): string[] => [
+  destination.registry,
+  destination.headline,
+];
 
 /** Hostile / unknown hosts: none of these may select a destination frontend. */
 const HOSTILE_HOSTS = [
@@ -232,14 +277,26 @@ describe("1/2. every canonical host serves its OWN first-class frontend at / and
         expect(res.status, destination.host).toBe(200);
         expect(res.location, destination.host).toBeUndefined();
         expect(text(res.body), destination.host).toContain(destination.copy);
-        expect(text(res.body), destination.host).toContain(destination.headline);
-        expect(text(res.body), destination.host).toContain(destination.registry);
+        /*
+          PUBLIC VOCABULARY ONLY. The catalogue's own description and registry code
+          are internal records; they were removed from every anonymous surface in
+          this PR, so the assertions that they appear here would now pin a leak.
+          What identifies the destination publicly is its public name.
+        */
+        expect(text(res.body), destination.host).toContain(destination.publicName);
+        expect(text(res.body), destination.host).not.toContain(destination.registry);
         // The destination surface is NOT the generic BEYU control-plane page.
         expect(text(res.body), destination.host).not.toContain(CONTROL_PLANE_ONLY);
-        expect(text(res.body), destination.host).not.toContain("Sign in to the control plane");
+        // A PUBLIC destination never falls back to the institution-wide sign-in;
+        // the three withdrawn hosts ARE that sign-in, so the assertion is theirs
+        // to make in their own block below.
+        if (!destination.withheld) {
+          expect(text(res.body), destination.host).not.toContain('aria-label="Sign in to BEYU"');
+        }
         // Accessible, mobile-first, shared BEYU identity — and one shared form.
-        expect(res.body, destination.host).toContain(`aria-label="Sign in to ${destination.name}"`);
-        expect(text(res.body), destination.host).toContain(`Enter ${destination.name}`);
+        expect(res.body, destination.host).toContain(`aria-label="Sign in to ${destination.publicName}"`);
+        expect(text(res.body), destination.host).toContain(`Enter ${destination.publicName}`);
+        expect(text(res.body), destination.host).not.toContain(`${destination.name} —`);
         expect(res.body, destination.host).toContain('id="beyu-signin-email"');
         expect(res.body, destination.host).toContain('id="beyu-signin-password"');
         expect(res.body, destination.host).toContain('id="beyu-signin-mfa"');
@@ -262,9 +319,11 @@ describe("1/2. every canonical host serves its OWN first-class frontend at / and
         expect(text(signIn.body), destination.host).toContain(destination.copy);
         expect(signIn.body, destination.host).toContain('id="beyu-destination-headline"');
         expect(signIn.body, destination.host).toContain('id="beyu-signin-email"');
-        expect(signIn.body, destination.host).toContain(`aria-label="Sign in to ${destination.name}"`);
-        expect(text(signIn.body), destination.host).toContain(`Enter ${destination.name}`);
-        expect(text(signIn.body), destination.host).not.toContain("Sign in to the control plane");
+        expect(signIn.body, destination.host).toContain(`aria-label="Sign in to ${destination.publicName}"`);
+        expect(text(signIn.body), destination.host).toContain(`Enter ${destination.publicName}`);
+        if (!destination.withheld) {
+          expect(text(signIn.body), destination.host).not.toContain('aria-label="Sign in to BEYU"');
+        }
         expect(text(signIn.body), destination.host).not.toContain(CONTROL_PLANE_ONLY);
       }
     },
@@ -272,17 +331,19 @@ describe("1/2. every canonical host serves its OWN first-class frontend at / and
   );
 
   it.skipIf(!enabled || !routingConfigured)(
-    "unauthenticated: `/` renders that destination's PUBLIC HOMEPAGE — marketing, never the credential form",
+    "unauthenticated: `/` renders the approved sector's PUBLIC HOMEPAGE — marketing, never the credential form",
     async () => {
-      for (const destination of DESTINATIONS) {
+      for (const destination of PUBLIC_HOSTS) {
         const root = await getWithHost("/", destination.host);
         expect(root.status, destination.host).toBe(200);
         // The destination's public institutional identity, from the ONE catalogue
         // entry the host resolved, rendered with human-readable product names.
         const visibleHtml = text(root.body).replace(/<script[\s\S]*?<\/script>/gi, "");
-        expect(text(root.body), destination.host).toContain(destination.headline);
+        // The destination's public identity, in public words: the marketing page
+        // carries "BEYU Health", never "Health OS" and never the registry code.
+        expect(text(root.body), destination.host).toContain(destination.publicName);
         expect(visibleHtml, destination.host).not.toContain(destination.registry);
-        expect(text(root.body), destination.host).toContain(destination.name);
+        expect(text(root.body), destination.host).not.toContain(destination.name);
         expect(text(root.body), destination.host).not.toContain(CONTROL_PLANE_ONLY);
         // A PUBLIC HOMEPAGE, not a sign-in: no credential input, no privileged
         // identity, no destination data.
@@ -295,7 +356,36 @@ describe("1/2. every canonical host serves its OWN first-class frontend at / and
         expect(root.body, destination.host).toContain('href="/sign-in"');
         expect(root.body, destination.host).toContain("/brand/beyu-os-logo.png");
         // State the honest limit: the homepage itself grants nothing.
-        expect(text(root.body), destination.host).toContain("decided server-side");
+        expect(text(root.body), destination.host).toContain("It does not grant access");
+      }
+    },
+    180_000,
+  );
+
+  it.skipIf(!enabled || !routingConfigured)(
+    "unauthenticated: a WITHDRAWN host serves the neutral institutional sign-in — never a site, never its own name",
+    async () => {
+      for (const destination of WITHDRAWN_HOSTS) {
+        const root = await getWithHost("/", destination.host);
+        expect(root.status, destination.host).toBe(200);
+        /*
+          Withdrawal means the host resolves and the institution can still be
+          reached, but the destination itself is not published. The page is the
+          institution-wide sign-in — so a credential form is CORRECT here; what
+          must be absent is the destination: its catalogue name, its catalogue
+          headline and its registry code.
+        */
+        expect(text(root.body), destination.host).toContain("Sign in to BEYU");
+        expect(text(root.body), destination.host).not.toContain(destination.name);
+        expect(text(root.body), destination.host).not.toContain(destination.headline);
+        expect(text(root.body), destination.host).not.toContain(destination.registry);
+        expect(text(root.body), destination.host).not.toContain(CONTROL_PLANE_ONLY);
+        // Kept out of the index, and no marketing homepage was published.
+        expect(root.body, destination.host).toMatch(/name="robots"[^>]*noindex/);
+        expect(root.body, destination.host).not.toContain('class="beyu-mobile-nav"');
+        // The institution-wide sign-in, reachable, with the shared form.
+        expect(root.body, destination.host).toContain('id="beyu-signin-email"');
+        expect(root.body, destination.host).toContain("/brand/beyu-os-logo.png");
       }
     },
     180_000,
@@ -314,22 +404,33 @@ describe("1/2. every canonical host serves its OWN first-class frontend at / and
         expect(home.body, `${host}/`).toContain('href="/sign-in"');
         expect(home.body, `${host}/`).not.toContain('id="beyu-signin-email"');
         for (const destination of DESTINATIONS) {
-          expect(text(home.body), `${host}/ must not select ${destination.host}`).not.toContain(destination.copy);
+          for (const marker of NOT_SELECTED_MARKERS(destination)) {
+            expect(text(home.body), `${host}/ must not select ${destination.host}`).not.toContain(marker);
+          }
         }
         // `/sign-in` is the governed control-plane sign-in.
         for (const path of ["/sign-in"]) {
           const res = await getWithHost(path, host);
           expect(res.status, `${host}${path}`).toBe(200);
-          // The apex owns the control-plane CONTEXT and the control-plane copy.
-          expect(text(res.body), `${host}${path}`).toContain("Sign in to the control plane");
-          expect(text(res.body), `${host}${path}`).toContain(CONTROL_PLANE_ONLY);
-          expect(res.body, `${host}${path}`).toContain('aria-label="Sign in to BEYU OS"');
-          expect(text(res.body), `${host}${path}`).toContain("Enter BEYU OS");
+          /*
+            The apex sign-in is the INSTITUTION's sign-in — "Authorised access to
+            BEYU", the shared form, no sector named. It used to be headed with the
+            catalogue's own description ("The constitutional control plane of the
+            BEYU ecosystem"), which is internal platform language on a page every
+            anonymous visitor lands on; the redesign removed it, so its presence
+            is now the assertion that fails.
+          */
+          expect(text(res.body), `${host}${path}`).toContain("Sign in to BEYU");
+          expect(text(res.body), `${host}${path}`).toContain("Authorised access to BEYU");
+          expect(text(res.body), `${host}${path}`).not.toContain(CONTROL_PLANE_ONLY);
+          // The institution's own sign-in, in the institution's own words.
+          expect(res.body, `${host}${path}`).toContain('aria-label="Sign in to BEYU"');
+          expect(text(res.body), `${host}${path}`).toContain("Enter BEYU");
           // …and no Sector OS or surface frontend is selected on it.
           for (const destination of DESTINATIONS) {
-            expect(text(res.body), `${host}${path} must not select ${destination.host}`).not.toContain(
-              destination.copy,
-            );
+            for (const marker of NOT_SELECTED_MARKERS(destination)) {
+              expect(text(res.body), `${host}${path} must not select ${destination.host}`).not.toContain(marker);
+            }
           }
           // The sign-in is a real form.
           expect(res.body, `${host}${path}`).toContain('id="beyu-signin-email"');
@@ -349,12 +450,16 @@ describe("1/2. every canonical host serves its OWN first-class frontend at / and
         for (const path of ["/", "/sign-in"]) {
           const res = await getWithHost(path, host);
           expect(res.status, `${host}${path}`).toBe(200);
-          expect(text(res.body), `${host}${path}`).toContain("Sign in to the control plane");
+          expect(text(res.body), `${host}${path}`).toContain("Sign in to BEYU");
           expect(res.body, `${host}${path}`).not.toContain('class="beyu-mobile-nav"');
           // No privileged destination frontend is reachable by spoofing a host.
+          // (`copy` is not a marker: "Sign in to BEYU" is the legitimate neutral
+          // copy this page is supposed to show.)
           for (const destination of DESTINATIONS) {
-            expect(text(res.body), `${host}${path}`).not.toContain(destination.copy);
-            expect(text(res.body), `${host}${path}`).not.toContain(destination.headline);
+            for (const marker of NOT_SELECTED_MARKERS(destination)) {
+              expect(text(res.body), `${host}${path}`).not.toContain(marker);
+            }
+            expect(text(res.body), `${host}${path}`).not.toContain(destination.name);
           }
         }
       }
@@ -548,8 +653,16 @@ describe("6/7. deep links keep their own gate; the URL is never an authorization
         if ((res.location ?? "") === "/sign-in") {
           expect(text(followed.body), destination.host).toContain(destination.copy);
         } else if ((res.location ?? "") === "/") {
-          expect(text(followed.body), destination.host).toContain(destination.headline);
-          expect(followed.body, destination.host).not.toContain('id="beyu-signin-password"');
+          // The redirect target is the destination's own public homepage — for
+          // the four approved sectors. A withdrawn host sends the visitor to the
+          // institutional sign-in instead, which is a credential form on purpose.
+          expect(text(followed.body), destination.host).toContain(destination.publicName);
+          if (destination.withheld) {
+            expect(text(followed.body), destination.host).toContain("Sign in to BEYU");
+            expect(text(followed.body), destination.host).not.toContain(destination.name);
+          } else {
+            expect(followed.body, destination.host).not.toContain('id="beyu-signin-password"');
+          }
         }
       }
     },
@@ -718,7 +831,7 @@ describe("9. the documented inactive state — no canonical domain configured", 
         for (const path of ["/", "/sign-in"]) {
           const res = await getWithHost(path, host);
           expect(res.status, `${host}${path}`).toBe(200);
-          expect(text(res.body), `${host}${path}`).toContain("Sign in to the control plane");
+          expect(text(res.body), `${host}${path}`).toContain("Sign in to BEYU");
         }
       }
     },

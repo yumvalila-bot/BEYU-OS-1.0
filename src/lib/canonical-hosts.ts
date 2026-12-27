@@ -275,7 +275,7 @@ export function destinationForResolution(resolution: CanonicalHostResolution): C
  * look-alike Host, an unknown label, a preview host, a governed tenant hostname —
  * selects no destination and therefore carries the control-plane context. It does
  * NOT fall back to an un-governed public page: the sign-in is the entry point on
- * every host, and the control-plane line ("Sign in to the control plane") is what
+ * every host, and the institutional line ("Sign in to BEYU") is what
  * a hostile or unknown Host must produce.
  */
 export const CONTROL_PLANE_DESTINATION: CanonicalDestination = {
