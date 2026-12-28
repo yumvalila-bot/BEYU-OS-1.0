@@ -79,6 +79,7 @@ export class PatientRepository extends BaseRepository {
         return tx.query<Patient>(
           `SELECT * FROM health.patients
             WHERE ${this.notVoided("health.patients")}
+              AND tenant_id = current_setting('app.tenant_id', true)::uuid
               AND (family_name ILIKE $1 OR given_name ILIKE $1 OR medical_record ILIKE $1 OR phone ILIKE $1)
             ORDER BY family_name, given_name
             LIMIT ${limit} OFFSET ${offset}`,
@@ -88,6 +89,7 @@ export class PatientRepository extends BaseRepository {
       return tx.query<Patient>(
         `SELECT * FROM health.patients
           WHERE ${this.notVoided("health.patients")}
+            AND tenant_id = current_setting('app.tenant_id', true)::uuid
           ORDER BY family_name, given_name
           LIMIT ${limit} OFFSET ${offset}`,
       );
@@ -97,7 +99,9 @@ export class PatientRepository extends BaseRepository {
   async findById(patientId: string): Promise<Patient | null> {
     const rows = await this.withIsolation((tx) =>
       tx.query<Patient>(
-        `SELECT * FROM health.patients WHERE patient_id = $1 AND ${this.notVoided("health.patients")}`,
+        `SELECT * FROM health.patients WHERE patient_id = $1
+            AND tenant_id = current_setting('app.tenant_id', true)::uuid
+            AND ${this.notVoided("health.patients")}`,
         [patientId],
       ),
     );
@@ -107,7 +111,9 @@ export class PatientRepository extends BaseRepository {
   async findByMrn(mrn: string): Promise<Patient | null> {
     const rows = await this.withIsolation((tx) =>
       tx.query<Patient>(
-        `SELECT * FROM health.patients WHERE medical_record = $1 AND ${this.notVoided("health.patients")}`,
+        `SELECT * FROM health.patients WHERE medical_record = $1
+            AND tenant_id = current_setting('app.tenant_id', true)::uuid
+            AND ${this.notVoided("health.patients")}`,
         [mrn],
       ),
     );
@@ -163,7 +169,9 @@ export class PatientRepository extends BaseRepository {
 
   async findByMrnIn(mrn: string, tx: DbConnection): Promise<Patient | null> {
     const rows = await tx.query<Patient>(
-      `SELECT * FROM health.patients WHERE medical_record = $1 AND ${this.notVoided("health.patients")}`,
+      `SELECT * FROM health.patients WHERE medical_record = $1
+          AND tenant_id = current_setting('app.tenant_id', true)::uuid
+          AND ${this.notVoided("health.patients")}`,
       [mrn],
     );
     return rows[0] ?? null;

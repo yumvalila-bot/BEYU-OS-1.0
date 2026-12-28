@@ -44,7 +44,7 @@ The two missing first-class domains — **clinical research** and **community he
 * **Migrations 054–056**: 13 new tables (9 research, 4 outreach) with RLS, tenant-parent FK triggers, CHECK-enforced safety invariants, and 12 permissions + 3 roles seeded in parity with the TypeScript catalogue.
 * **Modules**: `src/modules/research/` (1,706 lines incl. 2 specs) and `src/modules/outreach/` (979 lines incl. 1 spec), registered in `app.module.ts`.
 * **Tests**: 50 new tests — 25 research, 19 outreach, 6 adversarial tenant-isolation tests run as a **non-owner** PostgreSQL role.
-* **Full suite after commit 1: 801 passed / 0 failed / 15 skipped.** After the audit remediation in commit 2: **867 passed / 0 failed / 15 skipped** (882 collected) — 116 new tests in total, no regressions.
+* **Full suite after commit 1: 801 passed / 0 failed / 15 skipped.** After the audit remediation (commit 2): 867. After closing the last two items (commit 3): **892 passed / 0 failed / 15 skipped** (907 collected) — 141 new tests in total, no regressions.
 
 Hard rules now enforced **in the schema, not in prose**:
 
@@ -66,6 +66,16 @@ Hard rules now enforced **in the schema, not in prose**:
 
 Details: [HEALTH_OS_OPEN_SOURCE_REGISTER.md](./HEALTH_OS_OPEN_SOURCE_REGISTER.md), [HEALTH_OS_LICENSE_REGISTER.md](./HEALTH_OS_LICENSE_REGISTER.md).
 
+## 4.2 Closing the last two items (third commit)
+
+The audit's remaining engineering items were patient merge/unmerge and the `search` module.
+
+**P10 was not "untested" — it was unimplemented.** Migration 037 created `health.patient_merge_proposals` and `patient_identifiers`, the `admin` role was granted `patient:merge`, and no service, route or test referenced either table. A granted authority with no code. It now exists as `PatientMergeService` + 5 routes + 19 tests, with the safety rules enforced rather than documented: a proposer may not approve their own proposal; a merge requires an approved proposal; it is refused while either record has an open encounter; a cross-tenant patient is reported as `NOT_FOUND` so tenancy leaks nothing; and revert restores the record and is audited with the same weight as the merge.
+
+**P1 was already correct.** `ClinicalService` audits all four clinical writes inside one transaction, and an existing spec already proved a failing audit rolls the clinical row back. The predecessor audit's claim describes older code; it is recorded as a correction, not "fixed".
+
+**The `search` spec found a real defect on its first run (A13).** `SearchRepository` and four `PatientRepository` read paths filtered only by RLS; asserted under a superuser connection, a search returned **another tenant's patient**. Production runs as a non-owner role, so nothing exotic is needed to produce this — a `BYPASSRLS` role or one table with RLS disabled does it. Explicit tenant predicates were added to all five queries.
+
 ## 4.1 Audit remediation (second commit)
 
 The audit's own ten findings were then closed rather than left as a hand-off. Three of them were **wrong as originally written**, and correcting them mattered more than fixing them:
@@ -77,6 +87,9 @@ The audit's own ten findings were then closed rather than left as a hand-off. Th
 | A7 MTUHA reports zeros | Both paths already failed closed with `EXTERNAL_UNAVAILABLE`. Nothing caught them, so nothing proved it | 2 regression tests now drive a failing source through both paths |
 | A1 / A2 gates | Not "impossible", just misconfigured / under-provisioned | Both gates now run and pass |
 | A5 / A8 / A9 / A10 | True as stated | Stub module removed; demo-data badge in the app shell; root licence declared; stray `.sqlproj` directory removed |
+| P10 patient merge | **Unimplemented**, not untested | Service + controller + 19 tests (four-eyes, open-encounter refusal, audited revert) |
+| P1 clinical audit | **Already correct and already tested** | Corrected in the record; no code change |
+| A13 (new) | Five PHI read paths relied on RLS alone | Explicit tenant predicates added |
 
 The remediation also produced two findings of its own, both fixed: a legal-hold audit row was written with `resource_id = NULL` (so the trail did not link the hold it created), and the cornea-bank hash chain recorded a fictional genesis transition (`from: "DONOR"` instead of `null`).
 
@@ -91,6 +104,6 @@ Not claimed as done: research UI, outreach UI, MTUHA indicator mapping for outre
 3. **Foundation separation**: confirm who may hold `foundation_approval_ref` and how it is evidenced.
 4. **Outreach indicator mapping**: obtain current official MTUHA/DHIS2 definitions before any code maps an indicator.
 5. ~~Root typecheck/OOM and backend lint gates~~ — **repaired in this PR** (see §4.1). What still needs an owner is the *institutional* half: the CMO's signature on the clinical safety case, a DPIA, and the regulatory verification listed in the Tanzania localisation document.
-6. **Patient identity merge/unmerge**: still has no end-to-end test, and it remains the highest-severity clinical hazard in the risk register (CR-1 / P10).
+6. **Duplicate *detection***: the merge machinery now exists and is safe, but noticing that two records are the same person is still entirely human. That is the residual of CR-1, and it is a design problem, not a ticket.
 
 Deliverable index: see [HEALTH_OS_IMPLEMENTATION_ROADMAP.md](./HEALTH_OS_IMPLEMENTATION_ROADMAP.md) §6.

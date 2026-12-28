@@ -24,7 +24,10 @@ Severity × likelihood use a 5×5 matrix (Catastrophic…Negligible × Frequent�
 | H12 | **Foundation programme approved by commercial staff** | boundary erosion | Institutional-integrity breach | Major | Unlikely | **Schema**: `foundation_approval_ref` mandatory; actors recorded | Low |
 | H13 | **Precise household geolocation accumulated** | careless site creation | Privacy / targeting risk | Major | Unlikely | **Schema**: coordinates refused unless `geo_precision='point'` | Low |
 | H14 | Untested clinical code elsewhere (cornea bank, encounters, records) | no specs | Unknown | Catastrophic | Unknown | none | **High — open, pre-existing (A4/P3)** |
-| H15 | MTUHA report reports zeros on query failure | swallowed error | Public-health misstatement | Major | Possible | none in this change | **High — open, pre-existing (P2)** |
+| H15 | MTUHA report reports zeros on query failure | swallowed error | Public-health misstatement | Major | Possible | Both paths throw `EXTERNAL_UNAVAILABLE`; regression-tested | **Low — verified, now tested (P2)** |
+| H16 | **Wrong patients merged** (one human's history re-pointed onto another) | clerical error during duplicate clean-up | Treatment given against the wrong record; blood group / allergy mismatch | Catastrophic | Possible | **Four-eyes**: proposer ≠ reviewer, checked against the stored proposer; merge only from an approved proposal; same-tenant, both active; **refused while either record has an open encounter**; `matched_on`/`match_score` are recorded human evidence | **Low–Medium** — detection of duplicates is still human; nothing scores candidates automatically |
+| H17 | **A merge that cannot be undone** | tooling without revert | Permanent loss of the pre-merge record layout | Major | Unlikely | Revert restores the voided record exactly and is itself audited (`patient.merge.revert`); a revert requires a reason | **Low** |
+| H18 | Merge used as a route to another tenant's record | cross-tenant lookup | Privacy breach | Catastrophic | Remote | Tenant mismatch is reported as `NOT_FOUND`, indistinguishable from a missing id; RLS plus an explicit tenant predicate | **Low** |
 
 ## 2. Controls that are structural (the strongest kind)
 
@@ -54,7 +57,7 @@ A service-only rule can be bypassed by a future script; a `CHECK` cannot.
 | Record an ethics decision | No | No | only online, `research:ethics` |
 | Release a dataset | No | No | only online, `research:data_release` + current ethics |
 | Approve an outreach programme | No | No | only online, `outreach:approve` |
-| Merge patient identities | No | No | online only, `patient:merge` |
+| Merge patient identities | No | No | online only; `patient:merge`; four-eyes required; refused under an open encounter |
 
 ## 5. Review requirements before any clinical use
 

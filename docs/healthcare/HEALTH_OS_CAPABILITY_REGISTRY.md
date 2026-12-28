@@ -24,7 +24,7 @@ Column meanings: **UI** = sector frontend surface; **API** = HTTP controller rou
 | Capability | Status | Notes / evidence |
 |---|---|---|
 | Patient registry (MRN, demographics, tenant scoping) | **VERIFIED** | `modules/patients` (409 lines + spec); `health.patients` (004) |
-| Patient identity reconciliation / duplicate merge | **PARTIAL** | `037_patient_identity_reconciliation`; identifier permissions; merge authority is `patient:merge` (admin) — **no spec covering merge/unmerge end-to-end** |
+| Patient identity reconciliation / duplicate merge | **VERIFIED (first increment)** | `037` schema + `PatientMergeService`/`PatientMergeController` (5 routes, `patient:merge`, HCM + clinical-safety decorators) + 19 tests: propose → four-eyes review → execute → revert, with refusals for self-merge, cross-tenant, voided records, duplicate proposals, open encounters. Identifier **consolidation** and automatic duplicate **detection** are not implemented |
 | Encounters | **PARTIAL — tested** | `modules/encounters` (371 lines) + `encounters.service.spec.ts` (13 tests); discharge/addendum workflow still incomplete |
 | Clinical notes, problems, observations, allergies, medications | **PARTIAL** | `modules/clinical` (449 lines + spec); predecessor audit found `addProblem` audit was best-effort and observations/medications/allergies were unaudited — **not fixed here** |
 | Signed records / amendments / addenda | **PARTIAL — tested** | `modules/records` (228 lines) + `records.spec.ts` (11 tests: legal-hold scope, signature provenance, payload never stored) |

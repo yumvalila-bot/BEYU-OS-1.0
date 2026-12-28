@@ -1,11 +1,11 @@
 {
-  "generated": "2026-12-28T20:10:35.900Z",
+  "generated": "2026-12-28T20:44:04.580Z",
   "schema": "phase9-security-tier-v1",
   "summary": {
-    "total": 323,
+    "total": 329,
     "byTier": {
       "PRIVILEGED": 214,
-      "CLINICAL": 62,
+      "CLINICAL": 68,
       "ADMINISTRATIVE": 3,
       "EXTERNAL_INTEGRATION": 11,
       "AUTHENTICATED": 13,
@@ -13,12 +13,12 @@
       "PUBLIC": 5
     },
     "byOpClass": {
-      "WRITE": 212,
-      "READ": 110,
+      "WRITE": 216,
+      "READ": 112,
       "DESTRUCTIVE": 1
     },
     "byStatus": {
-      "PASS": 299,
+      "PASS": 305,
       "EXTERNAL_BLOCKED": 24
     }
   },
@@ -3814,6 +3814,260 @@
         "public": false,
         "permissions": [
           "patient:register"
+        ],
+        "governanceAuthorization": false,
+        "hcmAuthorization": true,
+        "mfaStepUp": false,
+        "clinicalSafetyGate": true
+      },
+      "status": "PASS",
+      "implementableGaps": [],
+      "externalBlockers": [],
+      "gaps": []
+    },
+    {
+      "controller": "patient-merge",
+      "file": "src/modules/patients/patient-merge.controller.ts",
+      "method": "GET",
+      "path": "/api/patients/merge/proposals",
+      "tier": "CLINICAL",
+      "opClass": "READ",
+      "requiredControls": {
+        "jwt": true,
+        "permission": [
+          "patient:merge"
+        ],
+        "tenantIsolation": true,
+        "entityIsolation": true,
+        "countryIsolation": true,
+        "globalUserId": true,
+        "practitioner": true,
+        "facility": true,
+        "scopeOfPractice": true,
+        "csrf": true,
+        "legalHold": true,
+        "audit": true
+      },
+      "presentControls": {
+        "jwt": true,
+        "public": false,
+        "permissions": [
+          "patient:merge"
+        ],
+        "governanceAuthorization": false,
+        "hcmAuthorization": true,
+        "mfaStepUp": false,
+        "clinicalSafetyGate": true
+      },
+      "status": "PASS",
+      "implementableGaps": [],
+      "externalBlockers": [],
+      "gaps": []
+    },
+    {
+      "controller": "patient-merge",
+      "file": "src/modules/patients/patient-merge.controller.ts",
+      "method": "GET",
+      "path": "/api/patients/merge/proposals/:proposalId",
+      "tier": "CLINICAL",
+      "opClass": "READ",
+      "requiredControls": {
+        "jwt": true,
+        "permission": [
+          "patient:merge"
+        ],
+        "tenantIsolation": true,
+        "entityIsolation": true,
+        "countryIsolation": true,
+        "globalUserId": true,
+        "practitioner": true,
+        "facility": true,
+        "scopeOfPractice": true,
+        "csrf": true,
+        "legalHold": true,
+        "audit": true
+      },
+      "presentControls": {
+        "jwt": true,
+        "public": false,
+        "permissions": [
+          "patient:merge"
+        ],
+        "governanceAuthorization": false,
+        "hcmAuthorization": true,
+        "mfaStepUp": false,
+        "clinicalSafetyGate": true
+      },
+      "status": "PASS",
+      "implementableGaps": [],
+      "externalBlockers": [],
+      "gaps": []
+    },
+    {
+      "controller": "patient-merge",
+      "file": "src/modules/patients/patient-merge.controller.ts",
+      "method": "POST",
+      "path": "/api/patients/merge/proposals",
+      "tier": "CLINICAL",
+      "opClass": "WRITE",
+      "requiredControls": {
+        "jwt": true,
+        "permission": [
+          "patient:merge"
+        ],
+        "tenantIsolation": true,
+        "entityIsolation": true,
+        "countryIsolation": true,
+        "globalUserId": true,
+        "practitioner": true,
+        "professionalLicence": true,
+        "facility": true,
+        "scopeOfPractice": true,
+        "hcmAuthorization": true,
+        "csrf": true,
+        "clinicalSafetyGate": true,
+        "legalHold": true,
+        "audit": true,
+        "idempotency": true,
+        "rateLimit": "clinical_write"
+      },
+      "presentControls": {
+        "jwt": true,
+        "public": false,
+        "permissions": [
+          "patient:merge"
+        ],
+        "governanceAuthorization": false,
+        "hcmAuthorization": true,
+        "mfaStepUp": false,
+        "clinicalSafetyGate": true
+      },
+      "status": "PASS",
+      "implementableGaps": [],
+      "externalBlockers": [],
+      "gaps": []
+    },
+    {
+      "controller": "patient-merge",
+      "file": "src/modules/patients/patient-merge.controller.ts",
+      "method": "POST",
+      "path": "/api/patients/merge/proposals/:proposalId/review",
+      "tier": "CLINICAL",
+      "opClass": "WRITE",
+      "requiredControls": {
+        "jwt": true,
+        "permission": [
+          "patient:merge"
+        ],
+        "tenantIsolation": true,
+        "entityIsolation": true,
+        "countryIsolation": true,
+        "globalUserId": true,
+        "practitioner": true,
+        "professionalLicence": true,
+        "facility": true,
+        "scopeOfPractice": true,
+        "hcmAuthorization": true,
+        "csrf": true,
+        "clinicalSafetyGate": true,
+        "legalHold": true,
+        "audit": true,
+        "idempotency": true,
+        "rateLimit": "clinical_write"
+      },
+      "presentControls": {
+        "jwt": true,
+        "public": false,
+        "permissions": [
+          "patient:merge"
+        ],
+        "governanceAuthorization": false,
+        "hcmAuthorization": true,
+        "mfaStepUp": false,
+        "clinicalSafetyGate": true
+      },
+      "status": "PASS",
+      "implementableGaps": [],
+      "externalBlockers": [],
+      "gaps": []
+    },
+    {
+      "controller": "patient-merge",
+      "file": "src/modules/patients/patient-merge.controller.ts",
+      "method": "POST",
+      "path": "/api/patients/merge/proposals/:proposalId/execute",
+      "tier": "CLINICAL",
+      "opClass": "WRITE",
+      "requiredControls": {
+        "jwt": true,
+        "permission": [
+          "patient:merge"
+        ],
+        "tenantIsolation": true,
+        "entityIsolation": true,
+        "countryIsolation": true,
+        "globalUserId": true,
+        "practitioner": true,
+        "professionalLicence": true,
+        "facility": true,
+        "scopeOfPractice": true,
+        "hcmAuthorization": true,
+        "csrf": true,
+        "clinicalSafetyGate": true,
+        "legalHold": true,
+        "audit": true,
+        "idempotency": true,
+        "rateLimit": "clinical_write"
+      },
+      "presentControls": {
+        "jwt": true,
+        "public": false,
+        "permissions": [
+          "patient:merge"
+        ],
+        "governanceAuthorization": false,
+        "hcmAuthorization": true,
+        "mfaStepUp": false,
+        "clinicalSafetyGate": true
+      },
+      "status": "PASS",
+      "implementableGaps": [],
+      "externalBlockers": [],
+      "gaps": []
+    },
+    {
+      "controller": "patient-merge",
+      "file": "src/modules/patients/patient-merge.controller.ts",
+      "method": "POST",
+      "path": "/api/patients/merge/proposals/:proposalId/revert",
+      "tier": "CLINICAL",
+      "opClass": "WRITE",
+      "requiredControls": {
+        "jwt": true,
+        "permission": [
+          "patient:merge"
+        ],
+        "tenantIsolation": true,
+        "entityIsolation": true,
+        "countryIsolation": true,
+        "globalUserId": true,
+        "practitioner": true,
+        "professionalLicence": true,
+        "facility": true,
+        "scopeOfPractice": true,
+        "hcmAuthorization": true,
+        "csrf": true,
+        "clinicalSafetyGate": true,
+        "legalHold": true,
+        "audit": true,
+        "idempotency": true,
+        "rateLimit": "clinical_write"
+      },
+      "presentControls": {
+        "jwt": true,
+        "public": false,
+        "permissions": [
+          "patient:merge"
         ],
         "governanceAuthorization": false,
         "hcmAuthorization": true,

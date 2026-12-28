@@ -56,8 +56,9 @@ graph LR
 6. ~~**MTUHA zero-on-failure**~~ — the paths already failed closed; both now have regression tests (2). Provenance labelling of MTUHA output remains open.
 7. ~~**CLI/CI gate repairs**~~ — **done**: backend `lint` runs (`ESLINT_USE_FLAT_CONFIG=false`, non-mutating) and is clean; root `typecheck` pins a 3200 MB heap and passes.
 8. ~~Tests for `cornea-bank`, `encounters`, `records`, `interop`~~ — **done**: 55 new in-suite tests (`interop` and a root-level cornea-bank suite already existed; `encounters` and `records` had none).
-9. **Audit atomicity for clinical writes (P1)** — **still open**, unchanged.
-10. Still open from this wave: `search` module tests, patient merge/unmerge end-to-end (P10), MTUHA indicator provenance.
+9. ~~Audit atomicity for clinical writes (P1)~~ — **not reproducible**: already single-transaction and already tested. Corrected, no code change.
+10. ~~`search` module tests~~ / ~~patient merge/unmerge end-to-end (P10)~~ — **done** (third commit): 6 + 19 tests. Merge was unimplemented, not merely untested; it now has four-eyes review, no-merge-under-open-encounter, and an audited revert. The search spec found A13 (RLS-only PHI read path), fixed at source.
+11. Still open from this wave: MTUHA indicator provenance, duplicate *detection* (the merge machinery exists; noticing two records are one person is still human).
 
 ### Increment C — the two genuinely missing operational domains
 10. Procurement & supply chain (requisition → approval → PO → goods receipt → stock → expiry/recall) with segregation of duties, BEYU-native, informed by — not copied from — OpenBoxes (EPL-1.0).

@@ -1,7 +1,7 @@
 # HEALTH OS — Deployment Readiness
 
 **Verdict: NOT READY FOR PRODUCTION. CONDITIONALLY READY FOR HUMAN REVIEW.**
-*(Second commit: the two broken CI gates and the tenant-parent integrity gap are now closed. The blockers that remain are institutional — clinical sign-off, DPIA, regulatory verification, restore drill — plus patient-merge testing. No gate is failing any more.)*
+*(Second commit: the two broken CI gates and the tenant-parent integrity gap were closed. Third commit: patient merge implemented and tested; `search` tested; five PHI read paths hardened. What remains is institutional — clinical sign-off, DPIA, regulatory verification, a restore drill — and duplicate detection. No gate is failing.)*
 No deployment was performed. No production database, secret, DNS record, Vercel setting, environment variable, payment gateway or auth setting was touched. No production migration was run.
 
 ---
@@ -11,7 +11,7 @@ No deployment was performed. No production database, secret, DNS record, Vercel 
 | Dimension | State | Evidence | Blocker for production? |
 |---|---|---|---|
 | Code compiles (sector) | **PASS** | `tsc --noEmit` exit 0 | No |
-| Test suite (sector) | **PASS** | 867 passed / 0 failed / 15 skipped (882 collected, 6 shards) | No |
+| Test suite (sector) | **PASS** | 892 passed / 0 failed / 15 skipped (907 collected, 6 shards) | No |
 | Migrations additive + reversible | **PASS** | `migrations.spec`, `migrations-roundtrip`; 054/055/056 each have `.down.sql` | No |
 | RLS coverage on new tables | **PASS** | `rls-coverage-matrix` + non-owner adversarial spec | No |
 | Permission parity | **PASS** | `permission-catalogue-parity` | No |
@@ -58,7 +58,7 @@ A reviewer cannot conclude: that the sector is clinically validated, that Tanzan
 
 1. ~~Fix A1 (lint) and A2 (root typecheck)~~ — **done**: both gates run and pass.
 2. ~~Migration 057: re-attach the tenant-parent trigger catalog-wide and prove it per table~~ — **done**: 9 coverage/enforcement tests, incl. non-patient FK columns.
-3. Close or formally accept **CR-1 / P10** (patient merge/unmerge has no end-to-end test) — **still the largest open clinical gap**, and `search` remains untested.
+3. ~~Close or formally accept **CR-1 / P10** (patient merge)~~ — **done**: the merge capability now exists with four-eyes review, open-encounter refusal and an audited revert (19 tests); `search` is tested (6) and its RLS-only read path fixed (A13). The residual of CR-1 is duplicate **detection**, which stays human.
 4. ~~Fix MTUHA zero-on-failure~~ — **done**: both paths fail closed and now have regression tests. Remaining: **no verified official MTUHA indicator set**, so no MTUHA report may be submitted for a real facility.
 5. Clinical safety case signed by the CMO; DPIA completed; retention policy decided.
 6. Restore drill executed and evidenced; monitoring/alerting defined for research and outreach events.

@@ -1,49 +1,49 @@
 {
-  "generated": "2026-12-28T20:16:27.690Z",
+  "generated": "2026-12-28T20:49:12.815Z",
   "environment": "local-pglite-in-process",
   "disclaimer": "Local in-process PGlite measurements; NOT production-scale.",
   "metrics": {
     "health.live": {
       "samples": 20,
       "p50_ms": 2,
-      "p95_ms": 6,
-      "p99_ms": 6,
+      "p95_ms": 7,
+      "p99_ms": 7,
       "statusCounts": {
         "200": 20
       }
     },
     "auth.login": {
       "samples": 5,
-      "p50_ms": 704,
-      "p95_ms": 709,
-      "p99_ms": 709,
+      "p50_ms": 713,
+      "p95_ms": 731,
+      "p99_ms": 731,
       "statusCounts": {
         "200": 5
       }
     },
     "patient.list": {
       "samples": 15,
-      "p50_ms": 20,
-      "p95_ms": 42,
-      "p99_ms": 42,
+      "p50_ms": 14,
+      "p95_ms": 21,
+      "p99_ms": 21,
       "statusCounts": {
         "200": 15
       }
     },
     "patient.create": {
       "samples": 5,
-      "p50_ms": 49,
-      "p95_ms": 85,
-      "p99_ms": 85,
+      "p50_ms": 36,
+      "p95_ms": 58,
+      "p99_ms": 58,
       "statusCounts": {
         "201": 5
       }
     },
     "audit.read_probe": {
       "samples": 10,
-      "p50_ms": 15,
-      "p95_ms": 22,
-      "p99_ms": 22,
+      "p50_ms": 11,
+      "p95_ms": 15,
+      "p99_ms": 15,
       "statusCounts": {
         "503": 10
       }

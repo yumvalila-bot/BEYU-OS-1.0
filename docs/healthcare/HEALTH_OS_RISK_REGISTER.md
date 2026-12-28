@@ -10,8 +10,8 @@ Scale: impact 1 (negligible) – 5 (catastrophic); likelihood 1 (remote) – 5 (
 
 | ID | Risk | Cause | Impact | L | Score | Existing controls | Proposed controls | Owner (acceptance authority) | Residual |
 |---|---|---|---|---|---|---|---|---|---|
-| CR-1 | Patient misidentification | duplicate demographics, shared names, no biometric check | 5 | 3 | **15** | MRN + tenant scoping; `patient:merge` gated; identity reconciliation table (`037`) | **Merge/unmerge end-to-end test + registered-identity verification workflow** (P10) | Medical Records Officer + CMO | **High — open** |
-| CR-2 | Incorrect patient merge | clerical error, no dual control | 5 | 2 | 10 | permission + audit | dual-control merge, reversible unmerge with full audit | Clinical Informatics Specialist | Medium |
+| CR-1 | Patient misidentification | duplicate demographics, shared names, no biometric check | 5 | 3 | **15** | MRN + tenant scoping; reconciliation now **implemented**: four-eyes review, no merge under an open encounter, reversible with audit (19 tests) | biometric/registered-identity verification at registration; duplicate *detection* (still human-supplied) | Medical Records Officer + CMO | **Medium — reduced, not closed** |
+| CR-2 | Incorrect patient merge | clerical error | 5 | 2 | ~~10~~ **3** | **Dual control is now code**: proposer ≠ reviewer (enforced against the stored proposer), merge only from an *approved* proposal, refusal while an encounter is open, revert restores the record, every step audited | keep `patient:merge` to two named holders per facility | Clinical Informatics Specialist | **Low** |
 | CR-3 | Wrong medication / dispensing error | catalogue errors, look-alike names | 5 | 2 | 10 | `rx:*` separation, pharmacy stock control, `rx:controlled` | barcode administration (not implemented) | Chief Pharmacist | Medium |
 | CR-4 | Lost or unverified laboratory result | no verification workflow enforcement in some paths | 4 | 3 | 12 | result/verify routes exist | mandatory verification + critical-result acknowledgement test | Laboratory lead | Medium |
 | CR-5 | Untested clinical code (cornea bank, encounters, records) | no in-suite specs (A4) | 5 | 2 | ~~10–15~~ **6** | 55 new in-suite tests (cornea bank 31, encounters 13, records 11); `search` still untested | tests for `search`; clinical review of the new specs | QA Lead + CMO | **Low–Medium — reduced, not closed** |
@@ -33,6 +33,7 @@ Scale: impact 1 (negligible) – 5 (catastrophic); likelihood 1 (remote) – 5 (
 | SR-5 | Offline device compromise | 4 | 2 | 8 | no device store exists yet | device registration/revocation before any client ships | DevSecOps | Low today, rises with a client |
 | SR-6 | Secrets in code/logs | 5 | 1 | 5 | scan script (`scan:secrets`), no credentials added | run the scan in CI (currently not executed here) | DevSecOps | Low |
 | SR-7 | Licence violation via unexamined reuse | 3 | 2 | 6 | acquisition register; **nothing adopted** | per-adoption legal sign-off (EPL/RAIL/GPL are red lines) | Open-Source Licensing Analyst | Low |
+| SR-8 | PHI read path relying on RLS alone (search, patient reads) | 5 | 2 | ~~10~~ **3** | explicit `tenant_id = current_setting('app.tenant_id')` predicates added to `search` and the four `PatientRepository` reads after a superuser-context test returned another tenant's patient (A13) | apply the same explicit predicate to every PHI read path as modules are touched | DevSecOps + Healthcare Data Architect | **Low–Medium — pattern needs propagating** |
 
 ## 3. Institutional and governance risks
 
@@ -69,16 +70,16 @@ Scale: impact 1 (negligible) – 5 (catastrophic); likelihood 1 (remote) – 5 (
 
 ## 6. Top five actions, in order
 
-1. **CR-1 / P10** — patient merge/unmerge still has no end-to-end test. Patient harm outranks everything; this is now the single largest clinical gap.
-2. **CR-9 / CR-10** — escalation and recall workflows for adverse events and outreach follow-ups (both still open).
-3. **CR-3 / CR-4** — medication and laboratory verification paths.
-4. **ER-7** — a restore drill with evidence; a rollback that has never been rehearsed is a plan, not a control.
-5. **ER-5** — a coverage threshold in CI, so "untested" cannot silently ship again.
+1. **CR-1 residual** — duplicate *detection*. The merge machinery now exists and is safe; what is still human is noticing that two records are the same person. Wave 2 work, not a quick fix, and not something to fake with a fuzzy score.
+2. **SR-8 propagation** — the explicit tenant predicate pattern should reach every PHI read path, not just the five touched here.
+3. **CR-9 / CR-10** — escalation and recall workflows for adverse events and outreach follow-ups.
+4. **CR-3 / CR-4** — medication and laboratory verification paths.
+5. **ER-7** — a restore drill with evidence; a rollback that has never been rehearsed is a plan, not a control.
 
 *(Items 2–4 of the previous list — broken gates, MTUHA zero-on-failure, migration 057 — are closed; see §7.1 of the audit.)*
 
 ## 7. Acceptance statement
 
-**Update (second commit):** SR-2, ER-1, ER-2, ER-4, IR-3, A11 and A12 were remediated with tests. Their scores above are the post-fix engineering assessment; they are *not* institutional acceptances either.
+**Update (second commit):** SR-2, ER-1, ER-2, ER-4, IR-3, A11 and A12 were remediated with tests. **Update (third commit):** CR-1 and CR-2 improved by the merge implementation (19 tests); SR-8 added and closed at source. Their scores above are the post-fix engineering assessment; they are *not* institutional acceptances either.
 
 No risk in this register has been formally accepted. Several are marked "Low" because a control exists and is tested — that is an engineering assessment, **not** an institutional risk acceptance. The CMO, CTO, DPO and General Counsel must each sign the rows in their column before this sector is used on real patients.

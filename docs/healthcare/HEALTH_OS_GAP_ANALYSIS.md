@@ -32,9 +32,10 @@ Each gap carries: **evidence**, **why it matters**, **status** (`CLOSED`, `PARTI
 
 ## 2. Gaps that remain open (ranked)
 
-### P1 — Clinical write paths whose audit is best-effort (patient safety + accountability)
-*Evidence:* predecessor audit (`docs/healthcare/BEYU_OS_2_CAPABILITY_MATRIX.md`, row 18) recorded that `clinical.service.addProblem` audits best-effort while observations, medications and allergies are unaudited; `modules/clinical` still writes outside a single audited transaction for those paths.
-*Impact:* an unaudited clinical mutation defeats the sector's core guarantee ("every mutation carries one audit entry in the same transaction"). **OPEN.** Owner: Clinical Informatics Specialist + QA Lead. Wave 2.
+### P1 — Clinical write audit atomicity — **NOT REPRODUCIBLE; ALREADY TESTED**
+*Claim (predecessor audit, row 18):* `clinical.service.addProblem` audits best-effort while observations, medications and allergies are unaudited.
+*Actual:* `ClinicalService.write()` wraps all four mutations in one transaction and calls `audit.record(tx, …)` inside it; `clinical.service.spec.ts` mocks a failing audit and asserts, for each of the four, that the clinical row is **not** persisted and that exactly one audit entry exists per operation.
+*Status:* **closed as already-correct**; no code change. Jumping to "fix" this would have added a second audit write for every clinical mutation — an audit trail that records everything twice is harder to trust, not easier.
 
 ### P2 — MTUHA reporting on a failed source — **NOT REPRODUCIBLE AS DESCRIBED; NOW TESTED**
 *Evidence:* the predecessor audit recorded a swallowed error and fabricated zeros. Reading both current paths shows they already fail closed: `mtuha.engine.ts` and `reporting.service.ts` throw `DomainError.unavailable("…no zero was fabricated")` when a source aggregate is absent, and there is no `catch` that substitutes zero anywhere in either module (`grep -n "catch" modules/mtuha/*.ts` → none).
@@ -45,7 +46,7 @@ Each gap carries: **evidence**, **why it matters**, **status** (`CLOSED`, `PARTI
 ### P3 — Clinical modules without in-suite tests — **CLOSED**
 *Corrected evidence:* the first measurement was taken from a non-recursive listing. `interop` does have two specs (`hl7v2.parser.spec.ts`, `dicom.validator.spec.ts`), and `cornea-bank` had 10 root-level vitest tests (`tests/health/cornea-bank.test.ts`) that the backend suite never ran. `encounters` (371 lines) and `records` (228 lines) had **no tests at any level** — that part was accurate.
 *Impact:* untested clinical code is unverified clinical code; cornea-bank holds tissue-donor release decisions, encounters hold the episode of care, records hold legal holds and signatures.
-*Closed:* 55 new in-suite tests — `cornea-bank.spec.ts` (31), `encounters.service.spec.ts` (13), `records.spec.ts` (11). The cornea-bank spec is a strict superset in depth (disposition matrix, terminal absorbing states, chain tampering, automated-actor refusal) and found a real defect on first run (the genesis event claimed `from: "DONOR"`; now `from: null`). *Still open:* `search` module (60 lines) remains untested. Owner: QA Lead.
+*Closed:* 55 new in-suite tests — `cornea-bank.spec.ts` (31), `encounters.service.spec.ts` (13), `records.spec.ts` (11). The cornea-bank spec is a strict superset in depth (disposition matrix, terminal absorbing states, chain tampering, automated-actor refusal) and found a real defect on first run (the genesis event claimed `from: "DONOR"`; now `from: null`). *Also closed since:* `search` (95 lines) — 6 tests — which surfaced finding **A13**: `SearchRepository` and four `PatientRepository` read paths filtered only by RLS, and one returned another tenant's patient when RLS was bypassed. Explicit tenant predicates added to both. Owner: QA Lead.
 
 ### P4 — No procurement, supply chain or biomedical asset domain
 *Evidence:* `po:approve` permission exists, `procurement` role exists, **zero** tables/services for requisitions, purchase orders, goods receipt, stock batches (beyond pharmacy), assets, maintenance, calibration or downtime.
@@ -76,10 +77,12 @@ Owner: DevSecOps Engineer.
 *Gap:* NOELIA has **no** approved research assistance (literature search, evidence synthesis) because no skill has been licensed, sandboxed or granted data access. **DEFERRED** by design. Owner: AI Governance Architect. Wave 11.
 Explicitly not done: no competing orchestrator, no autonomous clinical output, no EHR-wide access, no paid model dependency.
 
-### P10 — Patient identity merge/unmerge has no end-to-end test
-*Evidence:* `037` schema + `patient:merge` permission; no spec covers duplicate detection → merge → unmerge → audit.
-*Impact:* patient misidentification is the highest-severity hazard in any hospital system. **OPEN.** Owner: Healthcare Data Architect + Medical Records Officer. Wave 1.
-
+### P10 — Patient identity merge/unmerge — **CLOSED: it was unimplemented, not merely untested**
+*Evidence:* migration 037 created `patient_merge_proposals` and `patient_identifiers`; the `admin` role holds `patient:merge`; **no service, route or test referenced either table** (`grep -rn "patient_merge_proposals" src` → migration only).
+*Impact:* a dangling authority — the first person to build a merge UI would have invented the safety rules, at the point of use, under time pressure. Patient misidentification is the highest-severity hazard in any hospital system.
+*Closed by:* `PatientMergeService` + `PatientMergeController` (5 routes, `patient:merge`, HCM + clinical-safety decorators because a merge changes which chart a clinician opens) + **19 tests**, including the full propose → four-eyes review → execute → revert cycle with its audit chain, and the refusals: self-merge, cross-tenant (as `NOT_FOUND`, so tenancy leaks nothing), voided records, duplicate open proposals, single-actor approval, execution without approval, merge while an encounter is open, and revert of something never merged.
+*Deliberately deferred:* identifier consolidation (the unique constraint makes it a records-governance decision, not a join), re-pointing clinical rows, and automatic duplicate detection — `match_score`/`matched_on` are recorded human evidence, never invented.
+*Owner class:* Healthcare Data Architect + Medical Records Officer.
 ### P11 — Frontend presents synthetic numbers without in-product labelling — **CLOSED**
 *Evidence:* `src/data/mock.ts` feeds the dashboards, tenant switcher and role list.
 *Closed:* `DemoDataBadge` is rendered by the app **shell** (`App.tsx`), so it cannot be omitted by an individual screen, and it states that nothing shown is live or read from the Health OS API. Removing the badge requires editing the shell — a visible act in review.

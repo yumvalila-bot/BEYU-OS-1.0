@@ -3,7 +3,7 @@
 **Captured:** 2026-12-28 UTC, sandbox with **2 vCPU / 3.9 GB RAM / no swap**, Node **v22.22.3**, npm **10.9.8**, PostgreSQL semantics via **PGlite 0.2.x** (with the real-PostgreSQL path used where a spec requires `TEST_DATABASE_URL_SUPERUSER`).
 Every command below was executed in this session. Failures are reproduced verbatim, not summarised away.
 
-**Two commits are covered here.** The first added the research and outreach domains (801 tests). The second remediated the audit findings A1–A10 — including migration **057** and 66 further tests — bringing the suite to **882**. Both baselines are recorded because the delta is the evidence.
+**Three commits are covered here.** The first added the research and outreach domains (801 tests). The second remediated the audit findings A1–A10 — including migration **057** and 66 further tests — bringing the suite to **882**. The third closed the items still open: patient merge/unmerge (which turned out to be *unimplemented*, not merely untested) and the `search` module, adding 25 tests for **907**. Every baseline is recorded because the delta is the evidence.
 
 ---
 
@@ -75,7 +75,7 @@ Other baseline gates:
 
 Delta from baseline: **+3 suites, +50 tests, 0 regressions.** Backend `tsc --noEmit`: PASS.
 
-### 3.2 Commit 2 — audit remediation (final state)
+### 3.2 Commit 2 — audit remediation
 
 | Shard | Suites | Tests |
 |---|---|---|
@@ -88,6 +88,20 @@ Delta from baseline: **+3 suites, +50 tests, 0 regressions.** Backend `tsc --noE
 | **Total** | **122 passed / 2 skipped (124 files)** | **867 passed / 0 failed / 15 skipped (882 total)** |
 
 Delta from commit 1: **+4 suites, +66 tests, 0 regressions.**
+
+### 3.3 Commit 3 — patient merge + search (final state)
+
+| Shard | Suites | Tests |
+|---|---|---|
+| 00 | 22 passed | 136 passed |
+| 01 | 22 passed | 148 passed |
+| 02 | 19 passed | 136 passed |
+| 03 | 21 passed, 1 skipped | 199 passed, 5 skipped |
+| 04 | 20 passed | 128 passed |
+| 05 | 21 passed, 1 skipped | 160 passed, 10 skipped |
+| **Total** | **124 passed / 2 skipped (126 files)** | **892 passed / 0 failed / 15 skipped (907 collected)** |
+
+Delta from commit 2: **+2 suites, +25 tests, 0 regressions.**
 
 ## 4. The 50 new tests
 
@@ -107,6 +121,15 @@ Proposed programme + `OTP-` reference · Foundation programme refused without th
 | `modules/health/tenant-parent-trigger-coverage.spec.ts` | **9** | Guard attached to every tenant-scoped FK child table (set derived from the live catalog); all guards enabled; post-030 tables covered; function `SECURITY DEFINER`, pinned `search_path`, and foreign-key aware; cross-tenant `beds→wards`, `invoice_items→invoices` and `invoices→patients` refused; same-tenant and null-parent inserts still accepted |
 | `modules/mtuha/mtuha.engine.spec.ts` (added) | **1** | Empty source aggregate ⇒ `EXTERNAL_UNAVAILABLE` "no zero was fabricated", never a zeroed report |
 | `modules/reporting/reporting.service.spec.ts` (added) | **1** | Same guarantee on the reporting service's OPD aggregate path |
+
+### Commit 3 — the last two open items (25)
+
+| Spec | Tests | What it pins |
+|---|---|---|
+| `modules/patients/patient-merge.service.spec.ts` | **19** | Full cycle propose → approve (by a *different* human) → execute → revert, with the audit chain asserted as `propose, approve, execute, revert`; duplicate hidden from `get()` after merge and restored by revert; refusals for self-merge, unknown patient, **cross-tenant reported as `NOT_FOUND`** (a tenancy leak would be a `FORBIDDEN`), voided duplicate, second open proposal, second proposal after a merge, approval by the proposer, execution without approval, execution of a rejected proposal, double review, revert without a reason, revert of a non-merged proposal; **merge refused while the duplicate has an open encounter** and permitted once that encounter is completed; review-queue listing and status filtering; unknown status rejected |
+| `modules/search/search.service.spec.ts` | **6** | Finds by family name / given name / MRN fragment / phone; case-insensitive partial matching; empty result for no match; voided patients excluded; **another tenant's patient is not returned** (this test failed first — see A13); limit clamped to 100 |
+
+`src/modules/clinical/clinical.service.spec.ts` (pre-existing) had already covered P1 — it mocks a rejected audit and asserts, for all four clinical writes, that the clinical row is not persisted and one audit entry exists per operation. No test was added there; the claim was corrected instead.
 
 ### `src/modules/research/research-outreach-isolation.spec.ts` — 6 tests, all passing
 Run as a **NOLOGIN non-owner role** (`rls_research`) — as the owner, RLS is bypassed and a broken policy would pass:
@@ -149,8 +172,8 @@ tenant A reads its own rows · **tenant B reads zero** research/outreach rows ·
 
 ## 8. Honest summary
 
-* **867 tests pass; 15 are skipped by design; 0 fail.** 882 collected in 124 files.
-* 116 new tests across two commits target invariants that matter: ethics authority, consent gating, dataset release, Foundation independence, offline idempotency, tenant isolation across *every* FK shape, tissue-release independence, episode-of-care state, legal-hold scope and signature provenance.
+* **892 tests pass; 15 are skipped by design; 0 fail.** 907 collected in 126 files.
+* 141 new tests across three commits target invariants that matter: ethics authority, consent gating, dataset release, Foundation independence, offline idempotency, tenant isolation across *every* FK shape, tissue-release independence, episode-of-care state, legal-hold scope and signature provenance.
 * Both previously-broken gates (backend lint, root typecheck) now **run and pass**. Neither was "fixed" by weakening it: the lint gate no longer auto-fixes, and the typecheck raises the heap rather than narrowing the project.
 * No test was added to paper over a defect. Six real defects were found by new tests during development and **fixed in the source, not the assertion**: silent column-dropping on `insert()`, missing reference generation on `insertWith()`, a synchronous throw defeating `rejects`, the unlinked legal-hold audit row (A11), the cornea-bank genesis `from` value (A12), and the tenant-parent function being blind to every FK column except `patient_id`/`parent_id` (A3).
 * The one honest caveat: the fixed heap requirement (3200 MB) is measured on this sandbox, not on CI. A CI runner with a smaller limit must set the same flag — the script does, so the failure mode is a slow run, not a silent pass.

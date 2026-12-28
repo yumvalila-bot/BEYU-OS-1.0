@@ -112,6 +112,22 @@ A1–A10 are documented so a reviewer can prioritise them. All ten were subseque
 | A9 | Root package declares no licence while the backend declares AGPL-3.0 | True. | Root `package.json` now declares `"license": "AGPL-3.0-only"`. | **Fixed — counsel still to confirm** |
 | A10 | `sectors/health/beyu health os/` pathological directory | True (contained one 1-line `.sqlproj`). | Removed. | **Fixed** |
 
+### 7.2 Second remediation — the three items left open (§7.1 and the gap analysis)
+
+| Item | What was true | Result |
+|---|---|---|
+| **P10 — patient merge/unmerge** | **Not "untested": unimplemented.** Migration 037 created `health.patient_merge_proposals` and `health.patient_identifiers`; `patient:merge` is granted to `admin`; and no service, route or test referenced either table. A granted authority with no code — the first person to build a merge screen would have written the rules themselves. | Implemented end-to-end: `PatientMergeService` + 5 routes + 19 tests |
+| **P1 — clinical write audit atomicity** | **Not reproducible.** `ClinicalService.write()` already wraps each of the four mutations (problem, observation, medication, allergy) in one transaction with `audit.record(tx, …)`, and `clinical.service.spec.ts` already asserts that an audit failure rolls the clinical row back for all four. The predecessor audit's "best-effort / unaudited" claim describes older code. | **Corrected, no code change.** Recorded here so the claim does not get re-litigated |
+| **`search` module untested** | True (95 lines, 3 files, no spec). | 6 tests — which immediately found the next item |
+
+### 7.3 Finding produced by the second remediation
+
+| # | Finding | Severity | Fix |
+|---|---|---|---|
+| A13 | `SearchRepository.globalSearch` (and the four read paths in `PatientRepository`) filtered **only** by RLS. Asserted under a superuser test connection, a search returned another tenant's patient. Production runs as a non-owner role, so RLS would normally apply — but a `BYPASSRLS` role, a superuser connection or a table with RLS accidentally disabled turns a PHI read path into a cross-tenant leak, and none of those is exotic. | **High** (design), Low (observed exposure) | Explicit `tenant_id = current_setting('app.tenant_id', true)::uuid` added to `search` and to `patients` list/findById/findByMrn/findByMrnIn. Defence in depth: the predicate holds even when RLS does not |
+
+The merge implementation's own safety rules are asserted, not asserted-in-prose: four-eyes review (a proposer cannot approve their own proposal), no merge without an approved proposal, no merge of a patient with an open encounter, same-tenant and un-voided only, one open proposal per duplicate, and a revert that restores the record and is audited with the same weight as the merge.
+
 Two follow-on findings produced by the remediation itself:
 
 | # | Finding | Status |
