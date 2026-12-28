@@ -9,7 +9,7 @@ import { guarded, apiOk, parseBody, withIdempotency, apiError } from "@/lib/api"
 import { db } from "@/db";
 import { communicationMessages } from "@/db/schema";
 import { and, eq } from "drizzle-orm";
-import { updateMessageStatus } from "@/lib/communications/message-service";
+import { approvalBlockedReason } from "@/lib/communications/ai-draft-policy";
 import { recordAudit, publishEvent } from "@/lib/audit";
 
 export const dynamic = "force-dynamic";
@@ -70,6 +70,21 @@ export async function POST(request: NextRequest) {
           });
 
           return { status: 200, body: { messageId: body.messageId, decision: "REJECTED" } };
+        }
+
+        const blocked = approvalBlockedReason(ctx.principal.userId, message);
+        if (blocked) {
+          await recordAudit({
+            tenantId: ctx.principal.tenantId,
+            actorUserId: ctx.principal.userId,
+            action: "communications.message.approved",
+            objectType: "MESSAGE",
+            objectId: body.messageId,
+            outcome: "DENIED",
+            reason: blocked,
+            traceId: ctx.traceId,
+          });
+          return { status: 403, body: { error: { code: "SECOND_PERSON_REQUIRED", message: blocked } } };
         }
 
         // APPROVED → mark approved and set to QUEUED for sending

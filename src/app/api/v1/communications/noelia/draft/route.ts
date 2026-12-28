@@ -5,8 +5,11 @@
 
 import { NextRequest } from "next/server";
 import { z } from "zod";
-import { guarded, apiOk, parseBody } from "@/lib/api";
-import { draftWithNoelia, recommendChannelWithNoelia } from "@/lib/communications/noelia-service";
+import { guarded, apiOk, apiError, parseBody } from "@/lib/api";
+import { recommendChannelWithNoelia, type NoeliaDraftResult } from "@/lib/communications/noelia-service";
+import { createDefaultNoeliaToolRegistry } from "@/lib/noelia/default-tools";
+import { assertNoeliaExecutionAllowed, ExecutionStoppedError } from "@/lib/noelia/execution-control";
+import { requestedNoeliaTarget, resolveNoeliaAuthorizedScope } from "@/lib/noelia/scope-service";
 
 export const dynamic = "force-dynamic";
 
@@ -42,6 +45,18 @@ export async function POST(request: NextRequest) {
       },
       async (ctx) => {
         const body = await parseBody(request, RecommendSchema);
+        try {
+          await assertNoeliaExecutionAllowed({
+            principal: ctx.principal,
+            permission: "communications:read",
+            target: requestedNoeliaTarget(ctx.principal),
+            toolName: "communications.channel.recommend",
+            capability: "cap-communications-channel-recommend",
+          });
+        } catch (error) {
+          if (error instanceof ExecutionStoppedError) return apiError(error.code, error.message, 403, ctx.traceId);
+          throw error;
+        }
         const recommendation = await recommendChannelWithNoelia({
           tenantId: ctx.principal.tenantId,
           contactId: body.contactId,
@@ -64,19 +79,22 @@ export async function POST(request: NextRequest) {
     },
     async (ctx) => {
       const body = await parseBody(request, DraftSchema);
-      const result = await draftWithNoelia(
+      const principal = ctx.principal;
+      const invocation = await createDefaultNoeliaToolRegistry().invoke(
+        "communications.message.draft",
         {
-          tenantId: ctx.principal.tenantId,
-          contactId: body.contactId,
-          channel: body.channel as never,
-          messageType: body.messageType,
-          purpose: body.purpose ?? "TRANSACTIONAL",
-          context: body.context ?? {},
-          originalMessage: body.originalMessage,
-          language: body.language,
+          principal,
+          traceId: ctx.traceId,
+          target: requestedNoeliaTarget(principal),
+          scope: await resolveNoeliaAuthorizedScope(principal),
+          approval: null,
         },
-        { userId: ctx.principal.userId, tenantId: ctx.principal.tenantId },
+        body,
       );
+      if (!invocation.allowed) {
+        return apiError(invocation.decision.code, invocation.decision.reason, 403, ctx.traceId);
+      }
+      const result = (invocation.output.metadata as { draft: NoeliaDraftResult }).draft;
       return apiOk(
         {
           draft: result,
@@ -94,7 +112,7 @@ export async function POST(request: NextRequest) {
               "disable audit",
               "impersonate human",
             ],
-            flow: result.requiresHumanApproval ? "AI_DRAFT → POLICY_CHECK → HUMAN_REVIEW → APPROVAL → SEND → AUDIT" : "AI_DRAFT → POLICY_CHECK → SEND → AUDIT",
+            flow: "AI_DRAFT → POLICY_CHECK → SECOND_PERSON_APPROVAL → SEND → AUDIT",
           },
         },
         ctx.traceId,
