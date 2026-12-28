@@ -62,6 +62,8 @@ import { ConsentModule } from "./modules/consent/consent.module";
 import { IncidentsModule } from "./modules/incidents/incidents.module";
 import { RecordsModule } from "./modules/records/records.module";
 import { BeyuIntegrationModule } from "./integrations/beyu/beyu.module";
+import { ResearchModule } from "./modules/research/research.module";
+import { OutreachModule } from "./modules/outreach/outreach.module";
 
 @Module({
   imports: [
@@ -117,6 +119,8 @@ import { BeyuIntegrationModule } from "./integrations/beyu/beyu.module";
     ContinuityModule,
     ReferralModule,
     EmergencyModule,
+    ResearchModule,
+    OutreachModule,
     TheatreModule,
     ImagingModule,
     InsuranceModule,

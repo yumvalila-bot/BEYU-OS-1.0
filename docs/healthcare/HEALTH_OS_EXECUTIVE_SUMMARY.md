@@ -1,0 +1,81 @@
+# HEALTH OS — Executive Summary
+
+**Date:** 2026-12-28 (UTC) · **Branch:** `arena/50972e96-beyu-os-1-0` · **Base commit:** `8cc37decb664338465459e3db40cc87bebe8b284` (merge of PR #165 on `main`)
+**Scope of this change:** Wave 0 (forensic audit, open-source acquisition register) + a bounded first increment of Wave 9 (clinical research) and Wave 10 (community outreach).
+**Verdict:** **CONDITIONALLY READY FOR HUMAN REVIEW.** Not production-ready; nothing here is a clinical or regulatory certification.
+
+---
+
+## 1. What the directive assumed, and what the repository actually contains
+
+The initiating brief described a workspace monorepo (`apps/*`, `services/*`, `packages/*`) with a Vite web app, a Flutter mobile app, a NestJS gateway and Prisma/PostgreSQL, and asked for a gap analysis that assumed much of Health OS was missing.
+
+That description is **not** what this repository contains today. Verified from the working tree:
+
+| Assumed | Actual (verified 2026-12-28) |
+|---|---|
+| Workspace monorepo (`apps/`, `services/`, `packages/`) | **No such directories exist.** Three independent npm packages: root `next.config.ts` + `src/` (Next.js 16 control plane), `sectors/health/` (Vite/React 19 SPA), `sectors/health/backend/` (NestJS 10 + TypeORM-style repositories over raw SQL) |
+| Prisma ORM | **Drizzle ORM** at the root (`src/db/schema.ts`, `drizzle/`); the Health sector uses **hand-written SQL migrations** (`sectors/health/backend/database/migrations/`, 53 → 56 files) and a repository layer |
+| Health OS largely missing | **131 tables across 53 migrations, 333 backend TypeScript files, 40 modules, 117 test files.** Hospital operations, emergency, theatre, imaging/DICOM, insurance/RCM, workforce/nursing, patient portal, MTUHA reporting, FHIR/HL7v2/DICOM interop and NOELIA tooling already exist |
+| Ophthalmology-dominated | Partly true historically: `ophthalmology` is the largest specialty module (2,206 lines, 4 specs). It is **not** the foundation; it is one module beside 39 others |
+| Clinical research and community outreach are core domains | **Genuinely absent.** Zero tables, zero services, zero tests for either before this change. This was the single largest evidence-backed architectural gap against the BEYU Health OS definition |
+
+Fabricating a greenfield plan over a mature codebase would have been the worst possible outcome. The audit therefore re-baselined the work.
+
+## 2. Baseline established before any change
+
+| Gate | Command | Result |
+|---|---|---|
+| Backend install | `npm ci` (sectors/health/backend) | PASS — 604 packages |
+| Backend typecheck | `npx tsc --noEmit` | **PASS** (0 errors) |
+| Backend tests | jest, 117 files | **751 passed / 0 failed / 15 skipped** when sharded in 6 groups; a single-process run is **OOM-killed (exit 137)** on this 4 GB sandbox — a pre-existing environment limit, not a test failure |
+| Frontend install / typecheck / tests | `npm ci`, `npm run typecheck`, `npm test` | PASS / PASS / **20 passed** |
+| Root install | `npm ci` | PASS — 544 packages |
+| Root typecheck | `npx tsc --noEmit` | **FAIL — SIGABRT (exit 134), out of memory.** Pre-existing; same limitation recorded in `docs/healthcare/BEYU_OS_2_CAPABILITY_MATRIX.md` |
+| Root health tests | `npx vitest run tests/health` | PASS — 32 tests |
+| Backend lint | `npx eslint …` | **BLOCKED — defective gate.** ESLint 8 is resolved against the root ESLint 9 flat config, whose `ignores` exclude `sectors/**`; the package's own `.eslintrc.js` is never used. Pre-existing; not caused by this change and not silently "fixed" |
+
+Full commands, outputs and segmentation are in [HEALTH_OS_TEST_EVIDENCE.md](./HEALTH_OS_TEST_EVIDENCE.md).
+
+## 3. What was built (and what was deliberately not)
+
+The two missing first-class domains — **clinical research** and **community health outreach** — were implemented BEYU-native, reusing the existing `ResourceSpec`/`ResourceDomainService` kit, tenant RLS, audit chain, outbox and permission catalogue. No external engine was cloned, no second patient master, consent model, referral model, follow-up model or ledger was created.
+
+* **Migrations 054–056**: 13 new tables (9 research, 4 outreach) with RLS, tenant-parent FK triggers, CHECK-enforced safety invariants, and 12 permissions + 3 roles seeded in parity with the TypeScript catalogue.
+* **Modules**: `src/modules/research/` (1,706 lines incl. 2 specs) and `src/modules/outreach/` (979 lines incl. 1 spec), registered in `app.module.ts`.
+* **Tests**: 50 new tests — 25 research, 19 outreach, 6 adversarial tenant-isolation tests run as a **non-owner** PostgreSQL role.
+* **Full suite after change: 801 passed / 0 failed / 15 skipped** (all previous tests still pass).
+
+Hard rules now enforced **in the schema, not in prose**:
+
+1. BEYU cannot approve research. An ethics decision must cite the deciding committee's own reference and an expiry date; enrolment fails closed without a current approval.
+2. Enrolment requires protocol `active` **and** current ethics **and** a verified consent whose `purpose = 'research'` belonging to the same patient. Treatment consent is refused.
+3. A research dataset with `deidentification = 'none'` cannot leave `draft`; release additionally requires current ethics and the `research:data_release` permission, which the researcher role does not hold.
+4. A Foundation-owned outreach programme cannot be created or approved without the **Foundation's own** approval reference.
+5. A screening finding cannot be recorded without captured consent (a refusal is recorded as `declined`).
+6. Offline capture is honest: per-device `client_capture_id` convergence, and a session only reads `synced_at` after the upload actually happened.
+
+## 4. Open-source acquisition outcome (verified against the GitHub API on 2026-12-28)
+
+22 candidate repositories were queried; licences and maintenance state were read from the API and, where the API returned `NOASSERTION`, from the licences' own text.
+
+* **Adopted: none.** No external engine was installed. The decisive reasons are evidence-based: BEYU already implements the capability (FHIR mapper, DICOM study registry, LIS/RIS workflows, MTUHA engine); the candidate licences are **incompatible with the sector's declared AGPL-3.0** for in-process reuse (OpenBoxes EPL-1.0, Orthanc GPL/AGPL-3.0, OpenEyes AGPL-3.0); or the candidate is not open source in the OSI sense (rPPG-Toolbox uses the Responsible AI Source Code License v1.1).
+* **Adapter/reference only**: HAPI FHIR (Apache-2.0) as a conformance oracle for the existing mapper; OpenELIS-Global-2 (MPL-2.0) as an LIS benchmark; OHIF/Cornerstone3D (MIT) as viewer references at a process boundary; OpenBoxes and Orthanc strictly out-of-process.
+* **Directive URL corrections**: `https://github.com/orthanc-server/orthanc` returned **HTTP 404** on 2026-12-28 (the org publishes AGPL/GPL-3.0 plugins and `orthanc-explorer-2`); the OpenEyes source of record is `AppertaFoundation/openeyes` (AGPL-3.0); OpenHIM is `jembi/openhim-core-js` (MPL-2.0).
+* **Research-only**: Scientific Agent Skills and MedSci Skills (both MIT, verified) as *candidate* NOELIA research skills — none activated, because HIVE remains the sole orchestrator and no skill can be granted EHR access.
+
+Details: [HEALTH_OS_OPEN_SOURCE_REGISTER.md](./HEALTH_OS_OPEN_SOURCE_REGISTER.md), [HEALTH_OS_LICENSE_REGISTER.md](./HEALTH_OS_LICENSE_REGISTER.md).
+
+## 5. What is explicitly still missing
+
+Not claimed as done: research UI, outreach UI, MTUHA indicator mapping for outreach (BLOCKED on official forms), DHIS2 transport (BLOCKED), DICOM/PACS engine, procurement & biomedical asset domains, theatre→implant traceability gaps, offline mobile client, NOELIA research skills activation, and any production deployment. See [HEALTH_OS_GAP_ANALYSIS.md](./HEALTH_OS_GAP_ANALYSIS.md) and [HEALTH_OS_DEPLOYMENT_READINESS.md](./HEALTH_OS_DEPLOYMENT_READINESS.md).
+
+## 6. Human decisions required before this can go further
+
+1. **Research ethics authority**: confirm the actual committees and national approval chain in use (this change models them as external, named, and never self-issued).
+2. **Licence strategy**: the sector declares AGPL-3.0; adopting any EPL-1.0/GPL code in-process is a legal decision, not an engineering one.
+3. **Foundation separation**: confirm who may hold `foundation_approval_ref` and how it is evidenced.
+4. **Outreach indicator mapping**: obtain current official MTUHA/DHIS2 definitions before any code maps an indicator.
+5. **Root typecheck/OOM and backend lint gates**: both are pre-existing defects that block a clean CI story and need an owner.
+
+Deliverable index: see [HEALTH_OS_IMPLEMENTATION_ROADMAP.md](./HEALTH_OS_IMPLEMENTATION_ROADMAP.md) §6.
