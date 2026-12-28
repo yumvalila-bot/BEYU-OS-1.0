@@ -104,10 +104,7 @@ const ACCESS_LEVELS = [
 ] as const;
 
 /** Ethics decisions that authorise enrolment. */
-const AUTHORISING_DECISIONS = new Set([
-  "approved",
-  "approved_with_conditions",
-]);
+const AUTHORISING_DECISIONS = new Set(["approved", "approved_with_conditions"]);
 
 // ── specs ────────────────────────────────────────────────────────────────────
 export const PROTOCOL_SPEC: ResourceSpec = {
@@ -270,7 +267,12 @@ export const VISIT_SPEC: ResourceSpec = {
     "window_end",
     "procedure_summary",
   ],
-  updateColumns: ["scheduled_date", "window_start", "window_end", "procedure_summary"],
+  updateColumns: [
+    "scheduled_date",
+    "window_start",
+    "window_end",
+    "procedure_summary",
+  ],
   resourceType: "research_visit",
   auditPrefix: "research_visit",
   numberColumn: "visit_no",
@@ -567,7 +569,10 @@ export class ResearchService extends ResourceDomainService {
   }
 
   async transitionProtocol(protocolId: string, to: string) {
-    if (!PROTOCOL_TRANSITIONS[to] && !Object.values(PROTOCOL_TRANSITIONS).some((s) => s.has(to)))
+    if (
+      !PROTOCOL_TRANSITIONS[to] &&
+      !Object.values(PROTOCOL_TRANSITIONS).some((s) => s.has(to))
+    )
       throw DomainError.validation({ status: [`unknown status '${to}'`] });
     return this.transition(protocolId, to);
   }
@@ -580,7 +585,8 @@ export class ResearchService extends ResourceDomainService {
       "research_ethics_submission",
       async (tx) => {
         const protocol = await this.protocols.findById(protocolId, tx);
-        if (!protocol) throw DomainError.notFound("research_protocol", protocolId);
+        if (!protocol)
+          throw DomainError.notFound("research_protocol", protocolId);
         const errors: Record<string, string[]> = {};
         if (!input.committee_name)
           errors.committee_name = ["the named committee is required"];
@@ -640,12 +646,19 @@ export class ResearchService extends ResourceDomainService {
       "research_ethics_submission",
       async (tx) => {
         const row = await this.ethics.findById(submissionId, tx);
-        if (!row) throw DomainError.notFound("research_ethics_submission", submissionId);
+        if (!row)
+          throw DomainError.notFound(
+            "research_ethics_submission",
+            submissionId,
+          );
         if (!allowed.includes(decision))
           throw DomainError.validation({
             decision: [`must be one of ${allowed.join(", ")}`],
           });
-        if (!input.committee_reference || String(input.committee_reference).trim() === "")
+        if (
+          !input.committee_reference ||
+          String(input.committee_reference).trim() === ""
+        )
           throw DomainError.validation({
             committee_reference: [
               "the committee's own reference is required: this platform records an external decision, it does not make one",
@@ -660,7 +673,9 @@ export class ResearchService extends ResourceDomainService {
               "an approval must carry an expiry date; an approval with no end date is an approval nobody reviews",
             ],
           });
-        const decidedAt = input.decided_at ? new Date(input.decided_at) : new Date();
+        const decidedAt = input.decided_at
+          ? new Date(input.decided_at)
+          : new Date();
         const updated = await this.ethics.patch(tx, submissionId, {
           conditions: input.conditions,
           approved_scope: input.approved_scope,
@@ -684,7 +699,11 @@ export class ResearchService extends ResourceDomainService {
         );
         void updated;
         const result = rows[0] ?? null;
-        if (!result) throw DomainError.notFound("research_ethics_submission", submissionId);
+        if (!result)
+          throw DomainError.notFound(
+            "research_ethics_submission",
+            submissionId,
+          );
         // An approval decays: the protocol does not silently stay approved once
         // the committee's validity window closes.
         if (decision === "expired" || decision === "withdrawn") {
@@ -741,7 +760,8 @@ export class ResearchService extends ResourceDomainService {
       "research_amendment",
       async (tx) => {
         const protocol = await this.protocols.findById(protocolId, tx);
-        if (!protocol) throw DomainError.notFound("research_protocol", protocolId);
+        if (!protocol)
+          throw DomainError.notFound("research_protocol", protocolId);
         if (!input.description)
           throw DomainError.validation({ description: ["required"] });
         return this.amendments.insertWith(tx, {
@@ -776,7 +796,8 @@ export class ResearchService extends ResourceDomainService {
           [amendmentId, this.requireActor().userId, this.tenantId],
         );
         const updated = rows[0] ?? null;
-        if (!updated) throw DomainError.notFound("research_amendment", amendmentId);
+        if (!updated)
+          throw DomainError.notFound("research_amendment", amendmentId);
         // A protocol whose amendment is approved moves to a new version label.
         if (updated.affects_participant_safety) {
           await tx.query(
@@ -800,7 +821,8 @@ export class ResearchService extends ResourceDomainService {
       "research_participant",
       async (tx) => {
         const protocol = await this.protocols.findById(protocolId, tx);
-        if (!protocol) throw DomainError.notFound("research_protocol", protocolId);
+        if (!protocol)
+          throw DomainError.notFound("research_protocol", protocolId);
         if (!input.participant_code)
           throw DomainError.validation({
             participant_code: [
@@ -871,7 +893,10 @@ export class ResearchService extends ResourceDomainService {
           throw DomainError.conflict(
             "The consent belongs to a different patient",
           );
-        if (consent.effective_until && new Date(consent.effective_until) < new Date())
+        if (
+          consent.effective_until &&
+          new Date(consent.effective_until) < new Date()
+        )
           throw DomainError.conflict("Consent has expired");
         const rows = await tx.query<any>(
           `UPDATE health.research_participants
@@ -881,7 +906,8 @@ export class ResearchService extends ResourceDomainService {
           [participantId, consentId, this.requireActor().userId, this.tenantId],
         );
         const updated = rows[0] ?? null;
-        if (!updated) throw DomainError.notFound("research_participant", participantId);
+        if (!updated)
+          throw DomainError.notFound("research_participant", participantId);
         return updated;
       },
       () => participantId,
@@ -905,12 +931,19 @@ export class ResearchService extends ResourceDomainService {
           String(participant.protocol_id),
           tx,
         );
-        if (!protocol) throw DomainError.notFound("research_protocol", String(participant.protocol_id));
+        if (!protocol)
+          throw DomainError.notFound(
+            "research_protocol",
+            String(participant.protocol_id),
+          );
         if (String(protocol.status) !== "active")
           throw DomainError.conflict(
             `Protocol is ${protocol.status}; only an active protocol enrols participants`,
           );
-        const ethics = await this.requireAuthorisingEthics(tx, String(protocol.protocol_id));
+        const ethics = await this.requireAuthorisingEthics(
+          tx,
+          String(protocol.protocol_id),
+        );
         if (!participant.consent_verified || !participant.consent_id)
           throw DomainError.conflict(
             "Consent is not verified for this participant; enrolment without verified research consent is refused",
@@ -932,7 +965,8 @@ export class ResearchService extends ResourceDomainService {
           [participantId, this.requireActor().userId, this.tenantId],
         );
         const updated = rows[0] ?? null;
-        if (!updated) throw DomainError.notFound("research_participant", participantId);
+        if (!updated)
+          throw DomainError.notFound("research_participant", participantId);
         return { ...updated, ethics_submission_id: ethics.submission_id };
       },
       () => participantId,
@@ -965,7 +999,8 @@ export class ResearchService extends ResourceDomainService {
           [participantId, reason, this.requireActor().userId, this.tenantId],
         );
         const updated = rows[0] ?? null;
-        if (!updated) throw DomainError.notFound("research_participant", participantId);
+        if (!updated)
+          throw DomainError.notFound("research_participant", participantId);
         // Withdrawal stops future visits but never deletes collected data: the
         // record of participation is itself research evidence.
         await tx.query(
@@ -1046,7 +1081,12 @@ export class ResearchService extends ResourceDomainService {
                   encounter_id = COALESCE($2, encounter_id), updated_by = $3
             WHERE visit_id = $1 AND tenant_id = $4 AND voided_at IS NULL
           RETURNING *`,
-          [visitId, input.encounter_id ?? null, this.requireActor().userId, this.tenantId],
+          [
+            visitId,
+            input.encounter_id ?? null,
+            this.requireActor().userId,
+            this.tenantId,
+          ],
         );
         const updated = rows[0] ?? null;
         if (!updated) throw DomainError.notFound("research_visit", visitId);
@@ -1063,7 +1103,8 @@ export class ResearchService extends ResourceDomainService {
       "research_adverse_event",
       async (tx) => {
         const protocol = await this.protocols.findById(protocolId, tx);
-        if (!protocol) throw DomainError.notFound("research_protocol", protocolId);
+        if (!protocol)
+          throw DomainError.notFound("research_protocol", protocolId);
         const errors: Record<string, string[]> = {};
         if (!input.term) errors.term = ["required"];
         if (
@@ -1075,7 +1116,9 @@ export class ResearchService extends ResourceDomainService {
           input.relatedness !== undefined &&
           !RELATEDNESS_VALUES.includes(input.relatedness as any)
         )
-          errors.relatedness = [`must be one of ${RELATEDNESS_VALUES.join(", ")}`];
+          errors.relatedness = [
+            `must be one of ${RELATEDNESS_VALUES.join(", ")}`,
+          ];
         if (
           input.outcome !== undefined &&
           !OUTCOME_VALUES.includes(input.outcome as any)
@@ -1087,7 +1130,11 @@ export class ResearchService extends ResourceDomainService {
             String(input.participant_id),
             tx,
           );
-          if (!participant) throw DomainError.notFound("research_participant", String(input.participant_id));
+          if (!participant)
+            throw DomainError.notFound(
+              "research_participant",
+              String(input.participant_id),
+            );
           if (String(participant.protocol_id) !== String(protocolId))
             throw DomainError.conflict(
               "The participant belongs to a different protocol",
@@ -1125,7 +1172,10 @@ export class ResearchService extends ResourceDomainService {
       async (tx) => {
         const ae = await this.adverseEvents.findById(aeId, tx);
         if (!ae) throw DomainError.notFound("research_adverse_event", aeId);
-        if (!input.authority_reference || String(input.authority_reference).trim() === "")
+        if (
+          !input.authority_reference ||
+          String(input.authority_reference).trim() === ""
+        )
           throw DomainError.validation({
             authority_reference: [
               "an authority submission reference is required; this platform does not submit to regulators",
@@ -1147,7 +1197,8 @@ export class ResearchService extends ResourceDomainService {
           ],
         );
         const updated = rows[0] ?? null;
-        if (!updated) throw DomainError.notFound("research_adverse_event", aeId);
+        if (!updated)
+          throw DomainError.notFound("research_adverse_event", aeId);
         return updated;
       },
       () => aeId,
@@ -1170,14 +1221,17 @@ export class ResearchService extends ResourceDomainService {
       "research_deviation",
       async (tx) => {
         const protocol = await this.protocols.findById(protocolId, tx);
-        if (!protocol) throw DomainError.notFound("research_protocol", protocolId);
+        if (!protocol)
+          throw DomainError.notFound("research_protocol", protocolId);
         const errors: Record<string, string[]> = {};
         if (!input.description) errors.description = ["required"];
         if (
           input.category !== undefined &&
           !DEVIATION_CATEGORIES.includes(input.category as any)
         )
-          errors.category = [`must be one of ${DEVIATION_CATEGORIES.join(", ")}`];
+          errors.category = [
+            `must be one of ${DEVIATION_CATEGORIES.join(", ")}`,
+          ];
         if (
           input.severity !== undefined &&
           !DEVIATION_SEVERITY.includes(input.severity as any)
@@ -1192,7 +1246,8 @@ export class ResearchService extends ResourceDomainService {
           description: input.description,
           severity: input.severity ?? "minor",
           occurred_on: input.occurred_on ?? null,
-          identified_on: input.identified_on ?? new Date().toISOString().slice(0, 10),
+          identified_on:
+            input.identified_on ?? new Date().toISOString().slice(0, 10),
           corrective_action: input.corrective_action ?? null,
           preventive_action: input.preventive_action ?? null,
           ethics_submission_id: input.ethics_submission_id ?? null,
@@ -1210,7 +1265,8 @@ export class ResearchService extends ResourceDomainService {
       "research_dataset",
       async (tx) => {
         const protocol = await this.protocols.findById(protocolId, tx);
-        if (!protocol) throw DomainError.notFound("research_protocol", protocolId);
+        if (!protocol)
+          throw DomainError.notFound("research_protocol", protocolId);
         const errors: Record<string, string[]> = {};
         if (!input.name) errors.name = ["required"];
         if (
@@ -1300,7 +1356,8 @@ export class ResearchService extends ResourceDomainService {
             [input.global_user_id],
           )
         )[0];
-        if (!user) throw DomainError.notFound("user", String(input.global_user_id));
+        if (!user)
+          throw DomainError.notFound("user", String(input.global_user_id));
         return this.datasetGrants.insertWith(tx, {
           dataset_id: datasetId,
           global_user_id: input.global_user_id,
@@ -1327,7 +1384,8 @@ export class ResearchService extends ResourceDomainService {
           [grantId, this.requireActor().userId, this.tenantId],
         );
         const updated = rows[0] ?? null;
-        if (!updated) throw DomainError.notFound("research_dataset_grant", grantId);
+        if (!updated)
+          throw DomainError.notFound("research_dataset_grant", grantId);
         return updated;
       },
       () => grantId,

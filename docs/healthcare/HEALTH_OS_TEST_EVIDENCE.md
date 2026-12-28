@@ -3,6 +3,8 @@
 **Captured:** 2026-12-28 UTC, sandbox with **2 vCPU / 3.9 GB RAM / no swap**, Node **v22.22.3**, npm **10.9.8**, PostgreSQL semantics via **PGlite 0.2.x** (with the real-PostgreSQL path used where a spec requires `TEST_DATABASE_URL_SUPERUSER`).
 Every command below was executed in this session. Failures are reproduced verbatim, not summarised away.
 
+**Two commits are covered here.** The first added the research and outreach domains (801 tests). The second remediated the audit findings A1–A10 — including migration **057** and 66 further tests — bringing the suite to **882**. Both baselines are recorded because the delta is the evidence.
+
 ---
 
 ## 1. How the backend suite must be run in this environment
@@ -59,6 +61,8 @@ Other baseline gates:
 
 ## 3. After the change — full regression
 
+### 3.1 Commit 1 — research + outreach domains
+
 | Shard | Suites | Tests |
 |---|---|---|
 | 00 | 21 passed | 132 passed |
@@ -69,7 +73,21 @@ Other baseline gates:
 | 05 | 20 passed, 1 skipped | 151 passed, 10 skipped |
 | **Total** | **118 passed / 2 skipped** | **801 passed / 0 failed / 15 skipped** |
 
-Delta: **+3 suites, +50 tests, 0 regressions.** Backend `tsc --noEmit` after the change: **PASS**.
+Delta from baseline: **+3 suites, +50 tests, 0 regressions.** Backend `tsc --noEmit`: PASS.
+
+### 3.2 Commit 2 — audit remediation (final state)
+
+| Shard | Suites | Tests |
+|---|---|---|
+| 00 | 21 passed | 132 passed |
+| 01 | 22 passed | 151 passed |
+| 02 | 19 passed | 106 passed |
+| 03 | 20 passed, 1 skipped | 224 passed, 5 skipped |
+| 04 | 19 passed | 91 passed |
+| 05 | 21 passed, 1 skipped | 163 passed, 10 skipped |
+| **Total** | **122 passed / 2 skipped (124 files)** | **867 passed / 0 failed / 15 skipped (882 total)** |
+
+Delta from commit 1: **+4 suites, +66 tests, 0 regressions.**
 
 ## 4. The 50 new tests
 
@@ -78,6 +96,17 @@ Draft + generated `RSP-` reference · unknown design rejected · approved protoc
 
 ### `src/modules/outreach/outreach.service.spec.ts` — 19 tests, all passing
 Proposed programme + `OTP-` reference · Foundation programme refused without the Foundation's reference · unknown programme type rejected · governed approval stamps approver · `approved` unreachable via transition · approval audited · precise coordinates refused unless declared · session refused on an unapproved programme · session created on an active programme · finding refused without consent · refusal recorded as `declined` · screening with no reference refused · identified screening recorded against the canonical patient · **retried capture converges** (1 row, not 2) · referral linked for the same patient · referral for another patient refused · **offline batch applies 1 / rejects 2 honestly, then reports the applied item as a duplicate on re-upload** · empty batch refused · board counts without identity + follow-up gap queryable.
+
+### Commit 2 — the remediation tests (66)
+
+| Spec | Tests | What it pins |
+|---|---|---|
+| `modules/cornea-bank/cornea-bank.spec.ts` | **31** | Deterministic PHI-free tissue ids; genesis event is `from: null`; tamper-evident chain (edited and reordered history both detected); consent → screen → eligibility gates; missing-screen refusal names every missing screen; reactive/indeterminate quarantine; duplicate-screen refusal; append-only immutability; release refused for automated/AI actors, unauthorised roles, the processing actor and the requesting actor; independent authorised release; storage location required; state-skip refusal; rejection/disposal path matrix; terminal states absorbing; donor recall quarantines only matching non-terminal tissue |
+| `modules/encounters/encounters.service.spec.ts` | **13** | `in_progress` on start with generated encounter number; facility mismatch refused; one active encounter per appointment; NOT_FOUND vs stored encounter; per-patient listing does not leak other patients; all six terminal dispositions accepted; unknown disposition refused naming the allowed set; double completion refused; cancellation state rules |
+| `modules/records/records.spec.ts` | **11** | Hold attributed to ordering authority and recording actor; blocks exactly the held scope; resource-wide hold blocks every id of its type; release is effective and idempotent; both placement and release audited **against the hold id**; signature stores a sha-256 reference with `unverified` status; signed payload is never persisted; existence checks scoped by resource and action; `assertSigned` fail-closes; every signature audited; repeated attestation creates a distinct event |
+| `modules/health/tenant-parent-trigger-coverage.spec.ts` | **9** | Guard attached to every tenant-scoped FK child table (set derived from the live catalog); all guards enabled; post-030 tables covered; function `SECURITY DEFINER`, pinned `search_path`, and foreign-key aware; cross-tenant `beds→wards`, `invoice_items→invoices` and `invoices→patients` refused; same-tenant and null-parent inserts still accepted |
+| `modules/mtuha/mtuha.engine.spec.ts` (added) | **1** | Empty source aggregate ⇒ `EXTERNAL_UNAVAILABLE` "no zero was fabricated", never a zeroed report |
+| `modules/reporting/reporting.service.spec.ts` (added) | **1** | Same guarantee on the reporting service's OPD aggregate path |
 
 ### `src/modules/research/research-outreach-isolation.spec.ts` — 6 tests, all passing
 Run as a **NOLOGIN non-owner role** (`rls_research`) — as the owner, RLS is bypassed and a broken policy would pass:
@@ -95,13 +124,18 @@ tenant A reads its own rows · **tenant B reads zero** research/outreach rows ·
 | Endpoint security tier matrix | `src/common/security/endpoint-tier-matrix.spec.ts` | PASS — **323 endpoints, 299 PASS, 24 EXTERNAL_BLOCKED, 0 GAP** |
 | CSRF route inventory (no unlisted `@Public` mutation) | `src/common/security/csrf-route-inventory.spec.ts` | PASS |
 | Application boots with the two new modules wired | `src/test/e2e/app-boot.spec.ts` | PASS |
+| **Backend lint gate** | `npm run lint` (`ESLINT_USE_FLAT_CONFIG=false eslint …`) | **PASS** — 0 problems in 120 files (was: config resolution failure) |
+| **Root typecheck** | `npm run typecheck` (`node --max-old-space-size=3200 …tsc --noEmit`) | **PASS** — 89 s (was: SIGABRT at 2.6 GB) |
+| **Migration roundtrip incl. 057 down** | `src/database/migrations-roundtrip.spec.ts` | PASS — up, up-again (idempotent), 046 forward-only refusal, full down to zero tables |
+| **Health SPA typecheck + tests** | `npm run typecheck`, `npm test` | PASS — `tsc --noEmit` clean, 5 files / 20 tests |
+| **Root health tests** | `npx vitest run tests/health` | PASS — 2 files / 32 tests (includes the pre-existing root-level cornea-bank suite) |
 
 ## 6. What was **not** run, and why
 
 | Not run | Reason |
 |---|---|
-| Backend lint | Gate is broken (A1) — recorded, not fixed |
-| Root `tsc --noEmit` | OOM in this sandbox (A2) |
+| ~~Backend lint~~ | **Now runs and passes** (A1 fixed) |
+| ~~Root `tsc --noEmit`~~ | **Now passes via `npm run typecheck`** (A2 fixed: 3200 MB heap required) |
 | Playwright browser suite (`npm run test:browser`) | No browser provisioned in this environment |
 | `npm run verify`, `npm run certify`, `npm run sbom`, `npm run scan:secrets` | Certification/deploy tooling; not required for this change and would imply deployment intent |
 | Live integration tests against BEYU OS / HCM / Finance / DHIS2 / NHIF | No peers, no credentials, and none authorised |
@@ -115,7 +149,8 @@ tenant A reads its own rows · **tenant B reads zero** research/outreach rows ·
 
 ## 8. Honest summary
 
-* 801 tests pass; 15 are skipped by design; **0 fail**.
-* 50 new tests target the invariants that matter (ethics authority, consent gating, dataset release, Foundation independence, offline idempotency, tenant isolation).
-* Two pre-existing gates (lint, root typecheck) are broken in this environment and are **not** claimed as passing.
-* No test was added to paper over a defect: three real defects were found by the new tests during development (silent column-dropping on `insert()`, missing reference generation on `insertWith()`, a synchronous throw defeating `rejects`), and each was **fixed in the source**, not in the assertion.
+* **867 tests pass; 15 are skipped by design; 0 fail.** 882 collected in 124 files.
+* 116 new tests across two commits target invariants that matter: ethics authority, consent gating, dataset release, Foundation independence, offline idempotency, tenant isolation across *every* FK shape, tissue-release independence, episode-of-care state, legal-hold scope and signature provenance.
+* Both previously-broken gates (backend lint, root typecheck) now **run and pass**. Neither was "fixed" by weakening it: the lint gate no longer auto-fixes, and the typecheck raises the heap rather than narrowing the project.
+* No test was added to paper over a defect. Six real defects were found by new tests during development and **fixed in the source, not the assertion**: silent column-dropping on `insert()`, missing reference generation on `insertWith()`, a synchronous throw defeating `rejects`, the unlinked legal-hold audit row (A11), the cornea-bank genesis `from` value (A12), and the tenant-parent function being blind to every FK column except `patient_id`/`parent_id` (A3).
+* The one honest caveat: the fixed heap requirement (3200 MB) is measured on this sandbox, not on CI. A CI runner with a smaller limit must set the same flag — the script does, so the failure mode is a slow run, not a silent pass.

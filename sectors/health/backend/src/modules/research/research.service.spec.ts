@@ -114,9 +114,7 @@ describe("ResearchService", () => {
 
   it("rejects an unknown design value", () =>
     bed.run(async () => {
-      await expect(protocol({ design: "telepathy" })).rejects.toThrow(
-        /design/,
-      );
+      await expect(protocol({ design: "telepathy" })).rejects.toThrow(/design/);
     }));
 
   it("refuses to edit a protocol once it is approved", () =>
@@ -138,7 +136,9 @@ describe("ResearchService", () => {
           ORDER BY occurred_at`,
         [p.protocol_id],
       )) as any[];
-      expect(rows.map((r) => r.operation)).toEqual(["research_protocol.create"]);
+      expect(rows.map((r) => r.operation)).toEqual([
+        "research_protocol.create",
+      ]);
     }));
 
   // ── ethics ────────────────────────────────────────────────────────────────
@@ -197,9 +197,9 @@ describe("ResearchService", () => {
         participant_code: "S-001",
         patient_id: participant_patient(patient),
       })) as any;
-      await expect(svc.enrolParticipant(participant.participant_id)).rejects.toThrow(
-        /ethics approval/i,
-      );
+      await expect(
+        svc.enrolParticipant(participant.participant_id),
+      ).rejects.toThrow(/ethics approval/i);
     }));
 
   it("refuses enrolment when consent is not linked", () =>
@@ -211,9 +211,9 @@ describe("ResearchService", () => {
         participant_code: "S-002",
         patient_id: participant_patient(patient),
       })) as any;
-      await expect(svc.enrolParticipant(participant.participant_id)).rejects.toThrow(
-        /Consent is not verified/,
-      );
+      await expect(
+        svc.enrolParticipant(participant.participant_id),
+      ).rejects.toThrow(/Consent is not verified/);
     }));
 
   it("refuses a treatment consent as research consent", () =>
@@ -224,7 +224,10 @@ describe("ResearchService", () => {
         participant_code: "S-003",
         patient_id: participant_patient(patient),
       })) as any;
-      const treatmentConsent = await consent(participant_patient(patient), "treatment");
+      const treatmentConsent = await consent(
+        participant_patient(patient),
+        "treatment",
+      );
       await expect(
         svc.linkConsent(participant.participant_id, treatmentConsent),
       ).rejects.toThrow(/not 'research'/);
@@ -267,7 +270,9 @@ describe("ResearchService", () => {
         [participant.participant_id],
       );
       expect(rows.length).toBe(1);
-      const enrolled = (await svc.enrolParticipant(participant.participant_id)) as any;
+      const enrolled = (await svc.enrolParticipant(
+        participant.participant_id,
+      )) as any;
       expect(enrolled.status).toBe("enrolled");
       expect(enrolled.enrolled_at).toBeTruthy();
       expect(enrolled.ethics_submission_id).toBeTruthy();
@@ -300,9 +305,9 @@ describe("ResearchService", () => {
         `UPDATE health.research_participants SET status = 'eligible' WHERE participant_id = $1`,
         [participant.participant_id],
       );
-      await expect(svc.enrolParticipant(participant.participant_id)).rejects.toThrow(
-        /ethics approval/i,
-      );
+      await expect(
+        svc.enrolParticipant(participant.participant_id),
+      ).rejects.toThrow(/ethics approval/i);
     }));
 
   it("keeps a withdrawal dated and refuses to delete the participation record", () =>
@@ -356,7 +361,10 @@ describe("ResearchService", () => {
         }),
       ).rejects.toThrow(/severity/);
       await expect(
-        svc.reportAdverseEvent(p.protocol_id, { term: "x", relatedness: "maybe" }),
+        svc.reportAdverseEvent(p.protocol_id, {
+          term: "x",
+          relatedness: "maybe",
+        }),
       ).rejects.toThrow(/relatedness/);
     }));
 
@@ -368,7 +376,9 @@ describe("ResearchService", () => {
         serious: true,
       })) as any;
       await expect(
-        svc.recordAuthorityReport(String(ae.ae_id), { authority_reference: "" }),
+        svc.recordAuthorityReport(String(ae.ae_id), {
+          authority_reference: "",
+        }),
       ).rejects.toThrow(/authority submission reference/);
     }));
 
@@ -417,7 +427,9 @@ describe("ResearchService", () => {
         requires_reconsent: false,
       })) as any;
       expect(amd.status).toBe("draft");
-      const approved = (await svc.approveAmendment(String(amd.amendment_id))) as any;
+      const approved = (await svc.approveAmendment(
+        String(amd.amendment_id),
+      )) as any;
       expect(approved.status).toBe("approved");
       const refreshed = (await svc.getProtocol(p.protocol_id)) as any;
       expect(refreshed.protocol_version).toBe("1.0.a");
@@ -476,7 +488,9 @@ describe("ResearchService", () => {
       })) as any;
       expect(grant.status).toBe("active");
       expect(grant.approved_by).toBe(actor);
-      const revoked = (await svc.revokeDatasetAccess(String(grant.grant_id))) as any;
+      const revoked = (await svc.revokeDatasetAccess(
+        String(grant.grant_id),
+      )) as any;
       expect(revoked.status).toBe("revoked");
       expect(revoked.revoked_at).toBeTruthy();
     }));

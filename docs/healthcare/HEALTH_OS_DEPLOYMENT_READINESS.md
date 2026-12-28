@@ -1,6 +1,7 @@
 # HEALTH OS — Deployment Readiness
 
 **Verdict: NOT READY FOR PRODUCTION. CONDITIONALLY READY FOR HUMAN REVIEW.**
+*(Second commit: the two broken CI gates and the tenant-parent integrity gap are now closed. The blockers that remain are institutional — clinical sign-off, DPIA, regulatory verification, restore drill — plus patient-merge testing. No gate is failing any more.)*
 No deployment was performed. No production database, secret, DNS record, Vercel setting, environment variable, payment gateway or auth setting was touched. No production migration was run.
 
 ---
@@ -10,14 +11,14 @@ No deployment was performed. No production database, secret, DNS record, Vercel 
 | Dimension | State | Evidence | Blocker for production? |
 |---|---|---|---|
 | Code compiles (sector) | **PASS** | `tsc --noEmit` exit 0 | No |
-| Test suite (sector) | **PASS** | 801 passed / 0 failed / 15 skipped (6 shards) | No |
+| Test suite (sector) | **PASS** | 867 passed / 0 failed / 15 skipped (882 collected, 6 shards) | No |
 | Migrations additive + reversible | **PASS** | `migrations.spec`, `migrations-roundtrip`; 054/055/056 each have `.down.sql` | No |
 | RLS coverage on new tables | **PASS** | `rls-coverage-matrix` + non-owner adversarial spec | No |
 | Permission parity | **PASS** | `permission-catalogue-parity` | No |
 | Endpoint security classification | **PASS** | 323 endpoints, 0 implementable gaps | No |
 | Frontend builds | **PASS** (pre-change) | `tsc` + vitest 20/20; no frontend code changed | No |
-| Lint gate | **BROKEN (pre-existing)** | ESLint config resolution (A1) | **Yes — CI integrity** |
-| Root typecheck | **OOM (pre-existing)** | SIGABRT 134 (A2) | **Yes — CI integrity** |
+| Lint gate | **PASS** | `npm run lint` → 0 problems in 120 files (A1 fixed) | No |
+| Root typecheck | **PASS** | `npm run typecheck` (3200 MB heap) → exit 0 in 89 s (A2 fixed) | No |
 | Clinical sign-off | **ABSENT** | no clinician has signed the safety case | **Yes — absolute** |
 | Regulatory verification | **ABSENT** | every TZ item `UNVERIFIED` | **Yes — absolute** |
 | Data-protection impact assessment | **ABSENT** | none on file | **Yes** |
@@ -55,22 +56,23 @@ A reviewer cannot conclude: that the sector is clinically validated, that Tanzan
 
 ## 4. Pre-deployment checklist (not satisfied today)
 
-1. Fix A1 (lint) and A2 (root typecheck) so the pipeline evidence is complete.
-2. Migration 057: re-attach the tenant-parent trigger catalog-wide (SR-2/ER-4) and prove it per table.
-3. Close or formally accept CR-1 (patient merge untested) and CR-5 (untested clinical modules).
-4. Fix MTUHA zero-on-failure (P2) before any MTUHA report is generated for a real facility.
+1. ~~Fix A1 (lint) and A2 (root typecheck)~~ — **done**: both gates run and pass.
+2. ~~Migration 057: re-attach the tenant-parent trigger catalog-wide and prove it per table~~ — **done**: 9 coverage/enforcement tests, incl. non-patient FK columns.
+3. Close or formally accept **CR-1 / P10** (patient merge/unmerge has no end-to-end test) — **still the largest open clinical gap**, and `search` remains untested.
+4. ~~Fix MTUHA zero-on-failure~~ — **done**: both paths fail closed and now have regression tests. Remaining: **no verified official MTUHA indicator set**, so no MTUHA report may be submitted for a real facility.
 5. Clinical safety case signed by the CMO; DPIA completed; retention policy decided.
 6. Restore drill executed and evidenced; monitoring/alerting defined for research and outreach events.
 7. Ethics authority naming confirmed; `research:ethics` / `research:data_release` holders named per facility.
 8. Foundation approval-reference custody defined by the Foundation itself.
 9. Staging deployment with synthetic data only; then a controlled pilot with explicit institutional authorisation.
-10. Only then: production migration, with a reviewed recovery plan (the `.down.sql` files exist, which is necessary but not sufficient).
+10. Only then: production migration, with a reviewed recovery plan (the `.down.sql` files exist, which is necessary but not sufficient). **Note on 057's down**: it drops the canonical triggers so the historical rollback chain can complete — a partial rollback must re-apply idempotent migration 030 immediately.
 
 ## 5. Rollback position
 
 * Code: revert the merge commit; the modules are additive and register no shared provider state.
 * Schema: `054`, `055`, `056` each ship a `.down.sql` that drops only their own objects (children first) and, for 056, deletes only the grants/permissions/roles it created and only if unreferenced.
 * Data: research/outreach tables are new, so a down-migration destroys only data created by the new capability. **That is still production data loss** — a down-migration is not a business rollback; a restore from backup is. No restore drill has been evidenced.
+* Migration **057** is behavioural, not additive: its `down.sql` restores the pre-057 function body **and drops the canonical tenant-parent triggers** (required, or 026's historical `DROP FUNCTION` fails). Rolling back 057 alone therefore leaves tables 001–033 unguarded until `030_add_tenant_fk_integrity_triggers.up.sql` is re-applied. That instruction is in the down file itself.
 * Nothing outside `sectors/health/backend` and `docs/healthcare` is affected.
 
 ## 6. Honest statement

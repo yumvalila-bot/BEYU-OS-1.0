@@ -31,9 +31,9 @@ Fabricating a greenfield plan over a mature codebase would have been the worst p
 | Backend tests | jest, 117 files | **751 passed / 0 failed / 15 skipped** when sharded in 6 groups; a single-process run is **OOM-killed (exit 137)** on this 4 GB sandbox — a pre-existing environment limit, not a test failure |
 | Frontend install / typecheck / tests | `npm ci`, `npm run typecheck`, `npm test` | PASS / PASS / **20 passed** |
 | Root install | `npm ci` | PASS — 544 packages |
-| Root typecheck | `npx tsc --noEmit` | **FAIL — SIGABRT (exit 134), out of memory.** Pre-existing; same limitation recorded in `docs/healthcare/BEYU_OS_2_CAPABILITY_MATRIX.md` |
+| Root typecheck | `npx tsc --noEmit` | **FAIL — SIGABRT (exit 134), out of memory.** Pre-existing. **Repaired later in this PR**: the project needs ~3.2 GB, and `npm run typecheck` now pins that heap → PASS in 89 s |
 | Root health tests | `npx vitest run tests/health` | PASS — 32 tests |
-| Backend lint | `npx eslint …` | **BLOCKED — defective gate.** ESLint 8 is resolved against the root ESLint 9 flat config, whose `ignores` exclude `sectors/**`; the package's own `.eslintrc.js` is never used. Pre-existing; not caused by this change and not silently "fixed" |
+| Backend lint | `npx eslint …` | **BLOCKED — defective gate.** Flat-config auto-detection walked up to the root config; the package's own `.eslintrc.js` was never used. **Repaired later in this PR**: `ESLINT_USE_FLAT_CONFIG=false` → 1 real violation in 120 files, fixed; `npm run lint` now exits 0 |
 
 Full commands, outputs and segmentation are in [HEALTH_OS_TEST_EVIDENCE.md](./HEALTH_OS_TEST_EVIDENCE.md).
 
@@ -44,7 +44,7 @@ The two missing first-class domains — **clinical research** and **community he
 * **Migrations 054–056**: 13 new tables (9 research, 4 outreach) with RLS, tenant-parent FK triggers, CHECK-enforced safety invariants, and 12 permissions + 3 roles seeded in parity with the TypeScript catalogue.
 * **Modules**: `src/modules/research/` (1,706 lines incl. 2 specs) and `src/modules/outreach/` (979 lines incl. 1 spec), registered in `app.module.ts`.
 * **Tests**: 50 new tests — 25 research, 19 outreach, 6 adversarial tenant-isolation tests run as a **non-owner** PostgreSQL role.
-* **Full suite after change: 801 passed / 0 failed / 15 skipped** (all previous tests still pass).
+* **Full suite after commit 1: 801 passed / 0 failed / 15 skipped.** After the audit remediation in commit 2: **867 passed / 0 failed / 15 skipped** (882 collected) — 116 new tests in total, no regressions.
 
 Hard rules now enforced **in the schema, not in prose**:
 
@@ -66,6 +66,20 @@ Hard rules now enforced **in the schema, not in prose**:
 
 Details: [HEALTH_OS_OPEN_SOURCE_REGISTER.md](./HEALTH_OS_OPEN_SOURCE_REGISTER.md), [HEALTH_OS_LICENSE_REGISTER.md](./HEALTH_OS_LICENSE_REGISTER.md).
 
+## 4.1 Audit remediation (second commit)
+
+The audit's own ten findings were then closed rather than left as a hand-off. Three of them were **wrong as originally written**, and correcting them mattered more than fixing them:
+
+| Finding | Reality found on remediation | Result |
+|---|---|---|
+| A3 tenant-parent trigger | Worse than reported: the guard function only inspected columns named `patient_id`/`parent_id`, so even tables that had the trigger were unprotected (030's header claimed `invoice_items.invoice_id` was covered — it was not). **54 tables had no guard at all.** | **Migration 057** generalises the function to walk the table's real foreign keys, re-runs the catalog sweep, and adds a spec that derives the required set from the live catalog so it cannot regress |
+| A4 untested modules | `interop` had two specs and `cornea-bank` had 10 root-level vitest tests; only `encounters` and `records` were genuinely untested | 55 new in-suite tests (cornea bank 31, encounters 13, records 11) |
+| A7 MTUHA reports zeros | Both paths already failed closed with `EXTERNAL_UNAVAILABLE`. Nothing caught them, so nothing proved it | 2 regression tests now drive a failing source through both paths |
+| A1 / A2 gates | Not "impossible", just misconfigured / under-provisioned | Both gates now run and pass |
+| A5 / A8 / A9 / A10 | True as stated | Stub module removed; demo-data badge in the app shell; root licence declared; stray `.sqlproj` directory removed |
+
+The remediation also produced two findings of its own, both fixed: a legal-hold audit row was written with `resource_id = NULL` (so the trail did not link the hold it created), and the cornea-bank hash chain recorded a fictional genesis transition (`from: "DONOR"` instead of `null`).
+
 ## 5. What is explicitly still missing
 
 Not claimed as done: research UI, outreach UI, MTUHA indicator mapping for outreach (BLOCKED on official forms), DHIS2 transport (BLOCKED), DICOM/PACS engine, procurement & biomedical asset domains, theatre→implant traceability gaps, offline mobile client, NOELIA research skills activation, and any production deployment. See [HEALTH_OS_GAP_ANALYSIS.md](./HEALTH_OS_GAP_ANALYSIS.md) and [HEALTH_OS_DEPLOYMENT_READINESS.md](./HEALTH_OS_DEPLOYMENT_READINESS.md).
@@ -76,6 +90,7 @@ Not claimed as done: research UI, outreach UI, MTUHA indicator mapping for outre
 2. **Licence strategy**: the sector declares AGPL-3.0; adopting any EPL-1.0/GPL code in-process is a legal decision, not an engineering one.
 3. **Foundation separation**: confirm who may hold `foundation_approval_ref` and how it is evidenced.
 4. **Outreach indicator mapping**: obtain current official MTUHA/DHIS2 definitions before any code maps an indicator.
-5. **Root typecheck/OOM and backend lint gates**: both are pre-existing defects that block a clean CI story and need an owner.
+5. ~~Root typecheck/OOM and backend lint gates~~ — **repaired in this PR** (see §4.1). What still needs an owner is the *institutional* half: the CMO's signature on the clinical safety case, a DPIA, and the regulatory verification listed in the Tanzania localisation document.
+6. **Patient identity merge/unmerge**: still has no end-to-end test, and it remains the highest-severity clinical hazard in the risk register (CR-1 / P10).
 
 Deliverable index: see [HEALTH_OS_IMPLEMENTATION_ROADMAP.md](./HEALTH_OS_IMPLEMENTATION_ROADMAP.md) §6.

@@ -19,10 +19,12 @@ Each gap carries: **evidence**, **why it matters**, **status** (`CLOSED`, `PARTI
 *Closed by:* migrations 055/056, `modules/outreach`, 19 tests. *Remaining:* UI, MTUHA/DHIS2 mapping (BLOCKED), campaign logistics (transport, supplies), mobile client.
 *Owner class:* Public Health Informatics Architect + Outreach Coordinator.
 
-### G3 — New tenant tables lacked the tenant-parent FK trigger — **CLOSED for 054/055 only**
-*Evidence:* `ensure_tenant_parent_match` is attached by migration 030's catalog scan (2026); migrations 034–053 created ~40 later tables and **never re-ran it** (`grep -l ensure_tenant_parent_match database/migrations/*.up.sql` → only 026/028/029/030).
-*Risk:* a non-owner role in tenant B can insert a child row referencing a tenant-A parent because FK validation runs as table owner and bypasses parent RLS. This is the exact hazard migration 029 exists to prevent.
-*Closed:* 054 and 055 attach the trigger explicitly. **OPEN for 034–053** — needs a dedicated catalog-driven re-attachment migration (057) with an adversarial test per table. Owner: Healthcare Data Architect (Wave 1).
+### G3 — Tenant-parent referential integrity was incomplete — **CLOSED by migration 057**
+*Evidence:* `ensure_tenant_parent_match` was attached once by migration 030's catalog scan; 034–053 created ~40 later tables and never re-ran it. Re-measuring showed the defect was **worse** than first recorded: the function only inspected columns named `patient_id`/`parent_id`, so tables that did have the trigger (e.g. `invoice_items.invoice_id`, which 030's own header claimed to protect) were unguarded too — **54 health tables had no guard of any kind**.
+*Risk:* a non-owner role in tenant B could insert a child row referencing a tenant-A parent, because FK validation runs as the table owner and bypasses parent RLS.
+*Closed by:* migration **057** — the function now walks the table's actual foreign keys via `pg_constraint` (any single-column uuid FK into a tenant-scoped parent), the catalog sweep is re-run so every such table carries the guard, and `health.patients` stays exempt per migration 027's documented rationale.
+*Evidence:* `tenant-parent-trigger-coverage.spec.ts` derives the required set from the live catalog (so future migrations cannot regress it), asserts the function is `SECURITY DEFINER` with a pinned `search_path` and catalog-driven, and proves cross-tenant inserts into `beds→wards`, `invoice_items→invoices` and `invoices→patients` are refused while same-tenant and null-parent inserts still succeed. 9 tests.
+*Owner class:* Healthcare Data Architect (Wave 1).
 
 ### G4 — Committed endpoint/RLS evidence was stale — **CLOSED**
 *Evidence:* `sectors/health/coverage/endpoint-security-registry.json` declared `generated: 2026-09-05`, `total: 92`; the executed suite measures **323** endpoints today.
@@ -34,13 +36,16 @@ Each gap carries: **evidence**, **why it matters**, **status** (`CLOSED`, `PARTI
 *Evidence:* predecessor audit (`docs/healthcare/BEYU_OS_2_CAPABILITY_MATRIX.md`, row 18) recorded that `clinical.service.addProblem` audits best-effort while observations, medications and allergies are unaudited; `modules/clinical` still writes outside a single audited transaction for those paths.
 *Impact:* an unaudited clinical mutation defeats the sector's core guarantee ("every mutation carries one audit entry in the same transaction"). **OPEN.** Owner: Clinical Informatics Specialist + QA Lead. Wave 2.
 
-### P2 — MTUHA engine reports zeros on query failure
-*Evidence:* `modules/mtuha` catches query errors and emits zeroes (recorded by the predecessor audit; unchanged here).
-*Impact:* a national health report that silently says "zero cases" is worse than a failed report — it is a public-health misstatement. **OPEN — highest clinical/public-health severity item in this document.** Owner: Public Health Informatics Architect. Wave 10. Fix shape: fail the report, never substitute zero; label provenance.
+### P2 — MTUHA reporting on a failed source — **NOT REPRODUCIBLE AS DESCRIBED; NOW TESTED**
+*Evidence:* the predecessor audit recorded a swallowed error and fabricated zeros. Reading both current paths shows they already fail closed: `mtuha.engine.ts` and `reporting.service.ts` throw `DomainError.unavailable("…no zero was fabricated")` when a source aggregate is absent, and there is no `catch` that substitutes zero anywhere in either module (`grep -n "catch" modules/mtuha/*.ts` → none).
+*What was genuinely wrong:* **no test covered either path**, so the guarantee was unproven and one refactor away from regression — which is how a "fixed" defect comes back.
+*Closed:* regression tests drive an empty/failing source through both paths and assert an `EXTERNAL_UNAVAILABLE` refusal carrying that message. 2 tests (`mtuha.engine.spec.ts`, `reporting.service.spec.ts`).
+*Still open in this area:* no verified official MTUHA indicator set, and outreach data is not mapped to national indicators (BLOCKED, see P7/TZ-4). Owner: Public Health Informatics Architect. Wave 10.
 
-### P3 — Four modules with real logic have no tests, incl. a 638-line clinical registry
-*Evidence:* `cornea-bank` 638 lines / 0 specs; `encounters` 371 / 0; `records` 228 / 0; `interop` 212 / 0.
-*Impact:* untested clinical code is unverified clinical code; cornea-bank holds tissue-donor decisions. **OPEN.** Owner: QA Lead. Wave 2/5.
+### P3 — Clinical modules without in-suite tests — **CLOSED**
+*Corrected evidence:* the first measurement was taken from a non-recursive listing. `interop` does have two specs (`hl7v2.parser.spec.ts`, `dicom.validator.spec.ts`), and `cornea-bank` had 10 root-level vitest tests (`tests/health/cornea-bank.test.ts`) that the backend suite never ran. `encounters` (371 lines) and `records` (228 lines) had **no tests at any level** — that part was accurate.
+*Impact:* untested clinical code is unverified clinical code; cornea-bank holds tissue-donor release decisions, encounters hold the episode of care, records hold legal holds and signatures.
+*Closed:* 55 new in-suite tests — `cornea-bank.spec.ts` (31), `encounters.service.spec.ts` (13), `records.spec.ts` (11). The cornea-bank spec is a strict superset in depth (disposition matrix, terminal absorbing states, chain tampering, automated-actor refusal) and found a real defect on first run (the genesis event claimed `from: "DONOR"`; now `from: null`). *Still open:* `search` module (60 lines) remains untested. Owner: QA Lead.
 
 ### P4 — No procurement, supply chain or biomedical asset domain
 *Evidence:* `po:approve` permission exists, `procurement` role exists, **zero** tables/services for requisitions, purchase orders, goods receipt, stock batches (beyond pharmacy), assets, maintenance, calibration or downtime.
@@ -60,8 +65,11 @@ Explicitly refused: making any device a business-rules authority. Identity merge
 *Evidence:* FHIR mapper + spec, HL7v2 parser spec, DICOM validator, adapter registry — no live peer, no `$validate` conformance run against official profiles, no terminology server.
 *Impact:* external exchange cannot be claimed. **PARTIAL/BLOCKED** on credentials and legal authority. Owner: Interoperability Engineer. Wave 4/5.
 
-### P8 — Root typecheck (OOM) and backend lint (config defect) gates are broken
-*Impact:* CI evidence is incomplete for the root package, and the sector's declared lint script cannot run at all. **OPEN.** Owner: DevSecOps Engineer. Wave 0 follow-up — this is the cheapest high-value fix in the list.
+### P8 — Root typecheck and backend lint gates were broken — **CLOSED**
+*Root cause:* the backend's `eslint` (8.57) auto-detects flat config and walked up to the **root** `eslint.config.mjs`, which cannot resolve its own plugins from the sector directory; forcing the backend's legacy `.eslintrc.js` with `ESLINT_USE_FLAT_CONFIG=false` produced exactly **1** real violation in 120 files. The root `typecheck` OOM'd because the Next.js project needs ~3.2 GB, not the ~2 GB default heap.
+*Closed:* `sectors/health/backend` now has `lint` (non-mutating gate) and `lint:fix`; the single violation is fixed, and `npm run lint` exits 0. Root `typecheck` runs tsc with `--max-old-space-size=3200` and exits 0 in 89 s.
+*Deliberate decision:* `lint` no longer passes `--fix`. A gate that rewrites the working tree is not a gate.
+Owner: DevSecOps Engineer.
 
 ### P9 — AI surface is governance-only and correctly narrow
 *Evidence:* `modules/ai` 244 lines + fail-closed spec; `044` tool registry; no route from `research`/`outreach` to any AI service.
@@ -72,9 +80,10 @@ Explicitly not done: no competing orchestrator, no autonomous clinical output, n
 *Evidence:* `037` schema + `patient:merge` permission; no spec covers duplicate detection → merge → unmerge → audit.
 *Impact:* patient misidentification is the highest-severity hazard in any hospital system. **OPEN.** Owner: Healthcare Data Architect + Medical Records Officer. Wave 1.
 
-### P11 — Frontend presents synthetic numbers without in-product labelling
-*Evidence:* `src/data/mock.ts` feeds dashboards.
-*Impact:* a demo dashboard that looks like a live dashboard is a governance hazard. **OPEN.** Owner: Enterprise UX. Wave 13.
+### P11 — Frontend presents synthetic numbers without in-product labelling — **CLOSED**
+*Evidence:* `src/data/mock.ts` feeds the dashboards, tenant switcher and role list.
+*Closed:* `DemoDataBadge` is rendered by the app **shell** (`App.tsx`), so it cannot be omitted by an individual screen, and it states that nothing shown is live or read from the Health OS API. Removing the badge requires editing the shell — a visible act in review.
+*Still open (unchanged by this):* the screens themselves are still mock-driven. Labelling makes them honest, not functional. Wiring each screen to the API remains Wave 13. Owner: Enterprise UX.
 
 ## 3. Things this change deliberately did **not** do
 

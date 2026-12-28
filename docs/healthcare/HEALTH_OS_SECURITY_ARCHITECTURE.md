@@ -31,7 +31,7 @@ Each layer is independent: RLS does not trust the guards, and the FK trigger doe
 | Row-level isolation | `ENABLE ROW LEVEL SECURITY` + `health_<table>_isolation` policy on **every** `health.*` table | `rls-coverage-matrix.spec.ts` fails if a migration forgets RLS or a policy |
 | Fail-closed default | Empty `app.tenant_id` yields zero rows | `rls-adversarial.spec.ts`, and this change's isolation spec |
 | Non-owner enforcement | Specs run as a **NOLOGIN non-owner role** (`rls_app`, `rls_research`) — as owner, RLS is bypassed and a broken policy would look fine | same |
-| Cross-tenant FK write | `ensure_tenant_parent_match()` (SECURITY DEFINER, pinned `search_path`) | `cross-tenant-parent-integrity.spec.ts` + new spec asserts a tenant-B insert referencing a tenant-A parent is refused |
+| Cross-tenant FK write | `ensure_tenant_parent_match()` — since migration 057 it walks the table's **actual foreign keys** (single-column uuid FKs into tenant-scoped parents), not just columns named `patient_id`/`parent_id` | `cross-tenant-parent-integrity.spec.ts` (real PG) + `tenant-parent-trigger-coverage.spec.ts`: the required set is derived from the live catalog, so a new FK without a guard fails the build; cross-tenant `beds→wards`, `invoice_items→invoices`, `invoices→patients` refused, same-tenant accepted |
 | Cross-tenant update | RLS `WITH CHECK` | new spec asserts 0 rows updated |
 | Isolation across storage/search/reporting/AI/cache/export | Not uniformly proven; search and reporting rely on the same RLS | **Residual gap** (see §7) |
 
@@ -83,8 +83,8 @@ Every mutation in the new modules writes exactly one `health.audit_log` entry **
 2. **Offline device trust**: the batch-sync contract authenticates the *user*, not the device; there is no device registration/revocation yet. The directive lists that as a requirement — it is not implemented, and no local patient data store exists to protect.
 3. **Break-glass**: `breakglass:request/approve` exist; a dedicated time-limited, reviewed break-glass path for the new domains is not separately tested.
 4. **Export controls**: `phi:export` exists; research/outreach exports are not route-level restricted beyond their permissions.
-5. **Backend lint gate broken (A1)** and **root typecheck OOM (A2)**: security-relevant because a lint rule that never runs cannot catch an injected `raw()` SQL string.
-6. **Migrations 034–053 lack the tenant-parent trigger (G3)** — the highest-severity security gap recorded in this audit, and it is pre-existing and still open.
+5. ~~Backend lint gate broken (A1)~~ / ~~root typecheck OOM (A2)~~ — **both repaired**; `npm run lint` and `npm run typecheck` now exit 0 in this environment. The security value is that a rule which never runs cannot catch an interpolated SQL string: it runs now.
+6. ~~Migrations 034–053 lack the tenant-parent trigger (G3)~~ — **closed by migration 057**, and the underlying function was worse than reported (blind to every FK column except `patient_id`/`parent_id`). Coverage is now asserted from the live catalog.
 
 ## 8. What would make me say "security-ready" — and it is not true today
 

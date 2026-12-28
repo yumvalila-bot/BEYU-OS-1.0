@@ -14,7 +14,7 @@ Scale: impact 1 (negligible) – 5 (catastrophic); likelihood 1 (remote) – 5 (
 | CR-2 | Incorrect patient merge | clerical error, no dual control | 5 | 2 | 10 | permission + audit | dual-control merge, reversible unmerge with full audit | Clinical Informatics Specialist | Medium |
 | CR-3 | Wrong medication / dispensing error | catalogue errors, look-alike names | 5 | 2 | 10 | `rx:*` separation, pharmacy stock control, `rx:controlled` | barcode administration (not implemented) | Chief Pharmacist | Medium |
 | CR-4 | Lost or unverified laboratory result | no verification workflow enforcement in some paths | 4 | 3 | 12 | result/verify routes exist | mandatory verification + critical-result acknowledgement test | Laboratory lead | Medium |
-| CR-5 | Untested clinical code (cornea bank, encounters, records) | no specs (A4) | 5 | 2 | **10–15 (unknown)** | none | tests before clinical use | QA Lead + CMO | **High — open** |
+| CR-5 | Untested clinical code (cornea bank, encounters, records) | no in-suite specs (A4) | 5 | 2 | ~~10–15~~ **6** | 55 new in-suite tests (cornea bank 31, encounters 13, records 11); `search` still untested | tests for `search`; clinical review of the new specs | QA Lead + CMO | **Low–Medium — reduced, not closed** |
 | CR-6 | Unsafe AI output | hallucinated advice | 4 | 2 | 8 | AI has no clinical write path; cost classes; human review | keep the prohibition; DPIA before any EHR access | AI Safety Officer | Low |
 | CR-7 | Clinical documentation loss | silent overwrite / no signed immutability | 4 | 2 | 8 | signatures + `011`; `records` module **untested** | signed-record immutability tests | Clinical Informatics Specialist | Medium |
 | CR-8 | Research participant harmed by lapsed ethics approval | no proactive expiry alert (H1 residual) | 4 | 2 | 8 | enrolment gate + expiry date | scheduler alert before expiry; block new enrolment automatically | Research Ethics Administrator | Low-Medium |
@@ -27,7 +27,7 @@ Scale: impact 1 (negligible) – 5 (catastrophic); likelihood 1 (remote) – 5 (
 | ID | Risk | Impact | L | Score | Existing | Proposed | Owner | Residual |
 |---|---|---|---|---|---|---|---|---|
 | SR-1 | Cross-tenant read via a forgotten RLS policy | 5 | 1 | 5 | RLS coverage matrix fails CI | keep the spec as a required gate | DevSecOps | Low |
-| SR-2 | Cross-tenant FK write on tables 034–053 (no tenant-parent trigger) | 5 | 2 | **10** | trigger exists for 001–033 and now 054/055 | **migration 057 re-attaching it catalog-wide + per-table adversarial test** | Healthcare Data Architect | **Medium — open** |
+| SR-2 | Cross-tenant FK write on any child table | 5 | 2 | ~~10~~ **2** | trigger exists for 001–033 and now 054/055 | **migration 057: catalog sweep + FK-aware function + `tenant-parent-trigger-coverage.spec.ts` (9 tests, set derived from the live catalog)** | Healthcare Data Architect | **Low — closed** |
 | SR-3 | Research re-identification | 5 | 2 | 10 | pseudonymous codes; no-release of identifiable data | k-anonymity / suppression engine (if datasets are ever released) | Data governance | Medium |
 | SR-4 | Foundation/donor data exposure | 4 | 1 | 4 | no data channel exists | keep it that way; any export needs Foundation governance | Foundation governance | Low |
 | SR-5 | Offline device compromise | 4 | 2 | 8 | no device store exists yet | device registration/revocation before any client ships | DevSecOps | Low today, rises with a client |
@@ -40,8 +40,8 @@ Scale: impact 1 (negligible) – 5 (catastrophic); likelihood 1 (remote) – 5 (
 |---|---|---|---|---|---|
 | IR-1 | Software implied to be an ethics authority | 5 | 1 | 5 | no code path; test-enforced; documented |
 | IR-2 | Foundation absorbed into commercial operations | 4 | 2 | 8 | `CHECK` requiring Foundation approval reference; no data channel |
-| IR-3 | Fabricated reporting presented as official (MTUHA zeros) | 5 | 2 | **10** | *only awareness* — engine defect still open (P2) |
-| IR-4 | Stale/false security evidence in the repo | 3 | 3 | 9 | regenerated in this change; needs CI regeneration |
+| IR-3 | Fabricated reporting presented as official (MTUHA zeros) | 5 | 2 | ~~10~~ **3** | both MTUHA paths fail closed (`EXTERNAL_UNAVAILABLE`) and now have regression tests; no verified indicator set remains |
+| IR-4 | Stale/false security evidence in the repo | 3 | 3 | 9 | regenerated; still needs a CI step that regenerates and diffs |
 | IR-5 | Duplicate Health OS created by a future contributor | 3 | 2 | 6 | this audit + capability registry state where the real one is |
 | IR-6 | Scope inflation: "modules" that are placeholders inflating counts | 3 | 3 | 9 | registry labels `MISSING`/`PARTIAL` honestly; specialties deliberately not faked |
 
@@ -49,11 +49,11 @@ Scale: impact 1 (negligible) – 5 (catastrophic); likelihood 1 (remote) – 5 (
 
 | ID | Risk | Impact | L | Score | Controls |
 |---|---|---|---|---|---|
-| ER-1 | Backend lint never runs (A1) | 3 | 5 | **15** | none — **gate is broken** |
-| ER-2 | Root typecheck OOM in CI-like environments (A2) | 3 | 4 | 12 | none — environment limit, needs a memory strategy |
+| ER-1 | Backend lint never runs (A1) | 3 | 5 | ~~15~~ **2** | gate repaired (`ESLINT_USE_FLAT_CONFIG=false`), whole backend clean, no auto-fix |
+| ER-2 | Root typecheck OOM in CI-like environments (A2) | 3 | 4 | ~~12~~ **3** | `typecheck` script pins a 3200 MB heap; passes in 89 s |
 | ER-3 | Full suite cannot run in one process (OOM) | 3 | 4 | 12 | segmented runs (documented) |
-| ER-4 | Migration 057 (tenant-parent backfill) is unbuilt | 4 | 3 | 12 | see SR-2 |
-| ER-5 | Untested modules ship unnoticed | 4 | 3 | 12 | capability registry flags them; no CI coverage threshold |
+| ER-4 | Migration 057 (tenant-parent backfill) is unbuilt | 4 | 3 | ~~12~~ **1** | 057 shipped; roundtrip spec exercises its down path |
+| ER-5 | Untested modules ship unnoticed | 4 | 3 | 12 | capability registry flags them; coverage specs now fail when a guard/policy is missing; still no coverage threshold |
 | ER-6 | Vendor lock-in | 3 | 2 | 6 | zero external engines adopted; adapters are replaceable |
 | ER-7 | Backup/recovery unproven | 5 | 2 | 10 | docs only; **no restore drill evidence** |
 | ER-8 | `notifications` stub registered as a module | 1 | 4 | 4 | cosmetic; flagged |
@@ -69,12 +69,16 @@ Scale: impact 1 (negligible) – 5 (catastrophic); likelihood 1 (remote) – 5 (
 
 ## 6. Top five actions, in order
 
-1. **CR-1 / CR-5** — test patient merge/unmerge and the untested clinical modules before any clinical deployment. Patient harm outranks everything.
-2. **ER-1 / ER-2** — repair the two broken gates so evidence can be trusted.
-3. **IR-3 (P2)** — stop MTUHA reporting zeros on failure.
-4. **SR-2 / ER-4** — migration 057 for the tenant-parent trigger gap.
-5. **CR-9 / CR-10** — escalation and recall workflows for adverse events and outreach follow-ups.
+1. **CR-1 / P10** — patient merge/unmerge still has no end-to-end test. Patient harm outranks everything; this is now the single largest clinical gap.
+2. **CR-9 / CR-10** — escalation and recall workflows for adverse events and outreach follow-ups (both still open).
+3. **CR-3 / CR-4** — medication and laboratory verification paths.
+4. **ER-7** — a restore drill with evidence; a rollback that has never been rehearsed is a plan, not a control.
+5. **ER-5** — a coverage threshold in CI, so "untested" cannot silently ship again.
+
+*(Items 2–4 of the previous list — broken gates, MTUHA zero-on-failure, migration 057 — are closed; see §7.1 of the audit.)*
 
 ## 7. Acceptance statement
+
+**Update (second commit):** SR-2, ER-1, ER-2, ER-4, IR-3, A11 and A12 were remediated with tests. Their scores above are the post-fix engineering assessment; they are *not* institutional acceptances either.
 
 No risk in this register has been formally accepted. Several are marked "Low" because a control exists and is tested — that is an engineering assessment, **not** an institutional risk acceptance. The CMO, CTO, DPO and General Counsel must each sign the rows in their column before this sector is used on real patients.

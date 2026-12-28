@@ -49,7 +49,6 @@ import { TheatreModule } from "./modules/theatre/theatre.module";
 import { ImagingModule } from "./modules/imaging/imaging.module";
 import { InsuranceModule } from "./modules/insurance/insurance.module";
 import { TelehealthModule } from "./modules/telehealth/telehealth.module";
-import { NotificationsModule } from "./modules/notifications/notifications.module";
 import { AuditModule } from "./modules/audit/audit.module";
 import { SearchModule } from "./modules/search/search.module";
 import { FhirModule } from "./modules/fhir/fhir.module";
@@ -125,7 +124,6 @@ import { OutreachModule } from "./modules/outreach/outreach.module";
     ImagingModule,
     InsuranceModule,
     TelehealthModule,
-    NotificationsModule,
     AuditModule,
     SearchModule,
     FhirModule,

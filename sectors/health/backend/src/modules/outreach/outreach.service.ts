@@ -321,7 +321,9 @@ export class OutreachService extends ResourceDomainService {
             input.sponsor_type !== undefined &&
             !SPONSOR_TYPES.includes(input.sponsor_type as any)
           )
-            errors.sponsor_type = [`must be one of ${SPONSOR_TYPES.join(", ")}`];
+            errors.sponsor_type = [
+              `must be one of ${SPONSOR_TYPES.join(", ")}`,
+            ];
           if (
             input.foundation_programme === true &&
             !input.foundation_approval_ref
@@ -366,7 +368,9 @@ export class OutreachService extends ResourceDomainService {
         const row = await this.programmes.findById(programmeId, tx);
         if (!row) throw DomainError.notFound("outreach_programme", programmeId);
         if (String(row.status) !== "proposed")
-          throw DomainError.conflict(`programme is ${row.status}, not proposed`);
+          throw DomainError.conflict(
+            `programme is ${row.status}, not proposed`,
+          );
         if (row.foundation_programme && !row.foundation_approval_ref)
           throw DomainError.conflict(
             "A Foundation programme cannot be approved here: the Foundation's own approval reference is required",
@@ -380,7 +384,8 @@ export class OutreachService extends ResourceDomainService {
           [programmeId, this.requireActor().userId, this.tenantId],
         );
         const updated = rows[0] ?? null;
-        if (!updated) throw DomainError.notFound("outreach_programme", programmeId);
+        if (!updated)
+          throw DomainError.notFound("outreach_programme", programmeId);
         return updated;
       },
       () => programmeId,
@@ -402,7 +407,8 @@ export class OutreachService extends ResourceDomainService {
       "outreach_site",
       async (tx) => {
         const programme = await this.programmes.findById(programmeId, tx);
-        if (!programme) throw DomainError.notFound("outreach_programme", programmeId);
+        if (!programme)
+          throw DomainError.notFound("outreach_programme", programmeId);
         const errors: Record<string, string[]> = {};
         if (!input.name) errors.name = ["required"];
         if (
@@ -431,8 +437,13 @@ export class OutreachService extends ResourceDomainService {
       "outreach_session",
       async (tx) => {
         const programme = await this.programmes.findById(programmeId, tx);
-        if (!programme) throw DomainError.notFound("outreach_programme", programmeId);
-        if (!["approved", "active", "suspended"].includes(String(programme.status)))
+        if (!programme)
+          throw DomainError.notFound("outreach_programme", programmeId);
+        if (
+          !["approved", "active", "suspended"].includes(
+            String(programme.status),
+          )
+        )
           throw DomainError.conflict(
             `programme is ${programme.status}; a session requires an approved programme`,
           );
@@ -445,9 +456,12 @@ export class OutreachService extends ResourceDomainService {
           errors.capture_mode = ["must be one of online, offline_deferred"];
         if (input.site_id) {
           const site = await this.sites.findById(String(input.site_id), tx);
-          if (!site) throw DomainError.notFound("outreach_site", String(input.site_id));
+          if (!site)
+            throw DomainError.notFound("outreach_site", String(input.site_id));
           if (String(site.programme_id) !== String(programmeId))
-            throw DomainError.conflict("The site belongs to a different programme");
+            throw DomainError.conflict(
+              "The site belongs to a different programme",
+            );
         }
         if (Object.keys(errors).length) throw DomainError.validation(errors);
         return this.sessions.insert(tx, {
@@ -498,7 +512,9 @@ export class OutreachService extends ResourceDomainService {
         const session = await this.sessions.findById(sessionId, tx);
         if (!session) throw DomainError.notFound("outreach_session", sessionId);
         if (String(session.status) === "cancelled")
-          throw DomainError.conflict("A cancelled session records no screenings");
+          throw DomainError.conflict(
+            "A cancelled session records no screenings",
+          );
         if (!input.screening_type)
           throw DomainError.validation({ screening_type: ["required"] });
         const classification = String(
@@ -553,8 +569,7 @@ export class OutreachService extends ResourceDomainService {
           result_summary: input.result_summary ?? null,
           result_classification: classification,
           consent_captured: !!input.consent_captured,
-          offline_captured:
-            String(session.capture_mode) === "offline_deferred",
+          offline_captured: String(session.capture_mode) === "offline_deferred",
           client_capture_id: input.client_capture_id ?? null,
           recorded_by: this.requireActor().userId,
           status: "recorded",
@@ -582,7 +597,8 @@ export class OutreachService extends ResourceDomainService {
           [screeningId, this.requireActor().userId, this.tenantId],
         );
         const updated = rows[0] ?? null;
-        if (!updated) throw DomainError.notFound("outreach_screening", screeningId);
+        if (!updated)
+          throw DomainError.notFound("outreach_screening", screeningId);
         return updated;
       },
       () => screeningId,
@@ -626,7 +642,8 @@ export class OutreachService extends ResourceDomainService {
           [screeningId, referralId, this.requireActor().userId, this.tenantId],
         );
         const updated = rows[0] ?? null;
-        if (!updated) throw DomainError.notFound("outreach_screening", screeningId);
+        if (!updated)
+          throw DomainError.notFound("outreach_screening", screeningId);
         return updated;
       },
       () => screeningId,
@@ -647,12 +664,19 @@ export class OutreachService extends ResourceDomainService {
         const session = await this.sessions.findById(sessionId, tx);
         if (!session) throw DomainError.notFound("outreach_session", sessionId);
         if (!Array.isArray(items) || items.length === 0)
-          throw DomainError.validation({ items: ["at least one captured item is required"] });
+          throw DomainError.validation({
+            items: ["at least one captured item is required"],
+          });
         if (items.length > 500)
-          throw DomainError.validation({ items: ["a batch is limited to 500 screenings"] });
+          throw DomainError.validation({
+            items: ["a batch is limited to 500 screenings"],
+          });
         const applied: string[] = [];
         const duplicates: string[] = [];
-        const rejected: Array<{ client_capture_id: string | null; reason: string }> = [];
+        const rejected: Array<{
+          client_capture_id: string | null;
+          reason: string;
+        }> = [];
         for (const item of items) {
           if (!item?.client_capture_id) {
             rejected.push({
@@ -681,7 +705,9 @@ export class OutreachService extends ResourceDomainService {
               });
               continue;
             }
-            const classification = String(item.result_classification ?? "inconclusive");
+            const classification = String(
+              item.result_classification ?? "inconclusive",
+            );
             if (!CLASSIFICATIONS.includes(classification as any)) {
               rejected.push({
                 client_capture_id: item.client_capture_id,

@@ -59,7 +59,10 @@ describe("OutreachService", () => {
     return (await svc.getProgramme(p.programme_id)) as any;
   };
 
-  const session = async (programmeId: string, extra: Record<string, unknown> = {}) =>
+  const session = async (
+    programmeId: string,
+    extra: Record<string, unknown> = {},
+  ) =>
     (await svc.createSession(programmeId, {
       session_date: new Date().toISOString().slice(0, 10),
       services_offered: ["visual acuity", "refraction"],
@@ -78,7 +81,9 @@ describe("OutreachService", () => {
   // ── programmes ────────────────────────────────────────────────────────────
   it("creates a proposed programme with a generated OTP reference", () =>
     bed.run(async () => {
-      const p = await programme({ foundation_approval_ref: "BEYU-FDN/2026/OUT-001" });
+      const p = await programme({
+        foundation_approval_ref: "BEYU-FDN/2026/OUT-001",
+      });
       expect(p.status).toBe("proposed");
       expect(p.programme_no).toMatch(/^OTP-/);
       expect(p.approved_at).toBeNull();
@@ -86,9 +91,9 @@ describe("OutreachService", () => {
 
   it("refuses a Foundation programme with no Foundation approval reference", () =>
     bed.run(async () => {
-      await expect(
-        programme({ foundation_programme: true }),
-      ).rejects.toThrow(/Foundation/i);
+      await expect(programme({ foundation_programme: true })).rejects.toThrow(
+        /Foundation/i,
+      );
     }));
 
   it("refuses an unknown programme type", () =>
@@ -100,7 +105,9 @@ describe("OutreachService", () => {
 
   it("approves a programme through the governed route and stamps the approver", () =>
     bed.run(async () => {
-      const p = await programme({ foundation_approval_ref: "BEYU-FDN/2026/OUT-002" });
+      const p = await programme({
+        foundation_approval_ref: "BEYU-FDN/2026/OUT-002",
+      });
       const approved = (await svc.approveProgramme(p.programme_id)) as any;
       expect(approved.status).toBe("approved");
       expect(approved.approved_at).toBeTruthy();
@@ -109,28 +116,36 @@ describe("OutreachService", () => {
 
   it("refuses to reach `approved` through a status transition", () =>
     bed.run(async () => {
-      const p = await programme({ foundation_approval_ref: "BEYU-FDN/2026/OUT-003" });
-      await expect(svc.transitionProgramme(p.programme_id, "approved")).rejects.toThrow(
-        /separate governed action/,
-      );
+      const p = await programme({
+        foundation_approval_ref: "BEYU-FDN/2026/OUT-003",
+      });
+      await expect(
+        svc.transitionProgramme(p.programme_id, "approved"),
+      ).rejects.toThrow(/separate governed action/);
     }));
 
   it("records one audit entry for the approval act", () =>
     bed.run(async () => {
-      const p = await programme({ foundation_approval_ref: "BEYU-FDN/2026/OUT-004" });
+      const p = await programme({
+        foundation_approval_ref: "BEYU-FDN/2026/OUT-004",
+      });
       await svc.approveProgramme(p.programme_id);
       const rows = (await bed.conn.query(
         `SELECT operation FROM health.audit_log
           WHERE resource_type = 'outreach_programme' AND resource_id = $1`,
         [p.programme_id],
       )) as any[];
-      expect(rows.map((r) => r.operation)).toContain("outreach_programme.approve");
+      expect(rows.map((r) => r.operation)).toContain(
+        "outreach_programme.approve",
+      );
     }));
 
   // ── sites ─────────────────────────────────────────────────────────────────
   it("refuses precise coordinates unless the precision is declared", () =>
     bed.run(async () => {
-      const p = await programme({ foundation_approval_ref: "BEYU-FDN/2026/OUT-005" });
+      const p = await programme({
+        foundation_approval_ref: "BEYU-FDN/2026/OUT-005",
+      });
       await expect(
         svc.createSite(String(p.programme_id), {
           name: "Nyamagana primary school",
@@ -153,7 +168,9 @@ describe("OutreachService", () => {
   // ── sessions ──────────────────────────────────────────────────────────────
   it("refuses a session on a programme that is not yet approved", () =>
     bed.run(async () => {
-      const p = await programme({ foundation_approval_ref: "BEYU-FDN/2026/OUT-006" });
+      const p = await programme({
+        foundation_approval_ref: "BEYU-FDN/2026/OUT-006",
+      });
       await expect(session(String(p.programme_id))).rejects.toThrow(
         /requires an approved programme/,
       );
@@ -161,7 +178,9 @@ describe("OutreachService", () => {
 
   it("creates a planned session on an active programme", () =>
     bed.run(async () => {
-      const p = await approvedProgramme({ foundation_approval_ref: "BEYU-FDN/2026/OUT-007" });
+      const p = await approvedProgramme({
+        foundation_approval_ref: "BEYU-FDN/2026/OUT-007",
+      });
       const s = await session(String(p.programme_id));
       expect(s.status).toBe("planned");
       expect(s.session_no).toMatch(/^OTS-/);
@@ -171,7 +190,9 @@ describe("OutreachService", () => {
   // ── screenings ────────────────────────────────────────────────────────────
   it("refuses a screening finding without captured consent", () =>
     bed.run(async () => {
-      const p = await approvedProgramme({ foundation_approval_ref: "BEYU-FDN/2026/OUT-008" });
+      const p = await approvedProgramme({
+        foundation_approval_ref: "BEYU-FDN/2026/OUT-008",
+      });
       const s = await session(String(p.programme_id));
       await expect(
         svc.recordScreening(String(s.session_id), {
@@ -184,7 +205,9 @@ describe("OutreachService", () => {
 
   it("records a refusal as `declined` without inventing a finding", () =>
     bed.run(async () => {
-      const p = await approvedProgramme({ foundation_approval_ref: "BEYU-FDN/2026/OUT-009" });
+      const p = await approvedProgramme({
+        foundation_approval_ref: "BEYU-FDN/2026/OUT-009",
+      });
       const s = await session(String(p.programme_id));
       const declined = (await svc.recordScreening(String(s.session_id), {
         participant_ref: "P-002",
@@ -199,7 +222,9 @@ describe("OutreachService", () => {
 
   it("refuses a screening that identifies nobody", () =>
     bed.run(async () => {
-      const p = await approvedProgramme({ foundation_approval_ref: "BEYU-FDN/2026/OUT-010" });
+      const p = await approvedProgramme({
+        foundation_approval_ref: "BEYU-FDN/2026/OUT-010",
+      });
       const s = await session(String(p.programme_id));
       await expect(
         svc.recordScreening(String(s.session_id), {
@@ -212,7 +237,9 @@ describe("OutreachService", () => {
 
   it("records an identified screening against the canonical patient", () =>
     bed.run(async () => {
-      const p = await approvedProgramme({ foundation_approval_ref: "BEYU-FDN/2026/OUT-011" });
+      const p = await approvedProgramme({
+        foundation_approval_ref: "BEYU-FDN/2026/OUT-011",
+      });
       const s = await session(String(p.programme_id));
       const patient = await bed.seedPatient();
       const sc = (await svc.recordScreening(String(s.session_id), {
@@ -228,8 +255,12 @@ describe("OutreachService", () => {
 
   it("converges on a retried capture with the same client_capture_id", () =>
     bed.run(async () => {
-      const p = await approvedProgramme({ foundation_approval_ref: "BEYU-FDN/2026/OUT-012" });
-      const s = await session(String(p.programme_id), { capture_mode: "offline_deferred" });
+      const p = await approvedProgramme({
+        foundation_approval_ref: "BEYU-FDN/2026/OUT-012",
+      });
+      const s = await session(String(p.programme_id), {
+        capture_mode: "offline_deferred",
+      });
       const first = (await svc.recordScreening(String(s.session_id), {
         participant_ref: "P-010",
         screening_type: "visual acuity",
@@ -256,7 +287,9 @@ describe("OutreachService", () => {
   // ── referral linkage ──────────────────────────────────────────────────────
   it("links a screening to a real referral for the same patient", () =>
     bed.run(async () => {
-      const p = await approvedProgramme({ foundation_approval_ref: "BEYU-FDN/2026/OUT-013" });
+      const p = await approvedProgramme({
+        foundation_approval_ref: "BEYU-FDN/2026/OUT-013",
+      });
       const s = await session(String(p.programme_id));
       const patient = await bed.seedPatient();
       const sc = (await svc.recordScreening(String(s.session_id), {
@@ -266,7 +299,10 @@ describe("OutreachService", () => {
         consent_captured: true,
       })) as any;
       const ref = await referral(patient.patient_id);
-      const linked = (await svc.linkReferral(String(sc.screening_id), ref)) as any;
+      const linked = (await svc.linkReferral(
+        String(sc.screening_id),
+        ref,
+      )) as any;
       expect(linked.referral_id).toBe(ref);
       expect(linked.referred).toBe(true);
       expect(linked.result_classification).toBe("referred");
@@ -274,7 +310,9 @@ describe("OutreachService", () => {
 
   it("refuses a referral that belongs to another patient", () =>
     bed.run(async () => {
-      const p = await approvedProgramme({ foundation_approval_ref: "BEYU-FDN/2026/OUT-014" });
+      const p = await approvedProgramme({
+        foundation_approval_ref: "BEYU-FDN/2026/OUT-014",
+      });
       const s = await session(String(p.programme_id));
       const patientA = await bed.seedPatient();
       const patientB = await bed.seedPatient();
@@ -285,16 +323,20 @@ describe("OutreachService", () => {
         consent_captured: true,
       })) as any;
       const wrong = await referral(patientB.patient_id);
-      await expect(svc.linkReferral(String(sc.screening_id), wrong)).rejects.toThrow(
-        /different patient/,
-      );
+      await expect(
+        svc.linkReferral(String(sc.screening_id), wrong),
+      ).rejects.toThrow(/different patient/);
     }));
 
   // ── offline batch ─────────────────────────────────────────────────────────
   it("applies, dedupes and rejects honestly in one offline batch", () =>
     bed.run(async () => {
-      const p = await approvedProgramme({ foundation_approval_ref: "BEYU-FDN/2026/OUT-015" });
-      const s = await session(String(p.programme_id), { capture_mode: "offline_deferred" });
+      const p = await approvedProgramme({
+        foundation_approval_ref: "BEYU-FDN/2026/OUT-015",
+      });
+      const s = await session(String(p.programme_id), {
+        capture_mode: "offline_deferred",
+      });
       const batch = [
         {
           client_capture_id: "b-1",
@@ -318,13 +360,19 @@ describe("OutreachService", () => {
           consent_captured: true,
         },
       ];
-      const first = (await svc.syncSession(String(s.session_id), batch as any)) as any;
+      const first = (await svc.syncSession(
+        String(s.session_id),
+        batch as any,
+      )) as any;
       expect(first.applied).toBe(1);
       expect(first.rejected).toBe(2);
       expect(first.duplicates).toBe(0);
 
       // Re-upload the same batch: the applied item is now a duplicate.
-      const second = (await svc.syncSession(String(s.session_id), batch as any)) as any;
+      const second = (await svc.syncSession(
+        String(s.session_id),
+        batch as any,
+      )) as any;
       expect(second.applied).toBe(0);
       expect(second.duplicates).toBe(1);
 
@@ -338,7 +386,9 @@ describe("OutreachService", () => {
 
   it("refuses an empty offline batch", () =>
     bed.run(async () => {
-      const p = await approvedProgramme({ foundation_approval_ref: "BEYU-FDN/2026/OUT-016" });
+      const p = await approvedProgramme({
+        foundation_approval_ref: "BEYU-FDN/2026/OUT-016",
+      });
       const s = await session(String(p.programme_id));
       await expect(svc.syncSession(String(s.session_id), [])).rejects.toThrow(
         /at least one captured item/,
@@ -348,7 +398,9 @@ describe("OutreachService", () => {
   // ── views ─────────────────────────────────────────────────────────────────
   it("reports delivery counts for a programme without exposing identity", () =>
     bed.run(async () => {
-      const p = await approvedProgramme({ foundation_approval_ref: "BEYU-FDN/2026/OUT-017" });
+      const p = await approvedProgramme({
+        foundation_approval_ref: "BEYU-FDN/2026/OUT-017",
+      });
       const s = await session(String(p.programme_id));
       await svc.recordScreening(String(s.session_id), {
         participant_ref: "P-200",

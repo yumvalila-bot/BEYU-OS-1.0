@@ -829,11 +829,7 @@ export const ROLE_DEFINITIONS: RoleDefinition[] = [
     cadre: "Governance",
     description:
       "Records an INDEPENDENT committee's decision (quoting that committee's own reference) and authorises dataset release. Holds no enrolment or protocol-write authority.",
-    permissions: [
-      "research:read",
-      "research:ethics",
-      "research:data_release",
-    ],
+    permissions: ["research:read", "research:ethics", "research:data_release"],
   },
   {
     id: "outreach-coordinator",

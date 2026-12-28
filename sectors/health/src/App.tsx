@@ -4,6 +4,7 @@ import { useAuth } from "./auth/AuthContext";
 import { Landing } from "./views/Landing";
 import { Login } from "./views/Login";
 import { Sidebar, TopBar, type NavItem } from "./components/Chrome";
+import { DemoDataBadge } from "./components/DemoDataBadge";
 import { AICoPilot } from "./components/AICoPilot";
 
 import {
@@ -389,6 +390,8 @@ export default function App() {
           onOpenNotifications={() => setActive("notifications")}
           onOpenProfile={() => setActive("profile")}
         />
+        {/* A8: the SPA renders sample data only — disclose it in the shell. */}
+        <DemoDataBadge />
         <div className="px-4 lg:px-6 pt-4 space-y-3">
           <SecurityPostureBanner role={role} tenantName={TENANTS.find((t) => t.id === tenant)?.name || ""} />
         </div>

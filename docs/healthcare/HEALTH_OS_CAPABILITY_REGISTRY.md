@@ -25,9 +25,9 @@ Column meanings: **UI** = sector frontend surface; **API** = HTTP controller rou
 |---|---|---|
 | Patient registry (MRN, demographics, tenant scoping) | **VERIFIED** | `modules/patients` (409 lines + spec); `health.patients` (004) |
 | Patient identity reconciliation / duplicate merge | **PARTIAL** | `037_patient_identity_reconciliation`; identifier permissions; merge authority is `patient:merge` (admin) — **no spec covering merge/unmerge end-to-end** |
-| Encounters | **PARTIAL** | `modules/encounters` (371 lines, controller) but **0 specs** |
+| Encounters | **PARTIAL — tested** | `modules/encounters` (371 lines) + `encounters.service.spec.ts` (13 tests); discharge/addendum workflow still incomplete |
 | Clinical notes, problems, observations, allergies, medications | **PARTIAL** | `modules/clinical` (449 lines + spec); predecessor audit found `addProblem` audit was best-effort and observations/medications/allergies were unaudited — **not fixed here** |
-| Signed records / amendments / addenda | **PARTIAL** | `modules/records/signatures.service.ts` (228 lines, **0 specs**) |
+| Signed records / amendments / addenda | **PARTIAL — tested** | `modules/records` (228 lines) + `records.spec.ts` (11 tests: legal-hold scope, signature provenance, payload never stored) |
 | Consent management | **VERIFIED** | `modules/consent` + `health.consents` (009) + adversarial spec |
 | FHIR R4 mapping/contract | **PARTIAL** | `modules/fhir` (627 lines + spec) maps canonical rows → FHIR; **no live server, no validation against HAPI profiles** |
 | HL7 v2 parse | **PARTIAL** | `modules/interop/hl7v2` (parser spec exists) — **no controller** |
@@ -63,7 +63,7 @@ Column meanings: **UI** = sector frontend surface; **API** = HTTP controller rou
 | Module | Lines (non-spec) | Specs | Status |
 |---|---|---|---|
 | Ophthalmology / optometry | 1,619 | 4 (`ophthalmology.service`, `optometry.contract`, `optical-prescription`, `rls-isolation`) | **PARTIAL–VERIFIED**: exam, refraction versions (`050`), optical dispensing safety (`053`), cross-tenant integrity (`025`) |
-| Cornea bank | 638 | **0** | **PARTIAL — untested** (A4) |
+| Cornea bank | 638 | **31** (in-suite) + 10 (root suite) | **PARTIAL — tested** |
 | Dialysis | 292 | 1 | **PARTIAL** |
 | Telehealth / governed virtual care | 213 | 1 (+`042` tables) | **PARTIAL** — external video adapter fail-closed |
 | Patient portal | via `043` | covered by portal specs | **PARTIAL** |
@@ -106,3 +106,10 @@ Column meanings: **UI** = sector frontend surface; **API** = HTTP controller rou
 ## 7. Frontend capability honesty
 
 `sectors/health/src/data/mock.ts` supplies static figures to dashboards (`12.4k`, `42`, `127` per the predecessor audit). The new research and outreach capabilities have **no UI at all** — which is stated plainly here rather than satisfied with a placeholder screen. Wave 9/10 UI is listed in the roadmap, not claimed.
+
+## Revision log
+
+| Date | Change |
+|---|---|
+| 2026-12-28 | Initial measurement (post research/outreach increment). |
+| 2026-12-28 | Audit remediation: cornea bank, encounters and records gained in-suite specs (55 tests); `notifications` stub removed; tenant-parent guard generalised (migration 057) and covered by 9 catalog-derived tests. The earlier "0 specs" row for cornea bank was measured from a non-recursive listing — corrected here. |

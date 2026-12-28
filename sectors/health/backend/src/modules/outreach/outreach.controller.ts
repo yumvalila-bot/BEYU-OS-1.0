@@ -9,10 +9,7 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import { ApiBearerAuth, ApiTags } from "@nestjs/swagger";
-import {
-  OutreachService,
-  type FieldScreeningInput,
-} from "./outreach.service";
+import { OutreachService, type FieldScreeningInput } from "./outreach.service";
 import { JwtAuthGuard } from "../auth/guards/jwt.guard";
 import { PermissionsGuard } from "../../common/security/permissions.guard";
 import { RequirePermission } from "../../common/security/require-permission.decorator";

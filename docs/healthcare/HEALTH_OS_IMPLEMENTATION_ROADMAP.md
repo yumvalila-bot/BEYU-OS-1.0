@@ -51,12 +51,13 @@ graph LR
 3. Ethical/consent capture flow reuse from `consent` module (UI only; no new model).
 4. Proactive ethics-expiry alert (closes H1/CR-8 residual) and AE escalation SLA (CR-9).
 
-### Increment B — close the audit's top defects (highest value per hour)
-5. **Migration 057**: catalog-wide re-attachment of `ensure_tenant_parent_match()` for tables created after 030, with adversarial per-table tests (SR-2).
-6. **MTUHA zero-on-failure fix** + provenance labels (P2/IR-3).
-7. **CLI/CI gate repairs**: backend lint config (A1), a memory strategy for root typecheck (A2).
-8. Tests for `cornea-bank`, `encounters`, `records`, `interop` (P3/CR-5).
-9. Audit atomicity for clinical writes (P1).
+### Increment B — close the audit's top defects — **DELIVERED (second commit)**
+5. ~~**Migration 057**: catalog-wide re-attachment of `ensure_tenant_parent_match()`~~ — **done, and the function was generalised**: it now walks the table's real foreign keys instead of only `patient_id`/`parent_id`. 9 tests.
+6. ~~**MTUHA zero-on-failure**~~ — the paths already failed closed; both now have regression tests (2). Provenance labelling of MTUHA output remains open.
+7. ~~**CLI/CI gate repairs**~~ — **done**: backend `lint` runs (`ESLINT_USE_FLAT_CONFIG=false`, non-mutating) and is clean; root `typecheck` pins a 3200 MB heap and passes.
+8. ~~Tests for `cornea-bank`, `encounters`, `records`, `interop`~~ — **done**: 55 new in-suite tests (`interop` and a root-level cornea-bank suite already existed; `encounters` and `records` had none).
+9. **Audit atomicity for clinical writes (P1)** — **still open**, unchanged.
+10. Still open from this wave: `search` module tests, patient merge/unmerge end-to-end (P10), MTUHA indicator provenance.
 
 ### Increment C — the two genuinely missing operational domains
 10. Procurement & supply chain (requisition → approval → PO → goods receipt → stock → expiry/recall) with segregation of duties, BEYU-native, informed by — not copied from — OpenBoxes (EPL-1.0).

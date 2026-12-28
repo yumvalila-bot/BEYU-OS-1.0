@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-28T09:57:31.368Z",
+  "generated": "2026-12-28T20:10:49.302Z",
   "schema": "mfa-phase12-v1",
   "methodology": "MFA + session security controls verified against source + existing adversarial test coverage; evidence-derived states",
   "summary": {

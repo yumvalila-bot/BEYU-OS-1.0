@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-28T10:01:15.540Z",
+  "generated": "2026-12-28T20:15:06.249Z",
   "schema": "ophthalmology-rls-v1",
   "engine": "pglite-setrole",
   "crossTenantInsertDenied": true,

@@ -173,7 +173,9 @@ export class ResearchController {
 
   @Post("participants/:participantId/enrol")
   @RequirePermission("research:enroll")
-  enrolParticipant(@Param("participantId", ParseUUIDPipe) participantId: string) {
+  enrolParticipant(
+    @Param("participantId", ParseUUIDPipe) participantId: string,
+  ) {
     return this.svc.enrolParticipant(participantId);
   }
 
