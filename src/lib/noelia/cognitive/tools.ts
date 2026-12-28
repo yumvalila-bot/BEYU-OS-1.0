@@ -322,7 +322,7 @@ export function registerCognitiveCoreTools(registry: NoeliaToolRegistry): void {
       inputSchema: z
         .object({
           question: z.string().min(10).max(2000),
-          /** Specialist findings already collected by the caller's authorized tools. */
+          /** Caller assertions to examine. They are treated as unverified, never as evidence. */
           findings: z
             .array(
               z
@@ -371,7 +371,7 @@ export function registerCognitiveCoreTools(registry: NoeliaToolRegistry): void {
         .strict()
         .parse(input);
 
-      const authorized = new Set(context.authorizedCapabilities ?? []);
+      const authorized = new Set(context.authorizedCapabilities ?? registry.authorizedToolNames(context));
       const candidateBrains = attributeBrains(parsed.question);
       // Always include the executive and governance voices for an institutional
       // question; the plan's authorization filter removes any that cannot act.
@@ -383,13 +383,13 @@ export function registerCognitiveCoreTools(registry: NoeliaToolRegistry): void {
         question: parsed.question,
         objective: parsed.question,
         candidateBrains,
-        capabilityAuthorized: (capability) => authorized.size === 0 || authorized.has(capability),
+        capabilityAuthorized: (capability) => authorized.has(capability),
         maxParticipants: parsed.maxParticipants,
       });
 
       const synthesis = synthesiseCouncil({
         plan,
-        findings: parsed.findings as CouncilFindingInput[],
+        findings: (parsed.findings as CouncilFindingInput[]).map((finding) => ({ ...finding, origin: "CALLER_ASSERTED" as const })),
       });
 
       return {
@@ -621,11 +621,9 @@ export function registerCognitiveCoreTools(registry: NoeliaToolRegistry): void {
       outputSchema: noeliaToolOutputSchema,
     },
     execute: async (context) => {
-      const authorized = new Set(context.authorizedCapabilities ?? []);
+      const authorized = new Set(context.authorizedCapabilities ?? registry.authorizedToolNames(context));
       const rows = NOELIA_BRAINS.map((brain) => {
-        const reach = authorized.size === 0
-          ? brain.capabilityReach
-          : brain.capabilityReach.filter((capability) => authorized.has(capability));
+        const reach = brain.capabilityReach.filter((capability) => authorized.has(capability));
         return {
           brain: brain.id,
           title: brain.title,
