@@ -763,6 +763,7 @@ export class NoeliaRuntime {
     horizon?: string | null;
     focus?: string | null;
     structure?: NoeliaBriefingStructure;
+    signal?: AbortSignal;
   }): Promise<NoeliaExecutiveBriefing> {
     const started = Date.now();
     const horizon = parseHorizon(input.horizon);
@@ -898,6 +899,7 @@ export class NoeliaRuntime {
     target: NoeliaTargetContext;
     scope: NoeliaAuthorizedScope;
     options?: Record<string, unknown>;
+    signal?: AbortSignal;
   }): Promise<NoeliaAnswer> {
     const started = Date.now();
     const policy = await this.policy.evaluate({ principal: input.principal, target: input.target });

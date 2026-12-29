@@ -47,6 +47,7 @@ export async function POST(request: Request) {
           horizon: body.horizon,
           focus: body.focus,
           structure: body.structure,
+          signal: ctx.request.signal,
         });
         return { status: 200, body: briefing };
       }).catch((err) => {

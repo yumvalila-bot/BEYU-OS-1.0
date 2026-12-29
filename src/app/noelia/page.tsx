@@ -11,10 +11,12 @@ import { canonicalHostForRequest, entryHrefForRequest } from "@/lib/canonical-ho
 import { canonicalHostOptionsFromEnvironment } from "@/lib/canonical-hosts";
 import { CANONICAL_SURFACES } from "@/lib/operating-system-catalog";
 import { publicMetadataForResolution } from "@/lib/seo/metadata";
+import { enforcePublicSurface } from "@/lib/public-surface-gate";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
+  enforcePublicSurface("/noelia");
   return publicMetadataForResolution(await canonicalHostForRequest(), canonicalHostOptionsFromEnvironment(), {
     pathname: "/noelia",
     title: "NOELIA — Governed Enterprise Intelligence",
@@ -24,6 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function NoeliaPublicPage() {
+  enforcePublicSurface("/noelia");
   const entryHref = await entryHrefForRequest();
   const noeliaSurface = CANONICAL_SURFACES.find((surface) => surface.code === "NOELIA_AI")!;
 

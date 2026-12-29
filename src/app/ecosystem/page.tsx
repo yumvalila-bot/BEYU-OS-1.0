@@ -14,10 +14,12 @@ import {
   SECTOR_OPERATING_SYSTEMS,
 } from "@/lib/operating-system-catalog";
 import { publicMetadataForResolution } from "@/lib/seo/metadata";
+import { enforcePublicSurface } from "@/lib/public-surface-gate";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
+  enforcePublicSurface("/ecosystem");
   return publicMetadataForResolution(await canonicalHostForRequest(), canonicalHostOptionsFromEnvironment(), {
     pathname: "/ecosystem",
     title: "The BEYU Ecosystem",
@@ -27,6 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function EcosystemPage() {
+  enforcePublicSurface("/ecosystem");
   const entryHref = await entryHrefForRequest();
   const familyOffice = CANONICAL_SURFACES.find((s) => s.code === "FAMILY_OFFICE")!;
   const noelia = CANONICAL_SURFACES.find((s) => s.code === "NOELIA_AI")!;

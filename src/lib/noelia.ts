@@ -161,6 +161,7 @@ export async function briefNoelia(params: {
   horizon?: string | null;
   focus?: string | null;
   structure?: NoeliaBriefingStructure;
+  signal?: AbortSignal;
 }): Promise<NoeliaExecutiveBriefing> {
   return withTenantDatabaseContext(params.principal, async () => {
     const scope = await resolveNoeliaAuthorizedScope(params.principal);
@@ -181,6 +182,7 @@ export async function briefNoelia(params: {
       horizon: params.horizon,
       focus: params.focus,
       structure: params.structure,
+      signal: params.signal,
     });
   });
 }
@@ -193,6 +195,7 @@ export async function analyzeNoelia(params: {
   correlationId?: string | null;
   target?: Partial<NoeliaTargetContext> | null;
   options?: Record<string, unknown>;
+  signal?: AbortSignal;
 }): Promise<NoeliaAnswer> {
   return withTenantDatabaseContext(params.principal, async () => {
     const scope = await resolveNoeliaAuthorizedScope(params.principal);
@@ -211,6 +214,7 @@ export async function analyzeNoelia(params: {
       target,
       scope,
       options: params.options,
+      signal: params.signal,
     });
   });
 }

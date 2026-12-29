@@ -22,21 +22,20 @@ export default function PrivacyPolicyPage() {
     >
       <div className="beyu-doc-card">
         <section>
-          <h2>1. Constitutional Privacy Principle</h2>
+          <h2>1. Our Privacy Principle</h2>
           <p>
-            BEYU treats privacy, confidentiality, and informed consent as non-negotiable architectural commitments.
-            Access to personal, clinical, financial, agricultural, and construction data inside BEYU operating systems
-            is strictly tenant-isolated, role-scoped, and auditable.
+            BEYU treats privacy, confidentiality and informed consent as non-negotiable institutional commitments.
+            Personal information is collected only where there is a clear operational reason, held only for as long
+            as that reason stands, and available only to people whose duties require it.
           </p>
         </section>
 
         <section>
           <h2>2. Public Website Visitors</h2>
           <p>
-            Browsing the public BEYU homepage, News &amp; Events archive, and institutional information pages does not
-            require authentication and does not expose any internal workspace records. Anonymous public feeds read
-            exclusively from records explicitly classified as <code>PUBLIC</code> and independently approved for
-            external publication.
+            Browsing the public BEYU website does not require an account, and public pages are built only from
+            content that has been explicitly approved for publication. Reading a public page never reveals private
+            institutional records.
           </p>
         </section>
 

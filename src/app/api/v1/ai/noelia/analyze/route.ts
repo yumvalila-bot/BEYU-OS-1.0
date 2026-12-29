@@ -42,6 +42,7 @@ export async function POST(request: Request) {
           correlationId: ctx.correlationId,
           target: body.context,
           options: body.options,
+          signal: ctx.request.signal,
         });
         return { status: 200, body: answer };
       }).catch((err) => {

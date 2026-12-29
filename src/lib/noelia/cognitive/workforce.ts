@@ -249,6 +249,42 @@ export function resolveWorkforceReach(
 }
 
 /**
+ * Resolve one explicitly requested, bounded specialist capability invocation.
+ * This authorizes eligibility only; the canonical registry must still execute
+ * and re-check the operation against the caller's full BEYU scope.
+ */
+export type WorkforceExecutionResolution =
+  | { status: "PROFILE_UNKNOWN"; profileCode: string }
+  | { status: "CAPABILITY_NOT_DECLARED"; profile: WorkforceProfile; capability: string }
+  | { status: "CAPABILITY_NOT_AUTHORIZED"; profile: WorkforceProfile; capability: string }
+  | {
+      status: "READY";
+      profile: WorkforceProfile;
+      capability: string;
+      effectiveCapabilities: string[];
+    };
+
+export function resolveWorkforceExecution(
+  profileCode: string,
+  capability: string,
+  callerAuthorized: readonly string[],
+  index: WorkforceCapabilityIndex,
+): WorkforceExecutionResolution {
+  const profile = HIVE_WORKFORCE_PROFILES.find((candidate) => candidate.code === profileCode);
+  if (!profile) return { status: "PROFILE_UNKNOWN", profileCode };
+  if (!profile.capabilities.includes(capability)) {
+    return { status: "CAPABILITY_NOT_DECLARED", profile, capability };
+  }
+
+  const effectiveCapabilities = resolveWorkforceReach(profile, callerAuthorized, index);
+  if (!effectiveCapabilities.includes(capability)) {
+    return { status: "CAPABILITY_NOT_AUTHORIZED", profile, capability };
+  }
+
+  return { status: "READY", profile, capability, effectiveCapabilities };
+}
+
+/**
  * Structural audit of the roster. Returns the declared-but-missing capability
  * names per specialist. Used by the Command Centre (to render an honest gap)
  * and by tests (to fail the build when the roster drifts from the registry).

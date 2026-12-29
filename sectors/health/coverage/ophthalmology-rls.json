@@ -1,7 +1,7 @@
 {
-  "generated": "2026-09-05T23:26:23.038Z",
+  "generated": "2026-12-28T20:48:45.866Z",
   "schema": "ophthalmology-rls-v1",
-  "engine": "real-postgres",
+  "engine": "pglite-setrole",
   "crossTenantInsertDenied": true,
   "finding": null
 }

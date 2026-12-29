@@ -144,7 +144,9 @@ describe("P2 — reconciliation against the canonical source", () => {
     const journal = readJournal(DRIZZLE);
     const previous = journal.at(-2);
     const head = journal.at(-1);
-    expect(head?.tag).toBe("0107_agriculture_foundation_force_rls");
+    // 0108 is Enterprise Commerce, Distribution & Telecom (21 additive tables).
+    // The head is named so any future migration must move this line deliberately.
+    expect(head?.tag).toBe("0108_enterprise_commerce_distribution_telecom");
     if (!previous || !head) throw new Error("Migration journal requires a predecessor and a head.");
     expect(head.when).toBeGreaterThan(previous.when);
   });

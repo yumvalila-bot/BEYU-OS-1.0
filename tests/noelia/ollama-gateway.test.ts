@@ -21,7 +21,7 @@ import { NoeliaToolRegistry } from "@/lib/noelia/tool-registry";
 import type { NoeliaEvidencePort, NoeliaPolicyPort, ToolInvocationContext } from "@/lib/noelia/types";
 import { withTenantDatabaseContext } from "@/lib/tenant-scope";
 import { principal } from "./fixtures";
-import { RecordingHttpClient, chatPayload, jsonResponse, refusingClient, tagsPayload, testConfig, localShowPayload } from "./ollama-fixtures";
+import { RecordingHttpClient, chatPayload, jsonResponse, localShowPayload, refusingClient, tagsPayload, testConfig, textResponse } from "./ollama-fixtures";
 
 /**
  * Governed gateway / HIVE runtime integration for the Ollama runtime.
@@ -786,6 +786,53 @@ describe("HIVE runtime: authorization precedes inference", () => {
     expect(answer.modelExecutionStatus).toBe("DENIED");
     expect(answer.narrative).toMatch(/Prompt governance denial/);
     expect(client.callCount).toBe(0);
+  });
+
+  it("records a FAIL_CLOSED telemetry row, with a stable code and no text, when the runtime fails", async () => {
+    const p = adminPrincipal();
+    await inRollbackedScope(p, async () => {
+      await registerOllamaGovernedModel();
+      await db.update(modelRegistry).set({ status: "SUSPENDED" }).where(eq(modelRegistry.id, "MOD_NOELIA_DET"));
+
+      // The runtime answers the artifact check, then fails the generation.
+      const failingRuntime = async (request: { url: string }) => {
+        if (request.url.endsWith("/api/tags")) return jsonResponse(tagsPayload(["qwen2.5:0.5b"]));
+        if (request.url.endsWith("/api/show")) return jsonResponse(localShowPayload());
+        return textResponse("internal failure with /private/path/leak", 500);
+      };
+      const { gateway } = gatewayWithOllama(failingRuntime, { NOELIA_OLLAMA_MAX_CLASSIFICATION: "RESTRICTED" });
+      const runtime = runtimeWith(gateway);
+
+      const answer = await runtime.ask({
+        principal: p,
+        question: "Which risks currently exceed appetite?",
+        traceId: "TRACE_OLLAMA_FAIL",
+        target: { tenantId: "TEN_BEYU_TZ", legalEntityId: null, countryCode: null },
+        scope: {
+          tenantIds: ["TEN_BEYU_TZ"],
+          legalEntityIds: [],
+          countryCodes: [],
+          entities: [],
+          tenantCountries: [],
+          enterprise: true,
+        },
+      });
+      expect(answer.modelExecutionStatus).not.toBe("COMPLETED");
+
+      const rows = await db
+        .select()
+        .from(noeliaAiTelemetry)
+        .where(eq(noeliaAiTelemetry.traceId, "TRACE_OLLAMA_FAIL"));
+      expect(rows).toHaveLength(1);
+      const row = rows[0];
+      expect(row.status).toBe("FAIL_CLOSED");
+      expect(row.policyDecision).toBe("NOT_ALLOWED");
+      expect(JSON.stringify(row.payload)).toContain("OLLAMA_HTTP_ERROR_500");
+      // Neither the upstream body, the path, nor the question is stored.
+      const serialized = JSON.stringify(row);
+      expect(serialized).not.toContain("/private/path/leak");
+      expect(serialized).not.toContain("Which risks currently exceed appetite?");
+    });
   });
 
   it("executes the SELECTED generative runtime end-to-end and labels the output as untrusted inference", async () => {

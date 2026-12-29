@@ -1139,6 +1139,14 @@ describe("compliance module — creates no second truth", () => {
       // '%obligation%'. Attributed by exact name so this guard still fails if
       // the compliance module itself ever defines a table.
       "cash_obligations",
+      // commerce_financial_evidence (drizzle/0108, Enterprise Commerce) is the
+      // commerce domain's per-order financial evidence register (payment and
+      // settlement references for a simulated order). It is Finance OS evidence
+      // in the commercial domain: it neither reads nor writes
+      // compliance_assessments/compliance_obligations, and its name matches
+      // '%evidence%'. Attributed by exact name so this guard still fails if the
+      // compliance module itself ever defines a table.
+      "commerce_financial_evidence",
       "compliance_assessments",
       "compliance_obligations",
       // 0087: standards-accreditation framework. `compliance_standards_records`

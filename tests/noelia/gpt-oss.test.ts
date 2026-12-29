@@ -171,7 +171,7 @@ describe("gpt-oss configuration", () => {
         NOELIA_OLLAMA_BASE_URL: "https://ollama.com",
         NOELIA_OLLAMA_ALLOWED_HOSTS: "ollama.com",
         NOELIA_OLLAMA_CLOUD_OPT_IN: "1",
-        NOELIA_OLLAMA_API_KEY: "local-test-key-not-a-real-credential-0123456789",
+        OLLAMA_API_KEY: "local-test-key-not-a-real-credential-0123456789",
         NOELIA_OLLAMA_SAFEGUARD_MODEL: "gpt-oss-safeguard:20b",
       }),
     );

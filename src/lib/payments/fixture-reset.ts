@@ -89,7 +89,13 @@ const FK_CHILDREN: Record<"payment_transactions" | "journal_entries", readonly s
  * table that is in neither list.
  */
 const FOREIGN_FINANCIAL_CHILDREN: Record<"payment_transactions" | "journal_entries", readonly string[]> = {
-  payment_transactions: [],
+  // commerce_orders.payment_transaction_id (drizzle/0108, Enterprise Commerce):
+  // an order's payment reference is commercial and financial truth — the evidence
+  // that a customer paid for a specific order. Deleting the payment row to tidy a
+  // demo fixture would leave the order pointing at a payment the reset removed,
+  // so the presence of a scoped order is a reason to stop, exactly like an
+  // intercompany or payroll reference.
+  payment_transactions: ["commerce_orders"],
   journal_entries: ["intercompany_transactions", "payroll_runs"],
 };
 
@@ -105,6 +111,8 @@ const FINANCIAL_REFERENCES: ReadonlyArray<{ child: string; column: string; paren
   // HCM domain, not fixture noise — so its presence must stop the reset exactly
   // like an intercompany reference rather than being silently detached.
   { child: "payroll_runs", column: "gl_journal_id", parent: "journal_entries" },
+  // commerce_orders.payment_transaction_id (0108) — see FOREIGN_FINANCIAL_CHILDREN.
+  { child: "commerce_orders", column: "payment_transaction_id", parent: "payment_transactions" },
 ];
 
 export type FixtureResetReport = {

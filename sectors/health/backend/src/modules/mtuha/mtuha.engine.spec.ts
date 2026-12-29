@@ -38,6 +38,42 @@ describe("MTUHA engine — no invented national codes, submission BLOCKED withou
     });
   });
 
+  it("fails closed with EXTERNAL_UNAVAILABLE when a source aggregate cannot be read (never fabricates zeros)", async () => {
+    // A source aggregate that returns no row must not become "0 admissions".
+    // A public-health return of zeros on a broken query is indistinguishable
+    // from a genuinely empty period, so the engine must refuse to produce a
+    // report at all.
+    const emptyTx = {
+      query: async () => [] as unknown[],
+    };
+    const fakeDb = {
+      transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn(emptyTx),
+    } as never;
+
+    const reg = new MtuhaMappingRegistry();
+    await bed.run(() =>
+      expect(
+        buildMtuhaReport(
+          fakeDb,
+          bed.tenantCtx.current?.tenantId ??
+            "11111111-1111-1111-1111-111111111111",
+          "HOSP-1",
+          "TZ",
+          null,
+          { startInclusive: "2024-01-01", endExclusive: "2024-02-01" },
+          reg,
+          bed.tenantCtx.current?.globalUserId ??
+            "00000000-0000-0000-0000-000000000001",
+          bed.audit,
+          bed.tenantCtx,
+        ),
+      ).rejects.toMatchObject({
+        code: "EXTERNAL_UNAVAILABLE",
+        message: expect.stringContaining("no zero was fabricated"),
+      }),
+    );
+  });
+
   it("when a metric is registered without a national code, it is reported as missing and blocks submission", async () => {
     await bed.run(async () => {
       const reg = new MtuhaMappingRegistry();
