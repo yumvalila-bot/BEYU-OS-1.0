@@ -203,12 +203,18 @@ function appendEvent(
   actor: Actor,
   at: string,
   detail: Record<string, unknown>,
+  /**
+   * Previous status. Defaults to the record's current status; the genesis
+   * event passes null so the chain never claims tissue came from a state it
+   * was never in.
+   */
+  from: TissueStatus | null = record.status,
 ): TissueRecord {
   const prev = record.history[record.history.length - 1];
   const event: Omit<TissueEvent, "hash"> = {
     seq: record.history.length + 1,
     type,
-    from: record.status,
+    from,
     to,
     actorId: actor.actorId,
     role: actor.role,
@@ -273,9 +279,17 @@ export function registerDonor(
     history: [],
     createdAt: input.at,
   };
-  return appendEvent(record, "DONOR_REGISTERED", "DONOR", actor, input.at, {
-    donorRef: input.donorRef,
-  });
+  return appendEvent(
+    record,
+    "DONOR_REGISTERED",
+    "DONOR",
+    actor,
+    input.at,
+    {
+      donorRef: input.donorRef,
+    },
+    null,
+  );
 }
 
 export function recordConsent(
