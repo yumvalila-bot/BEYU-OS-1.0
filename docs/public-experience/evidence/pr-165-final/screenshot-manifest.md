@@ -7,8 +7,8 @@ SVG render.
 
 | Field | Value |
 | --- | --- |
-| Commit captured | `22a36a3ed26e49a85173c5ca7046716538c78f87` |
-| Captured at (UTC) | 2026-12-29T12:03:46Z |
+| Commit captured | `932c08cab0dcfbaa20e2637a501a6c0f7fac774e` |
+| Captured at (UTC) | 2026-12-29T12:17:45Z |
 | Application | `next build` + `next start` on loopback, canonical hosts mapped to `127.0.0.1:3100` |
 | Browser | Chromium (Playwright), headless, `reducedMotion: reduce` |
 | Colour scheme | light (the public surfaces are single-palette by design) |
@@ -61,9 +61,9 @@ SVG render.
 | [`mobile-sector-cards-390.jpg`](mobile/mobile-sector-cards-390.jpg) | `/` | `www.beyu.co.tz` | 390x844 | clip | 200 | 148 KB |
 | [`withheld-route-governance-404.jpg`](confidentiality/withheld-route-governance-404.jpg) | `/governance` | `www.beyu.co.tz` | 1440x900 | viewport | 404 | 18 KB |
 | [`withheld-route-foundation-404.jpg`](confidentiality/withheld-route-foundation-404.jpg) | `/foundation` | `www.beyu.co.tz` | 1440x900 | viewport | 404 | 18 KB |
-| [`withdrawn-host-foundation-signin-1440.jpg`](confidentiality/withdrawn-host-foundation-signin-1440.jpg) | `/` | `foundation.beyu.co.tz` | 1440x900 | viewport | 200 | 99 KB |
-| [`institutional-sign-in-1440x900.jpg`](confidentiality/institutional-sign-in-1440x900.jpg) | `/sign-in` | `www.beyu.co.tz` | 1440x900 | viewport | 200 | 99 KB |
-| [`institutional-sign-in-390x844.jpg`](confidentiality/institutional-sign-in-390x844.jpg) | `/sign-in` | `www.beyu.co.tz` | 390x844 | viewport | 200 | 46 KB |
+| [`withdrawn-host-foundation-signin-1440.jpg`](confidentiality/withdrawn-host-foundation-signin-1440.jpg) | `/` | `foundation.beyu.co.tz` | 1440x900 | viewport | 200 | 101 KB |
+| [`institutional-sign-in-1440x900.jpg`](confidentiality/institutional-sign-in-1440x900.jpg) | `/sign-in` | `www.beyu.co.tz` | 1440x900 | viewport | 200 | 101 KB |
+| [`institutional-sign-in-390x844.jpg`](confidentiality/institutional-sign-in-390x844.jpg) | `/sign-in` | `www.beyu.co.tz` | 390x844 | viewport | 200 | 47 KB |
 
 ## Integrity
 
