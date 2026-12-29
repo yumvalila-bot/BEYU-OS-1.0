@@ -3,7 +3,8 @@
 ADRs are stored in `platform.architecture_decisions` and rendered at `/os/registry`. Each records
 context, decision, consequences, alternatives, security analysis, compliance analysis, rollback
 plan, decider and date. ADRs are **mandatory** for major architectural decisions (Constitution
-Art. 11).
+Art. 11). Markdown records in this directory are the reviewable source artifacts; database
+registration and activation remain separate governed steps.
 
 | ADR | Title | Status |
 | --- | --- | --- |
@@ -12,6 +13,7 @@ Art. 11).
 | 003 | Tax Strategy Intelligence lives inside Finance OS | ACCEPTED |
 | 004 | Hash-chained append-only audit ledger | ACCEPTED |
 | 005 | Life insurance governed inside the Family Office — never an Insurance OS | ACCEPTED |
+| 006 | Family Office is a parallel, group-wide family oversight capability | ACCEPTED — architecture only; legal and operational adoption pending |
 
 ## Architectural decision rule
 

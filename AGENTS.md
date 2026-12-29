@@ -17,7 +17,9 @@ coding assistant.
 
 | Document | What it governs |
 |---|---|
-| `CONTRIBUTING.md` | The nine non-negotiable architectural rules. **Read it first.** |
+| `CONTRIBUTING.md` | The ten non-negotiable architectural rules. **Read it first.** |
+| `docs/adr/006-family-office-parallel-oversight.md` | Approved institutional topology and Family Office oversight boundary |
+| `docs/architecture/BEYU_FAMILY_OFFICE_PARALLEL_OVERSIGHT.md` | Family Office mandate, intervention model and implementation gates |
 | `docs/noelia/NOELIA_CANONICAL_IDENTITY.md` | What NOELIA is and is not |
 | `docs/noelia/NOELIA_SECURITY_MODEL.md` | Authorization, isolation and disclosure rules |
 | `docs/noelia/NOELIA_MIGRATION_DISCIPLINE.md` | How migrations are written and applied here |
@@ -36,15 +38,39 @@ coding assistant.
 A Next.js 16 + TypeScript institutional operating platform (PostgreSQL via Drizzle), with a
 Flutter `mobile/` app and static front-ends under `sectors/`.
 
-The institutional shape is fixed and constitutional:
+The canonical family and enterprise topology is:
 
 ```
-BEYU FAMILY TRUST → BEYU HOLDING COMPANY → COUNTRY HOLDING COMPANIES → SECTOR OPERATING COMPANIES
+BEYU FAMILY TRUST — apex family ownership / stewardship (legal powers per executed instruments)
+  ├── BEYU HOLDING COMPANY — runs all commercial business matters
+  │     └── COUNTRY HOLDING COMPANIES → SECTOR OPERATING COMPANIES
+  └── BEYU FAMILY OFFICE — parallel, cross-cutting family stewardship / oversight capability
+        └── oversight and escalation relationships across the business structure
+            and, within lawful limits, the independent BEYU FOUNDATION
+
+BEYU FOUNDATION — independent nonprofit sister organization; outside the Holding Company chain
 ```
+
+The Family Office is **inside BEYU OS as a shared capability**, not a separate company by
+assumption and never a separate OS. It is not a subsidiary of the Trust or Holding Company merely
+because it is shown beneath the Trust in the stewardship topology. Its authority derives from
+written mandates, contracts, appointments, valid delegations and applicable law.
+
+The Family Office oversees all family and business matters across the full business structure, including its countries, entities and subsidiaries, and also oversees the Foundation within lawful independence boundaries. Its group-wide oversight does **not** make it the
+business operator, a shadow board, a trustee, or the Foundation's governing body. It may initiate
+a concern, review or escalation at any level; binding instructions, transaction restrictions,
+suspensions, removals and other coercive actions require the specific legal or corporate authority
+and approval applicable to that action.
+
+The Holding Company runs all commercial business matters. The Foundation remains an independent
+nonprofit sister organization with its own governing body, charitable decisions, assets, accounts
+and fiduciary duties. Family Office oversight of the Foundation is limited to lawful family-interest
+oversight, agreed reporting, coordination and escalation; it must never direct Foundation grants,
+programmes, appointments or assets.
 
 There are exactly **four** sector operating systems: `HEALTH_OS`, `FINANCE_OS`,
-`AGRICULTURE_OS`, `UJENZI_OS`. The **Foundation** is a separate nonprofit sister
-organisation, and the **Family Office** is shared — neither is a sector OS. Do not create
+`AGRICULTURE_OS`, `UJENZI_OS`. The Foundation is a separate nonprofit sister organization,
+and the Family Office is a shared capability — neither is a Sector OS. Do not create
 `FOUNDATION_OS` or `FAMILY_OFFICE_OS`. `CAP_POSTING` stays locked and fail-closed.
 
 ---
@@ -116,6 +142,19 @@ not free — it is `UNKNOWN` until someone independently verifies it.
 NOELIA may not approve investments, distributions, capital allocation, procurement,
 construction, or post a financial transaction. It may not approve its own actions or bypass
 human approval. Its output is a recommendation for authorized humans.
+
+### 4.6 Family Office oversight is not executive or fiduciary authority
+
+- Group-wide oversight means the Family Office can raise concerns, request information within
+  mandate, initiate reviews and escalate matters across the business structure and the Foundation.
+- A mandate to oversee does not itself confer a power to direct a company, approve or block a
+  transaction, suspend an executive, appoint/remove a director or trustee, or direct a Foundation act.
+- Any binding action must be traceable to the applicable deed, statute, articles, shareholder right,
+  board resolution, written delegation or other valid authority.
+- Family Office data visibility is never blanket access: enforce named permissions, classification,
+  tenant/entity/country scope, purpose limitation and Foundation confidentiality.
+- The Foundation's governing body retains independent charitable and fiduciary decision-making.
+- Do not add Family Office or Foundation as a Sector OS.
 
 ---
 
