@@ -8,7 +8,8 @@ describe("ReportingService (MTUHA)", () => {
   let bed: TestBed;
   let svc: ReportingService;
 
-  const svcWith = (repo: ReportingRepository) => new ReportingService(repo, bed.audit);
+  const svcWith = (repo: ReportingRepository) =>
+    new ReportingService(repo, bed.audit);
 
   beforeAll(async () => {
     bed = await buildTestBed();
