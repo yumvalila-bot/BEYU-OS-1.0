@@ -2,6 +2,7 @@
   "name": "beyu-os",
   "version": "0.3.0",
   "private": true,
+  "license": "AGPL-3.0-only",
   "scripts": {
     "dev": "next dev",
     "build": "npm run brand:check && node scripts/build-identity.mjs && node scripts/build-health-spa.mjs && tsx scripts/check-health-runtime-config.ts && next build",
@@ -13,7 +14,7 @@
     "verify:skills": "tsx scripts/verify-skill-registry.ts",
     "seo:validate": "tsx scripts/seo/validate-public-seo.ts",
     "seo:validate:source": "tsx scripts/seo/validate-public-seo.ts --source-only",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node --max-old-space-size=3200 ./node_modules/typescript/bin/tsc --noEmit",
     "test": "vitest run",
     "eval:retrieval": "tsx scripts/noelia/retrieval-benchmark.ts",
     "eval:agent": "tsx scripts/noelia/run-task-benchmark.ts",

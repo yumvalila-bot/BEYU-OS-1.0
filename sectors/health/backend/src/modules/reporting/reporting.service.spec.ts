@@ -8,6 +8,9 @@ describe("ReportingService (MTUHA)", () => {
   let bed: TestBed;
   let svc: ReportingService;
 
+  const svcWith = (repo: ReportingRepository) =>
+    new ReportingService(repo, bed.audit);
+
   beforeAll(async () => {
     bed = await buildTestBed();
     const repo = new ReportingRepository(bed.conn, bed.tenantCtx);
@@ -39,6 +42,21 @@ describe("ReportingService (MTUHA)", () => {
       expect(r.mapping_status).toBe("incomplete");
       expect(r.missing_mappings.length).toBeGreaterThan(0);
       expect(Number((r.opd as any).total_visits)).toBeGreaterThanOrEqual(1);
+    }));
+
+  it("refuses to report when the OPD aggregate is unavailable (no fabricated zeros)", () =>
+    bed.run(async () => {
+      const real = new ReportingRepository(bed.conn, bed.tenantCtx);
+      const stub = Object.create(real) as ReportingRepository;
+      // Simulate a source query that yields nothing rather than a true zero.
+      stub.opdHeadcount = async () => null as never;
+
+      await expect(
+        svcWith(stub).generatePeriodReport("2026-01-01", "2026-02-01"),
+      ).rejects.toMatchObject({
+        code: "EXTERNAL_UNAVAILABLE",
+        message: expect.stringContaining("no zero fabricated"),
+      });
     }));
 
   it("markSubmitted creates an audit record of submission; does NOT POST to an external endpoint", () =>

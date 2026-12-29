@@ -148,7 +148,24 @@ export type Permission =
   | "message:read"
   // Noelia governed operations
   | "noelia:review"
-  | "noelia:tool_grant";
+  | "noelia:tool_grant"
+  // Clinical research (migration 056). Collection, ethics, release are three
+  // separate authorities on purpose: the person who gathers study data is not
+  // the person who approves its ethics, and neither is the person who releases
+  // a dataset.
+  | "research:read"
+  | "research:write"
+  | "research:ethics"
+  | "research:enroll"
+  | "research:ae_report"
+  | "research:deviation"
+  | "research:data_release"
+  // Community outreach (migration 056). Approval is separated from delivery.
+  | "outreach:read"
+  | "outreach:write"
+  | "outreach:approve"
+  | "outreach:screen"
+  | "outreach:sync";
 
 export type RoleId =
   | "trustee"
@@ -174,7 +191,11 @@ export type RoleId =
   | "ai-safety-officer"
   | "auditor"
   | "patient"
-  | "moh-official";
+  | "moh-official"
+  // Clinical research & community outreach (migration 056)
+  | "researcher"
+  | "research-ethics-admin"
+  | "outreach-coordinator";
 
 export interface RoleDefinition {
   id: RoleId;
@@ -322,6 +343,11 @@ export const ROLE_DEFINITIONS: RoleDefinition[] = [
       "triage:read",
       "triage:write",
       "handover:read",
+      // Clinical oversight read of the research and outreach domains
+      // (migration 056). Read only: the CMO does not enrol participants,
+      // record an ethics decision or approve outreach programmes here.
+      "research:read",
+      "outreach:read",
     ],
   },
   {
@@ -671,6 +697,12 @@ export const ROLE_DEFINITIONS: RoleDefinition[] = [
       "theatre:book",
       "theatre:read",
       "triage:read",
+      // Research & outreach oversight (migration 056): approve outreach
+      // programmes, read both domains. No enrolment, no ethics decision, no
+      // dataset release.
+      "outreach:read",
+      "outreach:approve",
+      "research:read",
     ],
   },
   {
@@ -775,6 +807,41 @@ export const ROLE_DEFINITIONS: RoleDefinition[] = [
       "audit:read",
       "report:read",
       "report:submit",
+    ],
+  },
+  {
+    id: "researcher",
+    label: "Researcher / Principal Investigator",
+    cadre: "Governance",
+    description:
+      "Clinical research conduct: protocol authoring, screening, enrolment, safety and deviation reporting. Cannot record an ethics decision and cannot release a dataset — those are separate authorities.",
+    permissions: [
+      "research:read",
+      "research:write",
+      "research:enroll",
+      "research:ae_report",
+      "research:deviation",
+    ],
+  },
+  {
+    id: "research-ethics-admin",
+    label: "Research Ethics Administrator",
+    cadre: "Governance",
+    description:
+      "Records an INDEPENDENT committee's decision (quoting that committee's own reference) and authorises dataset release. Holds no enrolment or protocol-write authority.",
+    permissions: ["research:read", "research:ethics", "research:data_release"],
+  },
+  {
+    id: "outreach-coordinator",
+    label: "Community Outreach Coordinator",
+    cadre: "Operations",
+    description:
+      "Proposes and delivers community programmes, records screenings and uploads deferred field captures. Cannot approve a programme it proposed.",
+    permissions: [
+      "outreach:read",
+      "outreach:write",
+      "outreach:screen",
+      "outreach:sync",
     ],
   },
 ];

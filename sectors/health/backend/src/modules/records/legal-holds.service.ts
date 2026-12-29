@@ -7,6 +7,7 @@
  *    required before any DELETE/void).
  */
 import { Inject, Injectable } from "@nestjs/common";
+import { randomUUID } from "crypto";
 import { DbConnection, DB_CONNECTION } from "../identity/db-connection";
 import { TenantContext } from "../../common/security/tenant-context";
 import { withIsolation, atomicWrite } from "../identity/db-utils";
@@ -27,15 +28,21 @@ export class LegalHoldsService {
     reason: string;
     ordered_by: string;
   }): Promise<{ hold_id: string }> {
+    // The hold id is generated here rather than by the column default so the
+    // audit row can reference the hold it created (atomicWrite only derives a
+    // resource id from a small allowlist of result keys).
+    const holdId = randomUUID();
     return atomicWrite(this.db, this.tenantCtx, this.audit, {
       resourceType: "legal_hold",
+      resourceId: holdId,
       operation: "legal_hold.place",
       work: async (tx) => {
         const actor = this.tenantCtx.require();
         const rows = await tx.query<{ hold_id: string }>(
-          `INSERT INTO health.legal_holds (tenant_id, resource_type, resource_id, reason, ordered_by, created_by)
-           VALUES (current_setting('app.tenant_id', true)::uuid, $1, $2, $3, $4, $5) RETURNING hold_id`,
+          `INSERT INTO health.legal_holds (hold_id, tenant_id, resource_type, resource_id, reason, ordered_by, created_by)
+           VALUES ($1::uuid, current_setting('app.tenant_id', true)::uuid, $2, $3, $4, $5, $6) RETURNING hold_id`,
           [
+            holdId,
             input.resource_type,
             input.resource_id ?? null,
             input.reason,

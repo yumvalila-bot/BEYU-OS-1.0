@@ -209,6 +209,22 @@ export class ResourceRepository extends BaseRepository {
     return rows[0];
   }
 
+  /**
+   * The human reference this spec generates (e.g. `RSP-3F9K12`), or null when
+   * the spec declares none.
+   *
+   * `insert()` stamps it automatically. A module that must write an explicit
+   * column set through `insertWith()` (because some of those columns are
+   * server-owned and therefore absent from `insertColumns`) still needs the
+   * reference, and it must come from ONE place so the format cannot drift
+   * between the whitelisted and explicit paths.
+   */
+  newReference(): string | null {
+    const s = this.spec;
+    if (!s.numberColumn || !s.numberPrefix) return null;
+    return `${s.numberPrefix}-${refSuffix()}`;
+  }
+
   insert(tx: DbConnection, input: Record<string, unknown> | null | undefined) {
     const s = this.spec;
     const cols = this.pick(input, s.insertColumns);
