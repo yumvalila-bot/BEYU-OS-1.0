@@ -209,27 +209,33 @@ export function GoldRule({ className }: { className?: string }) {
   );
 }
 
+/**
+ * The continent, drawn as an OUTLINE with one solid marker.
+ *
+ * Filled solid at the size this line uses, the silhouette read as a gold blob
+ * rather than as Africa (seen in the rendered review). Outline + a single gold
+ * dot for Dar es Salaam says the same thing and stays legible at 44px.
+ */
 function AfricaGlyph({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 100 100" className={className} aria-hidden="true" focusable="false">
       <path
         d="M46 8 58 10 68 12 76 16 80 22 86 26 92 30 84 36 78 42 76 50 74 58 72 66 68 74 62 82 54 90 46 88 40 82 36 72 34 62 30 54 26 48 22 44 18 40 12 34 8 28 6 22 10 16 16 12 26 9 36 7Z"
-        fill="currentColor"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinejoin="round"
       />
-      <path d="M78 70 84 70 82 78 77 76Z" fill="currentColor" opacity="0.85" />
+      <path d="M78 70 84 70 82 78 77 76Z" fill="currentColor" opacity="0.9" />
+      {/* Dar es Salaam — the institution's own coordinate, marked not named. */}
+      <circle cx="72" cy="55" r="3.2" fill="currentColor" />
     </svg>
   );
 }
 
 /* -------------------------------------------------------------------------- */
-/* Decorative background: medical motif field, luminous network, ECG line      */
+/* Decorative background: the continent, as a network of nodes                 */
 /* -------------------------------------------------------------------------- */
-
-const hexPoints = (cx: number, cy: number, r: number) =>
-  Array.from({ length: 6 }, (_, i) => {
-    const angle = (Math.PI / 180) * (60 * i - 30);
-    return `${(cx + r * Math.cos(angle)).toFixed(1)},${(cy + r * Math.sin(angle)).toFixed(1)}`;
-  }).join(" ");
 
 function NetworkAfrica({ className }: { className?: string }) {
   const nodes: Array<[number, number, number]> = [
@@ -361,10 +367,10 @@ export function LoginHero({
         ) : null}
       </p>
 
-      <div className="mx-auto mt-6 max-w-[760px] rounded-sm border border-[#0B1F4D]/12 bg-white/70 px-4 py-3.5 text-[13px] leading-relaxed text-[#41527a] sm:px-6 sm:text-[14px]">
+      <p className="mx-auto mt-6 max-w-[720px] text-[13px] leading-relaxed text-[#41527a] sm:text-[14.5px]">
         BEYU is an African institution serving healthcare, finance, agriculture and infrastructure — bridging care
         and building trust from Dar es Salaam, Tanzania.
-      </div>
+      </p>
 
       <div className="mx-auto mt-6 flex max-w-[640px] items-center gap-4 text-left sm:mt-7">
         <AfricaGlyph className="h-11 w-11 shrink-0 text-[#c99a2e] sm:h-14 sm:w-14" />
