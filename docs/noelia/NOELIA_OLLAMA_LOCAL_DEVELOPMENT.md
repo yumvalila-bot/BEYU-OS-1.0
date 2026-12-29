@@ -1,9 +1,11 @@
 # NOELIA — local Ollama runtime (Windows PowerShell)
 
 **Status of this document:** operator guide for the governed Ollama adapter added
-to the existing NOELIA model gateway. It describes *local development* only. It
-makes no claim about production readiness, and it does not change any BEYU OS
-governance boundary.
+to the existing NOELIA model gateway. Local development guidance is separate
+from the official Ollama Cloud assessment in
+[NOELIA_OLLAMA_CLOUD_INTEGRATION.md](./NOELIA_OLLAMA_CLOUD_INTEGRATION.md).
+Cloud inference is hard-blocked under the $0.00 policy; this guide makes no
+production-readiness claim and changes no BEYU OS governance boundary.
 
 > **Nothing here activates a provider.** Mounting the adapter requires one
 > environment variable, and execution additionally requires a provider + model
@@ -117,12 +119,14 @@ and never commit a `.env` file (`.env` is gitignored).
 | `NOELIA_OLLAMA_MAX_ATTEMPTS` | `2` | `1`–`3` | bounded attempts; retries only on `502/503/504` and connection resets |
 | `NOELIA_OLLAMA_MAX_CLASSIFICATION` | `INTERNAL` | `PUBLIC`…`HIGHLY_RESTRICTED` | highest data classification allowed to leave the process |
 | `NOELIA_OLLAMA_ALLOWED_HOSTS` | empty | exact comma-separated hosts, no wildcards | required before a **non-loopback** endpoint is accepted |
-| `NOELIA_OLLAMA_CLOUD_OPT_IN` | empty | exactly `1` | explicit opt-in required for the Ollama Cloud host |
-| `NOELIA_OLLAMA_API_KEY` | empty | server-side only, never committed/logged | credential for a **non-loopback** endpoint (Ollama Cloud or your own remote host) |
+| `NOELIA_OLLAMA_CLOUD_OPT_IN` | empty | exactly `1` | additional Ollama Cloud opt-in; Cloud also requires the global cloud kill switch |
+| `NOELIA_OLLAMA_API_KEY` | empty | server-side only, never committed/logged | legacy credential for an explicitly allowlisted self-hosted remote only |
+| `OLLAMA_API_KEY` | empty | server-side only, never committed/logged | official Ollama Cloud bearer credential; never used for local/self-hosted endpoints |
 
 An invalid value never falls back to a permissive default: the adapter reports
-`NOT_CONNECTED` and refuses to call anything. There is **no** API key, token or
-password for Ollama; do not invent one and do not commit one.
+`NOT_CONNECTED` and refuses to call anything. Local Ollama needs no credential;
+the official hosted Cloud API does require `OLLAMA_API_KEY`. Cloud inference is
+currently hard-blocked under the $0.00 policy even when configured.
 
 Endpoint rules that are enforced (see `src/lib/noelia/ollama-config.ts`):
 
@@ -137,13 +141,17 @@ Endpoint rules that are enforced (see `src/lib/noelia/ollama-config.ts`):
 * a **loopback** endpoint must be plain `http:` and **must not** have a key set
   (a local runtime has no credential — a stray key is a configuration error and
   the credential is not sent);
-* a **non-loopback** endpoint must be `https:`, exactly allowlisted, and, for
-  the Ollama Cloud host, additionally opted in with `NOELIA_OLLAMA_CLOUD_OPT_IN=1`
-  and given a plausible `NOELIA_OLLAMA_API_KEY`;
-* the credential is read at the single call site only, is never stored on the
-  configuration object, and is attached **only** to an authorised non-loopback
-  request (asserted by tests: no loopback request ever carries it, and no
-  status/detail/evidence string contains it).
+* a **non-loopback** endpoint must be `https:`, exactly allowlisted, and the
+  official cloud host must be exactly `https://ollama.com`, additionally gated
+  by `NOELIA_CLOUD_ENABLED=true`, `NOELIA_OLLAMA_CLOUD_OPT_IN=1`, and `OLLAMA_API_KEY`;
+* cloud data classification is fixed to `PUBLIC`, cloud model must be explicit,
+  timeout is capped at 30 seconds, retries are disabled, and live inference is
+  hard-blocked while pricing/cost eligibility and durable quota reservation are
+  unresolved;
+* the official cloud credential is read from `process.env.OLLAMA_API_KEY` only
+  at the server-side request call site, is never stored in config or logs, and
+  is never attached to local or self-hosted endpoints. The legacy
+  `NOELIA_OLLAMA_API_KEY` is not accepted as the cloud credential.
 
 ---
 
@@ -202,45 +210,34 @@ inference check. Both are explicit calls; nothing is cached across processes.
 
 ---
 
-## 5a. Ollama Cloud / remote endpoints — optional, disabled, and NOT verified
+## 5a. Official Ollama Cloud — implemented foundation, inference blocked
 
-**BEYU OS makes zero additional AI spending a hard rule. Cloud inference is off
-by default and there is no paid fallback of any kind.**
+The hosted integration uses Ollama's official native API at `https://ollama.com/api/chat`,
+with `Authorization: Bearer` from server-only `process.env.OLLAMA_API_KEY`. The direct cloud
+model list uses the official `GET https://ollama.com/api/tags` endpoint. API documentation:
+[API introduction](https://docs.ollama.com/api/introduction), [cloud API key](https://docs.ollama.com/cloud/api),
+[chat](https://docs.ollama.com/api/chat), and [model listing](https://docs.ollama.com/cloud/models).
 
-Read this before enabling anything:
+**This is not authorized for live inference.** The current official pricing page lists
+pay-as-you-go per-token model prices and paid subscription tiers. The project enforces a
+$0.00 ceiling; account-specific current billing/allowance was not inspected and is not
+verified. `run()` and `verifyInference()` therefore return a cost-policy block without
+composing a prompt or sending an inference request. The canonical gateway also blocks cloud
+inference because no durable atomic quota-reservation ledger exists.
 
-1. **Nothing is automatic.** A cloud endpoint requires *all* of: an `https` URL,
-   an exact `NOELIA_OLLAMA_ALLOWED_HOSTS` entry, `NOELIA_OLLAMA_CLOUD_OPT_IN=1`
-   and `NOELIA_OLLAMA_API_KEY`. A missing piece is a configuration error, not a
-   fallback, and the adapter then performs **zero** calls.
-2. **No failure ever becomes a paid request.** A local or cloud failure returns
-   `FAIL_CLOSED` for the selected provider. There is no secondary provider, no
-   automatic model switch and no retry escalation.
-3. **Billing and quota are terminal, sanitized and never retried.** A `402`
-   (payment required / credits exhausted), a `429` (rate limit) or a `401/403`
-   (authentication) ends the request with a stable code
-   (`OLLAMA_HTTP_ERROR_402` …), no upstream body, no credential and no output.
-4. **Classification is enforced before egress** and re-checked at the gateway.
-   The default ceiling is `INTERNAL`; a `RESTRICTED` request to a cloud endpoint
-   is `DENIED` with **zero** bytes sent.
-5. **Data minimisation is unchanged**: only the requesting human's own request
-   plus the fixed control-plane policy string are sent. No retrieved enterprise
-   data, no knowledge documents, no other tenant's data.
-6. **Eligibility is yours to verify.** Free-tier allowance, quota, per-token
-   pricing and data-use terms are controlled by the provider and can change at
-   any time. BEYU OS cannot guarantee "free" — verify your plan's current terms
-   **before** the first cloud call, and treat unknown quota as a reason not to
-   call.
-7. **The cloud inference path was NOT verified by this change.** The guardrails
-   are covered by hermetic tests that contact no network
-   (`tests/noelia/ollama-cloud-guardrails.test.ts`), and the operator check is
-   step 9 of `scripts/noelia/ollama-smoke.ps1` (a model listing, which sends no
-   prompt and consumes no inference quota — still opt-in, still your decision).
+Configuration requires the exact host `https://ollama.com`, exact host allowlisting,
+`NOELIA_CLOUD_ENABLED=true`, `NOELIA_OLLAMA_CLOUD_OPT_IN=1`, `NOELIA_MODEL_PROVIDER=OLLAMA`,
+an explicit model name, and server-side `OLLAMA_API_KEY`. All cloud requests are PUBLIC-only,
+no retry, and capped at 30 seconds. The credential is never used for local or self-hosted
+endpoints. These gates are not Vercel secret-presence verification; no secret value is read
+or inspected during this work.
 
-Operator notes: the Ollama CLI and the cloud HTTP API are **not** interchangeable
-(model names differ, and `:cloud` tags are a CLI convenience), so the model id
-must be taken from the endpoint's own listing (`GET /api/tags`) rather than
-copied from a CLI example.
+There is no streaming, tool calling, structured output or multimodal claim. The underlying
+native API response parser recognizes prompt/output token counts, but usage-cost reporting
+and a cross-process hard spend reservation are not implemented. Mock tests do not establish
+live connectivity, billing eligibility, or inference functionality. Full evidence and the
+twelve-profile eligibility assessment are in
+[NOELIA_OLLAMA_CLOUD_INTEGRATION.md](./NOELIA_OLLAMA_CLOUD_INTEGRATION.md).
 
 ---
 
