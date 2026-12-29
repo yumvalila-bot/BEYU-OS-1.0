@@ -1,23 +1,47 @@
 /**
- * THE BEYU LOGIN SURFACE — the authoritative reference, pinned.
+ * THE BEYU SIGN-IN SURFACE — the ONE presentation layer, pinned.
  *
- * `BEYU LOGIN PAGE .png` (repository root) is the visual authority for the
- * canonical sign-in. This suite is the executable half of that contract:
+ * This suite is the executable half of the sign-in contract:
  *
  *   A. It is a REAL interface — a form, labelled inputs, real buttons — and
- *      never the reference image rendered as the page with a decorative overlay.
- *   B. The reference's composition and copy are present: emblem, wordmark,
- *      descriptor, headline, motto banner, mission statement, the five pillars,
- *      the card (Welcome / Username / Password / Forgot Password? / Cancel /
- *      Enter), the campus band and the six-capability strip.
+ *      never an image rendered as the page with a decorative overlay.
+ *   B. The institutional composition is reproduced: the authoritative emblem,
+ *      the wordmark, the motto headline ("Bridging Care. Building Trust."), the
+ *      destination's own public name on a sector host, the five APPROVED values,
+ *      and the card (Welcome / Username / Password / Forgot Password? / Cancel /
+ *      Enter).
  *   C. The canonical palette is used, and the ONE deliberate deviation (an
  *      accessible gold for small text on light surfaces) is the only one.
  *   D. Security is not traded for visual fidelity: the password is never
  *      persisted client-side, "Cancel" and "Forgot Password?" do something real,
  *      success is only ever the server's own answer, and the step-up field is
  *      never removed from the credential path.
- *   E. Nothing external is pulled in (no CDN font, no remote image) and the
- *      reference PNG itself is not shipped to the browser.
+ *   E. Nothing external is pulled in (no CDN font, no remote image), the
+ *      reference PNG is not shipped to the browser, and nothing that used to
+ *      live here and should not — the hospital framing and the platform
+ *      capability strip — has come back.
+ *
+ * WHAT CHANGED, AND WHY THIS FILE WAS REWRITTEN
+ *   This suite used to pin the copy of a supplied reference PNG: "Transforming
+ *   Healthcare for Generations", "A legacy of trust. A future of better health",
+ *   a five-pillar block ending in "Shaping a healthier environment", a drawn
+ *   hospital campus and a six-item capability strip reading "AI Powered
+ *   Insights", "Cloud Native", "Connected Ecosystem". Three problems, all
+ *   recorded in the public-experience register:
+ *
+ *     · it framed the whole institution as a healthcare provider on all four
+ *       doors, including Finance, Agriculture and Ujenzi (C-17, V-07);
+ *     · the capability strip was unapproved platform marketing on an anonymous
+ *       page, and named capabilities no visitor can verify (C-19, V-08);
+ *     · the surface was on the previous design system, not the one the
+ *       redesign established everywhere else (V-09).
+ *
+ *   The copy is now taken from the approved registers — `PUBLIC_VALUES` for the
+ *   five values, `PUBLIC_SECTORS` for the four sectors, `publicDestinationName()`
+ *   for the name over the door — so the sign-in cannot drift from the public
+ *   pages. Those rows of the approval register remain marked "☐ approve": this
+ *   suite tests that the PROPOSED implementation is what is rendered, not that a
+ *   human has signed it.
  */
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -25,6 +49,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { request as httpRequest } from "node:http";
 import { apiGet, apiPost, baseUrl, serverAvailable } from "../helpers/http";
+import { PUBLIC_SECTORS, PUBLIC_VALUES } from "@/lib/public-site-content";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const source = (...parts: string[]) => readFileSync(path.join(ROOT, ...parts), "utf8");
@@ -121,49 +146,92 @@ describe("A. the login page is a real interface, not the reference image", () =>
   });
 });
 
-describe("B. the reference composition and copy are reproduced", () => {
-  it("carries the brand statement block", () => {
-    expect(SURFACE).toContain("HEALTHCARE");
-    expect(SURFACE).toContain("GOVERNANCE");
-    expect(SURFACE).toContain("TRUST");
-    expect(SURFACE).toContain("INNOVATION");
+describe("B. the institutional composition is reproduced", () => {
+  it("carries the institutional statement block, in approved vocabulary", () => {
+    // The motto — canonical since before this change, and the institution's own
+    // line rather than a provider's.
     expect(SURFACE).toContain("Bridging Care. Building Trust.");
-    expect(SURFACE).toContain("Transforming Healthcare for");
-    expect(SURFACE).toContain("Generations.");
-    expect(SURFACE).toContain("A legacy of trust. A future of better health.");
     expect(SURFACE).toContain("Building a great Africa through");
     expect(SURFACE).toContain("technology, compassion and excellence");
-    // The motto itself, canonical since before this change.
-    expect(SURFACE).toMatch(/Bridging Care\. Building Trust\./);
+    expect(SURFACE).toContain("Dar es Salaam, Tanzania");
   });
 
-  it("renders the five canonical pillars with the reference's own descriptions", () => {
-    for (const [title, copy] of [
-      ["Trust", "The foundation of everything we do."],
-      ["Care", "Compassion across communities."],
-      ["Integrity", "Honesty and transparency in all actions."],
-      ["Innovation", "Technology for a healthier tomorrow."],
-      ["Impact", "Shaping a healthier environment."],
-    ] as const) {
-      expect(SURFACE, title).toContain(`"${title}"`);
-      expect(SURFACE, copy).toContain(copy);
+  it("says which door this is: the institution's sectors, or the host's own name", () => {
+    // C-18 replaced "HEALTHCARE ● GOVERNANCE ● TRUST ● INNOVATION" — a list of
+    // four abstractions, two of which were never sectors — with the institution's
+    // actual scope. On a sector host the caller passes that sector's public name.
+    expect(SURFACE).toContain("eyebrow?: readonly string[]");
+    expect(SURFACE).toContain("destination?: string");
+    expect(SURFACE).toContain("PUBLIC_SECTORS.map((sector) => sector.name.toUpperCase())");
+    // C-17: the motto stands alone, and the door is named underneath it.
+    expect(SURFACE).toContain("beyu-gold-ink");
+    expect(GOVERNED).toContain("<LoginHero");
+    expect(GOVERNED).toContain("isPublicSectorCode(d.code)");
+  });
+
+  it("renders the five APPROVED values, from the approved register", () => {
+    // One source of truth: the surface imports the register instead of holding a
+    // second copy of it.
+    expect(SURFACE).toContain('from "@/lib/public-site-content"');
+    expect(SURFACE).toContain("PUBLIC_VALUES.map(");
+    expect(SURFACE).toContain("copy: value.statement");
+    // ONE source of truth: not one approved statement is pasted into this file.
+    // (Section E proves the statements reach the rendered page; this proves the
+    // page cannot drift from the register.)
+    for (const value of PUBLIC_VALUES) {
+      expect(SURFACE, value.statement).not.toContain(value.statement);
     }
-    expect(SURFACE).toContain("OUR PILLARS");
+    expect(SURFACE).toContain("OUR VALUES");
   });
 
-  it("renders the reference's card, actions and capability strip", () => {
+  it("renders the card, its actions and the ONE shared form's copy", () => {
     expect(SURFACE).toContain("Welcome");
     expect(SURFACE).toContain("Log in to access your account");
     expect(FORM).toContain("Enter your username");
     expect(FORM).toContain("Enter your password");
     expect(FORM).toContain("Forgot Password?");
     expect(FORM).toContain("Cancel");
-    for (const line of ["Secure", "& Trusted", "Patient", "Centered", "AI Powered", "Insights", "Cloud", "Native", "Connected", "Ecosystem", "Better", "Outcomes"]) {
-      expect(SURFACE, line).toContain(`"${line}"`);
-    }
-    // The campus band and the navy footer wordmark.
-    expect(SURFACE).toContain("CARE | TRUST | INNOVATION");
+  });
+
+  it("names the institution behind the door — and nothing it cannot substantiate", () => {
+    // C-19: the institutional band replaced the drawn hospital campus and the
+    // six-capability strip. It reports the four approved public sectors, the
+    // governed notices and the legal links, from the register.
+    expect(SURFACE).toContain("export function LoginInstitutionalBand");
+    expect(SURFACE).toContain("PUBLIC_SECTORS.map((sector) => (");
+    expect(SURFACE).toContain("THE INSTITUTION");
+    // C-22 vocabulary: the footer's enquiry route is named for what it is.
+    expect(SURFACE).toContain("Institutional enquiries");
+    expect(SURFACE).toContain('href="/privacy"');
+    expect(SURFACE).toContain('href="/terms"');
+    expect(SURFACE).toContain('href="/security"');
     expect(SURFACE).toContain("BEYU");
+  });
+
+  it("does not bring back the hospital framing or the capability strip", () => {
+    for (const retired of [
+      "Transforming Healthcare for",
+      "A legacy of trust. A future of better health.",
+      "HEALTHCARE ● GOVERNANCE ● TRUST ● INNOVATION",
+      "HEALTHCARE",
+      "OUR PILLARS",
+      "AI Powered",
+      "Cloud Native",
+      "Connected Ecosystem",
+      "Patient Centered",
+      "CARE | TRUST | INNOVATION",
+      "BEYU platform capabilities",
+    ]) {
+      expect(SURFACE, retired).not.toContain(retired);
+    }
+    // The decorative marks that carried the clinical metaphor are gone, not
+    // merely hidden: a cross, a capsule, a helix and a vital-sign trace.
+    expect(SURFACE).not.toContain("CampusArtwork");
+    expect(SURFACE).not.toMatch(/function (HexField|EcgLine|Laurel|Sparkle)\b/);
+    expect(SURFACE).not.toMatch(/BEYU_LOGIN_FEATURES|FeatureGlyph/);
+    // …and neither did the band's old accessible name come back.
+    expect(SURFACE).not.toContain('aria-label=\"BEYU platform capabilities\"');
+    expect(SURFACE).toContain('aria-label="The institution this sign-in belongs to"');
   });
 
   it("presents the authoritative emblem, never a redrawn symbol", () => {
@@ -345,38 +413,12 @@ describe("E. the rendered surface (live server)", () => {
     for (const marker of [
       "Welcome",
       "Log in to access your account",
-      "OUR PILLARS",
-      "Trust",
-      "The foundation of everything we do.",
-      "Care",
-      "Compassion across communities.",
-      "Integrity",
-      "Honesty and transparency in all actions.",
-      "Innovation",
-      "Technology for a healthier tomorrow.",
-      "Impact",
-      "Shaping a healthier environment.",
+      "OUR VALUES",
       "Bridging Care. Building Trust.",
-      "Transforming Healthcare for",
-      "A legacy of trust. A future of better health.",
       "Building a great Africa through",
       "technology, compassion and excellence",
-      "HEALTHCARE",
-      "GOVERNANCE",
-      "INNOVATION",
-      "CARE | TRUST | INNOVATION",
-      "Secure",
-      "& Trusted",
-      "Patient",
-      "Centered",
-      "AI Powered",
-      "Insights",
-      "Cloud",
-      "Native",
-      "Connected",
-      "Ecosystem",
-      "Better",
-      "Outcomes",
+      "THE INSTITUTION",
+      "Institutional enquiries",
       "Enter",
       "Cancel",
       "Forgot Password?",
@@ -384,6 +426,32 @@ describe("E. the rendered surface (live server)", () => {
       "Enter your password",
     ]) {
       expect(body, marker).toContain(marker);
+    }
+    // The five values and the four sectors come from the approved registers, and
+    // they are what a visitor actually reads — not a copy held in the component.
+    for (const value of PUBLIC_VALUES) {
+      expect(body, value.title).toContain(value.title);
+      expect(body, value.statement).toContain(value.statement);
+    }
+    for (const sector of PUBLIC_SECTORS) {
+      expect(body, sector.name).toContain(sector.name);
+      expect(body, sector.category).toContain(sector.category);
+    }
+    // This is the HEALTH host, so the door says so — with its public name.
+    expect(body).toContain("BEYU HEALTH");
+    // Nothing retired may reappear on the rendered page either.
+    for (const retired of [
+      "Transforming Healthcare for",
+      "A legacy of trust. A future of better health.",
+      "HEALTHCARE ● GOVERNANCE ● TRUST ● INNOVATION",
+      "OUR PILLARS",
+      "AI Powered",
+      "Cloud Native",
+      "Connected Ecosystem",
+      "Patient Centered",
+      "CARE | TRUST | INNOVATION",
+    ]) {
+      expect(body, retired).not.toContain(retired);
     }
     // The authoritative asset — never a substitute, never the reference PNG.
     expect(res.body).toContain("/brand/beyu-os-logo.png");

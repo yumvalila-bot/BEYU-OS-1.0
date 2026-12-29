@@ -159,7 +159,7 @@ to answer. LOW (copy).** Consider "Institutional enquiries". Owner decision, reg
 
 ---
 
-## 7. The sign-in — the one public surface this PR did not redesign
+## 7. The sign-in — the one public surface the first pass left behind (now redesigned)
 
 This is the most important finding in this report, and it was found by looking at a
 screenshot rather than at the source.
@@ -174,9 +174,9 @@ Insights · Cloud Native · Connected Ecosystem", and a heading that read
 | # | Defect | Severity | Status |
 | --- | --- | --- | --- |
 | V-06 | Publishes the internal product name "BEYU OS" three times: the `<h1>`, the form's accessible name, and the card subtitle "Sign in to Health OS — governed by BEYU OS" | **high** — violates the owner's naming decision on an anonymous surface | **FIXED** — `publicDestinationName()` (leaf module, so the catalogue and the register share one definition); the sign-in heads "Authorised access to BEYU" / "… to BEYU Health", the form says "Sign in to BEYU Health", and the subtitle is "Sign in to BEYU Health"; locked by `tests/security/public-sign-in-naming.test.ts` and by the capture, which now scans the apex **and** a sector host |
-| V-07 | Health-specific framing on an institution-wide door: "Transforming Healthcare for Generations", "a future of better health", and pillar copy that describes a hospital, not four sectors | **medium** — misstates what the institution does to anyone arriving at the sign-in | **OPEN** — needs new copy (register §B, C-16 … C-19) and a variant of `LoginHero` that takes the destination's own copy |
-| V-08 | Platform marketing vocabulary on the anonymous door: "AI Powered Insights", "Cloud Native", "Connected Ecosystem" | **medium** | **OPEN** — recorded by the capture (`legacyFraming`), not yet failed |
-| V-09 | The page is stylistically from the previous system (rounded cards, gradient accents, campus illustration) while every other public page is editorial navy/gold | **medium** — the door does not match the institution behind it | **OPEN** — a redesign of `login-surface.tsx`, not a copy edit |
+| V-07 | Health-specific framing on an institution-wide door: "Transforming Healthcare for Generations", "a future of better health", and pillar copy that describes a hospital, not four sectors | **medium** — misstates what the institution does to anyone arriving at the sign-in | **IMPLEMENTED AS PROPOSED** — the headline is the institution's motto alone plus a line naming the door, the hospital framing is gone, and the five values are `PUBLIC_VALUES` verbatim. **Owner signature still required** (register C-17, C-20 — rows remain ☐ approve) |
+| V-08 | Platform marketing vocabulary on the anonymous door: "AI Powered Insights", "Cloud Native", "Connected Ecosystem" | **medium** | **FIXED** — the capability strip is deleted, not reworded; the six labels appear nowhere in `src/`. The band that replaced it names the four approved public sectors from `PUBLIC_SECTORS` (register C-19) |
+| V-09 | The page is stylistically from the previous system (rounded cards, gradient accents, campus illustration) while every other public page is editorial navy/gold | **medium** — the door does not match the institution behind it | **FIXED** — `login-surface.tsx` rebuilt on the redesign's system: the public page's fine gold/navy grid, square corners, the same navy/gold tokens, the `beyu-gold-ink` correction for small gold text. The drawn hospital campus, the hexagon field with clinical glyphs, the vital-sign trace and the laurel marks are removed, not hidden |
 
 **Why it was not caught earlier.** The confidentiality suite scans the nine
 approved routes and the six withheld ones; `/sign-in` is neither. It is a function,
@@ -199,10 +199,29 @@ looks innocent until you know what `d.name` resolves to.
 4. The remaining three defects are copy and design work, listed in the register so
    they cannot be quietly forgotten.
 
-**Verdict on the sign-in: not ready to launch as it stands.** V-06 is fixed; V-07 to
-V-09 are owned by the owner (copy) and the next design pass (the surface itself).
-The rest of the site does not depend on them, but a reviewer should not sign off the
-public experience while its door says the institution runs a hospital.
+**Verdict on the sign-in: redesigned, measured, and waiting on one signature.**
+V-06, V-08 and V-09 are closed. V-07 is implemented exactly as the register
+proposes and the rendered page no longer describes a hospital — but the *words*
+come from C-17/C-18/C-20, which are the owner's to approve, so this report does
+not claim them as signed off.
+
+### 7a. What the door says now
+
+| Element | Before | After | Source |
+| --- | --- | --- | --- |
+| Eyebrow | "HEALTHCARE ● GOVERNANCE ● TRUST ● INNOVATION" | "BEYU HEALTH ● FINANCE ● AGRICULTURE ● UJENZI" at the apex; the host's own public name on a sector host | `PUBLIC_SECTORS`, `publicDestinationName()` |
+| Headline | "Bridging Care. Building Trust. / Transforming Healthcare for Generations." | "Bridging Care. Building Trust." with the door named beneath it in gold | register C-17 |
+| Quote banner | "A legacy of trust. A future of better health." | removed; replaced by the institution's one-line descriptor | register C-17 |
+| Values | five pillars, two of them health-specific | the five approved values, verbatim | `PUBLIC_VALUES` (register C-20) |
+| Band | drawn dusk hospital campus + "AI Powered Insights · Cloud Native · Connected Ecosystem" | "THE INSTITUTION": the four sectors and their published categories, the governed notices, the legal links, "Institutional enquiries" | `PUBLIC_SECTORS` (register C-19, C-22) |
+| Surface | rounded cards, pastel gradients, clinical glyphs | square corners, the public grid, navy/gold tokens, gold rule under the wordmark | design system (§6) |
+
+Verified by rendering, not by reading: the four host kinds (apex, `health`,
+`finance`, withdrawn `foundation`) were fetched from a local production build and
+their text, headings and accessible names checked against the register. The
+executable half is `tests/sector-domains/login-surface-reference.test.ts`, which
+pins the composition, the registers it must read from, and a retired-string list
+so the hospital framing and the capability strip cannot come back.
 
 ---
 

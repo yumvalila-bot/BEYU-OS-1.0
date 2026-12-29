@@ -349,7 +349,14 @@ export function MarketingPage({
 
             <ScrollReveal delayMs={80} className="beyu-x10-about-figure">
               <AboutHeadquartersIllustration />
-              <p className="beyu-x10-about-caption">Institutional headquarters · {PUBLIC_INSTITUTION.city}, {PUBLIC_INSTITUTION.country}</p>
+              {/* C-21: the figure beside this caption is a drawing, not a
+                  photograph of a building. Saying so is the difference between
+                  an illustration and a claim about premises the institution
+                  may not occupy. */}
+              <p className="beyu-x10-about-caption">
+                Institutional headquarters · {PUBLIC_INSTITUTION.city}, {PUBLIC_INSTITUTION.country}
+                <span className="beyu-x10-about-caption-note">Illustrated impression</span>
+              </p>
             </ScrollReveal>
           </div>
         </section>

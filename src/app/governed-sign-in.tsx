@@ -47,14 +47,14 @@ import Link from "next/link";
 import { BeyuOsLogo } from "@/components/beyu-os-logo";
 import { Icon } from "@/components/icons";
 import { publicDestinationClassLabel, publicDestinationName } from "@/lib/public-site-content";
+import { isPublicSectorCode } from "@/lib/public-destination-names";
 import type { CanonicalDestination } from "@/lib/canonical-hosts";
 import {
   LoginCard,
-  LoginCampusBand,
+  LoginInstitutionalBand,
   LoginHero,
   LoginPillars,
   LoginShell,
-  LoginTrustStrip,
 } from "./login-surface";
 import { SignInForm, type BootstrapIdentity } from "./sign-in-form";
 import { SignOutButton } from "./os/sign-out-button";
@@ -141,7 +141,10 @@ export function GovernedSignIn({ destination, landing, identities = [], sessionE
           </div>
         </nav>
       )}
-      <LoginHero />
+      <LoginHero
+        eyebrow={isPublicSectorCode(d.code) ? [publicName.toUpperCase()] : undefined}
+        destination={isPublicSectorCode(d.code) ? publicName : undefined}
+      />
 
       <div className="mt-9 grid gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(340px,430px)] lg:items-start lg:gap-x-12">
         {/* The destination's own facts. Reaching this hostname selects the
@@ -190,9 +193,6 @@ export function GovernedSignIn({ destination, landing, identities = [], sessionE
           </ul>
 
           <LoginPillars className="mt-8" />
-
-          <LoginTrustStrip items={SIGN_IN_COMMITMENTS} />
-          <p className="mt-4 text-[10.5px] tracking-[0.12em] text-[#5b6b85]">BRIDGING CARE. BUILDING TRUST.</p>
         </section>
 
         {/* The ONE shared sign-in. Destination-aware presentation, shared
@@ -224,7 +224,7 @@ export function GovernedSignIn({ destination, landing, identities = [], sessionE
         </div>
       </div>
 
-      <LoginCampusBand
+      <LoginInstitutionalBand
         notices={
           <p className="text-[11px] leading-relaxed">
             Accounts are issued individually and access is limited to what a role requires. Unauthorised access
