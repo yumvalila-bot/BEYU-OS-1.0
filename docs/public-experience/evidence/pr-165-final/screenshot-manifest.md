@@ -7,8 +7,8 @@ SVG render.
 
 | Field | Value |
 | --- | --- |
-| Commit captured | `1da6c0695351f028bb433ccb6586e48a7bfe8c66` |
-| Captured at (UTC) | 2026-12-27T05:45:38Z |
+| Commit captured | `22a36a3ed26e49a85173c5ca7046716538c78f87` |
+| Captured at (UTC) | 2026-12-29T12:03:46Z |
 | Application | `next build` + `next start` on loopback, canonical hosts mapped to `127.0.0.1:3100` |
 | Browser | Chromium (Playwright), headless, `reducedMotion: reduce` |
 | Colour scheme | light (the public surfaces are single-palette by design) |
@@ -35,7 +35,7 @@ SVG render.
 | [`homepage-1366x900.jpg`](homepage/homepage-1366x900.jpg) | `/` | `www.beyu.co.tz` | 1366x900 | viewport | 200 | 111 KB |
 | [`homepage-390x844.jpg`](homepage/homepage-390x844.jpg) | `/` | `www.beyu.co.tz` | 390x844 | viewport | 200 | 55 KB |
 | [`homepage-360x800.jpg`](homepage/homepage-360x800.jpg) | `/` | `www.beyu.co.tz` | 360x800 | viewport | 200 | 50 KB |
-| [`homepage-full-1440.jpg`](homepage/homepage-full-1440.jpg) | `/` | `www.beyu.co.tz` | 1440x900 | full | 200 | 556 KB |
+| [`homepage-full-1440.jpg`](homepage/homepage-full-1440.jpg) | `/` | `www.beyu.co.tz` | 1440x900 | full | 200 | 557 KB |
 | [`hero-composition-1440x900.jpg`](globe/hero-composition-1440x900.jpg) | `/` | `www.beyu.co.tz` | 1440x900 | clip | 200 | 96 KB |
 | [`globe-africa-madagascar-1440.jpg`](globe/globe-africa-madagascar-1440.jpg) | `/` | `www.beyu.co.tz` | 1440x900 | clip | 200 | 103 KB |
 | [`globe-africa-madagascar-390.jpg`](globe/globe-africa-madagascar-390.jpg) | `/` | `www.beyu.co.tz` | 390x844 | clip | 200 | 59 KB |
@@ -61,9 +61,9 @@ SVG render.
 | [`mobile-sector-cards-390.jpg`](mobile/mobile-sector-cards-390.jpg) | `/` | `www.beyu.co.tz` | 390x844 | clip | 200 | 148 KB |
 | [`withheld-route-governance-404.jpg`](confidentiality/withheld-route-governance-404.jpg) | `/governance` | `www.beyu.co.tz` | 1440x900 | viewport | 404 | 18 KB |
 | [`withheld-route-foundation-404.jpg`](confidentiality/withheld-route-foundation-404.jpg) | `/foundation` | `www.beyu.co.tz` | 1440x900 | viewport | 404 | 18 KB |
-| [`withdrawn-host-foundation-signin-1440.jpg`](confidentiality/withdrawn-host-foundation-signin-1440.jpg) | `/` | `foundation.beyu.co.tz` | 1440x900 | viewport | 200 | 88 KB |
-| [`institutional-sign-in-1440x900.jpg`](confidentiality/institutional-sign-in-1440x900.jpg) | `/sign-in` | `www.beyu.co.tz` | 1440x900 | viewport | 200 | 88 KB |
-| [`institutional-sign-in-390x844.jpg`](confidentiality/institutional-sign-in-390x844.jpg) | `/sign-in` | `www.beyu.co.tz` | 390x844 | viewport | 200 | 44 KB |
+| [`withdrawn-host-foundation-signin-1440.jpg`](confidentiality/withdrawn-host-foundation-signin-1440.jpg) | `/` | `foundation.beyu.co.tz` | 1440x900 | viewport | 200 | 99 KB |
+| [`institutional-sign-in-1440x900.jpg`](confidentiality/institutional-sign-in-1440x900.jpg) | `/sign-in` | `www.beyu.co.tz` | 1440x900 | viewport | 200 | 99 KB |
+| [`institutional-sign-in-390x844.jpg`](confidentiality/institutional-sign-in-390x844.jpg) | `/sign-in` | `www.beyu.co.tz` | 390x844 | viewport | 200 | 46 KB |
 
 ## Integrity
 
