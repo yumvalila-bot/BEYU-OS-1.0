@@ -37,19 +37,40 @@
  *     failing the request; `snapshot.channels` reports what actually ran.
  */
 
-import { and, eq, gte, inArray, lte, or, sql, type SQL } from "drizzle-orm";
+import { and, eq, gte, inArray, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import { db, hasDatabaseTransactionContext } from "@/db";
 import { knowledgeSources, noeliaKnowledgeEmbeddings } from "@/db/schema";
 import { classificationRank, isKnownClassification, type Classification } from "@/lib/constants";
 import type { Principal } from "@/lib/authz";
 import type { NoeliaAuthorizedScope } from "./types";
+import {
+  RETRIEVAL_CHANNELS,
+  chunkText,
+  fuseRanks,
+  searchTerms,
+  type ChunkingOptions,
+  type RetrievalChannel,
+} from "./retrieval-core";
+import {
+  assessVectorSpaces,
+  describeEmbeddingSpaces,
+  resolveActiveEmbeddingSpace,
+  vectorSpaceFingerprint,
+  type EmbeddingFamily,
+} from "./embedding-spaces";
+
+/**
+ * Re-exported so existing callers (`knowledge-indexer.ts`, tests) keep importing
+ * these from the module they always used. The definitions live in
+ * `retrieval-core.ts` because they are pure and must be usable without `@/db`.
+ */
+export { RETRIEVAL_CHANNELS, chunkText, fuseRanks, searchTerms };
+export type { ChunkingOptions, RetrievalChannel };
 
 /* --------------------------------------------------------------------------
  * Contracts
  * ------------------------------------------------------------------------ */
 
-export const RETRIEVAL_CHANNELS = ["LEXICAL", "FUZZY", "VECTOR"] as const;
-export type RetrievalChannel = (typeof RETRIEVAL_CHANNELS)[number];
 
 export type RetrievalHit = {
   sourceId: string;
@@ -78,25 +99,27 @@ export type RetrievalSnapshot = {
   hits: RetrievalHit[];
   /** True when at least one hit was excluded for classification, for honesty. */
   authorizationFiltered: boolean;
-};
-
-/**
- * Channel weights.
- *
- * The lexical channel is authoritative about relevance: it uses PostgreSQL's
- * stemming and stopword handling and is the only channel that understands
- * phrase structure. Fuzzy is lowest because character similarity is the least
- * trustworthy signal (hospital/hospitality). Vector sits between them: better
- * than characters alone, weaker than real lexical agreement.
- *
- * These are deliberately NOT normalized to sum to 1 — they are relative
- * confidences, and a fused score is only ever compared against another fused
- * score from the same query.
- */
-const CHANNEL_WEIGHTS: Record<RetrievalChannel, number> = {
-  LEXICAL: 1,
-  VECTOR: 0.55,
-  FUZZY: 0.3,
+  /**
+   * The embedding space this request scored in. Null when the vector channel did
+   * not run at all. Vectors are only ever compared within this one space.
+   */
+  vectorSpace: {
+    modelId: string;
+    dimensions: number;
+    family: EmbeddingFamily;
+    fingerprint: string;
+  } | null;
+  /**
+   * Stored vectors that were NOT scored because they belong to another space.
+   * Reported, never silently dropped: an empty vector channel with rows present
+   * would otherwise look identical to a corpus that was never indexed.
+   */
+  excludedVectors: Array<{
+    modelId: string;
+    dimensions: number | null;
+    rows: number;
+    reason: "MODEL_MISMATCH" | "DIMENSION_MISMATCH" | "ENCODING_UNKNOWN";
+  }>;
 };
 
 const MAX_LIMIT = 25;
@@ -159,26 +182,6 @@ function authorizationGates(principal: Principal, scope: NoeliaAuthorizedScope, 
 /* --------------------------------------------------------------------------
  * Query preparation
  * ------------------------------------------------------------------------ */
-
-/**
- * Reduce a natural-language question to bounded search terms.
- *
- * Kept intentionally simple and deterministic. Terms are lowercased and
- * length-2+; the result is capped so a pathological question cannot produce an
- * unbounded regex or trigram set.
- */
-export function searchTerms(question: string, maxTerms = 8): string[] {
-  const seen = new Set<string>();
-  const terms: string[] = [];
-  for (const raw of question.toLowerCase().split(/[^\p{L}\p{N}]+/u)) {
-    if (raw.length < 3) continue;
-    if (seen.has(raw)) continue;
-    seen.add(raw);
-    terms.push(raw);
-    if (terms.length >= maxTerms) break;
-  }
-  return terms;
-}
 
 /* --------------------------------------------------------------------------
  * Channels
@@ -248,18 +251,26 @@ async function runTextChannels(input: {
 }
 
 /**
- * Load stored chunk vectors for the same authorized sources.
+ * Load stored chunk vectors for the same authorized sources, IN ONE EMBEDDING
+ * SPACE.
  *
  * The join to `knowledge_sources` re-applies the authorization gates inside
  * SQL. That is deliberate redundancy: even if `noelia_knowledge_embeddings` were
  * ever read without its own RLS predicate, a vector can only be scored if its
  * parent source is independently authorized.
+ *
+ * The `embedding_model_id` and `embedding_dimensions` predicates are NOT an
+ * optimization — they are the correctness boundary. A row from another space is
+ * a different coordinate system and scoring it would produce a plausible number
+ * with no meaning (see `embedding-spaces.ts`). Excluded rows are counted
+ * separately so the caller can report them instead of hiding them.
  */
 async function loadVectors(input: {
   principal: Principal;
   scope: NoeliaAuthorizedScope;
   asOf: string;
   codes: string[];
+  space: { modelId: string; dimensions: number };
 }): Promise<Array<{ sourceId: string; code: string; chunkIndex: number; vector: string; modelId: string }>> {
   if (input.codes.length === 0) return [];
   const gates = authorizationGates(input.principal, input.scope, input.asOf);
@@ -277,37 +288,53 @@ async function loadVectors(input: {
       eq(noeliaKnowledgeEmbeddings.status, "EMBEDDED"),
       inArray(noeliaKnowledgeEmbeddings.sourceCode, input.codes),
       eq(noeliaKnowledgeEmbeddings.tenantId, knowledgeSources.tenantId),
+      eq(noeliaKnowledgeEmbeddings.embeddingModelId, input.space.modelId),
+      eq(noeliaKnowledgeEmbeddings.embeddingDimensions, input.space.dimensions),
       ...gates,
     ));
   return rows;
 }
 
-/* --------------------------------------------------------------------------
- * Fusion
- * ------------------------------------------------------------------------ */
-
 /**
- * Reciprocal-rank fusion.
+ * Count stored vectors in the SAME authorized candidate set that belong to a
+ * different embedding space.
  *
- * Chosen over score normalization because the three channels produce scores on
- * incomparable scales (ts_rank ~0.0–0.1, trigram 0–1, cosine 0–1). Normalizing
- * them would mean inventing a common scale; rank fusion only assumes that each
- * channel's internal ordering is meaningful, which is true of all three.
- *
- * The constant 60 is the standard RRF damping factor: it keeps a channel from
- * dominating purely because it returned few results.
+ * One grouped `count(*)` with no vector payload. This exists purely so retrieval
+ * can say "7 chunks were indexed with a different model and were not scored"
+ * rather than returning an empty vector channel that is indistinguishable from
+ * an unindexed corpus. It reads only rows the principal is already authorized to
+ * see, so it cannot become a side channel that reveals another tenant's corpus
+ * size.
  */
-const RRF_K = 60;
-
-export function fuseRanks(rankings: Array<{ channel: RetrievalChannel; orderedIds: string[] }>): Map<string, number> {
-  const fused = new Map<string, number>();
-  for (const { channel, orderedIds } of rankings) {
-    orderedIds.forEach((id, index) => {
-      const contribution = (CHANNEL_WEIGHTS[channel] * 1) / (RRF_K + index + 1);
-      fused.set(id, (fused.get(id) ?? 0) + contribution);
-    });
-  }
-  return fused;
+async function countExcludedVectors(input: {
+  principal: Principal;
+  scope: NoeliaAuthorizedScope;
+  asOf: string;
+  codes: string[];
+  space: { modelId: string; dimensions: number };
+}): Promise<Array<{ modelId: string; dimensions: number | null; rows: number }>> {
+  if (input.codes.length === 0) return [];
+  const gates = authorizationGates(input.principal, input.scope, input.asOf);
+  const rows = await db
+    .select({
+      modelId: noeliaKnowledgeEmbeddings.embeddingModelId,
+      dimensions: noeliaKnowledgeEmbeddings.embeddingDimensions,
+      rows: sql<number>`count(*)::int`,
+    })
+    .from(noeliaKnowledgeEmbeddings)
+    .innerJoin(knowledgeSources, eq(knowledgeSources.id, noeliaKnowledgeEmbeddings.sourceId))
+    .where(and(
+      eq(noeliaKnowledgeEmbeddings.status, "EMBEDDED"),
+      inArray(noeliaKnowledgeEmbeddings.sourceCode, input.codes),
+      eq(noeliaKnowledgeEmbeddings.tenantId, knowledgeSources.tenantId),
+      or(
+        ne(noeliaKnowledgeEmbeddings.embeddingModelId, input.space.modelId),
+        ne(noeliaKnowledgeEmbeddings.embeddingDimensions, input.space.dimensions),
+      )!,
+      ...gates,
+    ))
+    .groupBy(noeliaKnowledgeEmbeddings.embeddingModelId, noeliaKnowledgeEmbeddings.embeddingDimensions);
+  return rows;
 }
 
 /* --------------------------------------------------------------------------
@@ -336,6 +363,11 @@ export async function retrieveKnowledge(input: {
   const limit = Math.min(Math.max(input.limit ?? 6, 1), MAX_LIMIT);
   const terms = searchTerms(input.question);
 
+  // Resolve the ONE space this request may score in. The query vector and the
+  // stored rows are both bound to it, so they cannot disagree about which model
+  // produced them.
+  const activeSpace = resolveActiveEmbeddingSpace();
+
   if (terms.length === 0 || !isKnownClassification(input.principal.clearance)) {
     return {
       question: input.question,
@@ -344,6 +376,8 @@ export async function retrieveKnowledge(input: {
       unavailableChannels: [],
       hits: [],
       authorizationFiltered: false,
+      vectorSpace: null,
+      excludedVectors: [],
     };
   }
 
@@ -398,24 +432,58 @@ export async function retrieveKnowledge(input: {
     }
   }
 
-  // Vector channel over stored chunk embeddings.
+  // Vector channel over stored chunk embeddings, restricted to one space.
   let vectorRan = false;
+  let vectorSpace: RetrievalSnapshot["vectorSpace"] = null;
+  let excludedVectors: RetrievalSnapshot["excludedVectors"] = [];
   if (textRows.length > 0) {
     try {
       const { embedLocal, decodeVector, cosineSimilarity } = await import("./embeddings");
       const queryVector = embedLocal(input.question).vector;
+      const codes = textRows.map((row) => row.code);
       const vectors = await loadVectors({
         principal: input.principal,
         scope: input.scope,
         asOf,
-        codes: textRows.map((row) => row.code),
+        codes,
+        space: activeSpace,
       });
+
+      // Report — do not hide — rows that belong to a different space. An empty
+      // vector channel because the corpus was indexed with another model must not
+      // look identical to a corpus that was never indexed.
+      const excludedRows = await countExcludedVectors({
+        principal: input.principal,
+        scope: input.scope,
+        asOf,
+        codes,
+        space: activeSpace,
+      });
+      const assessment = assessVectorSpaces(
+        excludedRows.map((row) => ({ modelId: row.modelId, dimensions: row.dimensions })),
+        activeSpace,
+      );
+      excludedVectors = assessment.excluded.map((entry) => {
+        const grouped = excludedRows.find(
+          (row) => row.modelId === entry.modelId && (entry.dimensions === null || row.dimensions === entry.dimensions),
+        );
+        return { ...entry, rows: grouped?.rows ?? entry.rows };
+      });
+      vectorSpace = {
+        modelId: activeSpace.modelId,
+        dimensions: activeSpace.dimensions,
+        family: activeSpace.family,
+        fingerprint: vectorSpaceFingerprint(activeSpace),
+      };
       // Best chunk per source. A source's score is the maximum similarity across
       // its chunks — averaging would let one strong chunk be diluted by many
       // weak ones, which understates exactly the document the user wants.
       const bestBySource = new Map<string, number>();
       for (const row of vectors) {
-        const stored = decodeVector(row.vector);
+        // Decode against the ACTIVE space's width. A row from any other space was
+        // already excluded by SQL, so a `null` here means genuinely malformed data
+        // rather than a different model.
+        const stored = decodeVector(row.vector, activeSpace.dimensions);
         if (!stored) continue;
         const similarity = cosineSimilarity(queryVector, stored);
         const current = bestBySource.get(row.sourceId) ?? 0;
@@ -429,9 +497,16 @@ export async function retrieveKnowledge(input: {
         for (const [id, score] of vectorOrdered) record(id, "VECTOR", score);
         vectorRan = true;
       } else if (vectors.length === 0) {
+        // Distinguish "never indexed" from "indexed in another space". They look
+        // identical in an empty result set, and an operator would fix the wrong one.
+        const excludedRows = excludedVectors.reduce((total, entry) => total + entry.rows, 0);
+        const excludedModels = [...new Set(excludedVectors.map((entry) => entry.modelId))].join(", ");
         unavailableChannels.push({
           channel: "VECTOR",
-          reason: "No stored chunk embeddings matched this candidate set; run the re-index to enable the vector channel.",
+          reason: excludedRows > 0
+            ? `No stored chunk embeddings belong to the active space (${activeSpace.modelId}@${activeSpace.dimensions}); ` +
+              `${excludedRows} chunk(s) from ${excludedModels} were excluded as incompatible. Re-index with the active model to use the vector channel.`
+            : "No stored chunk embeddings matched this candidate set; run the re-index to enable the vector channel.",
         });
       } else {
         vectorRan = true;
@@ -481,55 +556,16 @@ export async function retrieveKnowledge(input: {
     // anything, the caller cannot know from this snapshot alone — the count is
     // reported by `countRetrievableCorpus` instead of being invented here.
     authorizationFiltered: false,
+    // Null when the vector channel did not run: "not run" is never reported as
+    // "ran in some space".
+    vectorSpace: vectorRan ? vectorSpace : null,
+    excludedVectors,
   };
 }
 
 /* --------------------------------------------------------------------------
  * Indexing
  * ------------------------------------------------------------------------ */
-
-export type ChunkingOptions = {
-  /** Characters per chunk. Chosen to sit well inside a small local context. */
-  chunkSize?: number;
-  overlap?: number;
-};
-
-/**
- * Split text into overlapping chunks on paragraph/sentence boundaries where
- * possible.
- *
- * Overlap matters for retrieval: a sentence split across a boundary would
- * otherwise be unretrievable by either half. Chunk boundaries are derived from
- * the text alone, so re-running the indexer on unchanged content produces
- * identical `chunk_index` values and does not churn the store.
- */
-export function chunkText(text: string, options: ChunkingOptions = {}): string[] {
-  const chunkSize = options.chunkSize ?? 900;
-  const overlap = options.overlap ?? 120;
-  const normalized = text.replace(/\r\n/g, "\n").trim();
-  if (normalized.length === 0) return [];
-  if (normalized.length <= chunkSize) return [normalized];
-
-  const chunks: string[] = [];
-  let start = 0;
-  while (start < normalized.length) {
-    let end = Math.min(start + chunkSize, normalized.length);
-    if (end < normalized.length) {
-      // Prefer a paragraph break, then a sentence break, within the last 200
-      // characters of the window.
-      const window = normalized.slice(Math.max(start, end - 200), end);
-      const paragraph = window.lastIndexOf("\n\n");
-      const sentence = window.lastIndexOf(". ");
-      const offset = paragraph >= 0 ? paragraph + 2 : sentence >= 0 ? sentence + 2 : -1;
-      if (offset > 0) end = Math.max(start, end - 200) + offset;
-    }
-    const chunk = normalized.slice(start, end).trim();
-    if (chunk.length > 0) chunks.push(chunk);
-    if (end >= normalized.length) break;
-    start = Math.max(end - overlap, start + 1);
-  }
-  return chunks;
-}
 
 /* --------------------------------------------------------------------------
  * Status
@@ -546,19 +582,33 @@ export function describeRetrieval(): {
   neuralEmbeddings: false;
   vectorStore: "POSTGRES_TEXT_EXACT";
   annIndex: false;
+  /** The one embedding space scored in this build. */
+  vectorSpace: { modelId: string; dimensions: number; family: EmbeddingFamily; fingerprint: string };
+  /** True only when a NEURAL space is actually registered in this process. */
+  neuralAvailable: boolean;
   notes: string[];
 } {
+  const active = resolveActiveEmbeddingSpace();
+  const spaces = describeEmbeddingSpaces();
   return {
     channels: ["LEXICAL", "FUZZY", "VECTOR"],
     hybrid: true,
     neuralEmbeddings: false,
     vectorStore: "POSTGRES_TEXT_EXACT",
     annIndex: false,
+    vectorSpace: {
+      modelId: active.modelId,
+      dimensions: active.dimensions,
+      family: active.family,
+      fingerprint: vectorSpaceFingerprint(active),
+    },
+    neuralAvailable: spaces.neuralAvailable,
     notes: [
       "Lexical channel uses PostgreSQL full-text (tsvector + ts_rank) with english stemming.",
       "Fuzzy channel uses pg_trgm similarity; it tolerates typos and spelling drift, not meaning.",
       "Vector channel uses the local lexical embedding in embeddings.ts and is scored exactly (no ANN index) because pgvector is unavailable on this PostgreSQL build.",
       "True neural semantic embeddings are NOT available locally and are never requested from a paid service.",
+      "Stored vectors are scored only inside the active embedding space (model id + dimensions + encoding version); rows from any other space are reported in `excludedVectors`, never compared.",
     ],
   };
 }

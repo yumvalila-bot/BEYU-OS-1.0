@@ -21,7 +21,17 @@ import { resolveHermesRuntimeConfig } from "@/lib/noelia/hermes-config";
  *     authority, and cannot be turned into a model provider.
  */
 
-/** Frozen inventory. Sorted; add entries only with a reviewed code change. */
+/**
+ * Frozen inventory. Sorted; add entries only with a reviewed code change.
+ *
+ * The four `commerce.*` entries are the Enterprise Commerce, Distribution &
+ * Telecom advisory tools registered by `src/lib/noelia/commerce-tools.ts`
+ * (sideEffects NONE, risk LOW, read/simulate only, CAP_POSTING still LOCKED).
+ * They were added to the registry without this list being updated, so CI failed
+ * here with "unexpected new governed tool(s)" — which is the guard doing its
+ * job. Registering them is the deliberate, reviewed change it asks for; the
+ * no-authority assertions below still apply to them unchanged.
+ */
 const FROZEN_TOOL_NAMES = [
   "agriculture.export.analytics",
   "agriculture.export.compliance.readiness",
@@ -41,6 +51,10 @@ const FROZEN_TOOL_NAMES = [
   "analytics.run",
   "compliance.analysis",
   "compliance.obligation.query",
+  "commerce.distribution.read",
+  "commerce.overview.read",
+  "commerce.scenario.simulate",
+  "commerce.telecom.readiness",
   "cross.os.intelligence",
   "family.capital.committee",
   "family.capital.intelligence",

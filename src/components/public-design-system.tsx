@@ -219,17 +219,27 @@ export function ValuePillarCard({
   statement,
   detail,
   icon,
+  ordinal,
 }: {
   title: string;
   statement: string;
   detail: string;
   icon: ReactNode;
+  /** Optional editorial index (e.g. "01"). Presentation only. */
+  ordinal?: string;
 }) {
   return (
     <article className="beyu-ds-value-card">
-      <span className="beyu-ds-value-icon" aria-hidden="true">
-        {icon}
-      </span>
+      <div className="beyu-ds-value-head">
+        <span className="beyu-ds-value-icon" aria-hidden="true">
+          {icon}
+        </span>
+        {ordinal ? (
+          <span className="beyu-ds-value-ordinal" aria-hidden="true">
+            {ordinal}
+          </span>
+        ) : null}
+      </div>
       <h3 className="beyu-ds-value-title">{title}</h3>
       <p className="beyu-ds-value-statement">{statement}</p>
       <p className="beyu-ds-value-detail">{detail}</p>

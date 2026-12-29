@@ -49,7 +49,6 @@ import { TheatreModule } from "./modules/theatre/theatre.module";
 import { ImagingModule } from "./modules/imaging/imaging.module";
 import { InsuranceModule } from "./modules/insurance/insurance.module";
 import { TelehealthModule } from "./modules/telehealth/telehealth.module";
-import { NotificationsModule } from "./modules/notifications/notifications.module";
 import { AuditModule } from "./modules/audit/audit.module";
 import { SearchModule } from "./modules/search/search.module";
 import { FhirModule } from "./modules/fhir/fhir.module";
@@ -62,6 +61,8 @@ import { ConsentModule } from "./modules/consent/consent.module";
 import { IncidentsModule } from "./modules/incidents/incidents.module";
 import { RecordsModule } from "./modules/records/records.module";
 import { BeyuIntegrationModule } from "./integrations/beyu/beyu.module";
+import { ResearchModule } from "./modules/research/research.module";
+import { OutreachModule } from "./modules/outreach/outreach.module";
 
 @Module({
   imports: [
@@ -117,11 +118,12 @@ import { BeyuIntegrationModule } from "./integrations/beyu/beyu.module";
     ContinuityModule,
     ReferralModule,
     EmergencyModule,
+    ResearchModule,
+    OutreachModule,
     TheatreModule,
     ImagingModule,
     InsuranceModule,
     TelehealthModule,
-    NotificationsModule,
     AuditModule,
     SearchModule,
     FhirModule,

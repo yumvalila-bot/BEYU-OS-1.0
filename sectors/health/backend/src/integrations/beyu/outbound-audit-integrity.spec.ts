@@ -36,7 +36,11 @@ import * as path from "path";
 import { BeyuBaseAdapter } from "./adapters/beyu-base.adapter";
 import { CircuitBreaker } from "../../modules/integrations/circuit-breaker";
 import { AuditService } from "../../modules/audit/audit.service";
-import { buildTestBed, TEST_ACTOR } from "../../common/testing/test-bed";
+import {
+  buildTestBed,
+  TEST_ACTOR,
+  type TestBed,
+} from "../../common/testing/test-bed";
 
 const ENDPOINT_ENV = "TEST_AUDIT_ADAPTER_ENDPOINT";
 
@@ -86,22 +90,23 @@ class ProbeAdapter extends BeyuBaseAdapter {
 }
 
 describe("BEYU outbound audit integrity (health.audit_log, canonical path)", () => {
-  let bed: any;
+  let bed: TestBed;
   let circuit: CircuitBreaker;
   const cfg = {
     get: (k: string) =>
       k === ENDPOINT_ENV ? "https://example.invalid" : undefined,
   };
 
-  /** PGliteConnection returns a bare row array; pg returns { rows }. Normalise. */
-  const q = async (sql: string, params: any[] = []): Promise<any[]> => {
-    const r = await bed.conn.query(sql, params);
-    return r?.rows ?? r;
-  };
+  /** Both DbConnection adapters return a bare row array. */
+  const q = async (sql: string, params: any[] = []): Promise<any[]> =>
+    bed.conn.query(sql, params);
 
   beforeAll(async () => {
     bed = await buildTestBed();
     circuit = new CircuitBreaker(bed.conn, bed.tenantCtx);
+  });
+  afterAll(async () => {
+    if (bed) await bed.close();
   });
 
   let seq = 0;
@@ -239,26 +244,25 @@ describe("BEYU outbound audit integrity (health.audit_log, canonical path)", () 
                       beyu_identity.tenant_memberships TO audit_probe_role;
     `);
 
-    // Transaction-local GUCs set in the SAME statement as the count — the
-    // proven pattern from src/database/rls-adversarial.spec.ts.
-    const visibleAs = async (
-      tenantId: string,
-      country: string,
-      entity: string,
-    ) => {
-      const r = await q(
-        `SELECT set_config('app.tenant_id', $1, true),
-                set_config('app.country_code', $2, true),
-                set_config('app.entity_code', $3, true),
-                (SELECT count(*)::int FROM health.audit_log
-                  WHERE operation=$4) AS n`,
-        [tenantId, country, entity, `beyu.outbound.${tag}`],
-      );
-      return r[0].n;
-    };
-
-    try {
-      await bed.conn.exec(`SET ROLE audit_probe_role;`);
+    // Pin the role and GUCs to one PostgreSQL session. The pool-backed
+    // adapter can otherwise hand separate queries to different connections.
+    await bed.conn.transaction(async (tx) => {
+      await tx.exec(`SET LOCAL ROLE audit_probe_role;`);
+      const visibleAs = async (
+        tenantId: string,
+        country: string,
+        entity: string,
+      ) => {
+        const rows = await tx.query<{ n: number }>(
+          `SELECT set_config('app.tenant_id', $1, true),
+                  set_config('app.country_code', $2, true),
+                  set_config('app.entity_code', $3, true),
+                  (SELECT count(*)::int FROM health.audit_log
+                    WHERE operation=$4) AS n`,
+          [tenantId, country, entity, `beyu.outbound.${tag}`],
+        );
+        return rows[0].n;
+      };
 
       // Positive control: with the owning tenant's boundary the row IS visible.
       // Without this every zero below could pass vacuously.
@@ -277,9 +281,7 @@ describe("BEYU outbound audit integrity (health.audit_log, canonical path)", () 
 
       // Fail-closed: an empty boundary sees nothing either.
       expect(await visibleAs("", "", "")).toBe(0);
-    } finally {
-      await bed.conn.exec(`RESET ROLE;`);
-    }
+    });
   });
 
   it("a failing audit write does NOT abort the outbound result (best-effort) but is not silent", async () => {

@@ -1,5 +1,6 @@
 import type { IconName } from "@/components/icons";
 import type { PermissionCode } from "@/lib/constants";
+import { publicDestinationName } from "@/lib/public-destination-names";
 
 /**
  * PRESENTATION / ROUTING CATALOGUE — the one registry of canonical
@@ -305,15 +306,28 @@ export function canonicalSurface(
 /**
  * Shared sign-in subtitle; presentation only.
  *
- * The control plane says "Sign in to the control plane", not "Sign in to BEYU OS
- * — governed by BEYU OS": for the CORE destination the generic template is a
- * tautology, and the canonical host contract, the unified-routing contract and
- * the destination sign-in contract all name this string explicitly. Every Sector
- * OS and surface keeps "Sign in to <name> — governed by BEYU OS".
+ * The institutional host says "Sign in to BEYU", not "Sign in to the control
+ * plane": for the CORE destination the generic template is a tautology, and
+ * "the control plane" is internal architecture vocabulary that an anonymous
+ * visitor has no reason to be taught. Every Sector OS and surface keeps
+ * "Sign in to <name> — governed by BEYU OS".
  */
-export function destinationSignInSubtitle(destination: { name: string; destinationType: DestinationType }): string {
-  if (destination.destinationType === "CORE") return "Sign in to the control plane";
-  return `Sign in to ${destination.name} — governed by BEYU OS`;
+/**
+ * The subtitle of the sign-in card. PUBLIC COPY.
+ *
+ * It used to read "Sign in to Health OS — governed by BEYU OS", which put the
+ * internal product name on an anonymous page on every sector host. It now uses the
+ * destination's public name; the reassurance that the door is governed is carried
+ * by the page's own copy ("Access is granted per role, decided on the server, and
+ * recorded"), not by naming the platform.
+ */
+export function destinationSignInSubtitle(destination: {
+  code?: string;
+  name: string;
+  destinationType: DestinationType;
+}): string {
+  if (destination.destinationType === "CORE") return "Sign in to BEYU";
+  return `Sign in to ${publicDestinationName(destination.code)}`;
 }
 
 export const DESTINATION_TYPE_LABEL: Record<DestinationType, string> = {

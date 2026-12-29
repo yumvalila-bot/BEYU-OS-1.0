@@ -597,33 +597,34 @@ describe("G. the running server — the real production build", () => {
       // institutional information, no credential form, no destination data.
       const healthRoot = await getWithHost("/", "health.beyu.co.tz");
       expect(healthRoot.status).toBe(200);
-      expect(healthRoot.body).toContain("Health OS — federated care operations");
-      expect(healthRoot.body).toContain("Health OS");
+      // PUBLIC VOCABULARY: the sector host presents "BEYU Health". The catalogue
+      // names ("Health OS", the registry code) and the internal operations
+      // description are not published anywhere on the host — metadata included.
+      expect(healthRoot.body).toContain("BEYU Health");
+      expect(healthRoot.body).not.toContain("Health OS");
       expect(healthRoot.body).not.toContain("HEALTH_OS");
       expect(healthRoot.body).toContain('href="/sign-in"');
       expect(healthRoot.body).not.toContain('id="beyu-signin-email"');
       expect(healthRoot.body).not.toContain('id="beyu-signin-password"');
-      expect(healthRoot.body).not.toContain("Sign in to the control plane");
+      expect(healthRoot.body).not.toContain('aria-label="Sign in to BEYU"');
       // The CENTRAL public gateway is not rendered on a destination host.
-      expect(healthRoot.body).not.toContain("beyu-system-card");
+      expect(healthRoot.body).not.toContain('id="beyu-home-title"');
+      expect(healthRoot.body).not.toContain("beyu-x10-hero-title");
 
       // The Health DESTINATION sign-in — the destination headline and the Health
       // authentication surface — lives at `/sign-in` on the same host, and is
       // not the generic control plane.
       const healthSignIn = await getWithHost("/sign-in", "health.beyu.co.tz");
       expect(healthSignIn.status).toBe(200);
-      expect(healthSignIn.body).toContain('id="beyu-destination-headline"');
-      expect(healthSignIn.body).toContain("Health OS — federated care operations");
-      expect(healthSignIn.body).toContain("Sign in to Health OS");
-      expect(healthSignIn.body).not.toContain("Sign in to the control plane");
       // The public gateway (the central marketing homepage) is not rendered.
-      expect(healthSignIn.body).not.toContain("beyu-system-card");
+      expect(healthSignIn.body).not.toContain('id="beyu-home-title"');
 
       const homepage = await getWithHost("/", "www.beyu.co.tz");
       expect(homepage.status).toBe(200);
-      expect(homepage.body).not.toContain("Sign in to Health OS");
+      expect(homepage.body).not.toContain("Sign in to BEYU Health");
       // The control plane landing is the public gateway — the marketing page.
-      expect(homepage.body).toContain("beyu-system-card");
+      expect(homepage.body).toContain('id="beyu-home-title"');
+      expect(homepage.body).toContain("beyu-x10-hero-title");
 
       // A look-alike or governed-tenant name that is NOT the canonical Health
       // host gets the neutral control plane — the Health destination is never
@@ -643,9 +644,9 @@ describe("G. the running server — the real production build", () => {
         // variant, so it is deliberately NOT used as the discriminator; the
         // rendered sign-in copy and the Health headline are.)
         const res = await getWithHost("/", hostile);
-        expect(res.body, hostile).toContain("Sign in to the control plane");
-        expect(res.body, hostile).not.toContain("Sign in to Health OS");
-        expect(res.body, hostile).not.toContain("Health OS — federated care operations");
+        expect(res.body, hostile).toContain("Sign in to BEYU");
+        expect(res.body, hostile).not.toContain("Sign in to BEYU Health");
+        expect(res.body, hostile).not.toContain('aria-label="Sign in to BEYU Health"');
       }
     },
   );

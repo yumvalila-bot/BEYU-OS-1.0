@@ -19,6 +19,9 @@ describe("Clinical safety gates (fail-closed)", () => {
     const hcm = new HcmAdapter(bed.conn, bed.tenantCtx, cb, cfg, bed.audit);
     gates = new ClinicalSafetyGates(bed.tenantCtx, hcm);
   });
+  afterAll(async () => {
+    if (bed) await bed.close();
+  });
 
   it("pharmacy controlled-substance dispense fails without dual control + unverified licence", async () => {
     await bed.run(async () => {

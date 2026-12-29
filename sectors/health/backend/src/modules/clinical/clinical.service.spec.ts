@@ -1,8 +1,10 @@
-import { describe, it, expect, beforeAll } from "@jest/globals";
+import { describe, it, expect, beforeAll, afterAll } from "@jest/globals";
 import * as fs from "fs";
 import * as path from "path";
-import { PGlite } from "@electric-sql/pglite";
-import { PGliteConnection } from "../identity/db-connection";
+import {
+  createTestSuperuserConnection,
+  type TestDbConnection,
+} from "../identity/test-connection";
 import { PatientRepository } from "../patients/patient.repository";
 import { PatientsService } from "../patients/patients.service";
 import { ClinicalRepository } from "./clinical.repository";
@@ -10,9 +12,10 @@ import { ClinicalService } from "./clinical.service";
 import { TenantContext } from "../../common/security/tenant-context";
 import { requestStorage } from "../../common/observability/correlation-id.middleware";
 import { AuditService } from "../audit/audit.service";
+import { jest } from "@jest/globals";
 
 const MIG = path.resolve(__dirname, "..", "..", "..", "database", "migrations");
-const applyUp = (c: PGliteConnection, n: string) =>
+const applyUp = (c: TestDbConnection, n: string) =>
   c.exec(fs.readFileSync(path.join(MIG, `${n}.up.sql`), "utf8"));
 
 const ACTOR = {
@@ -49,14 +52,13 @@ function runWith<T>(tc: TenantContext, fn: () => Promise<T>): Promise<T> {
 }
 
 describe("ClinicalService", () => {
-  let conn: PGliteConnection;
+  let conn: TestDbConnection;
   let tc: TenantContext;
   let svc: ClinicalService;
   let patientId: string;
 
   beforeAll(async () => {
-    const db = new PGlite();
-    conn = new PGliteConnection(db);
+    conn = await createTestSuperuserConnection();
     for (const f of fs
       .readdirSync(MIG)
       .filter((x) => x.endsWith(".up.sql"))
@@ -85,6 +87,9 @@ describe("ClinicalService", () => {
       });
       patientId = p.patient_id;
     });
+  });
+  afterAll(async () => {
+    if (conn) await conn.close();
   });
 
   it("adds and lists problems, observations, medications, allergies", () =>
@@ -145,5 +150,76 @@ describe("ClinicalService", () => {
           severity: "bogus",
         }),
       ).rejects.toThrow();
+    }));
+
+  it("audits all clinical writes and rolls back when mandatory audit fails", () =>
+    runWith(tc, async () => {
+      const repository = new ClinicalRepository(conn, tc);
+      const failingAudit = new AuditService(conn, tc);
+      jest
+        .spyOn(failingAudit, "record")
+        .mockRejectedValue(new Error("audit failure"));
+      const failing = new ClinicalService(repository, failingAudit);
+      const cases = [
+        {
+          fn: () =>
+            failing.addProblem({
+              patient_id: patientId,
+              description: "Rollback problem",
+            }),
+          table: "problems",
+          key: "description",
+          value: "Rollback problem",
+        },
+        {
+          fn: () =>
+            failing.addObservation({
+              patient_id: patientId,
+              code: "X",
+              display: "Rollback observation",
+            }),
+          table: "observations",
+          key: "display",
+          value: "Rollback observation",
+        },
+        {
+          fn: () =>
+            failing.addMedication({
+              patient_id: patientId,
+              name: "Rollback medication",
+              dose: "1",
+            }),
+          table: "medications",
+          key: "name",
+          value: "Rollback medication",
+        },
+        {
+          fn: () =>
+            failing.addAllergy({
+              patient_id: patientId,
+              substance_name: "Rollback allergy",
+            }),
+          table: "allergies",
+          key: "substance_name",
+          value: "Rollback allergy",
+        },
+      ];
+      for (const item of cases) {
+        await expect(item.fn()).rejects.toThrow("audit failure");
+        const rows = await conn.query(
+          `SELECT count(*)::int AS n FROM health.${item.table} WHERE ${item.key}=$1`,
+          [item.value],
+        );
+        expect(rows[0].n).toBe(0);
+      }
+      const operations = await conn.query<{ operation: string }>(
+        `SELECT operation FROM health.audit_log WHERE operation IN ('problem.add','observation.add','medication.add','allergy.add')`,
+      );
+      expect(operations.map((r) => r.operation).sort()).toEqual([
+        "allergy.add",
+        "medication.add",
+        "observation.add",
+        "problem.add",
+      ]);
     }));
 });

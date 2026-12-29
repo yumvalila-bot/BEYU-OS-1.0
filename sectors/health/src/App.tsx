@@ -4,6 +4,7 @@ import { useAuth } from "./auth/AuthContext";
 import { Landing } from "./views/Landing";
 import { Login } from "./views/Login";
 import { Sidebar, TopBar, type NavItem } from "./components/Chrome";
+import { DemoDataBadge } from "./components/DemoDataBadge";
 import { AICoPilot } from "./components/AICoPilot";
 
 import {
@@ -54,6 +55,7 @@ import { EnterpriseHierarchyScreen } from "./views/Hierarchy";
 import { SettingsScreenImpl } from "./views/Settings";
 
 import { EMRPatientChart } from "./views/EMR";
+import { OptometryScreen } from "./views/Optometry";
 
 import {
   BillingScreen,
@@ -124,6 +126,7 @@ function navMain(): NavItem[] {
     // CLINICAL
     { id: "emr", label: "EMR", icon: "emr", group: "Clinical" },
     { id: "prescriptions", label: "Prescriptions", icon: "pill", group: "Clinical" },
+    { id: "optometry", label: "Optometry & Optical", icon: "emr", group: "Clinical" },
 
     // DIAGNOSTICS
     { id: "radiology", label: "Radiology", icon: "monitor", group: "Diagnostics" },
@@ -305,6 +308,7 @@ export default function App() {
       // CLINICAL
       case "emr": return role === "patient" ? <PatientDashboard /> : <EMRPatientChart />;
       case "prescriptions": return <PrescriptionsScreen />;
+      case "optometry": return <OptometryScreen />;
 
       // DIAGNOSTICS
       case "radiology": return <RadiologyDashboard />;
@@ -386,6 +390,8 @@ export default function App() {
           onOpenNotifications={() => setActive("notifications")}
           onOpenProfile={() => setActive("profile")}
         />
+        {/* A8: the SPA renders sample data only — disclose it in the shell. */}
+        <DemoDataBadge />
         <div className="px-4 lg:px-6 pt-4 space-y-3">
           <SecurityPostureBanner role={role} tenantName={TENANTS.find((t) => t.id === tenant)?.name || ""} />
         </div>

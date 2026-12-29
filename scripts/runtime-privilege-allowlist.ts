@@ -622,6 +622,28 @@ export const RUNTIME_TABLE_ALLOWLIST = [
   "distribution_run_approvals",
   "investment_escrow_holds",
   "investment_clawbacks",
+  // Enterprise Commerce, Distribution & Telecom (0108)
+  "commerce_brands",
+  "commerce_suppliers",
+  "commerce_products",
+  "commerce_product_versions",
+  "commerce_telecom_bundle_specs",
+  "commerce_customers",
+  "commerce_orders",
+  "commerce_order_events",
+  "commerce_support_cases",
+  "commerce_financial_evidence",
+  "commerce_alerts",
+  "distribution_territories",
+  "distribution_agents",
+  "distribution_commission_plans",
+  "distribution_commissions",
+  "distribution_float_accounts",
+  "distribution_float_requests",
+  "distribution_settlements",
+  "telecom_providers",
+  "telecom_operator_policies",
+  "telecom_fulfilment_requests",
 ] as const;
 
 export const RUNTIME_READ_ONLY_TABLES = [
@@ -946,6 +968,30 @@ export const RUNTIME_NO_DELETE_TABLES = [
   "distribution_run_approvals",
   "investment_escrow_holds",
   "investment_clawbacks",
+  // ------------------------------------------------------------------
+  // Migration 0108 — Enterprise Commerce, Distribution & Telecom:
+  // commercial, commission, float, settlement, provider and fulfilment
+  // records are governed history — DELETE is withheld from beyu_runtime.
+  // ------------------------------------------------------------------
+  "commerce_brands",
+  "commerce_suppliers",
+  "commerce_products",
+  "commerce_telecom_bundle_specs",
+  "commerce_customers",
+  "commerce_orders",
+  "commerce_support_cases",
+  "commerce_financial_evidence",
+  "commerce_alerts",
+  "distribution_territories",
+  "distribution_agents",
+  "distribution_commission_plans",
+  "distribution_commissions",
+  "distribution_float_accounts",
+  "distribution_float_requests",
+  "distribution_settlements",
+  "telecom_providers",
+  "telecom_operator_policies",
+  "telecom_fulfilment_requests",
 ] as const;
 
 export const RUNTIME_INSERT_ONLY_TABLES = [
@@ -962,6 +1008,9 @@ export const RUNTIME_INSERT_ONLY_TABLES = [
   // Legal transition evidence (0104): append-only. A transition row records
   // what happened; history is never rewritten — refusals live in audit_log.
   "legal_document_transitions",
+  // Enterprise Commerce append-only history (0108):
+  "commerce_order_events",
+  "commerce_product_versions",
 ] as const;
 
 export const RUNTIME_SEQUENCE_ALLOWLIST = [
@@ -1015,6 +1064,7 @@ export const RUNTIME_FUNCTION_ALLOWLIST = [
   "beyu_protect_knowledge_original",
   "beyu_protect_noelia_action_intent",
   "beyu_protect_noelia_workflow_plan",
+  "beyu_reject_commerce_history_mutation",
   "beyu_reject_journal_line_mutation",
   "beyu_reject_journal_mutation",
   "beyu_search_tsv_agriculture_farms",

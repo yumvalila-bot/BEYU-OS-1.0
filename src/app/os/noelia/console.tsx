@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { NoeliaAvatar, NoeliaStatus, type NoeliaAvatarState } from "@/components/noelia-avatar";
+import { NoeliaVoiceConsole } from "@/components/noelia-voice-console";
 
 type Answer = {
   decisionId: string;
@@ -124,6 +125,12 @@ export function NoeliaConsole({
             {busy ? "Thinking…" : "Ask"}
           </button>
         </form>
+
+        {/* Shared multimodal interaction layer — visible only when the
+            NEXT_PUBLIC_NOELIA_VOICE_UI feature flag is enabled. */}
+        <div className="mt-4">
+          <NoeliaVoiceConsole />
+        </div>
 
         {error && <div className="mt-3 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-[12px] text-rose-700 dark:text-rose-300">{error}</div>}
 

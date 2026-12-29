@@ -43,7 +43,13 @@ describe("credential literal scanning", () => {
     // Every entry of the baseCommitFixtures table: 40-hex commit | path | 64-hex sha256.
     const tableMatch = source.match(/const baseCommitFixtures = new Set\(\[([\s\S]*?)\]\);/);
     expect(tableMatch).not.toBeNull();
-    const entries = [...(tableMatch?.[1] ?? "").matchAll(/'([^']+)'/g)].map((m) => m[1]);
+    // Strip `//` commentary BEFORE extracting the quoted entries. The table is
+    // documented inline, and prose contains apostrophes ("the scanner's generic
+    // assignment heuristic…"), which a naive quoted-string scan reads as the
+    // start of an entry — producing one bogus, pipe-less "entry" and failing this
+    // guard for a reason that has nothing to do with the exceptions themselves.
+    const tableBody = (tableMatch?.[1] ?? "").replace(/^\s*\/\/.*$/gm, "");
+    const entries = [...tableBody.matchAll(/'([^']+)'/g)].map((m) => m[1]);
     expect(entries.length).toBeGreaterThanOrEqual(7);
     for (const entry of entries) {
       const parts = entry.split("|");
@@ -59,9 +65,18 @@ describe("credential literal scanning", () => {
     // join without changing this pinned expectation — the structural triple
     // checks above are unchanged and every added literal elsewhere is still
     // flagged.
+    // The closed set grew with the Colibri false-positive exception (see the
+    // commentary above the 552d3a18/9a0e99fc/9d08de27 entries): one source line
+    // that was introduced on 552d3a18 and re-presented by the two PR merge
+    // commits 9a0e99fc and 9d08de27. Each addition is still an exact
+    // commit|path|line-hash triple and no other commit can join without editing
+    // this pinned expectation.
     expect(new Set(entries.map((e) => e.split("|")[0]))).toEqual(
       new Set([
+        "552d3a18bbe02990416151ff35c75af45885823a",
         "7febb5ac90a30aead3c8dc0a83ae66ba29284e9c",
+        "9a0e99fc9fffe70176b53f1d4ec515dcdf586604",
+        "9d08de27820c1372a404c50d8ee466b1861fb775",
         "b667e336ed3cb0a83006478bdbd7308a748bc25a",
       ]),
     );

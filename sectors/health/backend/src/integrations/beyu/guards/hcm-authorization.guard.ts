@@ -11,9 +11,11 @@ import {
   ExecutionContext,
   ForbiddenException,
   Injectable,
+  Optional,
 } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import { HcmAdapter } from "../hcm/hcm.adapter";
+import { TenantContext } from "../../../common/security/tenant-context";
 
 export const HCM_ACTION_KEY = "hcm:action";
 export const HCM_SCOPE_KEY = "hcm:scope";
@@ -40,6 +42,7 @@ export class HcmAuthorizationGuard implements CanActivate {
   constructor(
     private readonly hcm: HcmAdapter,
     private readonly reflector: Reflector,
+    @Optional() private readonly tenantCtx?: TenantContext,
   ) {}
 
   async canActivate(ctx: ExecutionContext): Promise<boolean> {
@@ -56,7 +59,7 @@ export class HcmAuthorizationGuard implements CanActivate {
     const req = ctx.switchToHttp().getRequest();
     const res = await this.hcm.authorizeClinicalActor({
       action,
-      facilityId: req.user?.facilityId ?? null,
+      facilityId: this.tenantCtx?.current()?.facilityId ?? null,
       requiredScope: scope,
     });
     if (!res.authorized) {

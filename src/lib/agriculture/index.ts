@@ -19,6 +19,7 @@ import type { Classification } from "@/lib/constants";
 import { AgriDomainError } from "./errors";
 import { divideScaledIntegers, formatScaledDecimal, parseScaledDecimal } from "./numeric";
 import { agricultureSyncEnvelopeSchema, createHerdSchema, recordHarvestSchema, recordLivestockEventSchema } from "./validation";
+import { evaluateOfflineActionClass } from "@/lib/offline/policy";
 
 export { AgriDomainError } from "./errors";
 
@@ -819,6 +820,23 @@ export async function acceptSyncEnvelope(
   const envelope = parsed.data;
   assertActorTenant(actor, envelope.tenantId);
   if (!actor.userId) throw new AgriDomainError("SCOPE", "Authenticated actor is required for offline sync");
+
+  // Defence in depth: the canonical offline policy must permit this ACTION CLASS
+  // before the envelope is even claimed.
+  //
+  // Only the class question is asked here. This domain owns its transport
+  // semantics — the staleness window, the clock-skew check, idempotent replay and
+  // the `REJECTED_STALE` audit row are implemented and tested below, and shadowing
+  // them with a policy-level time check would replace an evidence row with an
+  // exception. The policy answers the different question: may a disconnected
+  // device originate this kind of action at all?
+  const offlineClass = evaluateOfflineActionClass("AGRICULTURE_HARVEST_OBSERVATION");
+  if (!offlineClass.allowed) {
+    throw new AgriDomainError("SYNC_CONFLICT", `Offline mutation refused by policy: ${offlineClass.explanation}`, {
+      verdict: offlineClass.verdict,
+      actionId: offlineClass.actionId,
+    });
+  }
 
   const [existing] = await db
     .select()

@@ -238,6 +238,13 @@ export const CAPABILITY_IA: CapabilityGroup[] = [
         visibility: { kind: "permission", permission: "communications:read" },
       },
       {
+        href: "/os/commerce",
+        label: "Enterprise Commerce",
+        description: "Reusable commerce, distribution agent network, pricing, orders, WhatsApp conversational interface and telecom fulfilment adapter (DATA HARAKA TZ first vertical; NOT a Sector OS; CAP_POSTING remains LOCKED).",
+        icon: "workflow",
+        visibility: { kind: "permission", permission: "commerce:read" },
+      },
+      {
         href: "/os/noelia",
         label: "Noelia / HIVE",
         description: "The single governed BEYU AI identity and its policy-bound tool and workflow runtime; advisory, never self-authorizing.",
@@ -723,6 +730,7 @@ const NAVIGATION_CATEGORY_BY_HREF: Record<string, NavigationCategoryId> = {
 
   "/os/viz": "operations",
   "/os/communications": "operations",
+  "/os/commerce": "operations",
   "/os/noelia": "operations",
   "/os/workflow": "operations",
   "/os/notifications": "operations",

@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
 import { db, pool } from "../../src/db";
-import { knowledgeSources } from "../../src/db/schema";
+import { knowledgeSources, noeliaKnowledgeEmbeddings } from "../../src/db/schema";
 import { ID_PREFIX, newId } from "../../src/lib/ids";
 import { retrieveKnowledge, chunkText, searchTerms, describeRetrieval } from "../../src/lib/noelia/knowledge-retrieval";
 import { indexKnowledgeSource, markStaleEmbeddings } from "../../src/lib/noelia/knowledge-indexer";
@@ -32,7 +32,7 @@ const RUN = Math.random().toString(36).slice(2, 8).toUpperCase();
 let fixtureSequence = 0;
 let principal: Awaited<ReturnType<typeof seededPrincipal>>;
 
-type RetrievalSource = { id: string; title: string };
+type RetrievalSource = { id: string; title: string; code: string };
 const ROLLBACK_FIXTURE_TRANSACTION = Symbol("rollback retrieval fixture transaction");
 
 /**
@@ -76,6 +76,7 @@ async function withTemporaryAuthoritativeSource<T>(
           .returning({
             id: knowledgeSources.id,
             title: knowledgeSources.title,
+            code: knowledgeSources.code,
           });
         if (!source) throw new Error("Failed to create the transaction-local retrieval fixture.");
         result = await operation(source);
@@ -334,6 +335,99 @@ describe("authorization precedes scoring (TEST R4)", () => {
     `);
     expect(fn.rows).toHaveLength(1);
     expect(fn.rows[0].def).toMatch(/knowledge sources are immutable evidence/);
+  });
+});
+
+describe("embedding space boundary (TEST R7)", () => {
+  /**
+   * Evidence for the X10THINK audit finding: before this change, stored vectors
+   * were loaded regardless of `embedding_model_id` and decoded against the lexical
+   * width. A row from another model was silently dropped (or, at a matching width,
+   * silently compared across coordinate systems).
+   *
+   * These cases write a REAL row under a REAL different model id in the privileged
+   * test transaction and roll it back, so nothing durable is added to the corpus.
+   */
+  const FOREIGN_MODEL_ID = "beyu-local-semantic-v1";
+  const FOREIGN_DIMENSIONS = 64;
+
+  async function insertForeignSpaceChunk(sourceId: string, tenantId: string, code: string): Promise<void> {
+    const vector = Array.from({ length: FOREIGN_DIMENSIONS }, (_, index) => (index === 0 ? 1 : 0)).join(",");
+    await db.insert(noeliaKnowledgeEmbeddings).values({
+      id: newId(ID_PREFIX.knowledge),
+      tenantId,
+      sourceId,
+      sourceCode: code,
+      chunkIndex: 0,
+      chunkText: "foreign-space fixture chunk",
+      contentDigest: "deadbeef",
+      embeddingModelId: FOREIGN_MODEL_ID,
+      embeddingDimensions: FOREIGN_DIMENSIONS,
+      vector,
+      status: "EMBEDDED",
+    });
+  }
+
+  it("reports vectors from another embedding space instead of silently ignoring them", async () => {
+    await withTemporaryAuthoritativeSource(async (source) => {
+      // A row in a DIFFERENT space, and no row in the active space.
+      await insertForeignSpaceChunk(source.id, principal.tenantId, source.code);
+
+      const scope = await resolveNoeliaAuthorizedScope(principal);
+      const snapshot = await retrieveKnowledge({ principal, scope, question: source.title, asOf: "2026-06-01" });
+
+      // The document is still found by the text channels.
+      expect(snapshot.hits.some((hit) => hit.sourceId === source.id)).toBe(true);
+
+      // The vector channel did not run in some other coordinate system...
+      expect(snapshot.channels).not.toContain("VECTOR");
+      expect(snapshot.vectorSpace).toBeNull();
+
+      // ...and the exclusion is REPORTED with the model that caused it.
+      const excluded = snapshot.excludedVectors.find((entry) => entry.modelId === FOREIGN_MODEL_ID);
+      expect(excluded).toBeDefined();
+      expect(excluded!.reason).toBe("MODEL_MISMATCH");
+      expect(excluded!.rows).toBeGreaterThanOrEqual(1);
+
+      const reason = snapshot.unavailableChannels.find((channel) => channel.channel === "VECTOR")?.reason ?? "";
+      expect(reason).toMatch(/excluded as incompatible/i);
+      expect(reason).toContain(FOREIGN_MODEL_ID);
+    });
+  });
+
+  it("scores only the active space when both spaces are present", async () => {
+    await withTemporaryAuthoritativeSource(async (source) => {
+      await indexKnowledgeSource({ sourceId: source.id });
+      await insertForeignSpaceChunk(source.id, principal.tenantId, source.code);
+
+      const scope = await resolveNoeliaAuthorizedScope(principal);
+      const snapshot = await retrieveKnowledge({ principal, scope, question: source.title, asOf: "2026-06-01" });
+
+      // The active space is named explicitly, with its fingerprint.
+      expect(snapshot.vectorSpace).not.toBeNull();
+      expect(snapshot.vectorSpace!.modelId).toBe("beyu-local-lexical-v1");
+      expect(snapshot.vectorSpace!.dimensions).toBe(256);
+      expect(snapshot.vectorSpace!.family).toBe("LEXICAL");
+      expect(snapshot.vectorSpace!.fingerprint).toBe("beyu-local-lexical-v1@256#enc1");
+
+      // Every VECTOR score came from the 256-dimension lexical space; the 64-dimension
+      // row was excluded and had no influence on ranking.
+      const scored = snapshot.hits.filter((hit) => hit.scores.VECTOR !== undefined);
+      expect(scored.length).toBeGreaterThan(0);
+      for (const hit of scored) {
+        expect(hit.scores.VECTOR!).toBeGreaterThanOrEqual(0);
+        expect(hit.scores.VECTOR!).toBeLessThanOrEqual(1);
+      }
+      expect(snapshot.excludedVectors.some((entry) => entry.modelId === FOREIGN_MODEL_ID)).toBe(true);
+    });
+  });
+
+  it("describes the active vector space without claiming neural embeddings", () => {
+    const description = describeRetrieval();
+    expect(description.vectorSpace.modelId).toBe("beyu-local-lexical-v1");
+    expect(description.vectorSpace.family).toBe("LEXICAL");
+    expect(description.neuralAvailable).toBe(false);
+    expect(description.notes.join(" ")).toMatch(/excludedVectors/);
   });
 });
 

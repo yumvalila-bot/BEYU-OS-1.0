@@ -43,7 +43,7 @@ export function setAccessToken(token: string | null): void {
   accessToken = token;
 }
 
-async function request<T>(path: string, init: AuthedRequestInit = {}): Promise<T> {
+export async function request<T>(path: string, init: AuthedRequestInit = {}): Promise<T> {
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
     ...(init.headers as Record<string, string> | undefined),

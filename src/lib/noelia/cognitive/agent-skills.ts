@@ -175,7 +175,7 @@ export const AGENT_SKILLS: readonly AgentSkill[] = [
     lifecycle: stages({
       SPECIFY: { state: "COMPLETE", evidence: "docs/noelia/NOELIA_SECURITY_MODEL.md" },
       PLAN: { state: "COMPLETE", evidence: "FORCE RLS + 4 tenant-scoped policies on new table" },
-      BUILD: { state: "COMPLETE", evidence: "drizzle/0086 (RLS), src/lib/scope-service.ts" },
+      BUILD: { state: "COMPLETE", evidence: "drizzle/0086 (RLS), src/lib/noelia/scope-service.ts" },
       TEST: { state: "COMPLETE", evidence: "tests/noelia/database-security.test.ts, zero-cost-migration-contract.test.ts" },
       REVIEW: { state: "IN_PROGRESS", evidence: "hand-built sql.raw replaced with inArray bound parameters" },
       SIMPLIFY: { state: "NOT_STARTED", evidence: null },

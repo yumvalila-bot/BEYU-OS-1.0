@@ -238,3 +238,15 @@ export * from "./schema/investment-waterfall";
 export * from "./schema/trust-finance";
 export * from "./schema/trust-beneficiary";
 export * from "./schema/banking";
+
+/*
+ * ENTERPRISE COMMERCE, DISTRIBUTION AGENT NETWORK & TELECOM FULFILMENT ADAPTER
+ * (additive, migration 0108).
+ *
+ * Shared kernel capability — NOT a COMMERCE_OS and NOT a TELECOM_OS.
+ * Reuses canonical tenants, legal_entities, users, employees, parties,
+ * payment_transactions and business_events. CAP_POSTING remains LOCKED.
+ */
+export * from "./schema/commerce";
+export * from "./schema/distribution";
+export * from "./schema/telecom";

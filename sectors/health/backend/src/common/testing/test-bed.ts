@@ -1,12 +1,20 @@
 /**
- * Shared test helper: boots a fresh PGlite, applies every migration, seeds
- * an actor tenant, and exposes helpers for wrapping code in actor ALS
- * contexts.
+ * Shared test helper: applies every migration and seeds an actor tenant in a
+ * fresh isolated database. Uses real PostgreSQL when test database URLs are
+ * provided; otherwise it boots PGlite. The privileged test connection is
+ * required for canonical role DDL and adversarial RLS setup.
  */
 import * as fs from "fs";
 import * as path from "path";
 import { PGlite } from "@electric-sql/pglite";
-import { PGliteConnection } from "../../modules/identity/db-connection";
+import {
+  PgConnection,
+  PGliteConnection,
+} from "../../modules/identity/db-connection";
+import {
+  createTestSuperuserConnection,
+  type TestDbConnection,
+} from "../../modules/identity/test-connection";
 import { TenantContext } from "../security/tenant-context";
 import { requestStorage } from "../observability/correlation-id.middleware";
 import { AuditService } from "../../modules/audit/audit.service";
@@ -61,8 +69,9 @@ export const TEST_ACTOR = {
 };
 
 export interface TestBed {
-  db: PGlite;
-  conn: PGliteConnection;
+  db: PGlite | null;
+  conn: TestDbConnection;
+  close(): Promise<void>;
   tenantCtx: TenantContext;
   audit: AuditService;
   patientService: PatientsService;
@@ -74,8 +83,20 @@ export interface TestBed {
 }
 
 export async function buildTestBed(): Promise<TestBed> {
-  const db = new PGlite();
-  const conn = new PGliteConnection(db);
+  const real = Boolean(
+    process.env.TEST_DATABASE_URL_SUPERUSER ||
+    process.env.TEST_DATABASE_URL ||
+    process.env.DATABASE_URL,
+  );
+  const db = real ? null : new PGlite();
+  const conn = db
+    ? new PGliteConnection(db)
+    : await createTestSuperuserConnection();
+  if (real && !(conn instanceof PgConnection)) {
+    throw new Error(
+      "Real PostgreSQL requested but the shared test bed fell back to PGlite",
+    );
+  }
   const migs = fs
     .readdirSync(MIG_DIR)
     .filter((f) => f.endsWith(".up.sql"))
@@ -135,6 +156,7 @@ export async function buildTestBed(): Promise<TestBed> {
   return {
     db,
     conn,
+    close: () => conn.close(),
     tenantCtx,
     audit,
     patientService,
