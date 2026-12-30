@@ -36,8 +36,10 @@ approval, a deployment, or a production certification.
 | `npm run typecheck` | **PASS** — 0 errors |
 | `npm run lint` | **PASS** — 0 errors (1 pre-existing `<img>` warning) |
 | New/updated suites (offline, devices, workplace, manifest, migration pins, architecture, certification) | **PASS** — see §3 |
-| Full `npm test` | See §3 (HTTP/E2E suites skip without a running server by design; CI runs them server-backed) |
-| `npm run build` | See §3 |
+| Full `npm test` | **PASS** — see §3 |
+| `npm run build` | **PASS** — exit 0, type check clean, 194/194 static pages |
+| Server-backed HTTP gate (all 53 `serverAvailable` suites vs `next start` production build) | **PASS** — 591 tests, 0 failures; see §3 |
+| Device-route HTTP contract (`tests/offline/device-http.test.ts`, NEW) | **PASS** — 12/12 against the live production server |
 | `npm run test:browser` (Playwright offline emulation) | **DEFERRED — requires browsers + running server (CI)** |
 | `npm run certify` / `npm run deploy` | **BLOCKED — HUMAN GATE; explicitly out of scope (no merge/deploy)** |
 
@@ -56,7 +58,23 @@ Filled from the actual runs on this branch (see PR description for the final cou
   2 vCPUs while the underlying gate script itself exits 0 with `findings: 0, advisories: 0`
   (re-run standalone, ~5 m05 s), and `credential-history-scan` refuses the sandbox's shallow
   git clone by design (CI uses `fetch-depth: 0`).
-- Production build result is recorded in the pull request description generated with this change set.
+- `npm run build`: **PASS** — exit 0, compiled clean, type check clean, 194/194 static pages
+  generated (Next.js 16, Turbopack).
+- **Server-backed verification** (production build served via `next start -p 3100` against the
+  embedded PostgreSQL, `BEYU_TEST_BASE_URL` set — CI-strict mode, failures are failures):
+  - All **53** `serverAvailable`-gated HTTP suites: **591 passed / 34 skipped, 0 failures** —
+    including the 12 tests that had been environment-skipped in the no-server full run
+    (`legal/api-transport` 11/11, health entry-point liveness block 37/38 with 1 in-suite skip).
+  - **NEW** `tests/offline/device-http.test.ts` (12 tests): the five P0 routes proven at the HTTP
+    boundary — 401 fail-closed everywhere; 422 on malformed bodies; fingerprints (raw AND SHA-256)
+    never echoed; idempotent re-registration; 7-day request clamped to the 24 h ceiling; PROHIBITED
+    action refuses the whole issuance; preflight accepts in-scope and refuses PROHIBITED /
+    out-of-scope / mismatched-window envelopes; a revoked device gets no window, syncs as
+    `DENIED_DEVICE_REVOKED`, and its fingerprint can never re-pair; unknown device ⇒ revoked.
+  - P2 shell served live: `GET /sw.js` 200 with `Cache-Control: no-cache, must-revalidate` plus the
+    full security-header set; `GET /offline` 200.
+- CI: `ci.yml` dispatched on this branch (`workflow_dispatch`) — the PostgreSQL-backed pipeline runs
+  the same gates on GitHub runners; final conclusion is recorded on the pull request's checks.
 
 ---
 
