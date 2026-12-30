@@ -509,11 +509,12 @@ describe("H. one application, one registry, one routing architecture", () => {
     // adds no destination, host, or subdomain architecture; what this assertion
     // protects is that no destination/frontend/host/subdomain migration was
     // added. The head is named explicitly so a future migration still has to
-    // update this test deliberately.
-    // 0107 is Agriculture RLS hardening only; it adds no destination or host architecture.
-    // 0108 is Enterprise Commerce/Distribution/Telecom (21 additive tables) — also no
-    // destination or frontend architecture, which the directory check below proves.
-    expect(journal.entries.at(-1)?.tag).toBe("0108_enterprise_commerce_distribution_telecom");
+    // update this test deliberately. (0105-0109 record the X10THINK HCM
+    // credential register, the digital-health standards seed, the Agriculture
+    // FORCE-RLS hardening, the Enterprise Commerce/Distribution/Telecom tables
+    // and the entity-aware RLS correction — none adds destination, host or
+    // subdomain architecture.)
+    expect(journal.entries.at(-1)?.tag).toBe("0109_workforce_credentials_entity_aware_rls");
     expect(readdirSync(path.join(ROOT, "drizzle")).some((file) => /destination|frontend|sign-?in|host|subdomain/i.test(file) && file > "0074")).toBe(false);
   });
 

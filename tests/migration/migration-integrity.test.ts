@@ -144,9 +144,13 @@ describe("P2 — reconciliation against the canonical source", () => {
     const journal = readJournal(DRIZZLE);
     const previous = journal.at(-2);
     const head = journal.at(-1);
-    // 0108 is Enterprise Commerce, Distribution & Telecom (21 additive tables).
-    // The head is named so any future migration must move this line deliberately.
-    expect(head?.tag).toBe("0108_enterprise_commerce_distribution_telecom");
+    // 0109 (workforce credentials entity-aware RLS) was authored as 0107 in
+    // parallel with main's 0107 (agriculture FORCE RLS), renumbered at the first
+    // merge, and renumbered again at the second merge once main claimed idx 108
+    // with 0108_enterprise_commerce_distribution_telecom (PR #168); its `when`
+    // was advanced to the renumber time so the journal still advances beyond
+    // its predecessor.
+    expect(head?.tag).toBe("0109_workforce_credentials_entity_aware_rls");
     if (!previous || !head) throw new Error("Migration journal requires a predecessor and a head.");
     expect(head.when).toBeGreaterThan(previous.when);
   });
