@@ -316,13 +316,14 @@ describe("migration 0087 — discipline and boundary enforcement", () => {
     // 0088 is the read-only enforcement half of 0087 (forced RLS + a single
     // SELECT-only policy on standards_catalogue). The head moves because a
     // migration was added; the discipline assertions below still target 0087,
-    // which 0088 does not modify. 0105 (HCM credentials, no standards content)
-    // and 0106 (the digital-health register extension of this catalogue) moved
-    // the journal head again. 0107 hardens FORCE RLS on existing Agriculture
-    // tables and 0108 adds the Enterprise Commerce, Distribution & Telecom
-    // tables without modifying the standards migrations; the assertions remain
-    // valid for 0087.
-    expect(journal.entries.at(-1)?.tag).toBe("0108_enterprise_commerce_distribution_telecom");
+    // which 0088 does not modify. 0105 (HCM credentials, no standards content),
+    // 0106 (the digital-health register extension of this catalogue), 0107
+    // (Agriculture FORCE RLS hardening, no standards content), 0108 (Enterprise
+    // Commerce, Distribution & Telecom — additive, no standards content) and
+    // 0109 (entity-aware RLS for the 0105 workforce register — policy-only, no
+    // standards content) moved the journal head — the assertions remain valid
+    // for 0087.
+    expect(journal.entries.at(-1)?.tag).toBe("0109_workforce_credentials_entity_aware_rls");
   });
 
   it("every statement ends with exactly one statement-breakpoint and no comment carries one", () => {
