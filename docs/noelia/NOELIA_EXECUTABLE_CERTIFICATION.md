@@ -76,6 +76,27 @@ Filled from the actual runs on this branch (see PR description for the final cou
 - CI: `ci.yml` dispatched on this branch (`workflow_dispatch`) — the PostgreSQL-backed pipeline runs
   the same gates on GitHub runners; final conclusion is recorded on the pull request's checks.
 
+### Post-merge run record (after merging `main` and renumbering 0109 → 0110)
+
+`main` claimed idx 109 (`0109_workforce_credentials_entity_aware_rls`, policy-only, acknowledged
+snapshot debt); the device trust registry was renumbered to **0110** following the renumber
+precedent that migration itself documents. Verified on a **fresh database**:
+
+- `npm run migrate` 0000→0110: PASS (fingerprintAfter `d67768568a8a53bd06c7bdcbb83b5313`).
+- Integrity gate: PASS — 0109 stays acknowledged debt, 0110 journaled WITH a real snapshot
+  (0109 is policy-only, so the 0110 snapshot's table-level content — 0108 + the two device
+  tables — is exactly correct). `verify:scg` PASS; runtime-privilege audit `ok:true`;
+  pin suites 155/155; main's HCM credentials + workforce-RLS suites green on the rebuilt DB.
+- `npm run build` post-merge: PASS (exit 0, 194/194 pages; release identity records
+  `0110_device_trust_registry`).
+- **Full `npm test` WITH the production server up** (HTTP suites run server-backed, not skipped):
+  **7,517 passed / 104 skipped / 31 todo; 2 environmental failures only** — `schema-drift`
+  end-to-end exceeds its 300 s per-test cap on 2 vCPUs (the gate script itself exits 0), and
+  `credential-history-scan` refuses the sandbox's shallow clone by design (CI uses
+  `fetch-depth: 0`). Neither file is touched by this branch.
+- `tests/offline/device-http.test.ts` 12/12 against the merged production build; its skip guard
+  uses the canonical top-level-await pattern so it skips (never fails) without a server.
+
 ---
 
 ## 4. What this change set does NOT claim
