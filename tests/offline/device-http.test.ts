@@ -84,16 +84,21 @@ function payloadHash(): string {
   return sha256Hex(randomUUID());
 }
 
+// Top-level await: skipIf needs the RESOLVED boolean. Passing the bare promise
+// would be always-truthy and the suite would FAIL instead of SKIP without a
+// server — the canonical pattern used by every governance/hcm HTTP suite.
+const available = await serverAvailable();
+
 let family = ""; // FAMILY_OFFICE_PRINCIPAL — plain user, no identity:user.manage
 let gov = ""; // CHIEF_GOVERNANCE_OFFICER — a SECOND user in the same tenant
 
 beforeAll(async () => {
-  if (!(await serverAvailable())) return;
+  if (!available) return;
   family = await login("family@beyu.os");
   gov = await login("governance@beyu.os");
 }, 180_000);
 
-describe.skipIf(!serverAvailable())("device trust registry over HTTP", () => {
+describe.skipIf(!available)("device trust registry over HTTP", () => {
   it("rejects every route without a session (401, fail-closed)", async () => {
     const register = await apiPost<ApiErrorEnvelope>(`${base}/devices/register`, {
       deviceName: "X",

@@ -13,7 +13,7 @@ approval, a deployment, or a production certification.
 
 | Phase | Status | What exists now (evidence) |
 |---|---|---|
-| **P0 — Device trust foundation** | **IMPLEMENTED** | Migration `drizzle/0109_device_trust_registry.sql` (`devices`, `device_offline_authorizations`; ENABLE+FORCE RLS, canonical tenant policy, in-migration verification block; authored WITH a real snapshot `drizzle/meta/0109_snapshot.json` — the metadata-debt register did **not** grow). Service `src/lib/offline/device-registry.ts`; endpoints `POST /api/v1/devices/register`, `GET /api/v1/devices/me`, `POST /api/v1/devices/revoke`, `POST /api/v1/devices/offline-authorization`, `POST /api/v1/offline/sync` (preflight gate — commits nothing). Runtime role: NO_DELETE on both tables (`scripts/runtime-privilege-allowlist.ts`). Tests: `tests/offline/device-registry.test.ts` (13, all negative paths incl. DB CHECK ceiling, forged device = revoked, revoked fingerprint cannot re-pair). |
+| **P0 — Device trust foundation** | **IMPLEMENTED** | Migration `drizzle/0110_device_trust_registry.sql` (`devices`, `device_offline_authorizations`; ENABLE+FORCE RLS, canonical tenant policy, in-migration verification block; authored WITH a real snapshot `drizzle/meta/0110_snapshot.json` — the metadata-debt register did **not** grow). Service `src/lib/offline/device-registry.ts`; endpoints `POST /api/v1/devices/register`, `GET /api/v1/devices/me`, `POST /api/v1/devices/revoke`, `POST /api/v1/devices/offline-authorization`, `POST /api/v1/offline/sync` (preflight gate — commits nothing). Runtime role: NO_DELETE on both tables (`scripts/runtime-privilege-allowlist.ts`). Tests: `tests/offline/device-registry.test.ts` (13, all negative paths incl. DB CHECK ceiling, forged device = revoked, revoked fingerprint cannot re-pair). |
 | **P1 — Encrypted local store + provisional queue** | **IMPLEMENTED** | `src/lib/offline/client/{crypto,store,queue}.ts`: AES-256-GCM (Web Crypto, non-extractable PBKDF2-derived key), ciphertext-only at rest, key destruction on logout (`wipeAndDestroy`, fail-closed reads after destruction), raw-IndexedDB + memory adapters, OFFLINE_SAFE-only queue with depth cap, unversioned-write refusal and human-parked conflicts. Tests: `tests/offline/client-store.test.ts` (11, incl. fake-indexeddb parity and at-rest ciphertext assertions). |
 | **P2 — Service worker & offline shell** | **IMPLEMENTED (flagged off)** | `public/sw.js` (precaches ONLY tenant-free shell; `/api/` traffic is never intercepted; no sync/push/message handlers), `src/app/offline/page.tsx` (renders `describeOfflineCapability()` verbatim + re-auth freshness banner), `src/components/offline-shell-registration.tsx` (OFF unless `NEXT_PUBLIC_OFFLINE_SHELL=1`), `next.config.ts` adds `Cache-Control: no-store` on `/api/*` and `no-cache` on `/sw.js`. Tests: `tests/offline/service-worker-policy.test.ts` (8 static policy assertions). Playwright offline-emulation soak: **DEFERRED to CI with a running server** (`npm run test:browser`). |
 | **P3 — Local inference & speech** | **IMPLEMENTED (manifest layer); models NOT PROVISIONED** | `src/lib/noelia/local/model-manifest.ts`: governed manifest (SHA-256, SPDX code+weights, per-language incl. `sw` benchmarks), CONFIGURED ≠ VERIFIED enforced by construction (no on-device measurement or missing `sw` benchmark ⇒ CONFIGURED; checksum mismatch ⇒ INVALID), LOCAL_FREE-only, committed manifest EMPTY (no weights in repo, no download path in app code). Existing gateway/routing/zero-cost modules unchanged and remain the only execution path. Tests: `tests/noelia/local-model-manifest.test.ts` (10). Actual model provisioning + WER/latency measurement on Galaxy-A21s-class and laptop hardware: **BLOCKED — EXTERNAL DEPENDENCY (human licence/budget approval + physical devices)**. |
@@ -27,9 +27,9 @@ approval, a deployment, or a production certification.
 
 | Gate | Result |
 |---|---|
-| `npm run migrate` (0000→0109, fresh DB) | **PASS** — 0109 applied; checksummed in `beyu_migrations` |
+| `npm run migrate` (0000→0110, fresh DB) | **PASS** — 0110 applied (renumbered from 0109 after merging main, which claimed idx 109 for the workforce RLS correction); checksummed in `beyu_migrations` |
 | Deterministic re-run | **PASS** — second run applies nothing (CI asserts this; locally verified via ledger count) |
-| `scripts/migration/integrity.ts` | **PASS** — 0109 journaled WITH real snapshot; acknowledged historical debt unchanged |
+| `scripts/migration/integrity.ts` | **PASS** — 0110 journaled WITH real snapshot; acknowledged historical debt unchanged |
 | `scripts/migration/schema-drift.ts` | **PASS** — "the applied migrations and src/db/schema agree" (blocking []) |
 | `npm run db:audit-runtime-privileges` | **PASS** — `ok: true, failures: []` (devices tables NO_DELETE) |
 | `npm run verify:scg` | **PASS** — 4 checks, 0 blocking, 0 advisory |
@@ -50,7 +50,7 @@ Filled from the actual runs on this branch (see PR description for the final cou
 - Targeted suites: `tests/offline/*` 36 tests, `tests/noelia/{workplace-tools,local-model-manifest,zero-cost-migration-contract}` + `tests/migration/migration-integrity` 74 tests, `tests/architecture` + `tests/certification` + `tests/noelia/{database-security,cognitive-migration-contract}` 231 tests — all PASS.
 - Full `npm test` on the sandbox (2 vCPU / 3 GB, embedded PostgreSQL 16, no HTTP server on :3100):
   **7,162 passed / 415 skipped / 31 todo**. After this run, four frozen pins were updated to admit
-  this change set deliberately (journal head `0109_device_trust_registry` in three suites; the two
+  this change set deliberately (journal head `0110_device_trust_registry` in three suites; the two
   reviewed `workplace.*` tools in the frozen tool inventory) and re-verified green (93/93).
   Remaining local failures are environmental only, none in files touched by this branch:
   12 server-transport tests fail with `ECONNREFUSED 127.0.0.1:3100` (CI starts the production

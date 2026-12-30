@@ -409,15 +409,14 @@ describe("7. one application, one registry, one Noelia, no duplicate identities"
     // tables). None of 0083-0086 adds host, subdomain or routing architecture,
     // and the directory check below still proves no such migration exists. The
     // head is named explicitly so any new migration must update this test
-    // deliberately — which is what this line records.
-    // 0107 is Agriculture RLS hardening only; it adds no host architecture.
-    // 0108 is Enterprise Commerce/Distribution/Telecom (21 additive tables across
-    // existing tenants) — it adds no host architecture either, which is what the
-    // directory check below independently proves.
-    // 0109 is the device trust registry (offline device pairing + offline
-    // authorizations, FORCE RLS). It adds no host, subdomain or routing
-    // architecture either — the directory check below independently proves it.
-    expect(journal.entries.at(-1)?.tag).toBe("0109_device_trust_registry");
+    // deliberately — which is what this line records. (0105-0109 record the
+    // X10THINK HCM credential register, the digital-health standards seed, the
+    // Agriculture FORCE RLS hardening, the Enterprise Commerce/Distribution/
+    // Telecom tables and the workforce entity-aware RLS correction; 0110 is
+    // the device trust registry — offline device pairing + offline
+    // authorizations, FORCE RLS. None adds host, subdomain or routing
+    // architecture, which the directory check below independently proves.)
+    expect(journal.entries.at(-1)?.tag).toBe("0110_device_trust_registry");
     expect(readdirSync(path.join(ROOT, "drizzle")).some((f) => /domain|subdomain|host/i.test(f) && f > "0074")).toBe(false);
   });
 
