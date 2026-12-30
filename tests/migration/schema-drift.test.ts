@@ -261,7 +261,9 @@ describe.skipIf(!dbConfigured)("P2 — drift gate end-to-end against real Postgr
       expect(report.dbTableCount).toBeGreaterThan(300);
       expect(report.declaredTableCount).toBeGreaterThan(300);
     },
-    300_000,
+    // The stage introspects ~590 tables through `drizzle-kit`; it took ~340 s on
+    // the 4 GB sandbox after migration 0109. 300 s was too tight for that.
+    900_000,
   );
 
   it(
