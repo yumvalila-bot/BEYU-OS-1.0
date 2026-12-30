@@ -7,8 +7,8 @@ SVG render.
 
 | Field | Value |
 | --- | --- |
-| Commit captured | `e3bee0ef385a06a861c97eb32b185ed022901b4f` |
-| Captured at (UTC) | 2026-12-30T12:46:59Z |
+| Commit captured | `dde65b75d7051afbba6804da50318b0097460450` |
+| Captured at (UTC) | 2026-12-30T12:58:16Z |
 | Application | `next build` + `next start` on loopback, canonical hosts mapped to `127.0.0.1:3100` |
 | Browser | Chromium (Playwright), headless, `reducedMotion: reduce` |
 | Colour scheme | light (the public surfaces are single-palette by design) |
@@ -47,7 +47,7 @@ SVG render.
 | [`agriculture-homepage-1440x900.jpg`](agriculture/agriculture-homepage-1440x900.jpg) | `/` | `agriculture.beyu.co.tz` | 1440x900 | viewport | 200 | 128 KB |
 | [`agriculture-homepage-390x844.jpg`](agriculture/agriculture-homepage-390x844.jpg) | `/` | `agriculture.beyu.co.tz` | 390x844 | viewport | 200 | 60 KB |
 | [`ujenzi-homepage-1440x900.jpg`](ujenzi/ujenzi-homepage-1440x900.jpg) | `/` | `ujenzi.beyu.co.tz` | 1440x900 | viewport | 200 | 116 KB |
-| [`ujenzi-homepage-390x844.jpg`](ujenzi/ujenzi-homepage-390x844.jpg) | `/` | `ujenzi.beyu.co.tz` | 390x844 | viewport | 200 | 55 KB |
+| [`ujenzi-homepage-390x844.jpg`](ujenzi/ujenzi-homepage-390x844.jpg) | `/` | `ujenzi.beyu.co.tz` | 390x844 | viewport | 200 | 56 KB |
 | [`desktop-navigation-sectors-open.jpg`](navigation/desktop-navigation-sectors-open.jpg) | `/` | `www.beyu.co.tz` | 1440x900 | viewport | 200 | 110 KB |
 | [`desktop-navigation-about-open.jpg`](navigation/desktop-navigation-about-open.jpg) | `/` | `www.beyu.co.tz` | 1440x900 | viewport | 200 | 110 KB |
 | [`sector-cards-1440.jpg`](navigation/sector-cards-1440.jpg) | `/` | `www.beyu.co.tz` | 1440x900 | clip | 200 | 156 KB |
