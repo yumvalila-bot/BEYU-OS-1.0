@@ -7,8 +7,8 @@ SVG render.
 
 | Field | Value |
 | --- | --- |
-| Commit captured | `6dbe9ce1b074fdaf618b5e935e4ac652278837d4` |
-| Captured at (UTC) | 2026-12-29T13:26:00Z |
+| Commit captured | `70db67afe15e5d0ba4568c28c54d2e4e4e63c96f` |
+| Captured at (UTC) | 2026-12-30T12:16:28Z |
 | Application | `next build` + `next start` on loopback, canonical hosts mapped to `127.0.0.1:3100` |
 | Browser | Chromium (Playwright), headless, `reducedMotion: reduce` |
 | Colour scheme | light (the public surfaces are single-palette by design) |
