@@ -144,9 +144,11 @@ describe("P2 — reconciliation against the canonical source", () => {
     const journal = readJournal(DRIZZLE);
     const previous = journal.at(-2);
     const head = journal.at(-1);
-    // 0108 is Enterprise Commerce, Distribution & Telecom (21 additive tables).
+    // 0109 is the Device Trust Registry (X10THINK P0: devices +
+    // device_offline_authorizations, both FORCE RLS, authored WITH a real
+    // snapshot so the metadata debt register did not grow).
     // The head is named so any future migration must move this line deliberately.
-    expect(head?.tag).toBe("0108_enterprise_commerce_distribution_telecom");
+    expect(head?.tag).toBe("0109_device_trust_registry");
     if (!previous || !head) throw new Error("Migration journal requires a predecessor and a head.");
     expect(head.when).toBeGreaterThan(previous.when);
   });

@@ -27,10 +27,10 @@ describe("0086 file discipline", () => {
     // The head moved again deliberately: 0105 adds the classified HCM
     // credentials register; 0106 adds digital-health standards; 0107 only
     // hardens FORCE RLS on existing Agriculture tables; 0108 adds the Enterprise
-    // Commerce/Distribution/Telecom tables. None touches the 0086 zero-cost
-    // policy/embedding contract.
-    expect(journal.entries.at(-1)?.idx).toBe(108);
-    expect(journal.entries.at(-1)?.tag).toBe("0108_enterprise_commerce_distribution_telecom");
+    // Commerce/Distribution/Telecom tables; 0109 adds the Device Trust Registry
+    // (X10THINK P0). None touches the 0086 zero-cost policy/embedding contract.
+    expect(journal.entries.at(-1)?.idx).toBe(109);
+    expect(journal.entries.at(-1)?.tag).toBe("0109_device_trust_registry");
   });
 
   it("never hides the breakpoint token inside a comment", () => {

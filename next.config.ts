@@ -30,6 +30,23 @@ const nextConfig: NextConfig = {
         source: "/(.*)",
         headers: securityHeaders,
       },
+      {
+        // X10THINK P2 — offline shell boundary. No governed API response may
+        // ever be written to a client cache (browser HTTP cache, service
+        // worker Cache Storage, or an intermediary): tenant data stays out of
+        // every offline store except the explicit encrypted provisional store.
+        source: "/api/:path*",
+        headers: [
+          { key: "Cache-Control", value: "no-store, no-cache, must-revalidate" },
+          { key: "Pragma", value: "no-cache" },
+        ],
+      },
+      {
+        // The service worker itself must never be served stale: a revoked or
+        // corrected shell policy has to reach devices on the next check.
+        source: "/sw.js",
+        headers: [{ key: "Cache-Control", value: "no-cache, must-revalidate" }],
+      },
     ];
   },
   // Health OS: no proxy to the standalone sector backend. The Health SPA's

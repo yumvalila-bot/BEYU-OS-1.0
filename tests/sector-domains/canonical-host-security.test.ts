@@ -414,7 +414,10 @@ describe("7. one application, one registry, one Noelia, no duplicate identities"
     // 0108 is Enterprise Commerce/Distribution/Telecom (21 additive tables across
     // existing tenants) — it adds no host architecture either, which is what the
     // directory check below independently proves.
-    expect(journal.entries.at(-1)?.tag).toBe("0108_enterprise_commerce_distribution_telecom");
+    // 0109 is the device trust registry (offline device pairing + offline
+    // authorizations, FORCE RLS). It adds no host, subdomain or routing
+    // architecture either — the directory check below independently proves it.
+    expect(journal.entries.at(-1)?.tag).toBe("0109_device_trust_registry");
     expect(readdirSync(path.join(ROOT, "drizzle")).some((f) => /domain|subdomain|host/i.test(f) && f > "0074")).toBe(false);
   });
 

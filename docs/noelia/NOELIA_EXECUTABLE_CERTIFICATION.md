@@ -1,0 +1,82 @@
+# NOELIA Executable Upgrade — Certification & Rollout Record (X10THINK P6)
+
+**Scope:** execution of the phased plan in `NOELIA_X10THINK_EXECUTABLE_UPGRADE_REPORT.md` §9 (P0–P6).
+**Date:** 2026-12-30 (UTC) · **Branch:** `arena/43268d22-beyu-os-1-0` · **Base:** `main@9bfa941`
+**Rule of this document:** a thing is implemented when its code, migration and tests exist in this
+repository and the gates below ran against them. Everything else is marked
+`BLOCKED — EXTERNAL DEPENDENCY` or `DEFERRED`, exactly as the plan requires. Nothing here is an
+approval, a deployment, or a production certification.
+
+---
+
+## 1. Phase outcomes
+
+| Phase | Status | What exists now (evidence) |
+|---|---|---|
+| **P0 — Device trust foundation** | **IMPLEMENTED** | Migration `drizzle/0109_device_trust_registry.sql` (`devices`, `device_offline_authorizations`; ENABLE+FORCE RLS, canonical tenant policy, in-migration verification block; authored WITH a real snapshot `drizzle/meta/0109_snapshot.json` — the metadata-debt register did **not** grow). Service `src/lib/offline/device-registry.ts`; endpoints `POST /api/v1/devices/register`, `GET /api/v1/devices/me`, `POST /api/v1/devices/revoke`, `POST /api/v1/devices/offline-authorization`, `POST /api/v1/offline/sync` (preflight gate — commits nothing). Runtime role: NO_DELETE on both tables (`scripts/runtime-privilege-allowlist.ts`). Tests: `tests/offline/device-registry.test.ts` (13, all negative paths incl. DB CHECK ceiling, forged device = revoked, revoked fingerprint cannot re-pair). |
+| **P1 — Encrypted local store + provisional queue** | **IMPLEMENTED** | `src/lib/offline/client/{crypto,store,queue}.ts`: AES-256-GCM (Web Crypto, non-extractable PBKDF2-derived key), ciphertext-only at rest, key destruction on logout (`wipeAndDestroy`, fail-closed reads after destruction), raw-IndexedDB + memory adapters, OFFLINE_SAFE-only queue with depth cap, unversioned-write refusal and human-parked conflicts. Tests: `tests/offline/client-store.test.ts` (11, incl. fake-indexeddb parity and at-rest ciphertext assertions). |
+| **P2 — Service worker & offline shell** | **IMPLEMENTED (flagged off)** | `public/sw.js` (precaches ONLY tenant-free shell; `/api/` traffic is never intercepted; no sync/push/message handlers), `src/app/offline/page.tsx` (renders `describeOfflineCapability()` verbatim + re-auth freshness banner), `src/components/offline-shell-registration.tsx` (OFF unless `NEXT_PUBLIC_OFFLINE_SHELL=1`), `next.config.ts` adds `Cache-Control: no-store` on `/api/*` and `no-cache` on `/sw.js`. Tests: `tests/offline/service-worker-policy.test.ts` (8 static policy assertions). Playwright offline-emulation soak: **DEFERRED to CI with a running server** (`npm run test:browser`). |
+| **P3 — Local inference & speech** | **IMPLEMENTED (manifest layer); models NOT PROVISIONED** | `src/lib/noelia/local/model-manifest.ts`: governed manifest (SHA-256, SPDX code+weights, per-language incl. `sw` benchmarks), CONFIGURED ≠ VERIFIED enforced by construction (no on-device measurement or missing `sw` benchmark ⇒ CONFIGURED; checksum mismatch ⇒ INVALID), LOCAL_FREE-only, committed manifest EMPTY (no weights in repo, no download path in app code). Existing gateway/routing/zero-cost modules unchanged and remain the only execution path. Tests: `tests/noelia/local-model-manifest.test.ts` (10). Actual model provisioning + WER/latency measurement on Galaxy-A21s-class and laptop hardware: **BLOCKED — EXTERNAL DEPENDENCY (human licence/budget approval + physical devices)**. |
+| **P4 — Desktop & phone executables** | **SCAFFOLDED; BUILD BLOCKED** | Desktop: `desktop/tauri/` — Tauri 2 thin shell (minimal `core:default` capability, no shell/fs/http/sql plugins, single-instance, updater artifacts disabled pending key ceremony, https-origin guard). Phone: `mobile/flutter/lib/services/device_trust_service.dart` + device-trust methods on `BeyuApiClient` + secure-storage pairing keys (fingerprint material only in Keystore/Keychain; logout wipes pairing). Signed builds, `flutter test`, airplane-mode soak, store/CI matrix: **BLOCKED — EXTERNAL DEPENDENCY (Rust/Flutter toolchains, signing keys, physical devices)**. Honest status of the executables remains `PRODUCTION UNVERIFIED`. |
+| **P5 — Governed workplace adapters** | **IMPLEMENTED (internal, draft-only)** | `src/lib/noelia/workplace/adapter-contract.ts` (contract refuses external adapters and non-OFFLINE_SAFE draft kinds), `src/lib/noelia/workplace-tools.ts` (`workplace.draft.compose`, `workplace.offline.capability` — both `sideEffects: NONE`, registered in the ONE `NoeliaToolRegistry`). Offline registry additions: `CALENDAR_EVENT_DRAFT`, `EMAIL_DRAFT` (OFFLINE_SAFE drafts only). `EXTERNAL_COMMUNICATION_SEND` and `EXTERNAL_EXECUTION_A7` remain PROHIBITED and have **no tool path**; all 11 previously prohibited actions re-asserted unchanged. External integrations (any third-party workplace system): **NOT AUTHORIZED — each is its own future reviewed change with PDPA/residency assessment**. Tests: `tests/noelia/workplace-tools.test.ts` (9). |
+| **P6 — Certification & rollout** | **THIS DOCUMENT + gates below** | Deployment (`npm run deploy`), production certification (`npm run certify` against a production host) and device-matrix drills: **BLOCKED — EXTERNAL DEPENDENCY / HUMAN GATE** (and out of scope for this branch by instruction: no merge, no deploy). |
+
+---
+
+## 2. Gate evidence (this branch, embedded PostgreSQL 16.14, Node 22.22.3)
+
+| Gate | Result |
+|---|---|
+| `npm run migrate` (0000→0109, fresh DB) | **PASS** — 0109 applied; checksummed in `beyu_migrations` |
+| Deterministic re-run | **PASS** — second run applies nothing (CI asserts this; locally verified via ledger count) |
+| `scripts/migration/integrity.ts` | **PASS** — 0109 journaled WITH real snapshot; acknowledged historical debt unchanged |
+| `scripts/migration/schema-drift.ts` | **PASS** — "the applied migrations and src/db/schema agree" (blocking []) |
+| `npm run db:audit-runtime-privileges` | **PASS** — `ok: true, failures: []` (devices tables NO_DELETE) |
+| `npm run verify:scg` | **PASS** — 4 checks, 0 blocking, 0 advisory |
+| `npm run typecheck` | **PASS** — 0 errors |
+| `npm run lint` | **PASS** — 0 errors (1 pre-existing `<img>` warning) |
+| New/updated suites (offline, devices, workplace, manifest, migration pins, architecture, certification) | **PASS** — see §3 |
+| Full `npm test` | See §3 (HTTP/E2E suites skip without a running server by design; CI runs them server-backed) |
+| `npm run build` | See §3 |
+| `npm run test:browser` (Playwright offline emulation) | **DEFERRED — requires browsers + running server (CI)** |
+| `npm run certify` / `npm run deploy` | **BLOCKED — HUMAN GATE; explicitly out of scope (no merge/deploy)** |
+
+## 3. Run record
+
+Filled from the actual runs on this branch (see PR description for the final counts):
+
+- Targeted suites: `tests/offline/*` 36 tests, `tests/noelia/{workplace-tools,local-model-manifest,zero-cost-migration-contract}` + `tests/migration/migration-integrity` 74 tests, `tests/architecture` + `tests/certification` + `tests/noelia/{database-security,cognitive-migration-contract}` 231 tests — all PASS.
+- Full `npm test` on the sandbox (2 vCPU / 3 GB, embedded PostgreSQL 16, no HTTP server on :3100):
+  **7,162 passed / 415 skipped / 31 todo**. After this run, four frozen pins were updated to admit
+  this change set deliberately (journal head `0109_device_trust_registry` in three suites; the two
+  reviewed `workplace.*` tools in the frozen tool inventory) and re-verified green (93/93).
+  Remaining local failures are environmental only, none in files touched by this branch:
+  12 server-transport tests fail with `ECONNREFUSED 127.0.0.1:3100` (CI starts the production
+  server; the sandbox cannot), `schema-drift` end-to-end exceeds its 300 s per-test timeout on
+  2 vCPUs while the underlying gate script itself exits 0 with `findings: 0, advisories: 0`
+  (re-run standalone, ~5 m05 s), and `credential-history-scan` refuses the sandbox's shallow
+  git clone by design (CI uses `fetch-depth: 0`).
+- Production build result is recorded in the pull request description generated with this change set.
+
+---
+
+## 4. What this change set does NOT claim
+
+1. **No shippable desktop/mobile binaries.** Scaffolds and client code exist; builds, signing and device
+   soak tests require external toolchains and hardware.
+2. **No local AI models.** The manifest is empty; NOELIA's offline reasoning fallback remains the
+   deterministic analyst. Provisioning weights is a human-approved act.
+3. **No external workplace integration, no outbound sending.** Drafts only; `EXTERNAL_COMMUNICATION_SEND`
+   and `EXTERNAL_EXECUTION_A7` remain prohibited with no tool path.
+4. **No synchronization engine authority.** `/api/v1/offline/sync` is a preflight gate; every domain
+   mutation still passes its own authenticated, tenant-scoped, audited endpoint with full revalidation.
+5. **No production deployment, no certification of a running system.** This branch was neither merged
+   nor deployed; `describeOfflineCapability()` still reports `PARTIAL`, deliberately.
+
+## 5. Rollout preconditions (human gates, in order)
+
+1. Review + merge of this PR (reviewers: constitution owner + security).
+2. CI green on the canonical pipeline (server-backed HTTP/E2E + Playwright suites).
+3. `NEXT_PUBLIC_OFFLINE_SHELL=1` enabled per environment as a deliberate act.
+4. Local-model licence/budget approvals before any manifest entry is added.
+5. Desktop/mobile build pipeline with signing ceremony before any executable is distributed.

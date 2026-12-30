@@ -513,7 +513,10 @@ describe("H. one application, one registry, one routing architecture", () => {
     // 0107 is Agriculture RLS hardening only; it adds no destination or host architecture.
     // 0108 is Enterprise Commerce/Distribution/Telecom (21 additive tables) — also no
     // destination or frontend architecture, which the directory check below proves.
-    expect(journal.entries.at(-1)?.tag).toBe("0108_enterprise_commerce_distribution_telecom");
+    // 0109 is the device trust registry (offline device pairing + offline
+    // authorizations, FORCE RLS) — it adds no destination, frontend, host or
+    // subdomain architecture either, which the directory check below proves.
+    expect(journal.entries.at(-1)?.tag).toBe("0109_device_trust_registry");
     expect(readdirSync(path.join(ROOT, "drizzle")).some((file) => /destination|frontend|sign-?in|host|subdomain/i.test(file) && file > "0074")).toBe(false);
   });
 

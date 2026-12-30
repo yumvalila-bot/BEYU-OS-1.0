@@ -321,8 +321,10 @@ describe("migration 0087 — discipline and boundary enforcement", () => {
     // the journal head again. 0107 hardens FORCE RLS on existing Agriculture
     // tables and 0108 adds the Enterprise Commerce, Distribution & Telecom
     // tables without modifying the standards migrations; the assertions remain
-    // valid for 0087.
-    expect(journal.entries.at(-1)?.tag).toBe("0108_enterprise_commerce_distribution_telecom");
+    // valid for 0087. 0109 adds the device trust registry (offline device
+    // pairing + offline authorizations) and likewise leaves the standards
+    // migrations untouched.
+    expect(journal.entries.at(-1)?.tag).toBe("0109_device_trust_registry");
   });
 
   it("every statement ends with exactly one statement-breakpoint and no comment carries one", () => {

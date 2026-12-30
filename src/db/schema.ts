@@ -250,3 +250,12 @@ export * from "./schema/banking";
 export * from "./schema/commerce";
 export * from "./schema/distribution";
 export * from "./schema/telecom";
+
+/*
+ * DEVICE TRUST REGISTRY (additive, migration 0109 — X10THINK executable
+ * upgrade P0). The authoritative store behind the offline mutation policy's
+ * `deviceRevoked` check and the ≤24h offline authorization window. A device
+ * is always bound to the ONE canonical GlobalUserID; trust confers no
+ * permission and offline registration changes remain PROHIBITED.
+ */
+export * from "./schema/devices";

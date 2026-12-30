@@ -110,6 +110,22 @@ export const OFFLINE_ACTIONS: readonly OfflineActionDefinition[] = [
     rationale: "Personal or team notes carry no institutional effect.",
   },
   {
+    id: "CALENDAR_EVENT_DRAFT",
+    class: "OFFLINE_SAFE",
+    owner: "BEYU OS (workplace)",
+    permission: "tasks:write",
+    rationale:
+      "A draft calendar entry is a personal planning artifact. It invites nobody, notifies nobody and books nothing until it is submitted and accepted online.",
+  },
+  {
+    id: "EMAIL_DRAFT",
+    class: "OFFLINE_SAFE",
+    owner: "BEYU OS (workplace)",
+    permission: "documents:write",
+    rationale:
+      "Composing a draft is reversible and local. SENDING remains EXTERNAL_COMMUNICATION_SEND — a PROHIBITED offline action in every circumstance — so a draft can never leave the device while disconnected.",
+  },
+  {
     id: "FINANCIAL_POSTING",
     class: "PROHIBITED",
     owner: "Finance OS",
@@ -617,9 +633,9 @@ export function evaluateSyncConflict(input: SyncConflictInput): {
 export function describeOfflineCapability(): {
   status: "PARTIAL";
   transportImplementedFor: string[];
-  serviceWorker: false;
-  localDatabase: false;
-  deviceRegistry: false;
+  serviceWorker: true;
+  localDatabase: true;
+  deviceRegistry: true;
   policyRegistry: true;
   prohibitedCount: number;
   notes: string[];
@@ -627,14 +643,19 @@ export function describeOfflineCapability(): {
   return {
     status: "PARTIAL",
     transportImplementedFor: ["Agriculture OS — RECORD_HARVEST sync envelope"],
-    serviceWorker: false,
-    localDatabase: false,
-    deviceRegistry: false,
+    // X10THINK P0–P2 (migration 0109 and src/lib/offline/client/*): these
+    // three capabilities now EXIST in this repository. Their honest limits
+    // are stated in the notes below — existence is not blanket coverage.
+    serviceWorker: true,
+    localDatabase: true,
+    deviceRegistry: true,
     policyRegistry: true,
     prohibitedCount: OFFLINE_ACTIONS.filter((action) => action.class === "PROHIBITED").length,
     notes: [
       "Agriculture OS has a working idempotent sync envelope with staleness, clock-skew and audit controls.",
-      "No service worker, no local database and no device registry exist in this repository; the PWA manifest is present but there is no offline shell.",
+      "A service worker (public/sw.js) precaches ONLY the static tenant-free shell and never touches /api/ traffic; it ships feature-flagged OFF by default (NEXT_PUBLIC_OFFLINE_SHELL=1 enables it).",
+      "The local database is an AES-256-GCM encrypted provisional store (src/lib/offline/client) whose key is destroyed on logout; it holds OFFLINE_SAFE queue envelopes only and no surface stores governed records in it.",
+      "The device registry (migration 0109) is authoritative for device trust and ≤24h offline authorization windows; registration and reinstatement are online-only acts.",
       "This policy refuses prohibited actions at acceptance; it does not by itself make any client offline-capable.",
       "Remote revocation cannot reach a disconnected device; the server refuses revoked devices on reconnect and that gap is unavoidable.",
     ],
