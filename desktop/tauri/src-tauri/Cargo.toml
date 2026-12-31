@@ -1,0 +1,20 @@
+# BEYU OS desktop shell (X10THINK P4). Thin Tauri 2 wrapper — see ../README.md.
+# Dependency policy: tauri + single-instance ONLY. Adding any plugin that can
+# touch disk, spawn processes or open sockets is a reviewed governance change.
+[package]
+name = "beyu-os-desktop"
+version = "0.1.0"
+description = "BEYU OS desktop shell — thin WebView over the authorized BEYU web surface"
+edition = "2021"
+license = "AGPL-3.0-only"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-single-instance = "2"
+
+[[bin]]
+name = "beyu-os-desktop"
+path = "src/main.rs"

@@ -411,10 +411,12 @@ describe("7. one application, one registry, one Noelia, no duplicate identities"
     // head is named explicitly so any new migration must update this test
     // deliberately — which is what this line records. (0105-0109 record the
     // X10THINK HCM credential register, the digital-health standards seed, the
-    // Agriculture FORCE-RLS hardening, the Enterprise Commerce/Distribution/
-    // Telecom tables and the entity-aware RLS correction — none adds host,
-    // subdomain or routing architecture.)
-    expect(journal.entries.at(-1)?.tag).toBe("0109_workforce_credentials_entity_aware_rls");
+    // Agriculture FORCE RLS hardening, the Enterprise Commerce/Distribution/
+    // Telecom tables and the workforce entity-aware RLS correction; 0110 is
+    // the device trust registry — offline device pairing + offline
+    // authorizations, FORCE RLS. None adds host, subdomain or routing
+    // architecture, which the directory check below independently proves.)
+    expect(journal.entries.at(-1)?.tag).toBe("0110_device_trust_registry");
     expect(readdirSync(path.join(ROOT, "drizzle")).some((f) => /domain|subdomain|host/i.test(f) && f > "0074")).toBe(false);
   });
 

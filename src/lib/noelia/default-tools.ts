@@ -18,6 +18,7 @@ import { registerEnterpriseIntelligenceTools } from "@/lib/noelia/enterprise-int
 import { registerLegalIntelligenceTools } from "@/lib/noelia/legal-intelligence-tools";
 import { registerMcmTools } from "@/lib/noelia/mcm-tools";
 import { registerCommerceTools } from "@/lib/noelia/commerce-tools";
+import { registerWorkplaceTools } from "@/lib/noelia/workplace-tools";
 import { registerCognitiveCoreTools } from "@/lib/noelia/cognitive/tools";
 import { can } from "@/lib/authz";
 
@@ -1551,6 +1552,13 @@ export function createDefaultNoeliaToolRegistry(
    * telecom fulfilment, settlement approval and posting have no Noelia tool path.
    */
   registerCommerceTools(registry);
+  /**
+   * Workplace drafts (X10THINK P5) — PROVISIONAL draft composition only.
+   * Both tools are sideEffects NONE and pure: nothing is persisted or sent.
+   * EXTERNAL_COMMUNICATION_SEND and EXTERNAL_EXECUTION_A7 have no tool path;
+   * drafts become records only through the authenticated online workflow.
+   */
+  registerWorkplaceTools(registry);
   /**
    * NOELIA COGNITIVE CORE — the eight-brain unified intelligence ecosystem.
    *

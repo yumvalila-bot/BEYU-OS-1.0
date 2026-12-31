@@ -262,15 +262,23 @@ describe("OF7 — the existing Agriculture transport path keeps its own evidence
 });
 
 describe("OF8 — the capability description cannot overclaim", () => {
-  it("reports PARTIAL with no service worker, no local database and no device registry", () => {
+  it("reports PARTIAL and states the honest limits of each implemented capability", () => {
     const description = describeOfflineCapability();
     expect(description.status).toBe("PARTIAL");
-    expect(description.serviceWorker).toBe(false);
-    expect(description.localDatabase).toBe(false);
-    expect(description.deviceRegistry).toBe(false);
+    // X10THINK P0–P2: these capabilities now exist in the repository —
+    // migration 0109 (device registry), src/lib/offline/client (encrypted
+    // provisional store) and public/sw.js (tenant-free shell, flagged off).
+    expect(description.serviceWorker).toBe(true);
+    expect(description.localDatabase).toBe(true);
+    expect(description.deviceRegistry).toBe(true);
     expect(description.policyRegistry).toBe(true);
     expect(description.prohibitedCount).toBeGreaterThanOrEqual(10);
     expect(description.notes.join(" ")).toMatch(/Remote revocation cannot reach a disconnected device/i);
-    expect(description.notes.join(" ")).toMatch(/No service worker/i);
+    // Existence must never be read as blanket coverage: each capability note
+    // carries its limit, and the overall status stays PARTIAL.
+    expect(description.notes.join(" ")).toMatch(/never touches \/api\//i);
+    expect(description.notes.join(" ")).toMatch(/key is destroyed on logout/i);
+    expect(description.notes.join(" ")).toMatch(/online-only acts/i);
+    expect(description.notes.join(" ")).toMatch(/does not by itself make any client offline-capable/i);
   });
 });

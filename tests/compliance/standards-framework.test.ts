@@ -318,12 +318,13 @@ describe("migration 0087 — discipline and boundary enforcement", () => {
     // migration was added; the discipline assertions below still target 0087,
     // which 0088 does not modify. 0105 (HCM credentials, no standards content),
     // 0106 (the digital-health register extension of this catalogue), 0107
-    // (Agriculture FORCE RLS hardening, no standards content), 0108 (Enterprise
-    // Commerce, Distribution & Telecom — additive, no standards content) and
-    // 0109 (entity-aware RLS for the 0105 workforce register — policy-only, no
-    // standards content) moved the journal head — the assertions remain valid
-    // for 0087.
-    expect(journal.entries.at(-1)?.tag).toBe("0109_workforce_credentials_entity_aware_rls");
+    // (Agriculture FORCE RLS), 0108 (Enterprise Commerce/Distribution/Telecom)
+    // and 0109 (the workforce entity-aware RLS correction, policy-only) moved
+    // the journal head without modifying the standards migrations. 0110 adds
+    // the device trust registry (offline device pairing + offline
+    // authorizations) and likewise leaves the standards migrations untouched;
+    // the assertions remain valid for 0087.
+    expect(journal.entries.at(-1)?.tag).toBe("0110_device_trust_registry");
   });
 
   it("every statement ends with exactly one statement-breakpoint and no comment carries one", () => {
