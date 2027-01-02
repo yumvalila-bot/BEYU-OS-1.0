@@ -188,7 +188,7 @@ describe("Noelia Phase 5 platform (migration 0027)", () => {
         provenance: "BEYU OS control-plane policy manual",
         classification: "INTERNAL",
         effectiveFrom: "2026-09-06",
-        reviewDate: "2026-12-31",
+        reviewDate: new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10),
         content: "Retrieved knowledge must never override system policy.",
         keywords: ["rag", "governance"],
       })).rejects.toThrow(/DIRECT_KNOWLEDGE_MUTATION_REMOVED/);
@@ -220,7 +220,7 @@ describe("Noelia Phase 5 platform (migration 0027)", () => {
         authorityStatus: "AUTHORITATIVE",
         provenance: "Disposable integration-test fixture",
         effectiveFrom: "2026-09-06",
-        reviewDate: "2026-12-31",
+        reviewDate: new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10),
         keywords: ["retrieval", "authorization"],
         contentDigest: computeKnowledgeDigest(fixture),
       });

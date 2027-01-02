@@ -50,6 +50,9 @@ import { runGovernedSearch, type GovernedSearchResult } from "@/lib/search/servi
 import { parseSearchQuery } from "@/lib/search/query";
 
 const RUN = `SRCH${Math.random().toString(36).slice(2, 8)}`.toUpperCase();
+// Review dates must stay in the future relative to the run clock; a hard-coded
+// date silently expires the fixtures (the knowledge window then excludes them).
+const REVIEW_AHEAD = new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10);
 
 const T = {
   ujenzi: fixedId(ID_PREFIX.tenant, "BEYU_UJENZI"),
@@ -233,10 +236,10 @@ beforeAll(async () => {
     // previous run's row too: the positive assertions (L, I) would then depend on how
     // many interrupted runs the database happens to remember. A unique token makes the
     // fixture addressable and the assertion about THIS run's row.
-    { id: F.ksGlobal, code: `KS-G-${RUN}`, title: "Search Global Knowledge Fixture", scope: "GLOBAL", classification: "INTERNAL", reviewDate: "2027-01-01", extra: `zebraquest-${RUN}` },
+    { id: F.ksGlobal, code: `KS-G-${RUN}`, title: "Search Global Knowledge Fixture", scope: "GLOBAL", classification: "INTERNAL", reviewDate: REVIEW_AHEAD, extra: `zebraquest-${RUN}` },
     { id: F.ksExpired, code: `KS-E-${RUN}`, title: "Search Expired Knowledge Fixture", scope: "GLOBAL", classification: "INTERNAL", reviewDate: "2025-01-01", extra: `quasarwind-${RUN}` },
-    { id: F.ksHR, code: `KS-HR-${RUN}`, title: "Search Restricted Knowledge Fixture", scope: "GLOBAL", classification: "HIGHLY_RESTRICTED", reviewDate: "2027-01-01", extra: `nebulate-${RUN}` },
-    { id: F.ksEntity, code: `KS-EN-${RUN}`, title: "Search Entity Knowledge Fixture", scope: "ENTITY", classification: "INTERNAL", reviewDate: "2027-01-01", extra: `vortexa-${RUN}` },
+    { id: F.ksHR, code: `KS-HR-${RUN}`, title: "Search Restricted Knowledge Fixture", scope: "GLOBAL", classification: "HIGHLY_RESTRICTED", reviewDate: REVIEW_AHEAD, extra: `nebulate-${RUN}` },
+    { id: F.ksEntity, code: `KS-EN-${RUN}`, title: "Search Entity Knowledge Fixture", scope: "ENTITY", classification: "INTERNAL", reviewDate: REVIEW_AHEAD, extra: `vortexa-${RUN}` },
   ];
   for (const k of krows) {
     if (k.scope === "ENTITY") {
