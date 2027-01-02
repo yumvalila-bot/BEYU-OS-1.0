@@ -265,6 +265,47 @@ class BeyuApiClient {
     return _asJsonMap(response.data);
   }
 
+  // ============================================
+  // DEVICE TRUST REGISTRY (X10THINK P0)
+  // Online-only acts: DEVICE_REGISTRATION_CHANGE is prohibited offline,
+  // so none of these calls is ever queued.
+  // ============================================
+
+  Future<Map<String, dynamic>> registerDevice(Map<String, dynamic> body) async {
+    final response = await _dio.post('/api/v1/devices/register', data: body);
+    return _asJsonMap(response.data);
+  }
+
+  Future<Map<String, dynamic>> listOwnDevices() async {
+    final response = await _dio.get('/api/v1/devices/me');
+    return _asJsonMap(response.data);
+  }
+
+  Future<Map<String, dynamic>> revokeDevice(Map<String, dynamic> body) async {
+    final response = await _dio.post('/api/v1/devices/revoke', data: body);
+    return _asJsonMap(response.data);
+  }
+
+  Future<Map<String, dynamic>> requestOfflineAuthorization(
+    Map<String, dynamic> body,
+  ) async {
+    final response = await _dio.post(
+      '/api/v1/devices/offline-authorization',
+      data: body,
+    );
+    return _asJsonMap(response.data);
+  }
+
+  /// Preflight the provisional queue against the authoritative device trust
+  /// registry. COMMITS NOTHING: each accepted envelope must still be
+  /// presented to its domain's own authenticated endpoint.
+  Future<Map<String, dynamic>> preflightOfflineSync(
+    Map<String, dynamic> body,
+  ) async {
+    final response = await _dio.post('/api/v1/offline/sync', data: body);
+    return _asJsonMap(response.data);
+  }
+
   Future<void> enqueueAgricultureEnvelope({
     required String operation,
     required Map<String, dynamic> payload,

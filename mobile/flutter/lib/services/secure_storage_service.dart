@@ -104,6 +104,38 @@ class SecureStorageService {
   }
 
   // ============================================
+  // DEVICE TRUST PAIRING (X10THINK P0)
+  // The raw fingerprint material lives ONLY here (Keystore/Keychain). The
+  // server stores a SHA-256 hash of it; it is never logged or cached.
+  // clearSession() (deleteAll) also wipes it, which forces an explicit
+  // online re-pairing ceremony after logout — the intended behaviour.
+  // ============================================
+
+  static const deviceFingerprintKey = 'beyu_device_fingerprint_v1';
+  static const pairedDeviceIdKey = 'beyu_paired_device_id_v1';
+
+  Future<String?> getDeviceFingerprint() async {
+    return await _storage.read(key: deviceFingerprintKey);
+  }
+
+  Future<void> saveDeviceFingerprint(String material) async {
+    await _storage.write(key: deviceFingerprintKey, value: material);
+  }
+
+  Future<String?> getPairedDeviceId() async {
+    return await _storage.read(key: pairedDeviceIdKey);
+  }
+
+  Future<void> savePairedDeviceId(String deviceId) async {
+    await _storage.write(key: pairedDeviceIdKey, value: deviceId);
+  }
+
+  Future<void> forgetDevicePairing() async {
+    await _storage.delete(key: deviceFingerprintKey);
+    await _storage.delete(key: pairedDeviceIdKey);
+  }
+
+  // ============================================
   // AUTHORIZATION CONTEXT CACHE
   // ============================================
 

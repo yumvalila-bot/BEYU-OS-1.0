@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import "./globals.css";
 import { BEYU_BRAND_ASSETS, BEYU_OS_ASSETS } from "@/components/brand-assets";
 import { DevicePreferenceInitializer } from "@/components/device-preferences";
+import { OfflineShellRegistration } from "@/components/offline-shell-registration";
 import { canonicalHostOptionsFromEnvironment, canonicalPublicMetadataBase } from "@/lib/canonical-hosts";
 
 export function generateMetadata(): Metadata {
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" suppressHydrationWarning>
       <body className="antialiased">
         <DevicePreferenceInitializer />
+        <OfflineShellRegistration />
         {children}
       </body>
     </html>
