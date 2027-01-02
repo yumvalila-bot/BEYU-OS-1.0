@@ -92,7 +92,9 @@ table.beyu-table tr:last-child td { border-bottom: none; }
 /* Existing canonical sign-in surface. */
 .beyu-login-bg { background: radial-gradient(120% 70% at 50% -12%, #fff 0%, #ecf4fd 42%, #e4eefb 72%, #eef5fd 100%), linear-gradient(180deg, #eef5fd 0%, #eaf2fc 55%, #e7f0fa 100%); }
 .beyu-login-glow { background: radial-gradient(closest-side, rgba(255,255,255,.92), rgba(255,255,255,0)); }
-.beyu-login-band { background: linear-gradient(180deg, rgba(11,31,77,.42) 0%, rgba(11,31,77,.78) 46%, rgba(11,31,77,.94) 68%, #0b1f4d 100%); }
+/* The fine institutional grid behind the sign-in — the same 72px field the
+   public pages use, at a third of the weight so the card stays the focus. */
+.beyu-login-grid { background-image: linear-gradient(90deg, rgba(11, 31, 77, 0.045) 1px, transparent 1px), linear-gradient(180deg, rgba(11, 31, 77, 0.045) 1px, transparent 1px); background-size: 72px 72px; mask-image: radial-gradient(120% 90% at 50% 0%, #000 0%, transparent 78%); }
 .beyu-login-card { box-shadow: 0 34px 70px -42px rgba(11,31,77,.6); }
 .beyu-gold-ink { color: var(--beyu-gold-ink); }
 
@@ -5200,6 +5202,16 @@ a.beyu-dest-directory-card:hover {
   font-size: 12px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+/* C-21: the caption must say the figure is drawn. Same small caps, quieter
+   colour, on its own line so it reads as a note rather than a location. */
+.beyu-x10-about-caption-note {
+  display: block;
+  margin-top: 4px;
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  color: var(--beyu-gold-ink);
 }
 
 .beyu-x10-about .beyu-x10-hero-actions .beyu-learn-btn {

@@ -28,7 +28,7 @@ locks.
 | 5 | **`/sitemap.xml`** | fetched and parsed for `<loc>` entries | withheld routes listed: **none**; approved routes missing: **none** |
 | 6 | **`/robots.txt`** | fetched, parsed **as directives** (not substring-matched) and read | withheld routes **not named**; internal namespaces **not disclosed**; sitemap referenced |
 | 7 | **`/api/public/content`** | fetched anonymously | returns only `/public-content`-shaped rows, and fails closed when the database is unavailable; scanned clean |
-| 7a | **`/sign-in`** on the apex and on a sector host | fetched anonymously, visible text scanned, `<h1>` read from the element | public name only, no internal product naming, no forbidden terms |
+| 7a | **`/sign-in`** on the apex, on a sector host, and on a withdrawn host (re-run after the sign-in redesign) | fetched anonymously, visible text scanned, `<h1>` read from the element | public name only, no internal product naming, no forbidden terms — and the redesign added no new exposure: it names the four **approved** sectors, the institution's values from `PUBLIC_VALUES`, and no destination the register withholds |
 | 8 | **Server-rendered payload** (React flight data) | the capture strips `<script>` before scanning *because* the flight payload duplicates copy; the raw payload was also scanned in the earlier capture | clean |
 | 9 | **Static JSON / public assets** | `public/brand/**` inventory; no institutional document is published as a static file | clean — only logos and sector imagery |
 | 10 | **Image metadata** | sector imagery derived from the owner's reference; EXIF-stripped during derivation (`07-sector-imagery-provenance.md`) | no capture location, device or authoring data |
@@ -118,6 +118,7 @@ the four strings that were reported.
 | The deployed production hostnames | This delivery never deploys; `.vercel.app` previews are outside this sandbox's network | After deploy: rerun `capture-public-surface.mjs` against the production host |
 | Search-engine index contents | Requires Search Console / Bing access | Owner action, register §C X-06 |
 | Internet Archive / third-party caches of the *old* pages | Outside the repository | Owner action; note that unknown third-party copies of previously public pages cannot be recalled by this PR |
+| The sign-in's **copy** (register C-17 … C-22) | It is institutional wording awaiting the owner's signature, not a confidentiality matter | `13-human-approval-register.md` §Decision 3b; `pr-165-visual-review-report.md` §7a |
 | Authenticated data boundaries (RLS, tenant isolation) | Needs PostgreSQL | The repository's DB-backed CI job |
 | Binary asset content beyond metadata | Images are inventoried and provenance-recorded | `03-brand-and-asset-inventory.md`, `07-sector-imagery-provenance.md` |
 
@@ -127,6 +128,12 @@ the four strings that were reported.
 
 * Every anonymous surface this PR touches was fetched as an anonymous client and
   read: **no withheld material, in any channel**.
+* The sign-in redesign changes **presentation only**. It reads its copy from the
+  same approved registers the public pages use (`PUBLIC_SECTORS`,
+  `PUBLIC_VALUES`, `publicDestinationName()`), authenticates through the same
+  single form, and was re-fetched on all four host kinds after the change: nothing
+  it now prints names a withheld destination, an internal product or an
+  unapproved capability.
 * The two channels that could silently republish a withheld route — sitemap and
   robots — are now **measured and gated**, not assumed.
 * The boundary is enforced server-side and locked by **112 assertions** across three

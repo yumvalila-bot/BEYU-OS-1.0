@@ -157,17 +157,38 @@ copy and the surface still need the owner.
 | # | Where | What it says today | Problem | Proposal | Status |
 | --- | --- | --- | --- | --- | --- |
 | C-16 | `www/sign-in` and every sector host | ~~"Authorised access to BEYU OS"~~ | internal product name on an anonymous page | changed to "Authorised access to BEYU" / "… to BEYU Health" etc. — **no signature needed, it now matches Decision 2** | ✅ done |
-| C-17 | Sign-in headline and quote banner | "Bridging Care. Building Trust. Transforming Healthcare for Generations." and "A legacy of trust. A future of better health." | describes a hospital, not the institution; wrong on the Finance, Agriculture and Ujenzi doors | "Bridging Care. Building Trust." alone, with a line naming the destination | ☐ approve |
-| C-18 | Sign-in eyebrow | "HEALTHCARE ● GOVERNANCE ● TRUST ● INNOVATION" | three of the four are not sectors; the fourth is missing | "BEYU HEALTH · FINANCE · AGRICULTURE · UJENZI" (institution) or the destination's own name (sector hosts) | ☐ approve |
-| C-19 | Sign-in capability band | "AI Powered Insights", "Cloud Native", "Connected Ecosystem" | platform marketing claims on an anonymous door; not in the approved vocabulary | remove the labels, keep the artwork, or remove the band | ☐ approve |
-| C-20 | Sign-in pillars | five pillars whose copy is health-specific ("Shaping a healthier environment") | same as C-17 | reuse the approved values copy (C-06 … C-10) | ☐ approve |
-| C-21 | Homepage institution band caption | "Institutional headquarters · Dar es Salaam, Tanzania", beside an illustration | reads as a photograph of a building the institution may not occupy | "Illustrated impression" added to the caption, or a real photograph | ☐ approve |
-| C-22 | Footer contact label | "Investor contact" | may invite enquiries a private institution does not want | "Institutional enquiries" | ☐ approve or keep |
+| C-17 | Sign-in headline and quote banner | "Bridging Care. Building Trust. Transforming Healthcare for Generations." and "A legacy of trust. A future of better health." | describes a hospital, not the institution; wrong on the Finance, Agriculture and Ujenzi doors | "Bridging Care. Building Trust." alone, with a line naming the destination | ☐ approve · implemented as proposed |
+| C-18 | Sign-in eyebrow | "HEALTHCARE ● GOVERNANCE ● TRUST ● INNOVATION" | three of the four are not sectors; the fourth is missing | "BEYU HEALTH · FINANCE · AGRICULTURE · UJENZI" (institution) or the destination's own name (sector hosts) | ☐ approve · implemented as proposed |
+| C-19 | Sign-in capability band | "AI Powered Insights", "Cloud Native", "Connected Ecosystem" | platform marketing claims on an anonymous door; not in the approved vocabulary | remove the labels, keep the artwork, or remove the band | ☐ approve · implemented as proposed |
+| C-20 | Sign-in pillars | five pillars whose copy is health-specific ("Shaping a healthier environment") | same as C-17 | reuse the approved values copy (C-06 … C-10) | ☐ approve · implemented as proposed |
+| C-21 | Homepage institution band caption | "Institutional headquarters · Dar es Salaam, Tanzania", beside an illustration | reads as a photograph of a building the institution may not occupy | "Illustrated impression" added to the caption, or a real photograph | ☐ approve · implemented as proposed |
+| C-22 | Footer contact label | "Investor contact" | may invite enquiries a private institution does not want | "Institutional enquiries" | ☐ approve or keep · implemented as proposed |
 
 **Why these are listed separately.** C-01 … C-15 were signed off as *the redesign's*
 copy. C-16 … C-22 are copy the redesign either inherited or newly exposed. Grouping
 them apart means the first signature is not silently extended to text nobody
 reviewed.
+
+**What "implemented as proposed" means, and what it does not.** Each row above has
+been built exactly as the Proposal column describes, so the owner reviews the
+rendered page rather than an intention. It does **not** mean approved: the row
+stays ☐ until BEYU signs it, and no verdict in this package treats the copy as
+final. Where the proposal was implemented, and where to look:
+
+| # | Implemented in | Rendered on | Locked by |
+| --- | --- | --- | --- |
+| C-17 | `src/app/login-surface.tsx` (`LoginHero`) | the motto alone, with the door's public name beneath it | `tests/sector-domains/login-surface-reference.test.ts` §B |
+| C-18 | `src/app/login-surface.tsx` (default eyebrow), `src/app/governed-sign-in.tsx` (sector hosts) | the four sectors at the apex, the host's own name on a sector door | same, §B; `tests/security/public-sign-in-naming.test.ts` |
+| C-19 | `src/app/login-surface.tsx` (`LoginInstitutionalBand`) | the six labels and the drawn campus are gone; the four sectors and their categories take their place | same, §B (retired-string list) |
+| C-20 | `src/app/login-surface.tsx` (`BEYU_LOGIN_PILLARS` = `PUBLIC_VALUES`) | the five approved values, verbatim | same, §B |
+| C-21 | `src/app/page.tsx`, `src/app/globals.css` (`.beyu-x10-about-caption-note`) | "Illustrated impression" beneath the headquarters caption | `tests/homepage/enterprise-digital-experience.test.ts` |
+| C-22 | `src/app/login-surface.tsx` (band footer) | "Institutional enquiries" in place of a generic contact route | `tests/sector-domains/login-surface-reference.test.ts` §B |
+
+One deliberate deviation from the letter of C-19: the proposal offered "remove the
+labels, keep the artwork" as an option. The artwork was a **hospital** campus — the
+same defect as C-17, one layer down — so the band itself was replaced rather than
+stripped. If the owner wants that illustration kept, it needs a figure that is not
+a hospital, which is a new commission, not a revert.
 
 **What the owner is not being asked.** The owner is not being asked to certify
 that every sentence is legally perfect. The owner is being asked: *is this what

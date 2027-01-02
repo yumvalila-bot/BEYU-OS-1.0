@@ -146,6 +146,41 @@ assertions:
 That table is the regression argument: the only movement is downward, and only in
 the assertion bucket.
 
+## 5a. Re-measured after the sign-in redesign
+
+The sign-in surface was redesigned (`src/app/login-surface.tsx`,
+`src/app/governed-sign-in.tsx`, `globals.css`) and its pinned suite rewritten, so
+the comparison was run again on the resulting head against the same base commit,
+with the same command and **no** `BEYU_TEST_*` variables set:
+
+```bash
+git worktree add --detach /tmp/base-pr165 da3ab18 && ln -sfn <repo>/node_modules /tmp/base-pr165/node_modules
+NODE_OPTIONS=--max-old-space-size=3072 npx vitest run --reporter=json --outputFile=<out>.json
+```
+
+| | Base `da3ab18` | Head (this commit) |
+| --- | --- | --- |
+| Tests | 7 430 | 7 547 |
+| Passed | 4 491 | 4 610 |
+| Failed | 748 | 741 |
+| **Assertions failing at head that passed at base** | — | **0** |
+
+Failure sets were compared by full test name, not by count:
+
+* **introduced: 0**
+* resolved: 7 (`0086 file discipline`, two `one routing architecture` assertions, the
+  Health logo parity assertion, the frozen governed tool surface, the journal head
+  timestamp, and the credential-literal exception triples) — all database- or
+  git-history-backed flakes in this sandbox, none touching the sign-in
+* the remaining 741 are the documented environment causes in §5, unchanged
+
+The delivery now adds **117 assertions against base and removes none** (114 before
+this pass, 3 in it). The rewritten
+`tests/sector-domains/login-surface-reference.test.ts` keeps its security, palette
+and asset assertions and replaces the copy assertions with the registers the
+surface must now read — plus a retired-string list, so the hospital framing and the
+capability strip cannot return through the door.
+
 ## 6. What this does **not** prove
 
 * **The PostgreSQL-backed suites were not executed here.** They run in CI. This
