@@ -156,6 +156,16 @@ const FROZEN_TOOL_NAMES = [
   "viz.dimensions.explain",
   "viz.holograph.status",
   "viz.scene.summarize",
+  // NOELIA executable upgrade (P5): two offline-workplace tools. Both are
+  // deliberate, reviewed additions to the frozen surface. `workplace.draft.compose`
+  // produces LOCAL DRAFTS only (sideEffects NONE, risk LOW) — it never sends,
+  // dispatches or publishes anything; every draft kind maps to an OFFLINE_SAFE
+  // action and external sending remains PROHIBITED offline
+  // (EXTERNAL_COMMUNICATION_SEND / EXTERNAL_EXECUTION_A7 are unchanged).
+  // `workplace.offline.capability` is a read-only capability report
+  // (sideEffects NONE, risk LOW). See tests/noelia/workplace-tools.test.ts.
+  "workplace.draft.compose",
+  "workplace.offline.capability",
 ];
 
 describe("Governed tool surface is frozen (an agent integration cannot widen it)", () => {

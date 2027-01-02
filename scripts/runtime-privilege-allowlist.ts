@@ -161,6 +161,11 @@ export const RUNTIME_TABLE_ALLOWLIST = [
   "countries",
   "data_assets",
   "delegations",
+  // Device Trust Registry (0109): tenant-scoped device trust + ≤24h offline
+  // authorization windows behind src/lib/offline/policy.ts. NO_DELETE — trust
+  // history is never erased; revocation is an UPDATE.
+  "device_offline_authorizations",
+  "devices",
   "dilution_scenarios",
   "documents",
   "donation_pledges",
@@ -992,6 +997,11 @@ export const RUNTIME_NO_DELETE_TABLES = [
   "telecom_providers",
   "telecom_operator_policies",
   "telecom_fulfilment_requests",
+  // Device Trust Registry (0109): a device row and an offline-authorization
+  // window are institutional security history. Revocation and suspension are
+  // UPDATEs that preserve the record; the runtime role never deletes either.
+  "devices",
+  "device_offline_authorizations",
 ] as const;
 
 export const RUNTIME_INSERT_ONLY_TABLES = [

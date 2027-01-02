@@ -387,6 +387,10 @@ export const ID_PREFIX = {
   telecomProvider: "TPRO",
   telecomOperatorPolicy: "TPOL",
   telecomFulfilmentRequest: "TFRQ",
+  /** Device Trust Registry (0109): a registered device bound to one GlobalUserID. */
+  device: "DVC",
+  /** Device Trust Registry (0109): a ≤24h offline authorization window. */
+  deviceOfflineAuthorization: "DOA",
 } as const;
 
 export type IdPrefix = (typeof ID_PREFIX)[keyof typeof ID_PREFIX];

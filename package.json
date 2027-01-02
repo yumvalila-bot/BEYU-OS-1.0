@@ -71,6 +71,7 @@
     "eslint": "9.39.4",
     "eslint-config-next": "16.4.6",
     "exceljs": "^4.4.0",
+    "fake-indexeddb": "6.2.9",
     "postcss": "8.5.23",
     "tailwindcss": "4.1.17",
     "typescript": "5.9.3",

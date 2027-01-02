@@ -147,10 +147,15 @@ describe("P2 — reconciliation against the canonical source", () => {
     // 0109 (workforce credentials entity-aware RLS) was authored as 0107 in
     // parallel with main's 0107 (agriculture FORCE RLS), renumbered at the first
     // merge, and renumbered again at the second merge once main claimed idx 108
-    // with 0108_enterprise_commerce_distribution_telecom (PR #168); its `when`
-    // was advanced to the renumber time so the journal still advances beyond
-    // its predecessor.
-    expect(head?.tag).toBe("0109_workforce_credentials_entity_aware_rls");
+    // with 0108_enterprise_commerce_distribution_telecom (PR #168).
+    // 0110 is the Device Trust Registry (X10THINK P0: devices +
+    // device_offline_authorizations, both FORCE RLS, authored WITH a real
+    // snapshot so the metadata debt register did not grow). It was authored as
+    // 0109 in parallel with main's workforce 0109 and renumbered to 0110 at
+    // merge, with its `when` advanced to the renumber time so the journal
+    // still advances beyond its predecessor.
+    // The head is named so any future migration must move this line deliberately.
+    expect(head?.tag).toBe("0110_device_trust_registry");
     if (!previous || !head) throw new Error("Migration journal requires a predecessor and a head.");
     expect(head.when).toBeGreaterThan(previous.when);
   });
